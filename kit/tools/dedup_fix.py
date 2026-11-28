@@ -13,7 +13,9 @@ new.eq_1 follow automatically). Which renames to undo is read from the error mes
     `Exists.refl` (expected type guessed) -> every renamed `…refl`;
   - any NEW leaf that appears in such a message, e.g. `S.filling_IsNear γ` -> undo filling_IsNear.
   - fallback, for errors whose message names no renamed constant (tactic failures, macros,
-    field notation through a renamed type): undo the renames used inside the enclosing declaration.
+    field notation through a renamed type): undo the renames used inside the enclosing declaration,
+    renames whose new name is printed in the message/goal, and renames whose OLD leaf is still
+    written as `.leaf` on the error line or the line above (a usage .ilean did not record).
 Over-undoing is harmless (one duplicate name more); under-undoing costs another round.
 Exit 0: undid something. Exit 1: nothing new to undo (send the errors to Claude).
 """
@@ -101,6 +103,12 @@ for f, line, col, body in msgs:
     for o, rx in new_rx.items():
         if rx.search(chunk):
             pick.setdefault(o, f"{f}:{line} used in the failing declaration")
+    # a `.leaf` shorthand left with its OLD name (usage .ilean did not record, e.g. inside a
+    # `·` function): look at the error line and the line above it
+    near = "\n".join(L[max(0, line - 2):line])
+    for tok in re.findall(rf"(?<!{IDC})\.([^\W\d][\w'!?]*)", near):
+        for o in by_old_leaf.get(tok, []):
+            pick.setdefault(o, f"{f}:{line} `.{tok}` still uses the old name")
 for o in a.revert:
     if o in live:
         pick.setdefault(o, "explicit")
