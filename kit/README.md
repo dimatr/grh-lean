@@ -28,6 +28,9 @@ Upstream does not accept contributions; nothing is sent to lsernau/grh-lean.
                                  --apply renames via the .ilean index, rebuilds, checks, commits
     ./kit/run/65_dedup_fix_loop.sh  if the build after --apply failed: undo the renames the errors
                                  point at (whole-identifier text undo), rebuild, repeat; commit
+    ./kit/run/70_prune.sh        P1: dry run = dead declarations (unreachable from Main on the .ilean
+                                 use graph) and their token share; --apply removes them, rebuilds,
+                                 keeps what errors ask for (re-prunes from the base commit), commits
     ./kit/run/30_check.sh        static guard + all 5 theorems use only propext/Classical.choice/Quot.sound
     ./kit/run/40_score.sh        local 5-pillar score, baseline vs grh-compact
     ./kit/run/50_package.sh      submission/proof/src/** + tarball; prints the submit command
