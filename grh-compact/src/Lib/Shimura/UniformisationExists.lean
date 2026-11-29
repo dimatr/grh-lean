@@ -78,7 +78,7 @@ quasi-compact over S. A class in Pic(A₁ × A') that is trivial on A × A' equa
 lemma eq_pull_zero_section c (h : pic_pull (f ▷ A').1 c = 0) : c = pic_pull (A₁ ◁ 0).1 c := by
   obtain ⟨_, L⟩ := c; have ⟨u, hu⟩ := exists_isFrame_of_picClass_eq_zero h
   have H {T b} (a : T ⟶ _) (e : a ≫ f ▷ A' = b) := congr(L.pull $e.1) ▸ hu.isFrame_pull a.1
-  have hw := hu.mul (H _ (whisker_exchange _ 0)).inv
+  have hw := hu.isFrame_mul (H _ (whisker_exchange _ 0)).isFrame_inv
   refine picClass_eq_iff.2 (@exists_isFrame_of_fpqc _ _ _ _ _ ?_ ?_ ?_ _ hw fun i B t t' E m ↦ ?_)
   iterate 3 apply_rules [MorphismProperty.overPullbackMap]
   have ⟨s, G⟩ : ∃ s, ∃ y x : mk (Y := Spec B) s ⟶ _, x.1 = t ∧ y.1 = t' :=
@@ -151,7 +151,7 @@ lemma exists_holomorphic_chart (hd : SmoothOfRelativeDimension d A.hom) x :
   obtain ⟨H, I, S⟩ := hΦ.eventually_right_inverse.curry_nhds.self_of_nhds, landsIn_fromSpec hU,
     @P.aeval_val_surjective.forall
   choose! ψ hψ using fun p (h : F p = 0) ↦ ((fun h ↦
-    ⟨homMk (Spec.map _ ≫ _) (point_eq_of_ofSection_eq hV (landsIn_preimage.1 ((I _).mono e)) h1
+    ⟨homMk (Spec.map _ ≫ _) (point_eq_of_ofSection_eq hV (landsIn_preimage.1 ((I _).landsIn_mono e)) h1
     (by simpa [↓← ofSection_appLE _ e, I, ofSection_eq h1, E] using! (h <|
     C ·))), I _, funext (by simpa [a, E] using! (h <| X ·))⟩) (RingHom.liftOfSurjective_comp_apply _
     P.algebraMap_surjective ⟨_, P.span_range_relation_eq_ker ▸ Ideal.span_le.2

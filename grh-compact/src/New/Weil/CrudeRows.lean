@@ -499,7 +499,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
   choose ψ c hc H using fun ϑ ↦
     H (gridModulus ϑ) (gridChar ϑ false j N) (gridChar ϑ true j N) (Modulus.flipScalar _ ^ j)
   use c₁ false * c₁ true * c₃ * c⁻¹,
-    (((g₁ _).mul (g₁ _) .refl).mul g₃ .refl).mul (.of_norm_sq_eq_mul_card_zpow _ 1
+    (((g₁ _).costsSquares_mul (g₁ _) .refl).costsSquares_mul g₃ .refl).costsSquares_mul (.of_norm_sq_eq_mul_card_zpow _ 1
     (card N) (by simpa [field, eq_comm] using hc)) (by omega), fun n Λ hΛ ↦ ?_
   choose Φ₁ q₁ e₁ using (H₁ _ · _ _ _ (by simp [gridPath, legEdges]) (hΛ _))
   choose Φ₂ q₂ e₂ using (H₁ _ · _ _ _ (by simp [gridPath, legEdges]) (q₁ _))
@@ -551,7 +551,7 @@ lemma Data.gridPeriod_climb {j} (h : j ≤ D.m) : D.HasRoute zero_le h (2 * j * 
   induction' j with j i
   · use 1, .costsSquares_one, fun _ ↦ (⟨·, ·, by simp⟩)
   obtain ⟨⟨c, g, X⟩, d, g', H⟩ := i (by lia), D.hasRoute_succ h
-  use d * c, g'.mul g (by lia), (X · · · |>.elim fun Φ ⟨q, X⟩ ↦ (H _ Φ q).imp fun _ ↦
+  use d * c, g'.costsSquares_mul g (by lia), (X · · · |>.elim fun Φ ⟨q, X⟩ ↦ (H _ Φ q).imp fun _ ↦
     .imp (by grind) (by simpa [div_div] using X _ <| · · ·))
 
 seal HCParam.dsKernel

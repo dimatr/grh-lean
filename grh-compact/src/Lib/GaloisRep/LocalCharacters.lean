@@ -213,7 +213,7 @@ open NumberField Matrix.GeneralLinearGroup Polynomial QuotientGroup AlgHeckeChar
 variable {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E] [EmbeddedNumberField E] {A : ClosurePlace} {w :
   FinPlace E} {μ : Gal(Ω/E) →* (PadicAlgCl ℓ)ˣ} {m} [Fintype m]
 
-lemma JumpsRelAt.congr {r : GalRep ℓ E m} {R J J'} (hA : IsPlaceOver A w) (h : JumpsRelAt r A R J)
+lemma JumpsRelAt.jumpsRelAt_congr {r : GalRep ℓ E m} {R J J'} (hA : IsPlaceOver A w) (h : JumpsRelAt r A R J)
     (h' : ∀ τ, inducedPrime τ = w → J τ = J' τ) : JumpsRelAt r A R J' := by
   refine fun a _ g k ↦ h' _ ?_ ▸ h k; ext
   simpa [hA.unique (a.inducesPlace.1.1 ▸ isPlaceOver_placeOfEmb _)]
@@ -262,7 +262,7 @@ lemma avatarCompatAt_of_type_eq_zero (hk : ∀ σ, inducedPrime σ = w → θ.1.
   _) (fun _ ⟨_, k, e⟩ ↦ (hA.exists_localArtin_eq (inv_mem k) 0).elim fun x ⟨a, h⟩ ↦
   ⟨_, ⟨_, locIdele_mem_idelesUnitOff a, rfl⟩, e ▸ Units.ext (θ.avatar_localArtin hA (.inr hk)
   h).symm⟩) (finite_quotient_image_of_isCompact θ.2.1 isCompact_idelesUnitOff_empty))).imp_right
-  (.imp (·.congr hA (by grind)) fun p _ m _ h ↦
+  (.imp (·.jumpsRelAt_congr hA (by grind)) fun p _ m _ h ↦
   (hA.exists_localArtin_eq h m).imp fun _ b ↦ by simp [*, ← θ.avatar_localArtin hA (.inr hk) b.2])
 
 /-- If `AvatarCompatAt` holds at w and θ is unramified at w, then at every A over w its ℓ-adic

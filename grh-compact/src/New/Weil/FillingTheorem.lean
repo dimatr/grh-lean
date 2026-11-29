@@ -153,7 +153,7 @@ lemma Grading.IsAdaptedAt.gram_string_entry [Fintype X] (h : Y.IsAdaptedAt y b �
     simp [↓map_gradedGram_mul_apply, gradedGram, stringReversal, reindex_equiv Y.indexEquiv]
     <;> grind [IsAdaptedBasis, flagOrder, BlockTriangular, star_zero, Algebra.smul_def]
 
-lemma Grading.IsAdaptedBasis.inv (h : Y.IsAdaptedBasis g b β) : Y.IsAdaptedBasis b⁻¹ b⁻¹ β⁻¹ :=
+lemma Grading.IsAdaptedBasis.isAdaptedBasis_inv (h : Y.IsAdaptedBasis g b β) : Y.IsAdaptedBasis b⁻¹ b⁻¹ β⁻¹ :=
   ⟨by simp [h.1], by simp, (Units.eq_inv_of_mul_eq_one_right <| by simp [← h.3 ·,
   ← mul_apply_string_of_blockTriangular, h.1])⟩
 
@@ -161,7 +161,7 @@ include h h'
 
 lemma Grading.IsAdaptedBasis.ideleLogVal_le (e : IsIntMatrix v.integer
   ((g⁻¹ * g').map (evalAt w)).1) i : ideleLogVal (β' i) w ≤ ideleLogVal (β i) w := by
-  simpa [mul_apply_string_of_blockTriangular h.inv.1 h'.1, h.inv.3, h'.3, field,
+  simpa [mul_apply_string_of_blockTriangular h.isAdaptedBasis_inv.1 h'.1, h.isAdaptedBasis_inv.3, h'.3, field,
     zero_lt_iff, -coe_units_inv] using (v.valuationSubring.1.comap (evalAt w)).matrix.mul_mem
     (mul_mem (mem_intGL_Ô.1 h.2 w).isIntMatrix e) (mem_intGL_Ô.1 h'.2 w).isIntMatrix_inv
     (Y.indexEquiv (.inr i)) (Y.indexEquiv (.inr i))
@@ -196,7 +196,7 @@ lemma Grading.IsAdaptedAt.exists_mem_besselFin {E X ι} [Field E] [CMType E] [Fi
   erw [sub_eq_zero, ratCoordMatrix_inr, ← b.mul_inv_cancel_right (V.ratCoordMatrixFin _), mul_apply,
     Finset.sum_congr rfl ((reindex_equiv Y.indexEquiv).1.2 _), ← mul_apply, b.mul_inv]
   apply apply_ite₂
-  grind (splits := 20) [q ⟨_, _⟩, h.inv, gradeOf_inl, flagOrder, gradeOf_inr, BlockTriangular,
+  grind (splits := 20) [q ⟨_, _⟩, h.isAdaptedBasis_inv, gradeOf_inl, flagOrder, gradeOf_inr, BlockTriangular,
     IsAdaptedBasis]
 end
 
@@ -289,9 +289,9 @@ lemma Grading.HasNearLines.step {Y' : Grading V' N X' s'} [WeilData E] {μ f a m
   simp only [Y.J_inv_eq_gradedGram, ↓map_gradedGram_mul_apply, mul_apply, Finset.sum_mul]
   rw [← sum_prod_type', sum_eq_single (Y.indexEquiv (.inr i.castSucc), Y'.indexEquiv (.inr i)) (by
     simp [reindex_equiv Y.indexEquiv, reindex_equiv Y'.indexEquiv, stringReversal]
-    grind (splits := 20) [p.inv, q.inv, IsAdaptedBasis, BlockTriangular, flagOrder, star_zero])]
+    grind (splits := 20) [p.isAdaptedBasis_inv, q.isAdaptedBasis_inv, IsAdaptedBasis, BlockTriangular, flagOrder, star_zero])]
   simp [stringReversal, algebraMap_eq_smul_one, ← h.2]
-  grind [Y.N_spec, p.inv.3, q.inv.3, Pi.inv_apply]
+  grind [Y.N_spec, p.isAdaptedBasis_inv.3, q.isAdaptedBasis_inv.3, Pi.inv_apply]
 end
 
 -- part: New.Seesaw.StandardLatticeLevel

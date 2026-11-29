@@ -34,7 +34,7 @@ include hk
 @[fun_prop] lemma stronglyMeasurable_upperPairing : StronglyMeasurable ↿(F.upperPairing l k) :=
   .integral_prod_right (hk.rec (by fun_prop))
 
-lemma mono (h : j ≤ l) : F.IsPairingKernel l k d :=
+lemma isPairingKernel_mono (h : j ≤ l) : F.IsPairingKernel l k d :=
   {hk with conj_eq_self := (hk.conj_eq_self · <| floorGroup_anti h ·)}
 
 lemma integrable_upperMeasure l g y : Integrable (fun x ↦ k (x * g) (x * y)) (F.upperMeasure l) :=
@@ -76,8 +76,8 @@ lemma weightedSquareSum_invariant_support x : (unitriGroup j).FixesLeft
   (F.weightedSquareSum k x j) ∧ ∀ g, ¬F.IsNear j g → F.weightedSquareSum k x j g = 0 := by
   fun_induction F.weightedSquareSum k x j 1 <;> simp <;> unfold weightedSquareSum <;> simp_all
   use fun s h g ↦ .trans (by simp) (lintegral_floorMeasure_mul_right le_top
-    (by simp_all [hk.weightedSquare_invariant_support, hk.mono]) ⟨h, ⟨⟩⟩)
-  grind [exists_ne_zero_of_ae F.ae_floorMeasure_mem, hk.weightedSquare_invariant_support.2, mono,
+    (by simp_all [hk.weightedSquare_invariant_support, hk.isPairingKernel_mono]) ⟨h, ⟨⟩⟩)
+  grind [exists_ne_zero_of_ae F.ae_floorMeasure_mem, hk.weightedSquare_invariant_support.2, isPairingKernel_mono,
     add_zero, IsNear.of_floorGroup_mul]
 
 /-- Cauchy–Schwarz on floor l, for a kernel k (`Level.IsPairingKernel`). If |k_{l+1}(σg, σy)|² ≤

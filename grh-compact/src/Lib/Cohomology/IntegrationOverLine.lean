@@ -140,7 +140,7 @@ lemma integrate_naturality (k : M'.HasLineFormula) {T} {f f' : _ →+ _} (e : �
 
 lemma integrate_mul_cupClass y ξ :
   h.integrate (S := S) (comp (.map _ y) (.of _ 2 M.cupClass + .map (restrictAlong _) ξ)) = y := by
-  erw [map_add, ← map_comp, ← lerayHirsch_single M.lineBasis false,
+  erw [map_add, ← totalH_map_comp, ← lerayHirsch_single M.lineBasis false,
     ← (lerayHirsch_single M.lineBasis true _).trans comp_id]
   simp [integrate]
 
@@ -268,7 +268,7 @@ lemma isGood_of_integrate_params (β : ι → _) (k : D.IsGood N) (σ : _ → _)
   simp only [map_comp_assoc, map_restrictAlong_restrictAlong, map_homClass,
     TorsionCoeff.map_etaAt_onElements, foldr_succ, foldr_eq_finRange_foldr] at *
   conv_rhs => erw [← map_add, ← map_add, ← List.foldr_hom (TotalH.map _) (g₂ := fun _ ↦ comp.flip _)
-    fun _ _ ↦ by erw [map_comp, TorsionCoeff.map_etaAt_onElements]; rfl, map_homClass_comp]
+    fun _ _ ↦ by erw [totalH_map_comp, TorsionCoeff.map_etaAt_onElements]; rfl, map_homClass_comp]
   exact congrArg _ (h t.consTautPoint ((elementsProj _).sectionsPrecomp r) _)
 
 /-- Let I be a compatible family of ideals on points of (P¹)^m and U the locus where I is the unit

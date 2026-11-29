@@ -174,7 +174,7 @@ lemma mul_modKernel_mem_rapidOfLevel [Field E] [CMType E] [Fintype n] [Fintype n
   obtain ⟨⟨⟨⟩, q⟩, l⟩ := hF
   refine ⟨⟨⟨by fun_prop [modKernel], by grind [modKernel, pairTheta,
     (pairThetaKer ..).theta_rat_mul, Pi.mul_apply], ⟨_, isOpen_principalLevel (by simpa [*] using
-    𝔪.2)⟩, (congrFun <| ?l ⟨·, ·⟩)⟩, mul_comm F _ ▸ q.mul ((pairThetaKer ..).isModerate ..)⟩, ?l⟩
+    𝔪.2)⟩, (congrFun <| ?l ⟨·, ·⟩)⟩, mul_comm F _ ▸ q.isRapid_mul ((pairThetaKer ..).isModerate ..)⟩, ?l⟩
   intro k; simp_all [funext_iff, modKernel_mul_Kf_left (k :=
     ⟨_, k.2.1⟩), ↓hb.apply_det_eq_charOfTamePart hψ, (𝔪.mem_principalLevel_iff h𝔪 _).1]
 

@@ -242,10 +242,10 @@ lemma Attached.isLabelledAt {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E n} [Nonempty 
     ((algebraMap_ResField_surjective _).forall.2 (hφ · ▸ hj _ ▸ (e _).symm))
   choose _ n using by simpa using ((charName T).surjective <| .map j.1 <| charName T <| χ ·)
   obtain ⟨⟨f', hf', _, he', hs, hl⟩, hχ⟩ := exists_baseChange_hasLabel hw hu hb (by simp [D]) hj
-    hd.symm hf (isChar_of_mem_virtualChars ((lift_labelChar_self T h₁).mul (prod_hom_rel .lift_one fun _
-    _ _ ↦ .mul (.rankPart_of_descendsTo (lift_detChar T
-    rfl _)))).evalGL_mem_virtualChars) ((shintani_lift_labelChar hp T h₁).mul (prod_hom_rel .lift_one
-    fun l _ _ ↦ .mul (.rankPart_of_descendsTo (lift_detChar T (n _) _)))) h₄, h₂.map (f := j)
+    hd.symm hf (isChar_of_mem_virtualChars ((lift_labelChar_self T h₁).lift_mul (prod_hom_rel .lift_one fun _
+    _ _ ↦ .lift_mul (.rankPart_of_descendsTo (lift_detChar T
+    rfl _)))).evalGL_mem_virtualChars) ((shintani_lift_labelChar hp T h₁).lift_mul (prod_hom_rel .lift_one
+    fun l _ _ ↦ .lift_mul (.rankPart_of_descendsTo (lift_detChar T (n _) _)))) h₄, h₂.map (f := j)
   simp [w, pow_mul, hq', ← (c * _).aroots_map K (S := ResField u), ← c.aeval_map_algebraMap
     (ResField u), ← n, j.algebraMap_toAlgebra, -FinPlace.q_bounds] at hg hz hq hχ ⊢
   exact (sphericalCompat_std u hf' he').1.rec fun _ r ↦

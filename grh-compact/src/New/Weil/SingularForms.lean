@@ -49,7 +49,7 @@ lemma exists_isBaseAdapted_stage (e : _ ≃ p) : ∃ A₁ : V'.Splitting _ n₁,
 open MatMul
 
 instance {r} {W : Space E n₁ r} {A : V.Splitting W q} [h' : IsBaseAdapted A] :
-  IsBaseAdapted (D.comp A) := ⟨(h.1.mul (.block_diag .isOrthoIntegral_one h'.1)).of_eq_submatrix_mul
+  IsBaseAdapted (D.comp A) := ⟨(h.1.isOrthoIntegral_mul (.block_diag .isOrthoIntegral_one h'.1)).of_eq_submatrix_mul
   (sumAssoc .. ∘ .map (sumSumSumComm ..) _) .isOrthoIntegral_one (by aesop)⟩
 
 end

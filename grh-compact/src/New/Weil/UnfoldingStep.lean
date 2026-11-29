@@ -247,7 +247,7 @@ lemma constTerm_mul (o : γ ∈ Y.ratBessel ∧ δ ∈ V'.ratParabolic d ∨ γ 
   simp [pairWeil_apply, det_eq_one_of_hasDegreeGe_one q, det_eq_one_of_hasDegreeGe_one
     (Y.mem_unipotent.1 p), det_eq_one_of_hasDegreeGe_one U, zeroTerm_omega_of_inclMatrix _ H
     (g₀ := 1) (fun _ _ _ ↦ sub_self _) (U · · ∘ by simp) (det_ratCoordMatrix _)
-    (by simpa using U.mul (d' := 0) (by simpa [HasDegreeGe, ← ext_iff] using congr($P.symm * D.i)))]
+    (by simpa using U.hasDegreeGe_mul (d' := 0) (by simpa [HasDegreeGe, ← ext_iff] using congr($P.symm * D.i)))]
   simp [L, ← t (homHeisOp (_ * _) _), pairWeil_homHeisOp, rep_apply_apply, ← Matrix.mul_assoc,
     ← map_mul, w.mul_assoc]
 
@@ -285,7 +285,7 @@ lemma isGeneric_unfoldStep (hP : Y.IsGeneric P) (hc : Y'.c = Y.c) :
     (by simp [unfoldStep, ← constTermAtT_rat_mul 1 ⟨_, o⟩ _ ·]), fun _ _ _ hb ↦ ?_
   erw [← integral_const_mul, unfoldStep]; congr! 2
   rw [constTermAtT, constTerm_eq_homBicharacter_mul Y'.gradeOf_stringReversal _ _
-    (by simpa using hb.mul Y.hasDegreeGe_neg_one_stringMap), ← one_mul (_ * x), constTerm_mul
+    (by simpa using hb.hasDegreeGe_mul Y.hasDegreeGe_neg_one_stringMap), ← one_mul (_ * x), constTerm_mul
     Y'.gradeOf_stringReversal] <;> simp_all [homBicharacter_eq, formAdjoint_stringMap_mul_stringMap,
     ← Matrix.mul_assoc, ← map_mul, trace_mul_comm _ (Y.stringMap Y'), field]
 
@@ -299,8 +299,8 @@ attribute [local simp] compHom_smul_def mul_assoc
 
 instance : MulAction (Y.ratBessel × V'.ratParabolic d) (_ ⧸ Y.nonnegMaps d) := by
   refine' { smul γ := map _ _ (.mk' (⟨_, mul_mem_ratMatrices γ⁻¹.1.2.1 γ.2.2.1 ·.2⟩) _) fun _ h ↦
-    (by apply HasDegreeGe.mul (d := 0) (fun _ _ _ ↦
-    γ.2.2.2 (by lia)) (h.mul (Y.hasDegreeGe_zero_of_mem_besselGroup γ⁻¹.1.2.2)
+    (by apply HasDegreeGe.hasDegreeGe_mul (d := 0) (fun _ _ _ ↦
+    γ.2.2.2 (by lia)) (h.hasDegreeGe_mul (Y.hasDegreeGe_zero_of_mem_besselGroup γ⁻¹.1.2.2)
     le_rfl) le_rfl), .. } <;> simp [forall_mk, HSMul.hSMul]
 
 include hP hy

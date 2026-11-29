@@ -394,7 +394,7 @@ variable {E n} [Field E] [NumberField E] [Fintype n] [Nonempty n] {s m} {B : ℝ
   IsKDominant s o (k τ)) (hw : ∀ τ,
   HasHolGap s (w τ) (300 * m)) (hk : ∀ τ, HasHolGap s (k τ) (300 * m)) (hk' : ∀ τ i, |↑(k τ i)| ≤ B)
 
-attribute [fun_prop] IsHolOfWeight IsHolOfWeight.continuous
+attribute [fun_prop] IsHolOfWeight IsHolOfWeight.isHolOfWeight_continuous
 
 attribute [local simp] maxOpNorm abs_of_pos Measure.real
 
@@ -417,7 +417,7 @@ lemma integral_mul_holMinorsPi_le : 0 < ∫ h, ‖holMinorsPi s k h‖ ^ 2 ∧ �
   choose i t using fun τ ↦ integral_tail_le (hg := b _ (hd τ) (hk τ)) (L := 2 * ⌊B⌋₊ + card n)
     (fun a ↦ by grw [Pi.add_apply, abs_add_le, abs_twoRho_le, ← Nat.le_floor (n := (k τ a).natAbs)]
     <;> simp [*]) c (by lia)
-  obtain ⟨_, P⟩ := (isHolOfWeight_holMinorsPi ho hu).continuous, univ.prod_pos fun τ _ ↦
+  obtain ⟨_, P⟩ := (isHolOfWeight_holMinorsPi ho hu).isHolOfWeight_continuous, univ.prod_pos fun τ _ ↦
     formalDegree_pos (b _ (hd τ) (hk τ))
   refine have I := by simp [holMinorsPi, formalDegree, prod_pow,
       ← integral_fintype_prod_volume_eq_prod, *]
@@ -460,7 +460,7 @@ lemma isolation [IsCMField E]
       simp; ring_nf; simp_all [W, mul_right_comm _ _⁻¹, mul_assoc z, integral_neg])
   simp_all [← mul_assoc, integrable_mul_const_iff, -Pi.mul_apply]
   grw [norm_le_insert (K 0 1), r]
-  simpa [↓(sub_add_cancel k w ▸ (hK 0).mul ho.1
+  simpa [↓(sub_add_cancel k w ▸ (hK 0).isHolOfWeight_mul ho.1
     (isHolOfWeight_holMinorsPi ho hu)).integral_mul_conj_holMinorsPi ho hd j, I, field] using this
 
 omit hn hm hB ho hu hd hw hk hk'
@@ -646,14 +646,14 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     realPairWeil_mem_span_pairedDetProd (Y := D.shortRows (p, 0)) _ (by simp [shortRows]) _ _) x
   have key {A b} N l (h : ∀ u, ‖A u‖ ≤ b * maxOpNorm u ^ N) (a :
     Continuous A := by fun_prop [modKernel]) := H
-    _ ((cH x).continuous.fun_mul a) _ N l fun u ↦ by grw [norm_mul, xm, h, mul_comm, mul_right_comm]
+    _ ((cH x).isHolOfWeight_continuous.fun_mul a) _ N l fun u ↦ by grw [norm_mul, xm, h, mul_comm, mul_right_comm]
   choose _ _ _ l a r using (isUnitaryRep_detTwist (ε :=
     realSigns D.E (homSigns (n := D.CarrierIndex) (1 ⊕ᵥ -1) (padSigns j)))
     (f := .id _) (γ := 0) (one_mul _).ge).exists_innerProductSpace; simp at r
   have k0 y :=
     key (A := (C · y)) 0 bot_le fun _ ↦ by simp [C, realPairWeil, ← a]; grw [norm_inner_le_norm, r]
   have e1 := IsHolOfWeight.integral_mul_conj_holMinorsPi (u := k) ho (by simp [k]) (by
-    convert ((cH x).mul ho.1 (isHolOfWeight_holMinorsPi (u := ς) ho (by simp [ς]))).mul ho.1
+    convert ((cH x).isHolOfWeight_mul ho.1 (isHolOfWeight_holMinorsPi (u := ς) ho (by simp [ς]))).isHolOfWeight_mul ho.1
       (.sum (T := {0}) ![C 1 1] fun _ ↦ isHolOfWeight_holMinorsPi ho (u := v) (by simp [v]))
     ext w (_ | _) <;> simp [ς, v, k, he, hm, ← card_detIndex_add_bigCharExp j] <;> omega)
   simp [mul_assoc _ (C .. * _), ← pe, mul_right_comm _ _ (C ..)] at e1
@@ -747,7 +747,7 @@ noncomputable def Data.linePair {P : Parameters} {D : Data P} (j : D.LiftIndex) 
   let n := j + (D.t - 11 * D.m - 1) / 2
   refine' Option.rec (.mk _ (D.w j · - n) _ D.heckeCount (((D.mu₀_hasWeight j).mul_upsilonU1_pow
     n).of_weight_eq _) ..) fun s ↦ ⟨_ * _ ^ (s.1 * j), fun _ ↦ D.eSign s, _, D.eSign s, by
-    simpa using! (WeilData.hasWeight_upsilonU1_pow _).inv.mul (D.chi_hasWeight.zpow _), _, _, _, _⟩
+    simpa using! (WeilData.hasWeight_upsilonU1_pow _).inv.hasWeight_mul (D.chi_hasWeight.zpow _), _, _, _, _⟩
   any_goals refine' fun v ↦ .trans (b := (D.w j v : ℝ)) (Nat.mono_cast _) _
   all_goals grind [heckeCount, eSign, omega_eq_one_of_not_isChosen, _root_.one_zpow, Pi.pow_apply,
     w_le_two_mul_b]
@@ -767,7 +767,7 @@ places, equals ν·υ^z for a pair (ν, z) of parallel weight −z with the same
 lemma exists_isFlat n [Fintype n] (hn : 4 ≤ Fintype.card n ∧ Fintype.card n ≤
   D.t ∧ 2 ∣ Fintype.card n := by simp; grind) (χ : AutChar.tameChars D.finite_isChosen.toFinset) :
   ∃ p : D.Pair, (rankTwist p.ν n = χ.1.1 ∧ p.ψ = χ.1.2) ∧ p.IsFlat n := ⟨⟨_, _, _, Fintype.card
-  n / 2, by simpa using! χ.2.1.mul (hasWeight_upsilonU1_pow _).inv, by simp_all [χ.2.2], by
+  n / 2, by simpa using! χ.2.1.hasWeight_mul (hasWeight_upsilonU1_pow _).inv, by simp_all [χ.2.2], by
     grind, fun _ ↦ le_rfl, fun _ ↦
   .trans (mod_cast by lia) (D.le_of_hasLogBound : ↑D.t ≤ _)⟩, by simp [rankTwist]; lia⟩
 
@@ -809,7 +809,7 @@ lemma Data.cosetKernelSum_eq_fNatural {P} {D : Data P} {a} [Fintype a] j : ∃ C
   choose _ _ _ hK using this
   choose _ _ _ hM using stdClassSum_carrierXi_eq_carrierForm D.E D.m_even
   repeat constructor
-  refine fun ϑ ↦ let hν := (isTameFor_twistedChi j ϑ).mul (carrierChar_hasWeight ..); .symm ⟨fun u i
+  refine fun ϑ ↦ let hν := (isTameFor_twistedChi j ϑ).isTameFor_mul (carrierChar_hasWeight ..); .symm ⟨fun u i
       g w H ↦ .symm (.trans ?_ (explicit_matching_of_sum _ _ hν (hM (isTameFor_twistedChi j _))
       (D.untwistedModulus 2) levelModulus_ideal_le _ fun _ _ h _ ↦ (hK _ hν
       (by simp [← card_detIndex_add_bigCharExp j]) (detRows j i.2) h (bigChar ϑ j) _ :).trans (by

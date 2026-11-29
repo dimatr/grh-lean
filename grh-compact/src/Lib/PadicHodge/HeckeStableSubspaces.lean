@@ -107,7 +107,7 @@ lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : 
   simpa [cycChar_of_mem_inertiaGroup ℓ hs l, aeval_eq_sum_range,
     transpose_sum] using congr($(h.1 l)ᵀ)
   cases (ℓ.pow_right_inj Fact.out).1 (w.eq_pow_of_isFrob (H.isWeilPair_zero_iff.2 (inv_mem hs)))
-  apply @t H _ _ w.inv (@h.2 H _ _ w.inv)
+  apply @t H _ _ w.isWeilPair_inv (@h.2 H _ _ w.isWeilPair_inv)
 
 lemma orthogonal_mem_invtSubmodule_hecke (hT : ∀ w hw hS X,
   Z ∈ (O.heckePolyOnForms (w := w) hw hS X).invtSubmodule) w hw hS X :

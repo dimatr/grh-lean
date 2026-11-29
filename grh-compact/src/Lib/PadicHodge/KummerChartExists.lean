@@ -21,7 +21,7 @@ variable {p} [ι : ThePrime p] {m m' Γ s t} [Group Γ] {j : Γ →* _} (h : IsW
 include h
 
 /-- Weil pairs multiply: if (s, m) and (t, m') are Weil pairs, then so is (st, m + m'). -/
-lemma IsWeilPair.mul : IsWeilPair (j t) m' → IsWeilPair (j (s * t)) (m + m') :=
+lemma IsWeilPair.isWeilPair_mul : IsWeilPair (j t) m' → IsWeilPair (j (s * t)) (m + m') :=
   (by simpa [IsWeilPair, p.pow_add', ·.mul_iff])
 
 lemma IsWeilPair.isWeilPair_pow n :

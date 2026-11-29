@@ -23,7 +23,7 @@ open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfuncto
 attribute [local simp] OverMorphism.ext_iff fibreProd
 variable {X Y W : PointFunctor} (u : W ⟶ X) (s : X ⟶ Y)
 
-lemma HV.map_comp {Λ n} x : map Λ (u ≫ s) n x = map Λ u n (map Λ s n x) := by simp [H.map]
+lemma HV.hV_map_comp {Λ n} x : map Λ (u ≫ s) n x = map Λ u n (map Λ s n x) := by simp [H.map]
 
 lemma baseChangeOf.ext {A R s φ B} {x y : @baseChangeOf X R s A φ B} (h : x.1.1 = y.1.1) (e : ∀ a,
   x.1.2.1.hom a = y.1.2.1.hom a) : x = y := congr(⟨($h, ⟨$(by aesop)⟩), _⟩)
@@ -86,7 +86,7 @@ lemma IsCohomContinuous.isFilteredColimit_adjoin (h : IsCohomContinuous Λ X) T 
   (h (isLimitOfPreserves _ (isLimitOfPreserves (_ ⋙ _ ⋙ pullbackOver s)
   ((reflectsColimit_of_reflectsIsomorphisms _ (Under.forget R ⋙ forget _)).1 (isColimitOf' _ _
   (by exact (⟨{·}, ⟨_, by simp⟩, rfl⟩)) fun _ _ _ ↦ (⟨_, 𝟙 _, SetCoe.ext ·⟩))).some.op)) fun _ ↦
-  .baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
+  .isRelAffine_baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
 
 /-- If q: h_T → Y is relatively representable (affine) with dense image on test rings for
 locally constant Λ-valued functions, then Λ-cohomology turns small filtered limits of
@@ -111,7 +111,7 @@ lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : Has
     ⟨↾(e.1 ·.1), ↾fun _ ↦ _, by ext; apply e.2 _ 0⟩) (by ext; exacts [rfl, congr($(·.w) _)]))⟩⟩
   refine .of_cech (onTests.mapArrow.mapCone a) (K ·.1 (e.app _) |>.isCohomEquiv)
     ((K none ((isLimitOfPreserves _ (isColimit _).op).conePointsIsoOfNatIso (isLimitOfPreserves _
-    (isLimitOfReflects _ hc)) e)).mono ?_).isCohomEquiv (continuousUpTo_locConstCoeff (by tauto) _)
+    (isLimitOfReflects _ hc)) e)).isCohomDense_mono ?_).isCohomEquiv (continuousUpTo_locConstCoeff (by tauto) _)
     fun m ↦ ih (Over.lift (toArrowFunctor (.mk p) ⋙ cechFunctor _) (
     .mk (p · |> (cech.proj · _ 0)) ≫ p ≫ .mk fun _ ↦ hom _)) (raiseCone ((cechFunctor _).mapCone a))
     (evaluationJointlyReflectsLimits _ (let v := (evaluation ..) ·; fstSndJointlyReflectLimit
@@ -120,8 +120,8 @@ lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : Has
   erw [(hc.hom_ext fun _ ↦ ?_ : _ ≫ _ = reprMap (post ..) ≫ _), mapOnTests, whiskerLeft_comp]
   apply range_comp_le
   simp; erw [← ε.2, map_π_assoc, fac, ← map_comp_assoc, ← op_comp, θ.2, ← ι_post]
-  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).baseChange (.flip isPullback_cech),
-    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.baseChange isPullback_fibreProd.flip))]
+  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).isRelAffine_baseChange (.flip isPullback_cech),
+    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.isRelAffine_baseChange isPullback_fibreProd.flip))]
 end
 
 -- part: Lib.General.Algebra.TensorCohomology
@@ -328,8 +328,8 @@ lemma PadicTest.thetaIso_hom_one_tmul x : thetaIso.1 c (1 ⊗ₜ x) = x.fontaine
 
 variable {Λ R} [CommRing.{0} R] {X Y : PointFunctor} {U V W : Subfunctor Y} (l : U ≤ W) (l' : V ≤ W)
 
-lemma IsRelAffine.preimage (h : IsRelAffine U.ι) (f : X ⟶ Y) : IsRelAffine (U.preimage f).ι :=
-  h.baseChange (v :=
+lemma IsRelAffine.isRelAffine_preimage (h : IsRelAffine U.ι) (f : X ⟶ Y) : IsRelAffine (U.preimage f).ι :=
+  h.isRelAffine_baseChange (v :=
   fromPreimage ..) (isPullback_iff.2 (by aesop (add simp [ExistsUnique, toFunctor])))
 
 /-- Mayer–Vietoris for Λ-cohomology, with U, V ⊂ W and U ∪ V dense in W. Restriction Hⁿ(W) →
@@ -386,9 +386,9 @@ lemma Components.isCohomEquiv_of_connected (hX : IsCohomContinuous Λ X) (hY : I
     exact fun _ x ↦ (t (m.1 x.2 ⟨⟩)).1 ..) n) (h a · g n)
   refine (zorn_injective_and_surjective ?w ⟨⟨_, .mk (⟨⟨le_sSup ·.2⟩⟩)⟩,
     hY.isFilteredColimit_antitoneFamily hU r ?_,
-    hX.isFilteredColimit_antitoneFamily (g u) (r · |>.preimage
+    hX.isFilteredColimit_antitoneFamily (g u) (r · |>.isRelAffine_preimage
     u) ?_⟩).imp (· (fun a x e G ↦ S.elim (·.1 ?_) fun ⟨_, j, _⟩ ↦ (_root_.map_eq_zero_iff _ (J (𝟙 _)
     j).1).1 (Prod.ext (G _ ?_) (G _ ?_))) _) (· (fun a y G ↦ S.elim (·.2 y) fun ⟨_, j, _⟩ ↦ (G _
     ?_).elim fun x _ ↦ (G _ ?_).elim fun z _ ↦ ((J (𝟙 _) j).2 (x, z)).imp fun _ k ↦ (J u j).1 (by
-    cases k; ext <;> use (?w le_sup_left.hom _).trans ‹_›)) _) <;> simp [*, ← HV.map_comp]; tauto
+    cases k; ext <;> use (?w le_sup_left.hom _).trans ‹_›)) _) <;> simp [*, ← HV.hV_map_comp]; tauto
 end

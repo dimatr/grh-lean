@@ -89,7 +89,7 @@ lemma exists_norm_theta_mul_le : ∃ C A, ∀ φ g h, ‖K.θ (K.ω (g, h) φ) *
   introv; grw [norm_mul, H, le_abs_self C, ← le_abs_self, ← ·] <;> simp [field]⟩)
 
 lemma integrable_theta_mul φ h : Integrable (fun g ↦ K.θ (K.ω (g, h) φ) * y g) S.quotMeasure :=
-  (hr.2.mul (isModerate ..)).isRapid_integrable (hr.1.rec (by fun_prop))
+  (hr.2.isRapid_mul (isModerate ..)).isRapid_integrable (hr.1.rec (by fun_prop))
 
 /-- The theta lift (φ, y) ↦ `Space.lift` K φ y as a ℂ-bilinear map from X and rapidly
 decaying automorphic functions for S to functions on the group of T. -/
@@ -112,7 +112,7 @@ lemma integrable_prod_weightFn {m} [Fintype m] {u F} {U : Space E m u} (w : U.Mo
   (K.θ ((K.ω (p.2, w.groupMap p.1)) φ) * y p.2)) (U.quotMeasure.prod S.quotMeasure) := .of_bound
   (hr.1.rec (r.1.rec (by fun_prop))) _ (.of_forall (by
   grw [norm_mul, (K.exists_norm_theta_mul_le hr).choose_spec.choose_spec, w.4.choose_spec ·.1,
-    le_abs_self (_ ^ _)] <;> simp [-Pi.mul_apply, abs_of_pos]; grw [(r.2.mul w.3 _).choose_spec]))
+    le_abs_self (_ ^ _)] <;> simp [-Pi.mul_apply, abs_of_pos]; grw [(r.2.isRapid_mul w.3 _).choose_spec]))
 
 /-- The theta lifts in the two directions are transposes: for y, y' automorphic of rapid decay
 for S, T, ∫_{[T]} y'·(lift of y by φ) = ∫_{[S]} y·(lift of y' by φ along the swapped

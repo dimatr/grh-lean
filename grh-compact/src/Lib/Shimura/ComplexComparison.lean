@@ -113,8 +113,8 @@ lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords 
 
 include h'
 
-lemma mul : HasThetaCoords L e (N.mul M) (B + B') (χ * χ') fun z p ↦ θ z p.1 * θ' z p.2 := ⟨h.1.mul
-  h'.1, h.2.isAppellHumbert_add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).mul (h'.4 _)⟩
+lemma hasThetaCoords_mul : HasThetaCoords L e (N.mul M) (B + B') (χ * χ') fun z p ↦ θ z p.1 * θ' z p.2 := ⟨h.1.isLinearSystem_mul
+  h'.1, h.2.isAppellHumbert_add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).isHomogCoords_mul (h'.4 _)⟩
 
 /-- Let e be holomorphic, and let θ, θ' be theta coordinates along e of N, M, of types (B, χ),
 (B', χ') for L. A section w of N ⊗ M⁻¹, L-periodic along e, pulls back to Gθ'_a/θ_i where
@@ -203,7 +203,7 @@ lemma lift_commutator_iff_weil_pairing {m a b c Φ Ψ} (p : IsTranslationLift (L
   l i)) = c • Ψ (Φ (coordSection l i))) ↔ algebraMap O ℂ c = (m • B).riemannPhase a b := by
   have ⟨T, _, G, K⟩ := exists_theta_evaluation (h.hasThetaCoords_pow m)
   choose I _ e using K u rfl rfl
-  suffices ∀ s, T (Φ (Ψ s)) = _ • T _ from ⟨fun E ↦ smul_left_injective ℂ (((I.comp (q.mul
+  suffices ∀ s, T (Φ (Ψ s)) = _ • T _ from ⟨fun E ↦ smul_left_injective ℂ (((I.comp (q.isTranslationLift_mul
     p).injective).ne_iff' (by simp)).2 (ne_zero_of_map ((G _).trans_ne (ne_iff.2 ⟨0, ((h.hasThetaCoords_pow m).4
     0).isHomogCoords_ne_zero.choose_spec⟩)))) (.trans (by aesop) (this _)), (by simp [← I.eq_iff, this, ← ·])⟩
   simp [e a, e b, *, (h.hasThetaCoords_pow m).2.thetaShift_comm a, funext_iff, field]
@@ -223,7 +223,7 @@ lemma exists_sections_of_translation_stable [Finite κ] [IsPosRiemann B] {n : �
   choose! l Φ hΦ s using H
   choose! c hc using (K _ _ <| hΦ · ·)
   peel h.2.exists_proportional_orbit_lattice (⟨_, hf ·⟩) (⟨_, h.3 ·⟩) i p c hn l (by simpa)
-    (y congr($(·).1 _)) fun a n ↦ ((hΦ a n).mul (hΦ _ (neg_mem n))).elim fun _ ⟨b, e⟩ ↦
+    (y congr($(·).1 _)) fun a n ↦ ((hΦ a n).isTranslationLift_mul (hΦ _ (neg_mem n))).elim fun _ ⟨b, e⟩ ↦
     ⟨(b.2 (p, p) _ _ (by simpa)).unit, by simpa [↓G, ↓hc, *, h.2.thetaShift_thetaShift,
     ValuativeArc.genericPt_eq, field, coordSection, b.1.1 _ _, L.5, o.comp, atGeneric, -map_zero]
     using (e (coordSection h.1 p) p p _ _ · · ▸ (E (Φ a _) _).1 rfl p _ y :)⟩ with γ _ H

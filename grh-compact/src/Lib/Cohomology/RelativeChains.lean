@@ -88,7 +88,7 @@ def zeroSection N : @Subfunctor C _ (N ⋙ forget Ab) :=
 a subfunctor of h_A that is dense for F. -/
 def locallyZero (F N : AbFunctor C) A : AddSubgroup (N A) :=
   .ofSub {s | IsCohomDense F ((zeroSection N).preimage (pointMap s))} ⟨0, .of_top_le fun _ _ _ ↦
-  (ker _).zero_mem⟩ fun _ h _ k ↦ (h.inf k).mono fun _ _ ↦ ((ker _).add_mem ·.1 (by aesop))
+  (ker _).zero_mem⟩ fun _ h _ k ↦ (h.inf k).isCohomDense_mono fun _ _ ↦ ((ker _).add_mem ·.1 (by aesop))
 
 /-- If every section of N is locally zero for F (`locallyZero`), then Ext^n(N, F) = 0 for all n. -/
 lemma cohomology_eq_zero_of_locallyZero {N} (h : ∀ A s, s ∈ locallyZero F N A) n (x : H N F n) :
@@ -96,7 +96,7 @@ lemma cohomology_eq_zero_of_locallyZero {N} (h : ∀ A s, s ∈ locallyZero F N 
   (abCoker.abCoker_desc (N.whiskerLeft adj.counit) (freeAb.hom_ext fun _ ↦ ((add_zero _).trans
   ·.2))) fun _ ↦ (⟨⟦of ·⟧, add_zero _⟩)) F).f_injective_of_g_surjective (fun _ _ ↦
   (cohomology_eq_zero_of_locallyZero (fun _ _ ↦ by exact (relFreeAb.mem_of_mk_mem (locallyZero ..)
-  (h _ · |>.mono fun _ _ ↦ (relFreeAb.mk_eq_zero ·)) _).mono fun _ _ ↦
+  (h _ · |>.isCohomDense_mono fun _ _ ↦ (relFreeAb.mk_eq_zero ·)) _).isCohomDense_mono fun _ _ ↦
   (Subtype.ext ·)) _ · ▸ ⟨0, map_zero _⟩)) (((relFreeAb.isCohomEquiv_iff_subsingleton
   (zeroSection N)).1 (IsCohomDense.isCohomEquiv (h · · |>.isCohomEquiv)) n).1 ..)
 
@@ -107,7 +107,7 @@ lemma LocalIso.localIso_isCohomEquiv (h : (∀ c s, α c s = 0 → s ∈ locally
   (@kerComplex_shortExact _ _ _ (kerComplex (abCoker.π α)).X₁ ⟨(ofHom <| α · |>.1.codRestrict
   _ ((eq_zero_iff _).2 ⟨·, rfl⟩)), fun _ _ f ↦ ext (congr(⟨$(α.2 f) ·, _⟩))⟩ fun
   _ y ↦ ((eq_zero_iff _).1 y.2).imp fun _ ↦ Subtype.ext) (cohomology_eq_zero_of_locallyZero fun _
-  s ↦ (h.1 _ _ congr($(s.2).1)).mono fun _ _ ↦ (Subtype.ext ·))).comp_iff.2
+  s ↦ (h.1 _ _ congr($(s.2).1)).isCohomDense_mono fun _ _ ↦ (Subtype.ext ·))).comp_iff.2
   ((cechDescent_isCohomEquiv_iff_subsingleton (kerComplex_shortExact fun _ ↦ mk_surjective)).2
   (subsingleton_of_forall_eq 0 ∘' cohomology_eq_zero_of_locallyZero (Quot.ind ∘' h.2)))
 
@@ -140,7 +140,7 @@ def map : relFreeAb U' ⟶ relFreeAb U :=
 
 lemma π_map : relFreeAb_π _ ≫ map u h' = freeAb.map u ≫ relFreeAb_π U := rfl
 
-@[simp] lemma map_comp : map v h ≫ map u h' = map (v ≫ u) (by tauto) := relFreeAb_hom_ext
+@[simp] lemma relFreeAb_map_comp : map v h ≫ map u h' = map (v ≫ u) (by tauto) := relFreeAb_hom_ext
 
 /-- For a monomorphism u: V' → V and a subfunctor U ⊂ V, the natural maps form a short exact
 sequence 0 → ℤ[V']/ℤ[u⁻¹U] → ℤ[V]/ℤ[U] → ℤ[V]/ℤ[u(V') ∪ U] → 0 of functors to abelian

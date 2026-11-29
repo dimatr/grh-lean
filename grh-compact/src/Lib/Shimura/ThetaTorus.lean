@@ -13,7 +13,7 @@ noncomputable section
 open CategoryTheory Fint Pi ComplexOrder
 
 instance {X S s A} [a : HasProjEmbedding A.hom] [b : @HasProjEmbedding X S s] :
-    HasProjEmbedding ((Over.map s).obj A).hom := a.rec fun a ↦ b.rec (⟨a.mul ·⟩)
+    HasProjEmbedding ((Over.map s).obj A).hom := a.rec fun a ↦ b.rec (⟨a.isProjEmbedding_mul ·⟩)
 
 /-- If an S-scheme W has a closed immersion over S into the fibre product of finitely many
 S-schemes, each a closed subscheme of a projective space over S, then W is also a closed

@@ -31,7 +31,7 @@ lemma sum_evalGL_prod_eq_zero_iff [LinearOrder ι] (b : n → ι) [Fintype ι] {
     a).evalGL_mem_virtualChars (blockHom ..))).groupAlgElem_eq_zero_iff (ρ := ρ.domRestrict _).trans
     (classInner_evalGL_prod b F (mem_univ <| b ·) _ ρ.char_conj ▸ (isChar_of_mem_virtualChars
     (Lift.evalGL_mem_virtualChars (prod_hom_rel .lift_one fun _ _ _ ↦
-    .mul (.rankPart_of_descendsTo (hF ..))))).groupAlgElem_eq_zero_iff.symm)
+    .lift_mul (.rankPart_of_descendsTo (hF ..))))).groupAlgElem_eq_zero_iff.symm)
   simp_all +zetaDelta [Submodule.linearMap_qext_iff, MonoidAlgebra.lhom_ext'_iff, Subtype.ext_iff,
     LinearMap.ext_ring_iff, ← L.quotKerEquivRange.map_eq_zero_iff, asAlgebraHom_eq_sum]
   use fun e y ↦ ((MulAut.conj y).sum_comp _).rec (by simpa [h, evalGL_conj] using congr(A y $e)),
@@ -126,7 +126,7 @@ lemma labelChar_gal_map {c : k'[X]} (hc : IsLabel r c) (g : GL n k') : (labelCha
     have i := R.mapEquiv_apply τ ▸ p.map _
     simpa only [map_mul, mapEquiv_apply, labelChar_eq_greenTau, m.map, greenTau_eq p z e, *,
       natDegree_map, greenTau_eq i (by simpa) (mem_aroots.1 (A _ ▸ Multiset.mem_map.2 ⟨x, by aesop,
-      rfl⟩)).2, rankPart_greenCuspidal_pow p z e] using .mul (.rankPart_mulMu_mul_constOne fun _ ↦
+      rfl⟩)).2, rankPart_greenCuspidal_pow p z e] using .lift_mul (.rankPart_mulMu_mul_constOne fun _ ↦
       exists_descendsTo_of_gal_trivial (AlgEquiv.ext <| (reindex_equiv σ).1.2 ·.4)
       ((irreducible_criteria_of_isClassFunction _ evalGL_conj).2.1 (by simp)) (by simp [Hall.evalGL,
       Matrix.charpoly_map, A])) h :
@@ -174,7 +174,7 @@ Known result: Shintani descent for GL_n(F_q), with the lift named. -/
 lemma shintani_lift_labelChar (hp : (finrank k k').Prime) T [IsFaithfulMulChar K T] {c} (hc :
   IsLabel r c) : Lift ℕ (labelChar T c) (labelChar T (c.map (algebraMap k k'))) :=
   hc.induction_irreducible_mul K (by simp) fun P _ _ x hm hP h0 hx ↦ by
-  simp; apply Lift.mul
+  simp; apply Lift.lift_mul
   obtain ⟨h1 | h1, _, hL : IsLabel ..⟩ := em' (P.IsRoot 1), NeZero.of_pos hP.natDegree_pos,
     ⟨hm, hP.squarefree, rfl, h0⟩
   obtain ⟨hθ, u, M, ⟨B, b⟩, J, v, j, i⟩ := labelChar_eq_greenTau T hP hm ▸ greenTau_eq hP h0 hx,

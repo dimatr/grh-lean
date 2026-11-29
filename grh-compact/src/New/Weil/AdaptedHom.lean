@@ -179,6 +179,6 @@ lemma IsOrthoIntegral.kronecker {B : Matrix r p _} : IsOrthoIntegral M → IsOrt
   simp_all [mul_mem, map_kronecker, B.conjTranspose_map (evalInf _) (by tauto), star_mem_Ô]
 
 lemma isAdapted_homSource [h : IsBaseAdapted A] : (A.homSource T).IsAdapted 1
-  (adaptedHomBasis p T) := .of_eq_submatrix_mul (.mul (.of_stdForm (s' ·.2)) (.kronecker .isOrthoIntegral_one h.1))
+  (adaptedHomBasis p T) := .of_eq_submatrix_mul (.isOrthoIntegral_mul (.of_stdForm (s' ·.2)) (.kronecker .isOrthoIntegral_one h.1))
   ((prodSumDistrib ..).2 ∘ .map (prodSumDistrib ..).2 id) (.of_stdForm (1 ⊕ᵥ (t ·.1) ⊕ᵥ (s ·.2)))
   (Matrix.ext (by simp [↓frameAt_homSource, kCoord, lCoord, iCoord, ← Pi.one_def]; grind))

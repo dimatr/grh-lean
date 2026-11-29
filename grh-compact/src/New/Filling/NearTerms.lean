@@ -309,7 +309,7 @@ include k
 lemma termsOver.eq_and_mem_classUnip₀ [S.IsAdmissible]
     {d} (h : u ∈ S.termsOver c r d) (e : frameImage γ =
   frameImage u.1.1) : c' = d ∧ γ⁻¹ * u ∈ S.classUnip₀ c' := eq_and_mem_classUnip_of_besselS (by
-  simp [mem_besselS_iff_frameImage, ↓frameImage_inv_mul_eq_iff.2 e]) (by simpa using! mul (inv k) h)
+  simp [mem_besselS_iff_frameImage, ↓frameImage_inv_mul_eq_iff.2 e]) (by simpa using! mul (termsOver_inv k) h)
     |>.imp_right fun b ↦ ⟨b, b.1, fun i _ ⟨a, h⟩ ↦ h ▸ congrFun₂ (frameImage_inv_mul_eq_iff.2 e) ..⟩
 
 lemma isIntegral_frameProducts : IsIntegral ℤ (S.frameProducts γ a b) := by

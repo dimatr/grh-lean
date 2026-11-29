@@ -863,7 +863,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
     have T x :
       IsJet (f.ballPoint a.P · |> (C i).point |>.left) 0 (.applyₗ x) (specMap (TrivSqZeroExt.map
       (.applyₗ x)).1 ≫ σ) := (by simp [PointFn.isRegularOn_ofSection _ _, hσ · · ·, LandsIn.comp])
-    have S x := ((T x).comp_hom _).congr (.of_forall fun _ ↦ congr($(hc _).1))
+    have S x := ((T x).comp_hom _).isJet_congr (.of_forall fun _ ↦ congr($(hc _).1))
     exact ⟨.of ℂ _, ⟨Over.homMk _ ((hσ.comp_base_eq fun _ ↦ Over.w _).trans (map_comp ..).symm)⟩,
       K, by simp [(f.torus 0).isPeriodMap.finrank_eq_abelianDim], congr(⟨$(Over.OverMorphism.ext
       (e ▸ hσ.fst_comp :))⟩), fun x y e ↦
@@ -871,7 +871,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
       by simpa using! congr($((S x U f i).2.symm.trans (congr(PointFn.ofSection f _ $e.1.1).trans (S
       y U f i).2)).snd))), fun x ↦ ULift.up_inj.2 (Over.OverMorphism.ext (((isJet_comp_iff
       (ContinuousLinearMap.mk K).hasFDerivAt (U.isHolImmersionAt_datumPoint _ (by simpa)).1).2
-      (K.map_zero ▸ S _)).isJet_unique (((T x).comp_hom _).congr (k.1.mono fun q r ↦ congr($(((reassoc_of%
+      (K.map_zero ▸ S _)).isJet_unique (((T x).comp_hom _).isJet_congr (k.1.mono fun q r ↦ congr($(((reassoc_of%
       h.2) _ _).trans ((hm ..).trans (datumPoint_eq_iff.2 ⟨_, by simpa using r⟩))).1)))).symm), k.2⟩
   obtain ⟨z, ρ, ⟨⟩, -⟩ := exists_countable_residue_point (Over.hom _) x
   choose V α b ρ' r S using (C i).exists_arc z
@@ -1442,7 +1442,7 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
     (coe_idelesUnitOff_empty.le (locIdele_mem_idelesUnitOff
     r)).imp adeleNorm_mem_Ohat adeleNorm_mem_Ohat) fun v h ↦
     ⟨1, by simpa using! evalAt_centralScalar_of_ne (g.2.2 v · h) x⟩)) (H₁ ⟨⟨w, _⟩,
-    g⟩) hA).imp_right (.imp_left (·.congr hA ?_)) <;> simp +contextual [*, AlgHeckeChar.algHeckeChar_baseChange,
+    g⟩) hA).imp_right (.imp_left (·.jumpsRelAt_congr hA ?_)) <;> simp +contextual [*, AlgHeckeChar.algHeckeChar_baseChange,
     apply_ite, RingHom.algebraMap_toAlgebra]
   clear * -; grind
   obtain ⟨⟨j, hj⟩, z, q, -⟩ := exists_inducesPlace E Gal(Ω/E) (ι := ε) rfl,
@@ -1556,7 +1556,7 @@ lemma sphericalCompat_of_split {ℓ E a D} [ThePrime ℓ] [PadicIso ℓ] [Field 
     simp [*, k.le, coeff_eq_zero_of_natDegree_lt,
     (e.isMonicOfDegree he.1).1])⟩ |> fun e ↦ ⟨⟨R, e⟩, fun _ c k A hA ↦ And.elim (fun e M ↦ by
     choose g j p using (hw ⟨·, ·⟩ M hA)
-    replace j η i := (j η i).congr (J' :=
+    replace j η i := (j η i).jumpsRelAt_congr (J' :=
       jumps κ a) hA fun _ _ ↦ by simp [*, jumps, inducesPlacePair_mk]
     exact (local_clauses_of_trace_limit c.1 c.2.1 _ _ _ _ (⟨r ⟨·, ·⟩⟩) (hr ⟨·, ·⟩) g j (.inr j) (by
     simpa [e] using! H.2.comp (⟨_, hT ·⟩)) fun _ _ _ _ h ↦ cast_inj.1 ∘ tendsto_nhds_unique

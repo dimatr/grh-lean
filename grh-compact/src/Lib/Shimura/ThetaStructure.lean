@@ -176,8 +176,8 @@ lemma IsSectionLift.comp {X'' μ L'' g Θ} : @IsSectionLift _ R'' _ _ _ X'' _ μ
   rintro ⟨v⟩ ⟨u⟩; simp at *
   refine (exists_section_mul (𝟙 _) (u := fun ((i, a), b) ↦ v (i, b) * (u (b, a)).pointFn_pull g) (.left ?a)
     (by simp : IsSection (mk _ 1 (L'.pull g).3) 1)).imp fun w H ↦ ⟨H.2.2 ?a (by simp), fun s i
-    a ↦ by simpa using ((Θ _).2.1.1 i).mono (by simp; order) |>.ext_of_dominant (𝟙 _) ((H.1.1.1 (i,
-    a)).mul ((s.2.1.1 a).isRegularOn_pull (g ≫ f))) (L'.pull g) <| by replace H := H.2.1; simp at *; grind⟩
+    a ↦ by simpa using ((Θ _).2.1.1 i).isRegularOn_mono (by simp; order) |>.ext_of_dominant (𝟙 _) ((H.1.1.1 (i,
+    a)).isRegularOn_mul ((s.2.1.1 a).isRegularOn_pull (g ≫ f))) (L'.pull g) <| by replace H := H.2.1; simp at *; grind⟩
   simp; grind [L'.6]
 
 lemma IsSectionLift.exists_eq_smul {Ψ} [AddObj X'] (hX : HasConstFunctions X'.hom) : IsSectionLift _
@@ -204,11 +204,11 @@ attribute [local simp] IsTranslationLift smul_smul
 variable {R} [CommRing R] {A : Over (Spec ⟨R⟩)} {ι} {L :
   LineBundle A.1 ι} [AddObj A] {z Φ} {H : Type} [AddCommGroup H]
 
-lemma IsTranslationLift.mul {w Ψ} (h : IsTranslationLift L z Φ) (h' : IsTranslationLift L w Ψ) :
+lemma IsTranslationLift.isTranslationLift_mul {w Ψ} (h : IsTranslationLift L z Φ) (h' : IsTranslationLift L w Ψ) :
   IsTranslationLift L (z + w) (Φ * Ψ) := by simpa [← comp_left, add_assoc] using! h.comp h'
 
 lemma IsTranslationLift.isTranslationLift_pow (h : IsTranslationLift L z Φ) k : IsTranslationLift L (k • z) (Φ ^ k) :=
-  k.rec (by simp; apply isSectionLift_pullSections <;> simp) (succ_nsmul z · ▸ ·.mul h)
+  k.rec (by simp; apply isSectionLift_pullSections <;> simp) (succ_nsmul z · ▸ ·.isTranslationLift_mul h)
 
 lemma exists_isTranslationLift_iff [IsLocalRing R] :
     (∃ Φ, IsTranslationLift L z Φ) ↔ L.picClass.pairing
@@ -275,7 +275,7 @@ lemma IsThetaStructure.card_nsmul_eq_zero_of_lift (hE : N.IsProjEmbedding A.hom)
   choose U hU eU using by simpa using h.theta_law 1
   simpa using y ≫= OverMorphism.ext (g := 𝟙 A) (hE.ext
     (h.pull_eq_of_intertwines r h eU (P.isTranslationLift_pow _) fun s ↦ P.injective (((P.isTranslationLift_pow _).exists_eq_smul r.1
-    (by simpa [← map_nsmul] using (P.mul (hU s)).isTranslationLift_pow (Nat.card H))).elim fun a e ↦ by
+    (by simpa [← map_nsmul] using (P.isTranslationLift_mul (hU s)).isTranslationLift_pow (Nat.card H))).elim fun a e ↦ by
     simpa [eU, ← LinearMap.ext (g := a • _) e, pow_mul_comm', ← mul_assoc] using
       congr($((Commute.pow_self (Ψ * U s) (Nat.card H)).smul_left a) (coordSection _ 0)))) (w _))
 end

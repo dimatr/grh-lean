@@ -261,7 +261,7 @@ lemma amplitudeAbs_lt_top_and_cut_le : let X d := T ∩ S.termsOver c s d; (∀ 
   choose! u a b using fun {d z g} (h : (Q z).indicator (fun _ ↦ S.classCutoff d z * 1) g ≠ 0) ↦
     exists_classUnip_mul_mem_boxedPoints d (Set.mem_of_indicator_ne_zero h · ⟨⟩)
   have n y := lintegral_mono (μ := .pi m) fun g ↦ tsum_classCutoff_box_le (V := ⊤) (y' :=
-    y) Sigma.subtype_ext (fun (p : Σ d, X d) h ↦ ⟨.mul p.2.2.2 (.inv (a h).2), by simp [a h], by
+    y) Sigma.subtype_ext (fun (p : Σ d, X d) h ↦ ⟨.mul p.2.2.2 (.termsOver_inv (a h).2), by simp [a h], by
     simpa using! b h, Set.indicator_le_self _ _ g⟩) (by simp)
   simp (disch := fun_prop (disch := tauto)) only [Q, pi_pi, mul_one, lintegral_const,
     lintegral_indicator_const R, lintegral_tsum, ENNReal.tsum_sigma'] at n
@@ -353,7 +353,7 @@ lemma amplitudeSum_move {c t c₁ σ c' t' c₁' σ'} (h : σ ∈ besselS) (o : 
   S.amplitudeSum T c (t * s * t'⁻¹) c' = L (S.amplitudeSum T c₁ s c₁') := by
   have m {c t d σ c' t' d' τ s γ} o o' : γ ∈ S.termsOver d s d' ↔
     σ * γ * τ⁻¹ ∈ S.termsOver c (t * s * t'⁻¹)
-    c' := ⟨(.mul · (.inv o')) ∘ .mul o, (by simpa using termsOver.mul (.inv o) <| .mul · o')⟩
+    c' := ⟨(.mul · (.termsOver_inv o')) ∘ .mul o, (by simpa using termsOver.mul (.termsOver_inv o) <| .mul · o')⟩
   have b {c t c₁ σ} h o y := (((MulAut.conj σ).subtypeEquiv (p := (· ∈ S.classUnip c₁)) fun γ ↦
     .trans (.and (besselS_le_normalizer_besselU h γ) (m (t := t) o o)) (by simp; rfl)).tsum_eq
     _).trans (tsum_classCutoff_eq_one c (S.ratToInf σ * y))

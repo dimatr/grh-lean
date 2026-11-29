@@ -47,7 +47,7 @@ lemma exists_mul_height_pow_le (h : IsCompact K) C : ∃ D, ∀ᵉ (g) (γ ∈ V
 
 lemma IsRapid.bounded : V.IsRapid F → ∃ C, ∀ g, ‖F g‖ ≤ C := (by simpa using · 0)
 
-lemma IsRapid.mul : V.IsRapid F → V.IsModerate M → V.IsRapid (M * F) | h, ⟨C, _, b⟩, _ => ⟨_, (by simp; grw
+lemma IsRapid.isRapid_mul : V.IsRapid F → V.IsModerate M → V.IsRapid (M * F) | h, ⟨C, _, b⟩, _ => ⟨_, (by simp; grw
           [b ·, le_abs_self C, mul_mul_mul_comm, ← pow_add, mul_assoc, (h _).choose_spec] <;> simp)⟩
 
 lemma IsRapid.isRapid_comp_mul_right (h : V.IsRapid F) {x} : V.IsRapid (F <| · * x) | B => ⟨_, (by

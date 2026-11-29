@@ -38,9 +38,9 @@ lemma LineBundle.exists_section_mul {u} (hu : ((M.mul L.inv).pull π).IsSection 
   ∘ s) (by simp_all) (by simp_all; grind)).imp' (ofSection <| · ·) fun r K ↦
   (fun e ↦ ⟨⟨e, fun _ _ _ ↦ (dite_eq_right ·)⟩, K,
     fun _ _ ↦ ⟨e, fun i _ _ h ↦ (landsIn_basicOpen h _).1
-  (h.mono (π.surjective.forall.2 (le_of_cover (L.pull π) (by simp_all [↓landsIn_preimage]; grind
+  (h.landsIn_mono (π.surjective.forall.2 (le_of_cover (L.pull π) (by simp_all [↓landsIn_preimage]; grind
   [landsIn_basicOpen]) : π ⁻¹ᵁ _ ≤ π ⁻¹ᵁ X.basicOpen _)))⟩⟩) ⟨by grind, by
-  intros; apply (((isRegularOn_ofSection _).mono _).ext_of_dominant π ((regular ..).mul
+  intros; apply (((isRegularOn_ofSection _).isRegularOn_mono _).ext_of_dominant π ((regular ..).isRegularOn_mul
     (isRegularOn_ofSection _)) (L.pull π)) <;> simp_all [inf_assoc]; grind⟩
 
 /-- fpqc descent: a line bundle L on X has a nowhere vanishing global section if its pull-back
@@ -56,7 +56,7 @@ lemma LineBundle.IsIsomorphic.refl : K.IsIsomorphic K :=
 lemma LineBundle.IsIsomorphic.exists_isFrame : L.IsIsomorphic M → Exists M.IsFrame →
   Exists L.IsFrame | ⟨_, h⟩, ⟨_, k⟩ => (exists_section_mul (𝟙 _) h.1 k.1).imp (by tauto)
 
-lemma LineBundle.IsIsomorphic.mul {μ ν N P} : L.IsIsomorphic M → @IsIsomorphic X μ ν N P →
+lemma LineBundle.IsIsomorphic.isIsomorphic_mul {μ ν N P} : L.IsIsomorphic M → @IsIsomorphic X μ ν N P →
   (L.mul N).IsIsomorphic (M.mul P)
   | ⟨u, _⟩, ⟨v, _⟩ => ⟨fun ((a, b), c, d) ↦ u (a, c) * v (b, d), by simp_all; grind⟩
 
@@ -69,9 +69,9 @@ include hu
 
 lemma isFrame_pull : (L.pull p).IsFrame (u · |>.pointFn_pull p) := by aesop
 
-lemma inv : L.inv.IsFrame (inverse <| u · · ·) := by simp_all; grind
+lemma isFrame_inv : L.inv.IsFrame (inverse <| u · · ·) := by simp_all; grind
 
-lemma mul {v} : M.IsFrame v → (L.mul M).IsFrame fun i ↦ u i.1 * v i.2 := by simp_all; grind
+lemma isFrame_mul {v} : M.IsFrame v → (L.mul M).IsFrame fun i ↦ u i.1 * v i.2 := by simp_all; grind
 
 include hs
 
@@ -87,17 +87,17 @@ end LineBundle.IsFrame
 written additively. -/
 def Pic X := @Quotient (Sigma (LineBundle X)) ⟨(·.2.IsIsomorphic ·.2), (.refl ·.2),
   (flip LineBundle.IsIsomorphic.exists_isFrame (LineBundle.IsIsomorphic.refl _) <|
-  (LineBundle.IsIsomorphic.refl _).mul ⟨_, ·.choose_spec.inv⟩), (·.mul (.refl _) |>.exists_isFrame)⟩
+  (LineBundle.IsIsomorphic.refl _).isIsomorphic_mul ⟨_, ·.choose_spec.isFrame_inv⟩), (·.isIsomorphic_mul (.refl _) |>.exists_isFrame)⟩
 
 /-- The class of the line bundle K in the Picard group of X. -/
 def LineBundle.picClass : Pic X := ⟦⟨ι, K⟩⟧
 
 lemma LineBundle.picClass_eq_of_le (e : κ → ι) (hU : ∀ a, M.opens a ≤ L.opens (e a)) (h : ∀ a b A t,
   LandsIn t (M.opens a) → M.transition a b A t = L.transition (e a) (e b) A t) : L.picClass =
-  M.picClass := sound ((IsIsomorphic.refl L).imp' (· ∘ .map id e) (by simp; grind [mono]))
+  M.picClass := sound ((IsIsomorphic.refl L).imp' (· ∘ .map id e) (by simp; grind [landsIn_mono]))
 
 instance : AddCommGroup (Pic X) := by apply @AddCommGroup.mk _ (@.ofRightAxioms _ ⟨.map₂ (⟨_,
-  ·.2.mul ·.2⟩) fun _ _ h _ _ ↦ h.mul⟩ ⟨.map (⟨_, ·.2.inv⟩) fun _ _ ⟨_, h⟩ ↦ ⟨_, h.inv⟩⟩
+  ·.2.mul ·.2⟩) fun _ _ h _ _ ↦ h.isIsomorphic_mul⟩ ⟨.map (⟨_, ·.2.inv⟩) fun _ _ ⟨_, h⟩ ↦ ⟨_, h.isFrame_inv⟩⟩
   ⟨one.picClass⟩ ..) <;> (repeat rintro ⟨_, _⟩) <;> (first
   | apply picClass_eq_of_le (by simp; bound) | refine sound ((LineBundle.IsIsomorphic.refl ‹_›).imp'
     (· ∘ .fst) ?_)) <;> simp [inf_assoc] <;> grind
@@ -122,7 +122,7 @@ lemma Pic.pull_comp c : pic_pull (q ≫ p) c = pic_pull q (pic_pull p c) := c.ou
 
 lemma Pic.eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
     (exists_landsIn _ (𝟙 _)).elim fun i h ↦
-  picClass_eq_of_le _ (by tauto) (by simp [transition_self _ _ _ _ (mono _ h)])
+  picClass_eq_of_le _ (by tauto) (by simp [transition_self _ _ _ _ (landsIn_mono _ h)])
 
 end
 
@@ -154,7 +154,7 @@ noncomputable abbrev ProjSpace.coordRatio := ofSection (awayToSection _ _
 functions X_j/X_i. -/
 noncomputable def ProjSpace.hyperplaneBundle ι : LineBundle (ProjSpace ι) ι :=
   .mk _ coordRatio (iSup_basicOpen_eq_top' _ _ (⟨1, X_mem_homogeneousSubmodule ·⟩)
-  (by rw [← Algebra.adjoin_adjoin_of_tower ℤ]; simp)) (by simp [(isRegularOn_ofSection _).mono])
+  (by rw [← Algebra.adjoin_adjoin_of_tower ℤ]; simp)) (by simp [(isRegularOn_ofSection _).isRegularOn_mono])
   fun i ↦ by simp_all [ofSection_eq, (by aesop :
   Away.isLocalizationElem (X_mem_homogeneousSubmodule i) (X_mem_homogeneousSubmodule i) = 1)]
 
@@ -200,7 +200,7 @@ lemma LineBundle.IsLinearSystem.isLinearSystem_pull (h : L.IsLinearSystem) :
 variable {κ} {A : CommRingCat} {L : LineBundle X ι} {N : LineBundle X κ} {t : Spec A ⟶ X} {v : ι →
   A} {S} {s : X ⟶ S} (p : Y ⟶ X)
 
-lemma LineBundle.IsLinearSystem.mul (h : L.IsLinearSystem) : N.IsLinearSystem →
+lemma LineBundle.IsLinearSystem.isLinearSystem_mul (h : L.IsLinearSystem) : N.IsLinearSystem →
   (L.mul N).IsLinearSystem := by simp; grind
 
 lemma LineBundle.IsHomogCoords.pull_iff {p : Y ⟶ X} {t} : (L.pull p).IsHomogCoords t v ↔
@@ -213,7 +213,7 @@ lemma LineBundle.IsHomogCoords.map {i : ι} {L : LineBundle X ι} {t : Spec A �
   L.IsHomogCoords t v) {R} :
   L.IsLinearSystem → IsUnit (v i) → ∀ φ, L.IsHomogCoords (@Spec.map A R φ ≫ t) (φ ∘ v) := by grind
 
-lemma LineBundle.IsHomogCoords.mul (l : L.IsHomogCoords t v) {w} :
+lemma LineBundle.IsHomogCoords.isHomogCoords_mul (l : L.IsHomogCoords t v) {w} :
     N.IsHomogCoords t w → (L.mul N).IsHomogCoords t fun i ↦ v i.1 * w i.2 := by simp; grind
 
 lemma LineBundle.IsHomogCoords.isHomogCoords_ne_zero (l : L.IsHomogCoords t v) [IsLocalRing A] :
@@ -274,13 +274,13 @@ lemma LineBundle.exists_picClass_eq_pull_hyperplane [Finite κ] [o : Surjective 
   (t ≫ p) ≠ 0) : ∃ f, L.picClass = ((ProjSpace.hyperplaneBundle κ).pull f).picClass ∧ ∀ i A t,
   LandsIn t (L.opens i) → ((ProjSpace.hyperplaneBundle κ).pull f).IsHomogCoords t (s · i A t) := by
   choose W N using fun {j i} ↦ (((h j).1 i).exists_ofSection.imp' X.basicOpen
-    (by grind [landsIn_basicOpen, mono, X.basicOpen_le]) : ∃ W, ∀ {A t}, LandsIn t W ↔
+    (by grind [landsIn_basicOpen, landsIn_mono, X.basicOpen_le]) : ∃ W, ∀ {A t}, LandsIn t W ↔
     LandsIn t (L.opens i) ∧ IsUnit (s j i A t)); choose F e r using fun {p A t} h ↦
     @ProjSpace.exists_isHomogCoords X _ _ (Prod.snd p) (s · p.1 A t) t (N.1 h).2; refine
     (exists_hom_of_cover (mk _ 1 ?c) @F fun _ q _ _ φ _ a _ ↦ isProjEmbedding_projSpace.2.2 (i :=
     q.2) (have := (r a).map (ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) (N.1
       a).2 φ; ?_) ?_).imp' (· ≫ fst) fun _ _ ↦ (⟨picClass_eq_iff.2
-    ⟨s.uncurry ∘ .swap, ?_, ·⟩, ?_⟩) fun _ _ _ a ↦ (N.1 (a.mono (le_of_cover (mk _ 1 ?c) ?_))).2
+    ⟨s.uncurry ∘ .swap, ?_, ·⟩, ?_⟩) fun _ _ _ a ↦ (N.1 (a.landsIn_mono (le_of_cover (mk _ 1 ?c) ?_))).2
   simpa [SetLike.ext_iff, o.1.forall] using fun x ↦ flip Exists.imp (L.exists_landsIn
     (Y.fromSpecResidueField x ≫ p)) fun i a ↦ (k i _ _ a).imp fun j ↦ (@N.2 ⟨a, ·.isUnit⟩ default)
   all_goals simp at *; grind

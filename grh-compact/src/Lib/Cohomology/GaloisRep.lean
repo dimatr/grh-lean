@@ -56,10 +56,10 @@ lemma exists_diagonal_class {k} [Field k] [CharZero k] {X d} : @HasAtlas k _ d X
     :).elim fun ⟨_, m⟩ ⟨_, n⟩ ↦ ?_).imp fun δ H K z k ↦ (N k z).elim (⟨a ·, _, isOpenSub _, ·,
     fun | _, _, ⟨⟨χ⟩, rfl⟩ => ⟨tensorInl ≫ l ≫ χ, tensorInr ≫ l ≫ χ, ?_⟩⟩)
   simpa [← map_sub] using ⟨rfl, rfl, by peel 2 G rfl; erw [← H,
-    ← δ.map_comp _ (relFreeAb.map _ le_rfl), relFreeAb.map_comp] at this; tauto⟩
+    ← δ.hodgeH_map_comp _ (relFreeAb.map _ le_rfl), relFreeAb.relFreeAb_map_comp] at this; tauto⟩
   obtain ⟨⟨D, _, u⟩, F, _, v⟩ := G m, G n
   refine (Q e _).1 (.trans ?_ (u.trans (c.symbolClass_eq_of_cutsOutLocus D F ▸ v ▸ ?_))) <;>
-    erw [← (x _).map_comp _ (relFreeAb.restrict _ (by simp)), relFreeAb.map_comp] <;> rfl
+    erw [← (x _).hodgeH_map_comp _ (relFreeAb.restrict _ (by simp)), relFreeAb.relFreeAb_map_comp] <;> rfl
 end
 
 -- part: Lib.Cohomology.Hodge.FixedPointFormula
@@ -357,7 +357,7 @@ k-points z, w. -/
 lemma IsPointSum.cup_pointClass {k} [Field k] [CharZero k] {d X Y} [HasAtlas d X] [HasAtlas 1 Y]
   z : .map (freeAb.prod X Y) (cup (@exteriorAlg k _).mulPairing (pointClass d z.1)
   (pointClass 1 z.2) (add_comm ..)) = pointClass _ z := by
-  have m {R X Y U W T S} s t h l x y := (HodgeH.map_comp (relFreeAb.map (@pointMap _ _ (X ⊗ Y) R (s,
+  have m {R X Y U W T S} s t h l x y := (HodgeH.hodgeH_map_comp (relFreeAb.map (@pointMap _ _ (X ⊗ Y) R (s,
     t)) (sup_le_sup h l)) (relFreeAb.relFreeAb_prod U W) _).symm.trans (cup_map (γ' :=
     (@HodgeTest.sqZeroExt k _).whiskerLeft (relFreeAb.map (lift (𝟙 _) (𝟙 _)) le_rfl ≫ relFreeAb.relFreeAb_prod
     T S)) (mulPairing _) x y (add_comm 1 d) (whiskerLeft _ (relFreeAb.map (pointMap s) h))
@@ -369,16 +369,16 @@ lemma IsPointSum.cup_pointClass {k} [Field k] [CharZero k] {d X Y} [HasAtlas d X
     Ideal.span_le, Set.subset_def, and_comm] using! ((e.1 _ (_ ≫ α)).and (e'.1 _ (_ ≫ α))).symm))))
     ((range_pointMap_prod ..).ge _ ⟨ez, ew⟩)
   use have hU := by rintro _ _ (h | h) _ _ l ⟨_, ⟨⟩, e⟩ <;> use h _ _ l ⟨_, rfl, by injections⟩
-    (cup_map _ _ _ _ (whiskerLeft _ (relFreeAb_π _)) (whiskerLeft _ (relFreeAb_π _)) rfl).symm.trans ((HodgeH.map_comp
+    (cup_map _ _ _ _ (whiskerLeft _ (relFreeAb_π _)) (whiskerLeft _ (relFreeAb_π _)) rfl).symm.trans ((HodgeH.hodgeH_map_comp
       (relFreeAb_π _) (relFreeAb.relFreeAb_prod ..) _).trans ((hodge_excision (a.etaleChart_prod b).isOpenSub (fun _ l _ n ↦ by
     obtain ⟨_, h⟩ | ⟨_, h⟩ := (not_and_or.1 (range_pointMap_prod a b ▸ n)).imp
       (exists_isOpenSub_le_offPoints ez l ·) (exists_isOpenSub_le_offPoints ew
     l ·) <;> exact ⟨_, h.1.isOpenSub_preimage _, by tauto⟩) rfl _).1 ((m ..).trans ((congrArg _
     (congrArg₂ (cup _ · · _) (e.map _).2.2 (e'.map _).2.2)).trans (by
     erw [one_smul, one_smul, ← m]
-    simpa -dsimp [(symbolClass_succ ..).2, ← HodgeH.map_comp, pointMap_comp] using!
+    simpa -dsimp [(symbolClass_succ ..).2, ← HodgeH.hodgeH_map_comp, pointMap_comp] using!
       congr($(L.2.2).map (relFreeAb.map (𝟙 (reprBy _)) fun x _ ↦ (hU x ·))).symm)) : _ = (ξ.map
-      (relFreeAb.map (𝟙 _) hU)).map _) ▸ by simp [← HodgeH.map_comp, π_map,
+      (relFreeAb.map (𝟙 _) hU)).map _) ▸ by simp [← HodgeH.hodgeH_map_comp, π_map,
       G.map_eq_smul_pointClass]))
 end
 
@@ -442,7 +442,7 @@ lemma projSpace.hodgeTateMap_pointClass_ne_zero {p k} [Field k] [EmbeddedInQpBar
       ..)).trans (TotalH.cup_of ..).symm)).trans (by simpa)))) ▸ map_zero _, (by simp [·])⟩
   refine mt (M z).2 (d.rec (mt (congrArg (PairH.map (freeAb.map (lift (constMap (affinePoint 0 0))
     (𝟙 _))))) fun e ↦ ?_) fun _ ↦ mt (by simp [hodgeTateMap_map, M.1 ·]))
-  erw [← hodgeTateMap_map, ← HodgeH.map_comp, ← freeAb.map_comp, show _ ≫ _ = 𝟙
+  erw [← hodgeTateMap_map, ← HodgeH.hodgeH_map_comp, ← freeAb.map_comp, show _ ≫ _ = 𝟙
     _ by ext _ ⟨⟩; erw [mk_eq_mk_iff_cross_mul]; simp, freeAb.map_id, H.map_id, hη, map_zero,
     map_eq_zero_iff _ IsChartCovered.pairRestrictBijective.injective_restrictToPairs] at e
   simpa using PadicTest.eq_zero_of_algebraMap_genericRing ⟨Unit, _, Pi.constRingHom ..⟩ 1
@@ -874,7 +874,7 @@ lemma Model.exists_galois_rep {E} [Field E] [CMBase E] {a d₀} [HasQuadSubfield
       ((algPoints ..).map (X.m m))))).rec fun v ⟨Θ, hv, K⟩ ↦ .trans ?_ ((sum_congr rfl fun L hL ↦
       congrArg (ε.symm (c L) • ·) (a L hL ⟨_, add_le_add hq hh⟩ (.mk' (Θ <| ·.restrictScalars _
       |>.baseChange _ v) (by simp)))).trans ?_))
-    · simp [← K, HodgeH.map_comp]
+    · simp [← K, HodgeH.hodgeH_map_comp]
     simpa [Finsupp.linearCombination, Finsupp.sum, c.support.sum_comm, smul_comm (ε.symm _)]
       using congr(cosetSum (fun g ↦ Θ (baseChange _ _ $(n ⟨_, _⟩ v hv))) b.1)
   · refine toLinAlgEquiv'.injective (ext_on_range H.1 fun ⟨i, x⟩ ↦ ?_)

@@ -18,7 +18,7 @@ variable {ℓ n W} [ThePrime ℓ] {R S T : CommRingCat} {s : W ⟶ reprBy R} (h 
   IsUnit (ℓ : R))
 
 lemma HV.map_eq_zero_of_factors {Λ X Z v v' x w} (e : w ≫ v = v') :
-    @map Λ W X v n x = 0 → @map _ Z _ v' n x = 0 := by simp_all [← e, map_comp]
+    @map Λ W X v n x = 0 → @map _ Z _ v' n x = 0 := by simp_all [← e, hV_map_comp]
 
 include h u
 
@@ -45,15 +45,15 @@ lemma IsProperOver.isCohomEquiv_field_extension {a b} {φ : S ⟶ T} (e : a ≫ 
   let b t : fibreProd s (reprMap a) ⟶ _ :=
     (baseChangeFunctor s).map ((Under.map a).map (β t).toUnder).op
   refine (h.isCohomContinuous.isFilteredColimit_adjoin s T a n).imp (fun p ↦ .of_ker _ fun x g ↦
-    (p ∅ _ ((map_comp _ (baseChangeTransition s _ rfl) _).symm.trans g)).elim fun t ⟨_,
+    (p ∅ _ ((hV_map_comp _ (baseChangeTransition s _ rfl) _).symm.trans g)).elim fun t ⟨_,
     e⟩ ↦ by simpa [HV.map] using! map_eq_zero_of_factors (by ext; exact baseChangeOf.ext rfl (
-    congrArg _ <| (β t).2 ·) : b t ≫ _ = 𝟙 _) ((map_comp ..).trans e)) (· · |>.elim fun t ⟨x, e⟩ ↦
+    congrArg _ <| (β t).2 ·) : b t ≫ _ = 𝟙 _) ((hV_map_comp ..).trans e)) (· · |>.elim fun t ⟨x, e⟩ ↦
     .elim (image_subset_nonunits_valuationSubring (A := (adjoin ..).toSubring) _
     (ker_ne_top (β t))) fun V W ↦ let i := ofHom (R := adjoin S _) (Subring.inclusion W.1)
-    ⟨map _ (b t) n x, e ▸ (map_comp (baseChangeTransition s (ofHom V.subtype) rfl)
+    ⟨map _ (b t) n x, e ▸ (hV_map_comp (baseChangeTransition s (ofHom V.subtype) rfl)
       (baseChangeTransition s (ofHom (algebraMap S _) ≫ i) rfl) _).trans ((congrArg _
-      (h.injective_map_residue u ?_)).trans (map_comp _ (baseChangeTransition s i rfl) x).symm)⟩)
-  repeat erw [← map_comp]
+      (h.injective_map_residue u ?_)).trans (hV_map_comp _ (baseChangeTransition s i rfl) x).symm)⟩)
+  repeat erw [← hV_map_comp]
   congr 2 with; exact baseChangeOf.ext rfl fun _ ↦ congrArg _ (Ideal.Quotient.eq.2 (
     V.coe_mem_nonunits_iff.1 (W.2 ⟨_, (sub_mem_ker_iff _).2 ((β t).2 _), rfl⟩)))
 
@@ -88,13 +88,13 @@ lemma IsProperOver.isOpen_zero_set_and_eq_zero (T :
     (by tauto) (fun I ↦ isRelAffine_of_zero_unit_locus (⟨∅, baseRingMap q · '' I, by simp
     [unitPoints]⟩)) (D := (monotone_image.comp Finset.coeEmb.monotone).functor) (m :=
     ⟨M, .mk fun _ ↦ ⟨⟨image_val_subset⟩⟩⟩) (· {⟨·, ·⟩} _ (by simp))).1 ∅ _
-    ((map_comp _ (ι _) _).symm.trans (map_eq_zero_of_factors ((isPullback_fibreProd.of_bot (v₁₁ :=
+    ((hV_map_comp _ (ι _) _).symm.trans (map_eq_zero_of_factors ((isPullback_fibreProd.of_bot (v₁₁ :=
     baseChangeTransition s (ofHom (algebraMap T.1 (Localization M))) rfl) (v₁₂ := reprMap _) rfl
     isPullback_fibreProd).lift_snd _ (ι (.preimage _ q)) ((Category.assoc ..).trans ((fromPreimage
     .. ≫ homOfLe (unitPoints_le_range_reprMap _ M)) ≫= IsIso.inv_hom_id_assoc (toRange
-    (uliftCoyoneda.map _)) (ι _)))) (h.injective_map_residue u (by simpa [← map_comp]))))).elim
+    (uliftCoyoneda.map _)) (ι _)))) (h.injective_map_residue u (by simpa [← hV_map_comp]))))).elim
     fun t ⟨_, e⟩ ↦ ⟨_, w (forall_mem_image.2 fun
-    _ ↦ t.dvd_prod_of_mem _) ((map_comp ..).trans e :), M.prod_mem fun c _ ↦ c.2⟩
+    _ ↦ t.dvd_prod_of_mem _) ((hV_map_comp ..).trans e :), M.prod_mem fun c _ ↦ c.2⟩
 end
 
 -- part: Lib.Cohomology.ProperBaseChange.PointwiseTests

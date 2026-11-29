@@ -357,7 +357,7 @@ def rightDeriv : GlModule n (SmoothU ε E) := ((rightDerivMat ε E).onRange _ fu
 
 variable {ε X E}
 
-@[fun_prop] lemma SmoothU.continuous : ∀ f : SmoothU ε E, Continuous f.1
+@[fun_prop] lemma SmoothU.smoothU_continuous : ∀ f : SmoothU ε E, Continuous f.1
   | ⟨_, F, rfl⟩ => (SmoothMat.differentiable F).continuous.comp u_continuous_mat
 
 /-- Chain rule along a curve γ in U(J): if γ'(t) = γ(t)X, then for smooth f the derivative of f

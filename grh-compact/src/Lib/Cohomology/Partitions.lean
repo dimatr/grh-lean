@@ -54,11 +54,11 @@ lemma isCohomDense_trans (h : IsCohomDense F V) (k : IsCohomDense F (U.preimage 
 
 /-- If the subfunctor U of Y is dense for F and V is a subfunctor of Y containing U, then V is
 dense for F. -/
-lemma mono (h : IsCohomDense F U) (hU : U ≤ V) : IsCohomDense F V :=
+lemma isCohomDense_mono (h : IsCohomDense F U) (hU : U ≤ V) : IsCohomDense F V :=
   h.isCohomDense_trans (of_top_le (fun _ ↦ hU · ·.2))
 
 lemma of_preimage_le (h : IsCohomDense F U) p {W} : U.preimage p ≤ W → @IsCohomDense C _ E F W :=
-  (h.preimage p).mono
+  (h.preimage p).isCohomDense_mono
 
 /-- If the subfunctors U and V of Y are both dense for F, then so is their intersection U ∩ V. -/
 lemma inf (h : IsCohomDense F U) (k : IsCohomDense F V) : IsCohomDense F (U ⊓ V) :=
@@ -142,10 +142,10 @@ an idempotent e ∈ ι(A) with a ∣ η(e)b and b ∣ (1 − η(e))a, then F sat
 lemma HasPartitions.hasZariskiDescent {κ} (η : ι ⟶ κ) (z : ∀ A x, η A x = 0 → x = 0) (c : ∀ A,
   IsComparableRing (η A)) : HasZariskiDescent κ F := fun Y U h A y ↦
   isCohomEquiv (.isCohomDense_trans ((eq_top_iff_one (.ofLinearComb {a | IsCohomDense F (elemKillingMaps a ⊔
-  U.preimage (pointMap y))} ⟨0, of_top_le (by aesop)⟩ fun _ i _ j _ _ ↦ (i.inf j).mono fun _ _ ↦ by
+  U.preimage (pointMap y))} ⟨0, of_top_le (by aesop)⟩ fun _ i _ j _ _ ↦ (i.inf j).isCohomDense_mono fun _ _ ↦ by
   clear * -; aesop)).1 (ne_top_iff_exists_maximal.not_right.2 fun ⟨m, l, o⟩ ↦ (h A y m l).elim
   fun g ⟨N, h⟩ ↦ (exists_idempotent_dvd_of_notMem (c _) l N).elim fun e ⟨k, i, d⟩ ↦
-  k (o ((hF.isCohomDense_partition e i).mono fun B f ↦
+  k (o ((hF.isCohomDense_partition e i).isCohomDense_mono fun B f ↦
   .imp (by simpa using congrArg (η B) ·) fun k ↦ h _ _ (isUnit_of_dvd_unit (map_dvd _ d) (by simp
   [← η.naturality_apply, ← (sub_mem_ker_iff _).1 k])))))) fun B f ↦ f.2.elim (fun k
   n ↦ have s D (x : reprBy B D) := (z D 1 (by simpa using (elemKillingMaps 1).2 x.1 k)).symm; by

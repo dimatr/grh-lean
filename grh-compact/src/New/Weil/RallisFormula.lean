@@ -181,7 +181,7 @@ lemma Space.height_reindex e he g : (S.reindex e he).height (.g_reindex (t := t)
 lemma Space.integrable_moderate_mul_forms {k d e r} (h : IsConjKernelPair k) (w :
   S.ModerateWeight T) (f : S.Form (k d)) (y : T.Form e) : Integrable (fun z ↦ w.weightFn z * f z * y
   (w.groupMap z * r)) S.quotMeasure := y.2.isBoundedMeasurable.integrable_mul_comp
-  (((h.form_mem_rapidFunctions f).2.mul w.3).isRapid_integrable (w.weightFn.2.mul f.2.continuous)) _
+  (((h.form_mem_rapidFunctions f).2.isRapid_mul w.3).isRapid_integrable (w.weightFn.2.mul f.2.continuous)) _
 
 /-- The bilinear form (f, y) ↦ ∫ M(z) f(z) y(j(z)r) dz over [U(S)], for forms f on S, y on T,
 continuous moderate M, continuous j and a real point r. -/
@@ -222,7 +222,7 @@ lemma seesaw_periods [WeilData E]
   refine (H _ (fun p Q Ψ M β hM ↦ ?_) _).imp fun _ ↦ (· · |>.symm)
   choose β H using β; choose α e using h.exists_lift_eq_realConv Q
   have K o i (U : T.Form (l d)) := U.2.isBoundedMeasurable.integrable_mul_comp (α.integrable (μ :=
-    volume).mul_prod (((hf o i).2.mul (M o i).3).isRapid_integrable ((hf ..).1.rec (by fun_prop)))) fun (r,
+    volume).mul_prod (((hf o i).2.isRapid_mul (M o i).3).isRapid_integrable ((hf ..).1.rec (by fun_prop)))) fun (r,
     x) ↦ (M o i).groupMap x * (r, 1)
   use ∫ r, α r * β r
   simp_rw [← integral_mul_const, mul_assoc (α _), ← H, Finset.mul_sum, mul_left_comm _ (u ..),

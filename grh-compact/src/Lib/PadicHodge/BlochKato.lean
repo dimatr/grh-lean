@@ -44,7 +44,7 @@ include h h'
 omit h' [IsDomain O] in
 lemma InClass.dual : InClass F (K ·⁻¹) (U · |>.image (-· - 1)) Y.tateDual :=
   (h.1.of_pairing (by simp) 1 1 (by simp)).imp_right (by grind [InClass, jump_tateDual, isPotCrys,
-  inv, inv_inv])
+  isWeilPair_inv, inv_inv])
 
 /-- Let j(Γ) be open, and let every set of F contain all g with j(g) near 1. If Y, L are
 admissible along F with jumps in U, U' at each embedding (`Lift.InClass`), so is Y ⊗ L with
@@ -72,7 +72,7 @@ lemma exists_isKilledBy_tateDual_tensor {s q r} (hs : IsWeilPair (toGp s) 0) (m 
   let B := (mk O Y L).restrictScalars₁₂ ℤ_[p] ℤ_[p]
   let A := f (.mulLeft _ (root q ⊗ₜ root r))
   refine ⟨_, A.charpoly_monic, by simp, (InClass.dual ⟨a, b, fun _ _ a _ ↦
-    a⟩).2.2 _ _ ⟨t, ?_⟩ hs.inv⟩
+    a⟩).2.2 _ _ ⟨t, ?_⟩ hs.isWeilPair_inv⟩
   let c {Y : GalLattice O Γ} {q} m a := (aeval (linearFrob Y.ρ s 0)).toLinearMap.flip (1 ⊗ₜ a) ∘ₗ
     @modByMonicHom ℤ_[p] _ q m
   obtain _ := fun n ↦ linearFrob_baseChangePairing v (hs.isWeilPair_pow n) u B (by tauto) t,

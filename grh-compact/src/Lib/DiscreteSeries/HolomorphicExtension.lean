@@ -73,7 +73,7 @@ lemma exists_analytic_path (hε : ε' = 1 ∨ ε' = ε) g (hg : ↑g ∈ blockDi
     Y); (cases exists_expU_eq_maxCompactU ⟨g, mem_maxCompactU.2 hg⟩; use (expU <| · • ‹_›))] <;>
     simp_all [mem_blockDiagAlg_iff_commute, Commute.exp_right, Commute.smul_right] <;> fun_prop
 
-lemma IsHolOfWeight.continuous : IsHolOfWeight ε o u F → Continuous F := fun ⟨_, f⟩ ↦ by
+lemma IsHolOfWeight.isHolOfWeight_continuous : IsHolOfWeight ε o u F → Continuous F := fun ⟨_, f⟩ ↦ by
   choose a e using by simpa using (f · 1)
   exact ((AnalyticOnNhd.continuousOn fun _ ↦ id).comp_continuous (by fun_prop) a).congr e
 

@@ -63,7 +63,7 @@ lemma DepthVanishing.subsingleton_of_isWeaklyRegular l (hl : ofList l ≤ span (
       (.powers _) (g := TensorProduct.mk _ (Away (f i)) _ 1).1 ((ind (FP.fP_isClosedClass.comap
       (restrictAlong ψ')) (bij ⟨.of .., _⟩ · |> FP.fP_isClosedClass.of_bijective _ <|
       hasFlatBaseChange_reprFunctor _) _ c.baseAlg ..).1 (((relFreeAb.isCohomEquiv_iff_subsingleton
-      (W.whisker _)).1 (IsCohomDense.isCohomEquiv (.mono (U := (U _).whisker ψ') ?_ fun _ ↦ le_iSup
+      (W.whisker _)).1 (IsCohomDense.isCohomEquiv (.isCohomDense_mono (U := (U _).whisker ψ') ?_ fun _ ↦ le_iSup
       (U ∘ f) i _)) n).1 ..))))) (fun _ M r h i _ _ ↦ eq_of_tensorPush_eq (exact_lsmul_mkQ_smul_top
       M r) Quot.exists_rep (·.2.rTensor_preserves_injective_linearMap _ h) i) hl hn (.of ..) h)
     ((H.pi_bijective ..).comp (ind (γ.isClosedClass η) (fun g ↦ ((γ.isBijective_congr (pointMap_comp
@@ -102,7 +102,7 @@ descent `HasZariskiDescent` for the rings A ⊕ M. -/
 lemma hasZariskiDescent_hodgeCoeff : HasZariskiDescent (@HodgeTest.sqZeroExt k _ ⋙ forget₂ _ _)
   hodgeCoeff := fun Y U h X y ↦ ((span_eq_top_iff_finite _).1
   (ne_top_iff_exists_maximal.not_right.2 fun ⟨m, l, e⟩ ↦ (h X y m l).elim fun _ a ↦ a.1
-  (e (subset_span a.2)))).elim fun s ⟨l, e⟩ ↦ (IsCohomDense.mono (U := someUnitLocus fun i : s ↦
+  (e (subset_span a.2)))).elim fun s ⟨l, e⟩ ↦ (IsCohomDense.isCohomDense_mono (U := someUnitLocus fun i : s ↦
   X.baseProj _) (fun _ g ↦ isCohomEquiv_someUnitLocus (by erw
   [← Set.image_eq_range (X.baseProj ≫ _), ← Ideal.map_span, e, Ideal.map_top])) fun _ _ ⟨i, u⟩ ↦
   l i.2 _ _ (TrivSqZeroExt.isUnit_iff_isUnit_fst.2 u)).isCohomEquiv
@@ -509,7 +509,7 @@ lemma hodge_excision {u : X' ⟶ X} [Mono u] (ho : IsOpenSub (.range u)) (H : �
   _) ((restrictAlong _).map u) (hasZariskiDescent_hodgeCoeff (isLocallyEverything_of_open_cover
   (byCases (by tauto) <| .imp (by tauto) ∘ H · · ·))) congr(.whisker $e _)
 
-@[local simp ←] lemma HodgeH.map_comp {N N' M} (α : M ⟶ N') β (x : @HodgeH k _ N d) :
+@[local simp ←] lemma HodgeH.hodgeH_map_comp {N N' M} (α : M ⟶ N') β (x : @HodgeH k _ N d) :
     x.map (α ≫ β) = (x.map β).map α := .symm (H.map_comp ..).symm
 
 @[simp] lemma HodgeH.map_zero {N} : ξ.map (N' := N) 0 = 0 := ((H.mapHom ..).flip ξ).map_zero

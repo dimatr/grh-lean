@@ -486,7 +486,7 @@ lemma intAlgPart_eq_mul_L : ∃ A ≠ 0, ∀ ϑ, intAlgPart H ϑ =
 twisted to untwisted L-values at ϑ^s and Q is non-zero and real. -/
 lemma ratio_ne_zero_and_real : let r := p.ratio ϑ s; r ≠ 0 ∧ star r =
     r := by simp (disch := simp [funext_iff] <;> grind [p.8 1, Pair]) [ratio,
-  ((ϑ.4.zpow s).inv.mul p.hasWeight.inv).L_ne_zero, p.hasWeight.inv.L_ne_zero]
+  ((ϑ.4.zpow s).inv.hasWeight_mul p.hasWeight.inv).L_ne_zero, p.hasWeight.inv.L_ne_zero]
 
 /-- The ratio ρ(ϑ) of the twisted to the untwisted L-value of the pair p = (ν, z) equals
 `Data.Pair.intAlgPart` at ϑ divided by its value at the trivial twist. -/

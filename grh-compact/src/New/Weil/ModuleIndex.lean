@@ -47,7 +47,7 @@ lemma IndexDvd.sup {f : ι → V →ₗ[O] U} (h : ∀ i, IndexDvd M (.comap (f 
     IndexDvd (span O (.image2 (f ·) s M ∪ N')) N' (z ^ #s) := s.cons_induction (by simp) fun i _
   _ ↦ by simp [pow_succ', *]; use ((h i).map _ (by order) (by simp [map_comap_eq])).indexDvd_trans
 
-lemma IndexDvd.comp (e : M.map f ≤ M) : IndexDvd M (M.map f ⊔ a • M) z → IndexDvd M (N ⊔ a • M) z' →
+lemma IndexDvd.indexDvd_comp (e : M.map f ≤ M) : IndexDvd M (M.map f ⊔ a • M) z → IndexDvd M (N ⊔ a • M) z' →
   IndexDvd M (N.map f ⊔ a • M) (z * z') := (·.indexDvd_trans <| ·.map f (by order) (by grw [← e]; simp))
 
 /-- The endomorphism y preserves the submodule M, and the index of yM + p^nM in M divides p^l,
@@ -61,7 +61,7 @@ lemma HasType.hasType_prod {s T t} (L : List ι) : (∀ l ∈ L, HasType z M s (
     HasType z M s (L.map T).prod (L.map t).sum := by
   induction L <;> simp [HasType, End.one_eq_id, End.mul_eq_comp, map_comp]
   next I => exact fun e i _ _ H ↦
-    (I H).imp (by grw [·, e]) (.imp' (i + ·) (by grind [IndexDvd.comp]))
+    (I H).imp (by grw [·, e]) (.imp' (i + ·) (by grind [IndexDvd.indexDvd_comp]))
 
 /-- Let O be a valuation domain and A a square matrix over O indexed by ι whose determinant
 divides z. If N contains the image of A in O^ι, then `IndexDvd` holds for (O^ι, N, z). -/

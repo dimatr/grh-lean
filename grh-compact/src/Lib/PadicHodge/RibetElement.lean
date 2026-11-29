@@ -166,7 +166,7 @@ lemma ribet_columns (hc : IsApt V c ϑ) {J' ψ Q} (hq : IsAuxTwist (badPlaces D 
     simp [↓hl' ⟨x, h⟩, ↓← (hl _).isLatticeIn_trace_eq, ← hψ' ⟨x, h⟩, Φ, trace, sum_range, mul_sum, reindex_equiv
       ϵ, Fintype.sum_sigma, B, cycInv]; simp!; rfl), fun _ _ ↦ rfl⟩ else (hL x).imp (by tauto)
   choose F I f d tr using (hL · |>.exists_algHom)
-  have hC x := (hL x).continuous (hu x).1.continuous
+  have hC x := (hL x).isLatticeIn_continuous (hu x).1.continuous
   have U g h x := (hL x).eq_one ((hu x).1.isColumn_eq_one_of_mem_inertiaAbove g h)
   refine (ribet_first_order (S := ⟨_, (S.2 ⟨·, coeffRing_norm_le_one _⟩)⟩) u' 𝒥 (.trans ⟨(⟨none, ·⟩) ⊕ᵥ (⟨some
     ·, ()⟩), (·.rec (·.rec .inl fun e _ ↦ .inr e)), by rintro ⟨⟩ <;> rfl, by rintro ⟨⟨⟩⟩ <;> rfl⟩ ϵ)

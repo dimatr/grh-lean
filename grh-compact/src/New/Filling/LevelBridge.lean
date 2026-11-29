@@ -66,7 +66,7 @@ lemma _root_.Membership.mem.termPosition_mem_besselU c : γ ∈ besselU → S.te
 lemma termsOver.mul : γ ∈ S.termsOver c s c' → δ ∈ S.termsOver c' t c'' →
   γ * δ ∈ S.termsOver c (s * t) c'' | ⟨k, _⟩ => .imp' (k * ·) (by aesop)
 
-lemma termsOver.inv : γ ∈ S.termsOver c s c' → γ⁻¹ ∈ S.termsOver c' s⁻¹ c := .imp' (·⁻¹) (by aesop)
+lemma termsOver.termsOver_inv : γ ∈ S.termsOver c s c' → γ⁻¹ ∈ S.termsOver c' s⁻¹ c := .imp' (·⁻¹) (by aesop)
 
 @[local simp] lemma simpleRootSum_adelicToFin : simpleRootSum (S.adelicToFin u) =
   (simpleRootSum u).2 := by

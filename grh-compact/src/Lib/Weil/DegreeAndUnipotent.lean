@@ -82,7 +82,7 @@ variable {E : Type*} [Field E] [CMType E] {ι X : Type _} [Fintype ι] [Fintype 
 def HasDegreeGe {R ι ι'} [Zero R] (w' w : _ → ℤ) d (x : Matrix ι' ι R) := ∀ b a, w' b < w a + d →
   x b a = 0
 
-lemma HasDegreeGe.mul {R ι κ} [CommRing R] {w'' w' w d d' y x} (h : @HasDegreeGe R ι' κ _ w'' w' d
+lemma HasDegreeGe.hasDegreeGe_mul {R ι κ} [CommRing R] {w'' w' w d d' y x} (h : @HasDegreeGe R ι' κ _ w'' w' d
   x) (h' : @HasDegreeGe R ι ι' _ w' w d' y) {e} (he : e ≤ d + d' := by omega) :
   HasDegreeGe w'' w e (x * y) := by grind [HasDegreeGe, Matrix.mul_apply, Finset.sum_eq_zero]
 

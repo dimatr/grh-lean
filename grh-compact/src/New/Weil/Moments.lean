@@ -587,7 +587,7 @@ lemma Filling.tsum_amplitudeAbs_class_le (k : S.termDiscNorm γ ≤ S.N ^ numInf
     repeat bound, ← ENNReal.pow_le_pow_left_iff, ← lintegral_count, sq_lintegral_le .of_discrete
     .of_discrete fun δ ↦ amplitudeAbs_sq_le, lintegral_count, lintegral_count,
     tsum_schurIntegral_le hk h, ← tsum_image _ (by simp),
-    (tsum_schurIntegral_le (.inv hk) h.inv).trans' (tsum_mono_subtype _ (by simp [doubleCoset,
+    (tsum_schurIntegral_le (.termsOver_inv hk) h.hasLevel_inv).trans' (tsum_mono_subtype _ (by simp [doubleCoset,
     mul_assoc, -Set.mul_singleton, -Set.singleton_mul])), show S.termPosition _ _ γ⁻¹ =
     (S.termPosition c c' γ)⁻¹ by simp [termPosition, mul_assoc], show S.minorNorm j γ⁻¹ =
     S.minorNorm j γ by simp [abs_norm_eq_prod_norm_sq, leadingMinor, ← conjTranspose_submatrix],
@@ -1070,7 +1070,7 @@ lemma Filling.CharsAgree.exists_hasLevel {γ} (hr : S.CharsAgree γ) (h : S.term
     (· h)⟩) ((exists_mulVec_eq_zero_iff.2 ∘ det_paddedLeading.trans).mt fun ⟨y, Z⟩ ↦ by
   simp [funext_iff, paddedLeading, (of _).mulVec_apply_eq_sum, ← mulVec_apply_eq_sum] at Z
   grind [sq_nonneg, by simpa using (norm_sq_middle_part_eq (D := 0) (.trans (dotProduct_eq_zero
-    (S.frameProducts γ *ᵥ y) fun w ↦ (exists_frameImage_eq_of_isNormalForm m.1.inv (star w)).elim
+    (S.frameProducts γ *ᵥ y) fun w ↦ (exists_frameImage_eq_of_isNormalForm m.1.isNormalForm_inv (star w)).elim
     fun _ ⟨_, _, e⟩ ↦ by grind [dotProduct, Pi.star_apply, star_star, Finset.sum_eq_zero, by
     simpa [star_mulVec_dotProduct] using congr(star $(frameProducts_mulVec_of_frameImage_eq e) ⬝ᵥ
       y)]) (by simp)) rfl).2 ofNonempty])
@@ -1323,7 +1323,7 @@ lemma one_determinant {θ : _ → Θ} {H : Θ → Type} [∀ ϑ, NormedAddCommGr
   l) ∈ Λ ι j) : HeightLe (α + 2 * δ + k * g) fun ι ↦ (u (θ ι)).normDet ^ 2 / (u o).normDet ^ 2 := by
   have Z := det_gram_ne_zero_iff_linearIndependent.2 (i.map_injOn _ hu.injOn)
   refine (IsUnit.div_mul_cancel (by simp [Pi.isUnit_iff, *]) _).subst
-    (.mul ⟨_, α, 2 • e, Z, hα, fun ι ↦ ?_, by simp [← mul_sum, *]⟩ (hγ.heightLe_pow k))
+    (.heightLe_mul ⟨_, α, 2 • e, Z, hα, fun ι ↦ ?_, by simp [← mul_sum, *]⟩ (hγ.heightLe_pow k))
   -- at `ι`, the products of the integral combinations for `j ∘ conj` and for `j` are integral
   choose m a b using l ι
   let j := complexToCp ι.2
@@ -1609,7 +1609,7 @@ lemma sum_norm_amplitudeSum_le [StablyUnram E] i {x} (hx : IsCentralProj x) : �
   choose p σ₀ h₀ h₁ using (exists_besselS_mem_termsOver · (mem_filter.1 h).2)
   apply congr(∑ c, $(sum_bijective p (Finite.injective_iff_bijective.1 fun c d h ↦
     (eq_and_mem_classUnip_of_besselS (by aesop)
-    (mul_inv_cancel σ ▸ termsOver.mul (h₁ c) (.inv (h ▸ h₁ d)))).1) _ _ fun d ↦ .symm ?_)).le
+    (mul_inv_cancel σ ▸ termsOver.mul (h₁ c) (.termsOver_inv (h ▸ h₁ d)))).1) _ _ fun d ↦ .symm ?_)).le
   obtain ⟨u, hu, η, hη, e⟩ := mem_besselS.1 (h₀ d)
   choose k hk using fun v ↦ exists_toBesselH_eq (hη.ratToInf_mem_unitriangularOn v)
   let A v := (S.besselSys v).rep (k v); let := @instDecidableEqProd

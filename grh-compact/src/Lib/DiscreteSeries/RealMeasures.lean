@@ -136,7 +136,7 @@ lemma besselHaar₀_spec : (Injective fun u : (𝔰.middleGram 1).besselU0 ↦
     q) := have : E (c q.1) = _ := E.4 _; by simp_all [E, g, unipotentOf, mul_apply, sub_eq_add_neg]
   have hc : Continuous c := E.symm.1.continuous_of_finiteDimensional.comp (by fun_prop)
   by refine ⟨by simp +contextual [mem_besselU0_iff_unipotentOf, ← e, -Prod.ext_iff], .map_of_comp
-    (.congr ((HasGaussianIntegral.measurePreserving E fun q ↦ by
+    (.congr ((HasGaussianIntegral.hasGaussianIntegral_measurePreserving E fun q ↦ by
     convert t (‖uncurry (g q) ·‖ ^ 2) (q.2ᵀ · · ^ 2) _ <;> simp [E, g, mul_apply, uncurry,
       skewOfReal, div_pow, RCLike.norm_sq_eq_def]; grind).comp (.skew_product (.id _) ?_ (.of_forall
     (map_add_right_eq_self _ <| c · |>.2)))) ?_ (.of_forall e)) ?_ ?_⟩ <;> first

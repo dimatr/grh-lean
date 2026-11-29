@@ -25,7 +25,7 @@ lemma sphericalCompat_std {ℓ E n} [ThePrime ℓ] [PadicIso ℓ] [Field E] [Emb
   let θ i (l : Fin t) := (hμ i).toAlgebraic (card n + t) (t - l)
   have X₀ {l l' w} (_ : w.IsSplit) : heckeCoeff (θ 0 l).1.1 ∅ w ≠ heckeCoeff (θ 1 l').1.1 ∅ w :=
     fun e ↦ by
-    choose n _ γ a k using ((hμ 0).mul (hμ 1).inv).exists_pow_eq_prod (divStar (locFullIdele w _))
+    choose n _ γ a k using ((hμ 0).hasWeight_mul (hμ 1).inv).exists_pow_eq_prod (divStar (locFullIdele w _))
       (Unitary.coe_mul_star_self 1)
     rcases a w, congrArg (w.valuation E) ((Φ _).injective (by simpa [c, mul_add] using (k.symm.trans
       congr($(div_eq_one.2

@@ -449,7 +449,7 @@ lemma IsRow.eventually_isBalanced {t J R w} (r : IsRow D t J R) (hG : D.IsChosen
     (ext_on_range hs fun k ↦ by ext; simp [cycInv,
     e, by simpa [↓← hu.isLatticeIn_trace_eq] using
     And.intro (r.trace_conj (conjGal k * g⁻¹)) (r.trace_conj (conjGal k))]; ring)⟩
-  refine ⟨u, _, _, hu, ?_, (isOpen_discrete · |>.preimage ((hu.continuous r.continuous).matrix_map
+  refine ⟨u, _, _, hu, ?_, (isOpen_discrete · |>.preimage ((hu.isLatticeIn_continuous r.continuous).matrix_map
     continuous_quot_mk)), fun _ ↦ hu.eq_one ∘ r.isColumn_eq_one_of_mem_inertiaAbove _ ∘ by simp, hs,
     ⟨by simpa, _, ⟨by simp [C q, cycInv, cycChar_eq_one_of_mem_inertiaAbove (o.imp fun _ ↦
     .imp_left (·.2))], q⟩, by simpa [sq, mul_self_sub_one] using Y 2⟩, orderOf_le_card.trans_lt' (by

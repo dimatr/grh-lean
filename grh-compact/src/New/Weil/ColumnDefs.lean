@@ -123,7 +123,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
   grw [← mul_one (seriesToCp Q), ← map_mul_eq_one (rescale fun _ ↦ ϖ) (Θ.inv_mul_cancel
     (by simp [*])), mul_left_comm, coeff_mul, (nonempty_antidiagonal _).norm_sum_le_sup'_norm] at q
   obtain ⟨γ, β, h, le⟩ := by simpa using q
-  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).mul (h0 (β + τ ⊤))).mono ?_⟩
+  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).hasLargeSplit_mul (h0 (β + τ ⊤))).mono ?_⟩
   iterate 3 simp +zetaDelta [Fintype.sum_sigma, mul_add, -single_mul, le_def, h,
     single_apply, ← add_assoc, mul_comm, by simpa [sum_filter, mul_comm] using A.2.2]
   have e := (g (.monomial β 1)).le
@@ -145,7 +145,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
     simp [R, F, *, PowerSeries.subst, add_mul, mul_add, ← map_pderiv, ← smul_eq_C_mul,
       ← PowerSeries.derivative.eq_def, PowerSeries.derivative_exp, ← norm_pos_iff, rpow_pos_of_pos]
     ring_nf]⟩
-  simp [m, R, (residue_eq_zero_iff _).2, k.ne', map_pderiv]; refine .mul ?_ q
+  simp [m, R, (residue_eq_zero_iff _).2, k.ne', map_pderiv]; refine .isLowestTerm_mul ?_ q
   simp +contextual [t, IsLowestTerm, coeff_monomial, eq_ite_iff, (D ..).not_right,
     or_iff_not_imp_left, weight_single, ← pow_add, @forall_comm (_ ≤ _)]
   clear * - A e; grind [IsFrobPacking, Finite.le_ciSup i σ, pow_le_pow_iff_right₀ hp.1.one_lt,
@@ -168,7 +168,7 @@ variable {P : Parameters} {D : Data P}
 instance Data.finite_pair : Finite (@Pair P D) := .of_injective (β := Set.Iic (fun _ ↦ ⌊_⌋₊) ×
   Set.Icc 1 _ × AutChar.tameChars D.finite_isChosen.toFinset) (fun p ↦
   ⟨⟨_, id (Nat.le_floor <| p.9 ·)⟩, ⟨_, p.7⟩, (_, _),
-  id ⟨by simpa [Set.apply_rangeSplitting Pair.c] using p.hasWeight.mul (Set.rangeSplitting
+  id ⟨by simpa [Set.apply_rangeSplitting Pair.c] using p.hasWeight.hasWeight_mul (Set.rangeSplitting
   Pair.c ⟨_, p, rfl⟩).hasWeight.inv, by simp_all [Pair.ψ_eq_one]⟩⟩) (by rintro ⟨⟩ ⟨⟩; aesop)
 
 /-- For a tame character ϑ and a natural number n, the tame character ϑⁿ, with the same set Q

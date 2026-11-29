@@ -25,7 +25,7 @@ lemma TotalH.extClass_sign_comm {Ψ Ξ Φ : _ ⥤ AbFunctor C} [IsExactFunctor �
   (-1) ^ a • comp (h F).extClass.toTotalH (map Ψ x.toTotalH) := by
   induction' x with _ f T t
   simp [comp_of, (h _).extClass_naturality (h _) ⟨_, _, _, i.2 f, p.2 f⟩]
-  convert comp_assoc_of_eq ‹_› (-map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, map_comp,
+  convert comp_assoc_of_eq ‹_› (-map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, totalH_map_comp,
     pow_add, comp_assoc]
   rcases (h · |>.2), (h · |>.3), t.2, t.3
   have N {S A B} (h : ShortExact S) α [@Mono (AbFunctor C) _ A B α] a {b} w := have := h.3

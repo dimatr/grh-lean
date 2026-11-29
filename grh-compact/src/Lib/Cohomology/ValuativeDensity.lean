@@ -525,7 +525,7 @@ lemma IsRelAffine.hasCohomDenseImage_of_lifts {X Y p Λ} (hp : @IsRelAffine X Y 
     ((Comparison.isBijective_congr (p' := fromPreimage (U.whisker _) _) rfl
     (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A))
     (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A · |>.restrictPreimage _))).1
-    (Components.isCohomEquiv_of_connected (.of_atlas ((hp.baseChange g).baseChange
+    (Components.isCohomEquiv_of_connected (.of_atlas ((hp.isRelAffine_baseChange g).isRelAffine_baseChange
     (.of_horiz_isIso_mono ⟨(U.lift_ι (𝟙 _ ≫ _) fun | _, _, ⟨x, rfl⟩ => ⟨_, congr($g.w.1 _
     x)⟩).symm⟩)) (.of_top_le fun _ ⟨_, _, e⟩ _ ↦ ((isPullback_iff.1 g).2 _ _ _ e).imp (by aesop)))
     (.of_atlas (IsRelAffine.id_mem _) .of_top_le) U.ι (by tauto) (isRelAffine_zeroPoints (𝟙 (reprBy

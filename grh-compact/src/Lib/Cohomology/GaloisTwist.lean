@@ -87,7 +87,7 @@ lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
   have h b : (comp (.cup x.toTotalH y) E.cohomClass).comp (.homClass (piAbFunctor.piAbFunctor_π _ b)) =
     cond b (.cup (x.toTotalH.comp contractionCocycle.cohomClass) y)
     ((-1) ^ a • .cup x.toTotalH (y.comp contractionCocycle.cohomClass)) := by
-    simp_rw [TotalH.cup, TotalH.map_comp, comp_assoc]
+    simp_rw [TotalH.cup, TotalH.totalH_map_comp, comp_assoc]
     erw [← map_zsmul, map_extClass contractionCocycle.shortExact_extension,
       map_extClass contractionCocycle.shortExact_extension,
       ← extClass_sign_comm (abTensor_shortExact contractionCocycle.shortExact_extension)]

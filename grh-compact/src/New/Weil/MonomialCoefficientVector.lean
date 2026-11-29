@@ -165,7 +165,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   obtain ⟨⟨_, _, H⟩, j, hj⟩ := P.cmCurve.exists_log_theta, isClosed_property denseRange_natCast
     (isCompact_range (f := (∑ b, · b ^ 2)) (by fun_prop)).isClosed (·.sum_four_squares.elim
     fun a ⟨b, c, d, e⟩ ↦ ⟨![(a : ℤ_[p]), b, c, d], by simp [← e]⟩) (-1 + -1)
-  have r b {k H} (h : IsCarriedBy N k H) := h.mul (H' := Θ.rescale fun _ ↦ (j b).1 • 1)
+  have r b {k H} (h : IsCarriedBy N k H) := h.isCarriedBy_mul (H' := Θ.rescale fun _ ↦ (j b).1 • 1)
     (hΘ 1 (by simp) · |>.mono (by simp; grw [norm_le_one]; simp))
   have ⟨u, v, k⟩ := P.cmCurve.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (SetLike.coe_mem
     (∏ b, ⟨_, (H.2.2.2.2.2 ((j b).1 • 1, (j
@@ -176,7 +176,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   refine .mp ?_ congr(∏ i, PowerSeries.substAlgHom (a := linearSeries (μ i)) (by simp) $k ^ c i)
   simp [*, Θ, MvPowerSeries.inv_eq_iff_mul_eq_one, expSubst_add, rescale_subst, add_smul,
     ← sum_smul, mul_pow, ← expSubst_sum, by simpa using congr(($hj).1)]; ring
-  have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.mul r)
+  have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.isCarriedBy_mul r)
   choose f k l using katz_divisibility_limit P.cmCurve
   have hC a := by simpa [norm_natCast_eq_inv_pow_padicValNat, ← rpow_natCast, ← rpow_mul, q,
     ← rpow_sum_of_pos] using ((h6 _ (subst_mem_multiPhiRing _ (k _) i) a).mono
@@ -184,7 +184,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   obtain ⟨α, hα, H⟩ : HasLargeSplit N 12 a (p ^ (-D.forcedPart p - ∑ x,
     ↑(padicValNat p (D.depthLossInt (a x))) + ∑ x, ↑(padicValNat p (a x)!)))
   · by_cases l : chiK P.d p = 1
-    · convert ((hC a).mul (hC 0)).mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
+    · convert ((hC a).hasLargeSplit_mul (hC 0)).mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
         Finset.sum_nonneg]
     have k i := (coprime_primes o.1 (D.g_prime i)).2 (l <|
       chiK_eq_one_of_modEq_one <| · ▸ D.g_modEq_one _)
@@ -199,17 +199,17 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
       a.toMultiset.induction_on ⟨1, by simp [IsLowestTerm]⟩ fun (x, _) _ ⟨F, v⟩ ↦ by
       simp_rw [← Multiset.singleton_add, map_add, pow_add]
       refine ⟨⟨_, ∑ i, .C (c i * ⟨_, norm_periodFactor_mul_conj_le_one (ι :=
-        ⟨ιₚ.comp conj⟩) (hw.1 i) x⟩) * .X i, RingHom.comp_apply ..⟩ * F, .mul (fun d hd ↦ ?_) v⟩
+        ⟨ιₚ.comp conj⟩) (hw.1 i) x⟩) * .X i, RingHom.comp_apply ..⟩ * F, .isLowestTerm_mul (fun d hd ↦ ?_) v⟩
       simp [Finsupp.weight_apply, le_succ_iff, Finsupp.sum_eq_one_iff, map_mul, -map_natCast,
         ↓substAlgHom_X, coeff_monomial, mul_assoc, @eq_comm _ d] at hd ⊢
       obtain rfl | ⟨y, _, ⟨⟩⟩ := hd.imp_left d.degree_eq_zero_iff.1 <;> simp [Finsupp.single_apply]
       simpa [μ, mul_sum, mul_assoc, mul_left_comm (ιₚ S), apply_ite ιₚ, cast_comm,
         apply_ite factorial, Finsupp.single_left_inj] using congr(ιₚ (conj S * S * $(hw.2 _ y)))
-    apply (G.mul (h6 _ F.2 _)).mono
+    apply (G.hasLargeSplit_mul (h6 _ F.2 _)).mono
     simp [H a, gProd, (k _).norm_natCast_eq_one, show ‖ιₚ (conj _)‖ = 1 from s1 ⟨.comp ..⟩, *, S,
       nonsplitWeight, sq,
       ← sum_mul, sum_prod_type, field, mul_self_sub_one, ← cast_sum] at h4 ⊢; linarith
-    apply (G.mul (hC a)).mono
+    apply (G.hasLargeSplit_mul (hC a)).mono
     have v {x n} (h : n ≤ (b + a) x) := @padicValNat_factorial_mem_Icc p _ n (D.b₂ * 2) (by
       grw [h, pow_mul, ← Nat.lt_pow_self hp1, ← @cast_le ℝ, (hm _).2]
       use D.le_of_hasLogBound)

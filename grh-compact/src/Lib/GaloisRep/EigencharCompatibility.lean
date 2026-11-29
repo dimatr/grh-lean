@@ -54,7 +54,7 @@ lemma Attached.local_global_of_eigencharacter [Nonempty n] [WeilData E]
     use p, eval₂_eq_zero_of_pos_pow ⟨_, forall_mem_range.2 (commute_coefEnd_linearFrob p c)⟩ ⟨_,
       forall_mem_range.2
       (commute_coefEnd_linearFrob p W)⟩ (z.2 W).2 (by simp) fun n h ↦ linearFrob_pow p W _ ▸
-      linearFrob_mul p c (W.isWeilPair_pow _) ▸ by simpa using! ((G n h).2 (c.mul (W.isWeilPair_pow _))).2
+      linearFrob_mul p c (W.isWeilPair_pow _) ▸ by simpa using! ((G n h).2 (c.isWeilPair_mul (W.isWeilPair_pow _))).2
   replace hs : Antitone (‖ξ · x |>.1‖) := fun i j c ↦ le_of_pow_le_pow_left₀ w.q_bounds.1.ne'
     (by simp) (by simpa [← norm_pow, by simpa [div_pow, div_eq_iff, ← pow_mul]
     using (H.char_pow_q_sub_one_eq_one (x / uniformizer w ^ k) (by simp [*]))] using

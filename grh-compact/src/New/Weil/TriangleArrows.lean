@@ -122,13 +122,13 @@ theorem exists_isTriangle : ∃ d, IsTriangle D.m (D.triangleOrder z) D.CostsSqu
   choose! p H using fun i h ϑ ↦ (L h).exists_adjoint_first_arrow (gridSpace ..) (gridSpace ..) ϑ
     (inclusionDatum (triangleModulus z ϑ).ResRing) (F i 0 h)
   let e ϑ i : ∀ n, Matrix (D.GridIndex z 0 (n + 1)) _ _ → ℂ := Nat.rec (p i ϑ) fun _ ↦ nextDatum
-  use fun ϑ i n ↦ modDescent _ _ (b i ϑ) (Φ i n) (e ϑ i n) .., .costsSquares_one, .mul, fun i n h ↦ ?_,
+  use fun ϑ i n ↦ modDescent _ _ (b i ϑ) (Φ i n) (e ϑ i n) .., .costsSquares_one, .costsSquares_mul, fun i n h ↦ ?_,
     fun i h ϑ y ↦ ⟨H i h ϑ _, (((D.hasSum_inner_triLift z i h).choose_spec ϑ y).1 _ fun _ ↦
     ((D.triNegEquiv z i.succ).symm.inner_map_eq_flip ..).trans (H i h ..).symm).elim (⟨⟨_, ·⟩,
     (D.triNegEquiv z i.succ).right_inv _, · ∘ Subtype.ext_iff.1⟩)⟩
   obtain ⟨⟨H, g⟩, h₀, h₁, h₀', h₁', ⟨P, h₂⟩, _, h₂'⟩ := exists_isTameFor_costsSquares_one ⟨_,
     fun _ ↦ (n + 1) * D.h, _, _, by simpa using!
-    (hasWeight_upsilonU1_pow (n.succ * D.h)).inv.mul (D.chi_hasWeight.zpow n.succ), by simp_all,
+    (hasWeight_upsilonU1_pow (n.succ * D.h)).inv.hasWeight_mul (D.chi_hasWeight.zpow n.succ), by simp_all,
     ⟨D.nat_le_of_hasLogBound, le_rfl⟩, by clear * -; grind, fun _ ↦ by
     grw [le_of_add_le_right h.le]; use D.le_of_hasLogBound⟩ (D.omega_zpow_ne_one _) (cond z D.b₁ 1)
     ⟨_, n.succ_pos, by omega⟩, @L (i + 1) n (by lia), L h, F _ _ h.le, F _ _ h, R h, R h.le
@@ -182,7 +182,7 @@ theorem exists_isTriangle : ∃ d, IsTriangle D.m (D.triangleOrder z) D.CostsSqu
       ← pairTheta.eq_1, ← modKernel.eq_1, mul_assoc, mul_left_comm _ (c₁ ..)] at K M ⊢
     erw [K, (eq_inv_mul_iff_mul_eq₀ (by simpa using left_ne_zero_of_mul_eq_one (n₁ ..))).2 (M ..)]
     simp [← mul_assoc]; rfl⟩⟩
-  apply_rules (transparency := .instances) [CostsSquares.mul _ _ (zero_add 0).le] <;> first
+  apply_rules (transparency := .instances) [CostsSquares.costsSquares_mul _ _ (zero_add 0).le] <;> first
     | exact .of_norm_sq_eq_mul_card_zpow 1 _ 0 (by simp [*, lValueProd, div_pow]; rfl)
     | exact .of_norm_sq_eq_mul_card_zpow 1 1 (-.ofNat _) (by simp [field]; tauto)
     | exact .of_norm_sq_eq_mul_card_zpow 1 1 (.ofNat _) (by simp [inv_eq_iff_eq_inv, field]; tauto)

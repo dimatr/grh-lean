@@ -27,7 +27,7 @@ lemma columnOrder_lt_of_eq_above i δ : (∀ j > i, γ j = δ j) → γ i < δ i
 is G (G = 0 is allowed). -/
 abbrev HasLeadingTerm F γ (G : R) := columnOrder.degree F ≼[columnOrder] γ ∧ F.coeff γ = G
 
-lemma HasLeadingTerm.mul {F F' γ' a'} : HasLeadingTerm F γ a → HasLeadingTerm F' γ' a' →
+lemma HasLeadingTerm.hasLeadingTerm_mul {F F' γ' a'} : HasLeadingTerm F γ a → HasLeadingTerm F' γ' a' →
   HasLeadingTerm (F * F') (γ + γ') (a * a') := by
     grind [degree_mul_le, coeff_mul_of_add_of_degree_le]
 
@@ -35,7 +35,7 @@ lemma HasLeadingTerm.of_monomial : HasLeadingTerm (monomial γ a) γ a :=
   ⟨degree_monomial_le _, by simp⟩
 
 lemma HasLeadingTerm.hasLeadingTerm_prod (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) :
-  HasLeadingTerm (t.prod F) (t.sum δ) (t.prod G) := t.induction (by bound) (by grind [mul])
+  HasLeadingTerm (t.prod F) (t.sum δ) (t.prod G) := t.induction (by bound) (by grind [hasLeadingTerm_mul])
 
 lemma HasLeadingTerm.sum (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) j (H : ∀ i ∈ t, i ≠ j →
   δ i ≺[columnOrder] δ j) (hj : j ∉ t → G j = 0 := by simp) :

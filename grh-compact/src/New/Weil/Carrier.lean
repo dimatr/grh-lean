@@ -240,7 +240,7 @@ lemma explicit_matching {E} [Field E] [CMType E] [WeilData E] {n m a b p l} [Fin
   apply (exchange_theorem W _ V' σ _ hd _ _ (weightedNorm_polyVector_ne_top · Q₀)).elim
   rintro C ⟨x, -, H⟩; constructor
   intro 𝔪 α _ χ hα@⟨o, _, _, _⟩ hγ; cases funext hγ
-  choose c _ q hc using H 𝔪 _ _ (hα.inv.mul (hasWeight_upsilonU1_pow _))
+  choose c _ q hc using H 𝔪 _ _ (hα.isTameFor_inv.isTameFor_mul (hasWeight_upsilonU1_pow _))
   use κ x / c, by rw [norm_div, div_pow, q, div_div], fun η Φ Ψ hP β g ↦ ?_
   obtain ⟨⟨L, hL⟩, hv⟩ := (pairThetaKer W (stdSpace E a) α 1).swap.exists_clm_lift
     (isAutomorphic_const _ 1).mem_rapidFunctions, realPairWeil_stackedDetProd j e rfl η 1
@@ -305,9 +305,9 @@ lemma stdClassSum_carrierXi_eq_carrierForm (he : Even m) : ∃ C, ∀ {𝔪 c χ
   use C₁ * C₂; introv h
   obtain ⟨_, ⟨γ₁, _, H₁⟩, γ₂, _, H₂⟩ :=
     (χ.isOfFinOrder 𝔪.modulus_normNegOne.isUnit.isOfFinOrder).norm_eq_one,
-    H₁ h.inv, H₂ (h.mul (hasWeight_upsilonU1_pow m)) (by simp)
+    H₁ h.isTameFor_inv, H₂ (h.isTameFor_mul (hasWeight_upsilonU1_pow m)) (by simp)
   use γ₂ * star γ₁ * n / χ 𝔪.modulus_normNegOne ^ m, by simp_all [pow_add, ↓mul_inv, field], fun x ↦ ?_
-  have := explicit_matching_of_sum _ _ ((h.mul (hasWeight_upsilonU1_pow m)).mul .one) (P := ∏ τ,
+  have := explicit_matching_of_sum _ _ ((h.isTameFor_mul (hasWeight_upsilonU1_pow m)).isTameFor_mul .one) (P := ∏ τ,
     letterMinor τ Sum.inr id ^ (2 * m)) (by
     have := star_inj.2 <| H₁ <| G.neg.symm ·
     simp [J, map_classSum, *, Units.smul_def, ← χ.star_apply'] at this

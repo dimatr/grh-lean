@@ -65,7 +65,7 @@ lemma eventually_span_coordSection [Field F] {A : Over (Spec ⟨F⟩)} [IsIntegr
     @Classical.skolem (Fin m), ← funext_iff, ← map_prod]; tauto) ((span_pow ..).le
     (H (t ..) fun j ↦ if z : IsUnit (N.transition i j _ ζ) then ?_ else ⟨1, by aesop⟩)))
   obtain ⟨hj, -, _, s, -, V⟩ := (hN.1.2 hi _).1.2 (Y j ▸ z.map _), hN.exists_affine_chart j
-  choose P e using s.exists.1 ((u _).mono le_iInf_const).exists_ofSection
+  choose P e using s.exists.1 ((u _).isRegularOn_mono le_iInf_const).exists_ofSection
   rw [w _ fun _ ↦ j] <;> simp [landsIn_iInf, hi, hj, ← e, lineBundle_pow, V]
   exact ⟨_, (map_homogeneousSubmodule_eq_formSpan ..).le
     ((exists_homogenization (isHomogeneous_X _ j) P le_add_self).imp
@@ -113,8 +113,8 @@ lemma exists_section_of_hasThetaCoords π [IsAdditive π] {f ν m} (m0 : n ^ 2 =
     (atGeneric s'), isSeparatingFamily_atGeneric u.4, h.hasThetaCoords_pull 1 F' fun _ ↦ id, by aesop
   obtain ⟨⟨γ, γ0, r, e, Z⟩, _, -, -, κ, G⟩ := exists_sections_of_translation_stable (N := ⊤) u h hn
     (by simp_all) (by simp) t.3 _ (ne_of_apply_ne (· 0) (t.4 0).isHomogCoords_ne_zero.choose_spec),
-    d.2.surjective (p ≫ π.1) P (by grind), ((v.hasThetaCoords_pull _ hν).mul (t.hasThetaCoords_pow _)).riemannForm_eq_of_isFrame
-    ((t.hasThetaCoords_pull _ hν).mul (v.hasThetaCoords_pow _)) hw (t.holomorphicAt hM)
+    d.2.surjective (p ≫ π.1) P (by grind), ((v.hasThetaCoords_pull _ hν).hasThetaCoords_mul (t.hasThetaCoords_pow _)).riemannForm_eq_of_isFrame
+    ((t.hasThetaCoords_pull _ hν).hasThetaCoords_mul (v.hasThetaCoords_pow _)) hw (t.holomorphicAt hM)
   have ⟨W, c, I⟩ := exists_picClass_eq_pull_hyperplane (p ≫ π.1) (r · |>.1.2.1) fun i K _ ζ o ↦
     by_contra fun z ↦ Z K (ζ ≫ p ≫ π.1) fun z₀ hz j a ↦ by_cases ((r j).1.2.2 a _ _) fun ha ↦ by
     have ⟨T, E, c, C⟩ : ∃ T, T ≫ ν = ν ∧ (∀ x, atGeneric s' x ≫ T = atGeneric s' (x + z₀)) ∧
@@ -151,8 +151,8 @@ lemma exists_hom_of_hasThetaCoords (hN : N.IsProjEmbedding A.hom) (c : N.picClas
     by_contra! H; simpa using (IsLocalRing.maximalIdeal O).sub_mem (H μ.succ) (H μ)
   have ⟨e, he, C, i⟩ := exists_section_of_hasThetaCoords (s' :=
     .mk' (fun z ↦ lift (u.expMap z) (s' z)) (by bound)) u (h.hasThetaCoords_pow _)
-    (by aesop) (mod_cast hm.mul hn) ?_ ((hM.of_isPullback (.flip (.of_hasPullback ..))).mul (hN.isProjEmbedding_pow
-    ?_)) (fst ..) rfl ?_ (add_smul μ _ B ▸ pow_add χ .. ▸ (h'.hasThetaCoords_pull 1 ?_).mul ((h.hasThetaCoords_pow k.succ).hasThetaCoords_pull 1
+    (by aesop) (mod_cast hm.mul hn) ?_ ((hM.of_isPullback (.flip (.of_hasPullback ..))).isProjEmbedding_mul (hN.isProjEmbedding_pow
+    ?_)) (fst ..) rfl ?_ (add_smul μ _ B ▸ pow_add χ .. ▸ (h'.hasThetaCoords_pull 1 ?_).hasThetaCoords_mul ((h.hasThetaCoords_pow k.succ).hasThetaCoords_pull 1
     ?_)) rfl (by linear_combination (norm := (simp; module)) (μ • congr($(pull_nsmul_eq_sq_smul c _
     ).pic_pull (fst _ A').1) - congr($(pull_nsmul_eq_sq_smul c' _).pic_pull (snd A _).1)))
   use e ≫ snd .., isAdditive_of_universal ((@isSeparatingFamily_atGeneric _ _ _ _
@@ -657,9 +657,9 @@ lemma PeriodMap.exists_uniformisation_of_dense {A N} [IsAbelianScheme A] d (h :
       ▸ fun _ ⟨_, a, j⟩ ↦ j ▸ Y.thetaShift_thetaCoord (s := ⟨_, a⟩) rfl 0 ▸ smul_mem _ _ ⟨_, C _⟩)
       ((P t).2.of_riemannForm_eq Y.isAppellHumbert_periodLattice ρ (by aesop) ((P t).3 a))
     simp [U] at v
-    have r q : PointFn.IsRegularOn _ ((N.mul M.inv).opens q) := ((σ q.2).2.1.1 _).mono inf_le_left
+    have r q : PointFn.IsRegularOn _ ((N.mul M.inv).opens q) := ((σ q.2).2.1.1 _).isRegularOn_mono inf_le_left
     have ⟨G, hG, H⟩ := h'.exists_theta_of_isSection t ⟨r, fun p q _ _ a b ↦
-      hd.pointFn_ext ((r p).mono (by order)) (.mul (regular ..) (r q))
+      hd.pointFn_ext ((r p).isRegularOn_mono (by order)) (.isRegularOn_mul (regular ..) (r q))
       (by simp +contextual [hl .., *, (P t).4 .., field]) _ _ (by simp_all)⟩ (h'.holomorphicAt hN)
     have H0 z : G (F z) ≠ 0 := (hl z).isHomogCoords_ne_zero.elim fun i k ↦ ((P t).4 z).isHomogCoords_ne_zero.elim fun a m h ↦
       m (by simpa [*] using H _ a _ (((P h').4 ..).1.1 ((hl ..).1.2 k.isUnit)).ne_zero)
@@ -747,8 +747,8 @@ lemma torusModel_multiplier_eq_canonicalMultiplier l (h : l ∈ m.uniformisation
     (c • 𝟙 y.groupScheme).1) (by simp [PeriodMap.intAction, equivariant, atGeneric,
     ← Over.comp_left]) (m.lattice_eq ▸ Y.intAction_mem_periodLattice c)
   simpa [add_comm _ l, m.hasThetaCoords.2.semicharacter, m.hasThetaCoords.2.ne_zero, field,
-    (m.lattice_eq ▸ Y.intAction_mem_periodLattice _) l h, h] using! (((m.hasThetaCoords.mul
-    m.hasThetaCoords).mul (P _)).riemannForm_eq_of_isFrame (P (D.β + 1)) (picClass_eq_iff.1 (by
+    (m.lattice_eq ▸ Y.intAction_mem_periodLattice _) l h, h] using! (((m.hasThetaCoords.hasThetaCoords_mul
+    m.hasThetaCoords).hasThetaCoords_mul (P _)).riemannForm_eq_of_isFrame (P (D.β + 1)) (picClass_eq_iff.1 (by
     simpa [Pic.pairing, add_smul, eq_sub_iff_add_eq] using!
       y.hasClassLaws.2 0 (𝟙 _))).choose_spec).2.1 l h
 

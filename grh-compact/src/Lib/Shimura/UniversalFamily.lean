@@ -243,8 +243,8 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
     let y := ∑ l, star (P b l).1 • μ (.inr l) - ∑ l, star (P (!b) (.inr l)).1 • μ (.inl (.inr l))
     (cv _ y).elim fun o a ↦ let ν := Sum.elim (cond · (y - o) o) (μ ∘ .inl ∘ .inr)
       ⟨_, by exact ⟨⟨a 0 _ (by simp), a 0 _ (by simp)⟩, ⟨⟩⟩, fun q ↦ Sum.elim (μ ∘ .inr - (·.1 • q)
-        ∘ P b) (ν + (·.1 • q) ∘ P !b), _, ((((hc 0).mul (hc 0)).1 (o, y - o) (μ (.inl (.inl true)),
-    μ (.inl (.inl false)))).1.mul (isRegularOn_ofSection ((hT.map (toSpecΓ R ≫
+        ∘ P b) (ν + (·.1 • q) ∘ P !b), _, ((((hc 0).isLinearSystem_mul (hc 0)).1 (o, y - o) (μ (.inl (.inl true)),
+    μ (.inl (.inl false)))).1.isRegularOn_mul (isRegularOn_ofSection ((hT.map (toSpecΓ R ≫
         π.appTop).hom).unit⁻¹.1 * ↑(D.rTorsion.relIndex D.T).sqrt))).isRegularOn_pull (A ⊗ A).hom, fun ⟨⟨i, u⟩,
         v⟩ U ↦ by simp [ofSection_eq, hx .., by simpa [hx ..] using U, P, ν, ↓Over.w, mul_assoc,
         ← by simpa [P, ν, mul_assoc] using (x i).riemann_relation (w := u) (q b) rfl (q !b) (μ :=
@@ -296,7 +296,7 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
         have L i l k := by simpa [thetaShift_apply, ← eq_inv_mul_iff_mul_eq₀,
           ← PeriodMap.torsionLift.eq_1]
           using ((x i).thetaShift_thetaCoord (s := l) (frameTorsionClass_ratLift _) k)
-        choose W r hr hW v using fun l m ↦ ((cv _ m).elim fun o H ↦ ⟨_, _, (((hc _).mul (hc 0)).1
+        choose W r hr hW v using fun l m ↦ ((cv _ m).elim fun o H ↦ ⟨_, _, (((hc _).isLinearSystem_mul (hc 0)).1
           (-o - l, m - o) (m - o - l, -o)).1, landsIn_iff_mem.2 ⟨H l _ (by simp), H 0 _
           (by simp)⟩, by simp +contextual [hx .., sub_eq_add_neg, field, zero_add (_ : V) ▸ L ..]⟩ :
           ∃ W r, IsRegularOn r W ∧ LandsIn t W ∧ ∀ i, LandsIn (η i) W → r _ (η i) =
@@ -316,10 +316,10 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
             (h ∘ (x i).mem_lagrangian_of_bicharacter_sq s ∘ DFunLike.congr_fun))⟩
         let f := translation (σ ⟨s, D.T_le_levelTorsion s.2⟩)
         have w := by simpa [f, ← h.translation_comp] using h.smul_id_comp u.1 =≫ f.1
-        have R m := ((hr s m).isRegularOn_pull A.hom).mul (hn.1 l (u.1 • (s + m))).1
+        have R m := ((hr s m).isRegularOn_pull A.hom).isRegularOn_mul (hn.1 l (u.1 • (s + m))).1
         choose _ H using (x · |>.exists_thetaCoord_sign_smul u)
-        simpa [↓H0_smul, ← hr _ _ _, hW, f, ← w, -comp_add] using! s₁.pointFn_ext ((R j).mono
-          inf_le_left) (((R m).mul ((hn.1 ..).1.isRegularOn_pull ((u.1 • 𝟙 A) ≫ f).1)).mono inf_le_right) (by
+        simpa [↓H0_smul, ← hr _ _ _, hW, f, ← w, -comp_add] using! s₁.pointFn_ext ((R j).isRegularOn_mono
+          inf_le_left) (((R m).isRegularOn_mul ((hn.1 ..).1.isRegularOn_pull ((u.1 • 𝟙 A) ≫ f).1)).isRegularOn_mono inf_le_right) (by
           simp +contextual [v, hl .., L, H, ← comp_left, field, f, hσ, ← map_zsmul, ← map_add])
           _ (y ≫ q.1) (by simp [f, ← w, LandsIn.comp, hW, -comp_add]; tauto)
     signature b _ s _ := Spec_stalkClosedPointTo_fromSpecStalk
@@ -622,8 +622,8 @@ lemma nonempty_universalFamily {E} [Field E] [CMBase E] {D M} {R :
     le_iSup U z ((l z).mem_open (U z).2 (h z ⟨⟩))) h'
   -- the uniformisations are holomorphic in families
   exact fun f b h z ↦ match f.exists_analytic_thetaCoord h, (hs h).hasGermAt_exists_isHomogCoords emb.1 with
-    | ⟨_, u, v⟩, ⟨_, k, r⟩ => .of_isHomogCoords (X.embeds.mul emb) (hb := by simp; rfl) (fun _ ↦
-      (u ..).mul ((k _).comp analyticAt_fst)) (((r.and v).prod_inl_nhds _).mono fun w h ↦ .mul
+    | ⟨_, u, v⟩, ⟨_, k, r⟩ => .of_isHomogCoords (X.embeds.isProjEmbedding_mul emb) (hb := by simp; rfl) (fun _ ↦
+      (u ..).mul ((k _).comp analyticAt_fst)) (((r.and v).prod_inl_nhds _).mono fun w h ↦ .isHomogCoords_mul
     (by simpa [hm] using! ((m _).hasThetaCoords.4 _).isHomogCoords_smul h.2) (by simpa [IsHomogCoords] using h.1))
   all_goals simp [c, (isLinearSystem_hyperplaneBundle.isLinearSystem_pull _).isLinearSystem_pull] <;> tauto
 end

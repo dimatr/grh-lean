@@ -317,7 +317,7 @@ lemma Data.exists_squareLaw_grid z (h : a < D.m) (m : b < D.m) : ∃ κ σ, ∃ 
   b) * edgeChar ϑ (rowEdge z a b))⁻¹ σ (κ / c ϑ) (fun x ↦ l.2 (descentMove x.toCols₂
   (liftMove x.toCols₁ l.1))) fun y ↦ l.2 (liftMove y.toRows₂ (descentMove y.toRows₁ l.1)) := by
   have ⟨x, T⟩ := exists_isTameFor_costsSquares_one ⟨_, D.w _ + D.w _, _, D.t, by
-    simpa [← zpow_add] using! (D.mu₀_hasWeight a.succ).mul
+    simpa [← zpow_add] using! (D.mu₀_hasWeight a.succ).hasWeight_mul
       (D.mu₀_hasWeight b.succ), by simp_all, by grind, by simp; grind, by simp; grind
     [w_le_two_mul_b]⟩ (D.omega_zpow_ne_one _) D.b₁ ⟨ite z a b + 1, by grind⟩
   have := one_square (D.gridSpace 0 z a b) (gridSpace ..) (gridSpace ..) (gridSpace ..)
@@ -348,7 +348,7 @@ lemma Data.descent_past_gridPathMap {P} {D : Data P} {a b} (h : b < D.m) z (h' :
       legDescents.eq_1 _ z b, h]⟩
   choose κ' c' g' H' using i (by lia)
   choose κ σ c g Q using exists_squareLaw_grid z (h.trans' h') h
-  use κ' * κ, c' * c, g'.mul g .refl, fun ϑ n w Λ _ C ↦ ?_
+  use κ' * κ, c' * c, g'.costsSquares_mul g .refl, fun ϑ n w Λ _ C ↦ ?_
   simp [gridPath, Finset.range_add_one] at C ⊢
   obtain ⟨Φ, C, M⟩ := H' ϑ _ _ Λ (by grind) (w.insert_union .. ▸ C)
   simp [↓Finset.insert_union, gridPath] at C

@@ -156,7 +156,7 @@ variable {X Y W V : PointFunctor} {p : X ⟶ Y} {u : W ⟶ Y} {q v R} (s : X ⟶
 point h_A → Y is representable, of the form h_B → h_A. -/
 abbrev IsRelAffine : MorphismProperty PointFunctor := reprFunctor.relativelyRepresentable
 
-lemma IsRelAffine.baseChange : IsRelAffine p → IsPullback v q p u → @IsRelAffine V W q :=
+lemma IsRelAffine.isRelAffine_baseChange : IsRelAffine p → IsPullback v q p u → @IsRelAffine V W q :=
   flip IsRelAffine.of_isPullback
 
 lemma IsRelAffine.comp : @IsRelAffine W X v → IsRelAffine p → IsRelAffine (v ≫ p) :=
@@ -217,7 +217,7 @@ lemma bijective_const_of_isDomain {Λ} [IsDomain B] :
   Bijective (⟨.const _ ·⟩ : Λ → ULift.{1} (LocallyConstant
   (PrimeSpectrum B) Λ)) := ⟨fun _ _ ↦ (congr($(·).1 ⊥)), fun ⟨x⟩ ↦ x.eq_const ⊥ ▸ ⟨_, rfl⟩⟩
 
-lemma IsAcyclicOver.isCohomEquiv (a : IsDomain B) (b : IsDomain B') u (h : IsAcyclicOver q Λ)
+lemma IsAcyclicOver.isAcyclicOver_isCohomEquiv (a : IsDomain B) (b : IsDomain B') u (h : IsAcyclicOver q Λ)
     (h' : IsAcyclicOver q' Λ) : IsCohomEquiv (locConstCoeff Λ) (@freeAb.map T' T u)
   | 0 => (bijective_iff_of_comm_sq (by exact fun _ ↦ map_locConstClass (by tauto) 0) (.comp ⟨h.1,
     h.2 0⟩ (down_bijective.comp bijective_const_of_isDomain)) (.comp ⟨h'.1,

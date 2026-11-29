@@ -211,8 +211,8 @@ def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.h : ℤ) * D.χ) ^ j
 
 /-- For every natural number j, the character μ_j⁰ of U(1)(𝔸) has weight −w_j and tame part ω^j. -/
 lemma mu₀_hasWeight : (D.μ₀ j).HasWeight (-D.w j ·) (D.data_ω ^ (j : ℤ)) := by
-  convert! D.muFlat_hasWeight.mul
-    (((WeilData.hasWeight_upsilonU1_zpow _).mul D.chi_hasWeight).zpow j) <;> simp; grind
+  convert! D.muFlat_hasWeight.hasWeight_mul
+    (((WeilData.hasWeight_upsilonU1_zpow _).hasWeight_mul D.chi_hasWeight).zpow j) <;> simp; grind
 
 /-- For a tame character ϑ and a natural number j, the character μ_j⁰ϑ of U(1)(𝔸). -/
 def liftChar ϑ j := D.μ₀ j * TameChar.toAutChar ϑ
@@ -222,7 +222,7 @@ tame part of μ_j⁰ϑ. -/
 def liftTamePart ϑ (j : ℕ) := D.data_ω ^ (j : ℤ) * TameChar.ψ ϑ
 
 instance hasWeight_liftChar {ϑ j} : (D.liftChar ϑ j).HasWeight (-D.w j ·)
-  (D.liftTamePart ϑ j) := by simpa using! (mu₀_hasWeight ..).mul ϑ.hasWeight
+  (D.liftTamePart ϑ j) := by simpa using! (mu₀_hasWeight ..).hasWeight_mul ϑ.hasWeight
 
 /-- The natural numbers j with 1 ≤ j ≤ m, m the number of lifts; they index the lifts. -/
 abbrev LiftIndex := Set.Icc 1 D.m

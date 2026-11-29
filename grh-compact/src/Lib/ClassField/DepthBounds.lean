@@ -16,7 +16,7 @@ variable {p : ℕ} [Fact p.Prime] {I X R : Type} [CommRing R] {H H' : MvPowerSer
 lemma HasLargeSplit.mono : HasLargeSplit N k D r → r' ≤ r →
   HasLargeSplit N k D r' := by grind [HasLargeSplit]
 
-lemma HasLargeSplit.mul : HasLargeSplit N k D r → HasLargeSplit N k' D' r' →
+lemma HasLargeSplit.hasLargeSplit_mul : HasLargeSplit N k D r → HasLargeSplit N k' D' r' →
   (_ : 0 ≤ r' := by bound) → HasLargeSplit N (k + k') (D + D') (r
   * r') := fun ⟨α, _⟩ ⟨β, _⟩ _ ↦ ⟨append α β, by
   rw [sum_univ_add, prod_univ_add]; simp_all; gcongr <;> simp_all⟩
@@ -25,10 +25,10 @@ lemma HasLargeSplit.mul : HasLargeSplit N k D r → HasLargeSplit N k' D' r' →
 least |coeff_α H|. -/
 def IsCarriedBy N k H := ∀ α, HasLargeSplit N k α ‖@coeff X ℂ_[p] _ α H‖
 
-lemma IsCarriedBy.mul (h : IsCarriedBy N k H) (h' : IsCarriedBy N k' H') :
+lemma IsCarriedBy.isCarriedBy_mul (h : IsCarriedBy N k H) (h' : IsCarriedBy N k' H') :
   IsCarriedBy N (k + k') (H * H') := fun α ↦ by
   have ⟨(a, b), _⟩ := H.coeff_mul α H' ▸ exists_norm_finsetSum_le_of_nonempty ⟨(0, α), by simp⟩ _
-  convert ((h a).mul (h' b)).mono <;> aesop
+  convert ((h a).hasLargeSplit_mul (h' b)).mono <;> aesop
 
 /-- Let f_i be finitely many series over ℂ_p in finitely many variables, without
 constant term, s a series, α an exponent.
@@ -49,7 +49,7 @@ lemma exists_monomial_max_norm_coeff [Fintype X] [Fintype I] {f} {h : @HasSubst 
 of m. -/
 def IsLowestTerm f m (c : R) := ∀ d, d.weight w ≤ m.weight w → coeff d f = (monomial m c).coeff d
 
-lemma IsLowestTerm.mul {w f g c d} : @IsLowestTerm X R _ w f D c → IsLowestTerm w g D' d →
+lemma IsLowestTerm.isLowestTerm_mul {w f g c d} : @IsLowestTerm X R _ w f D c → IsLowestTerm w g D' d →
   IsLowestTerm w (f * g) (D + D') (c * d) := by
   simp [IsLowestTerm, ← monomial_mul_monomial, coeff_mul]; congr! 1
   simp_all; grind [coeff_monomial]

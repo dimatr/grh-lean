@@ -60,7 +60,7 @@ variable {χ s} {Ψ : Matrix n b F → ℂ}
 
 omit [Fintype b] in
 lemma Membership.mem.transpose_mem_schwartzBruhat : Ψ ∈ schwartzBruhat HasLeftInv →
-  (Ψ ·ᵀ) ∈ schwartzBruhat (HasLeftInv ·ᵀ) := (comp · _ fun _ ↦ id)
+  (Ψ ·ᵀ) ∈ schwartzBruhat (HasLeftInv ·ᵀ) := (schwartzBruhat_comp · _ fun _ ↦ id)
 
 lemma schwartzBruhat.of_support_primitive (h : IsLocallyConstant Ψ) (hs : ∀ y, Ψ y ≠ 0 →
   IsPrimitiveMatrix O y) : Ψ ∈ schwartzBruhat HasLeftInv :=
@@ -96,7 +96,7 @@ omit [Fintype b] in
 /-- For tame χ, the function `stdRowDatum` e χ s is locally constant with compact support in the
 matrices that have a right inverse. -/
 lemma stdRowDatum_mem : stdRowDatum e χ s ∈ schwartzBruhat (HasLeftInv ·ᵀ) :=
-  comp (stdColDatum_mem_schwartzBruhat χ .one) _ (fun _ ⟨_, h⟩ ↦ hasLeftInv_invLastRows_transpose e
+  schwartzBruhat_comp (stdColDatum_mem_schwartzBruhat χ .one) _ (fun _ ⟨_, h⟩ ↦ hasLeftInv_invLastRows_transpose e
   (.mkOfMulEqOne _ _ h)) (continuous_matrix ((reindex_equiv e).1.2 (by
     rintro (_ | _) _ <;> simp <;> fun_prop)))
 

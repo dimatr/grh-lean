@@ -105,13 +105,13 @@ abbrev pullbackAlong (f : N ⟶ F) : TotalH F G →+ TotalH N G := comp (homClas
 
 lemma map_homClass : map Φ (homClass f) = homClass (Φ.map f) := by simp
 
-lemma map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
+lemma totalH_map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
   apply x.induction_on .. <;> apply y.induction_on .. <;> simp_all
 
 /-- For an exact functor Φ, a morphism f: G → M and x in total Ext(M,N), the image under Φ of f^*x
 is (Φf)^*(Φx). -/
 lemma map_homClass_comp {f : G ⟶ M} : map Φ (pullbackAlong f x) =
-  pullbackAlong (Φ.map f) (map Φ x) := by simp [↓map_comp]
+  pullbackAlong (Φ.map f) (map Φ x) := by simp [↓totalH_map_comp]
 
 lemma homClass_comp g : homClass (f ≫ g) = comp (F := G) (homClass f) (homClass g) := by simp
 
@@ -150,7 +150,7 @@ lemma homClass_comp_homClass_comp g (u : TotalH G G') : pullbackAlong f (pullbac
 variable (Φ) in
 /-- `map_comp`, reassociated -/
 lemma map_comp_assoc {K} (u : TotalH _ K) : TotalH.comp (TotalH.map Φ (TotalH.comp x y)) u =
-    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.map_comp,
+    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.totalH_map_comp,
   comp_assoc_of_eq]
 
 lemma mapThenComp_comp {K z} {u : TotalH _ K} (e : map Φ x = z) : mapThenComp Φ u (comp x y) =
@@ -195,7 +195,7 @@ of M ⊗ y and x ⊗ G in total Ext(M ⊗ N, F ⊗ G). -/
 def TotalH.cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
 
 lemma TotalH.cup_comp_homClass_left β : cup (comp x (homClass (F := F') β)) y =
-  comp (cup x y) (homClass (abTensor.map β G)) := by simp [cup, map_comp, comp_assoc_of_eq]
+  comp (cup x y) (homClass (abTensor.map β G)) := by simp [cup, totalH_map_comp, comp_assoc_of_eq]
 
 lemma TotalH.cup_comp_homClass_right γ : cup x (comp y (homClass (F := G') γ)) =
   comp (cup x y) (homClass ((abTensor F).map γ)) := by

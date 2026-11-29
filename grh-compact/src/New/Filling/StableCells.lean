@@ -31,7 +31,7 @@ lemma mem_link {p} : p ∈ link γ ↔ ∃ a, (γ.1.1 *ᵥ (a ⊕ᵥ (p ∘ inr 
       @Sum.forall 𝔰.MiddleIndex, -Sum.forall]
     simp [← funext_iff]; tauto)
 
-lemma IsNormalForm.inv : IsNormalForm j γ → IsNormalForm j γ⁻¹ := .imp' star fun c h ↦
+lemma IsNormalForm.isNormalForm_inv : IsNormalForm j γ → IsNormalForm j γ⁻¹ := .imp' star fun c h ↦
   h.imp (by simp [mul_comm]) (forall₂_imp fun _ _ ⟨x, y, _⟩ ↦ ⟨star c • y, star c • x, by
     simp_all [↓frameImage_mulVec (Units.val _), mul_comm]⟩)
 
@@ -62,9 +62,9 @@ lemma Filling.frameDisc_frameGram_besselU_mul (a : u ∈ besselU) (b : u' ∈ be
 variable {E} [Field E] [CMType E] {S : Filling E 𝔰}
 
 lemma Filling.isStable_hasLevel j : S.IsStable {γ | S.HasLevel j γ} := fun _ a _ b _ ↦ .and ⟨(by
-  simpa [mul_assoc] using ·.besselU_mul a |>.inv.besselU_mul b |>.inv),
-  (·.besselU_mul (inv_mem a) |>.inv.besselU_mul (inv_mem b)
-  |>.inv)⟩ (by simp [leadingMinor_frameGram_besselU_mul, frameDisc_frameGram_besselU_mul, *])
+  simpa [mul_assoc] using ·.besselU_mul a |>.isNormalForm_inv.besselU_mul b |>.isNormalForm_inv),
+  (·.besselU_mul (inv_mem a) |>.isNormalForm_inv.besselU_mul (inv_mem b)
+  |>.isNormalForm_inv)⟩ (by simp [leadingMinor_frameGram_besselU_mul, frameDisc_frameGram_besselU_mul, *])
 
 /-- The link of a rational γ in the unitary group of the filling data is Lagrangian: with T =
 diag(1, …, 1, −N), p lies in it iff p is orthogonal for T ⊕ (−T) to every q in the link. -/

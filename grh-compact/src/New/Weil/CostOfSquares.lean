@@ -360,9 +360,9 @@ def CostsSquares := ∀ θ, D.IsFitFamily θ → HeightLe (n * (2 * D.t * D.x ^ 
 
 /-- Costs add in products: if the functions c, c′ on twists cost n and n′ squares in the sense
 of `Data.CostsSquares`, and n + n′ ≤ N, then the pointwise product c·c′ costs N squares. -/
-lemma CostsSquares.mul (h : D.CostsSquares n c) (h' : D.CostsSquares n' c') (e : n + n' ≤ N) :
+lemma CostsSquares.costsSquares_mul (h : D.CostsSquares n c) (h' : D.CostsSquares n' c') (e : n + n' ≤ N) :
   D.CostsSquares N (c * c')
-  | θ, o => ((h θ o).mul (h' θ o)).mono (by grw [← e]; grind) (by simp [field])
+  | θ, o => ((h θ o).heightLe_mul (h' θ o)).mono (by grw [← e]; grind) (by simp [field])
 
 /-- The residue ring of `Data.𝔪` = M^e·Q attached to ϑ has order (∏ N w)^e · ∏_{w ∈ Q} N w, the
 first product running over the chosen places w above g. -/
@@ -397,7 +397,7 @@ lemma exists_isTameFor_costsSquares_one (p : D.Pair) (r : p.IsRamified) e [NeZer
   (p.ν * ϑ.toAutChar ^ n.1)⁻¹ (p.c ·) (charOfTamePart _ (p.ψ * ϑ.ψ ^ n.1))⁻¹) ∧ ∀ {c C}, (∀ ϑ :
   D.MFoldTwist, ‖c ϑ‖ ^ 2 = C * lValueProd (D.𝔪 ϑ e).places (p.ν * ϑ.toAutChar ^ n.1)⁻¹ p.z) →
   D.CostsSquares 1 c := ⟨fun ϑ ↦ by simpa [Pi.neg_def] using! (isTameFor_of_hasWeight
-  _ (p.hasWeight.mul (ϑ.powTwist n).hasWeight) r).inv, fun h θ o ↦ o.heightLe_of_eq_zpow_mul
+  _ (p.hasWeight.hasWeight_mul (ϑ.powTwist n).hasWeight) r).isTameFor_inv, fun h θ o ↦ o.heightLe_of_eq_zpow_mul
   (.heightLe_prod (s := Icc 1 p.z) fun _ _ ↦ (o.height_le n (p.lowerPoint _) 1 r).heightLe_pow 2) (by simp [field,
   p.7.2]) fun ι _ ↦ ⟨-p.z ^ 2, have := p.lValueProd_eq 1 ((θ ι).powTwist n)
   by simp_all [div_pow, twist_one_spec, MFoldTwist.powTwist, TameChar.pow, places_modulus_eq_union]

@@ -50,8 +50,8 @@ lemma HasLeadingTerm.leadingCoeff_mem_nabla (hf :
     x).toAlgHom ∘ @X R _ _); rw [← aeval_unique, (algHom_ext (by simp [rowExpansion]; aesop) :
     aeval _ = (aevalTower ((algHom ..).comp (aeval (borelMul (c ∘ (↑)) (C ∘ @X R _ _) X)))
     (borelMul c (C ∘ C ∘ @X R _ _) (X ·.2) ⟨x, ·⟩)).comp (rowExpansion x).toAlgHom)] at H
-  refine (IsRegular.right · ((sum (fun n ↦ mul of_monomial (hasLeadingTerm_prod fun j ↦ by
-    simpa only [pow_eq_prod_const] using! hasLeadingTerm_prod fun _ ↦ sum (fun _ ↦ mul of_monomial of_monomial) j
+  refine (IsRegular.right · ((sum (fun n ↦ hasLeadingTerm_mul of_monomial (hasLeadingTerm_prod fun j ↦ by
+    simpa only [pow_eq_prod_const] using! hasLeadingTerm_prod fun _ ↦ sum (fun _ ↦ hasLeadingTerm_mul of_monomial of_monomial) j
       (by grind [columnOrder_lt_of_eq_above j]))) _ ?_ ?_).2.symm.trans
       ((congrArg (AddMonoidAlgebra.coeff · _) H).trans ?_)))
     (by simpa using .monomial (.prod (by simp))) <;> simp_all [leadingCoeff, ↓prod_add_index',

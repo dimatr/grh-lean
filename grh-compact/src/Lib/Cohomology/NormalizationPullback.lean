@@ -97,7 +97,7 @@ lemma isAffinelyCovered_projLinePow {J} : IsAffinelyCovered (ι _ : TestOver A �
 lemma isDetectedAtPoints_projLine : IsDetectedAtPoints (testOfPoint A _)
   (locConstAlong (testOfPoint A projLine)) := have h := isProperOver_projLinePow Unit
   IdealFamily.isDetectedAtPoints_of_proper ⟨⊥, by simp⟩
-    (h.of_isPullback h (.of_vert_isIso (snd := (NatIso.ofComponents fun _ ↦ (Equiv.piUnique
+    (h.isProperOver_of_isPullback h (.of_vert_isIso (snd := (NatIso.ofComponents fun _ ↦ (Equiv.piUnique
     _).toIso).2) (f := 𝟙 _) ⟨rfl⟩) h (𝟙 _) rfl) (𝟙 _) (fun _ _ ↦ Function.bijective_id) .of_top_le
 end
 
@@ -176,7 +176,7 @@ lemma toda_squares {i : W' ⟶ W} [Mono i] {δ' δ} (w : δ' ≫ i = i ≫ δ) (
       intros; use cokernel.desc _ ‹_› ?_ <;> simp [coequalizer.hom_ext_iff, pushout.hom_ext_iff, D,
       *], fun _ _ Φ _ F e ↦ (?_ : Function.Bijective _).imp_left fun b _ τ m _ a ↦ by
     simp [← b ((comp_assoc_of_sq (y := TotalH.homClass (Φ.map u))
-      (by simp [← map_homClass, H.map, c₂.extClass_naturality k₂ ⟨_, _, _, h, q⟩, ← TotalH.map_comp,
+      (by simp [← map_homClass, H.map, c₂.extClass_naturality k₂ ⟨_, _, _, h, q⟩, ← TotalH.totalH_map_comp,
       ← Abelian.Ext.comp_assoc (h₁₂ := zero_add 1), ← c₁.extClass_naturality k₁ ⟨_, f, _,
       s.fac_right, (cokernel.π_desc ..).symm⟩, -map_of, comp_of]) m).trans a),
       homClass_comp_homClass_comp, ← Functor.map_comp]; congr 5; simp [← cancel_mono T.f, *]⟩
@@ -227,7 +227,7 @@ lemma line_formula_of_mulClass_injective (i : Function.Injective (Θ.mulClass (S
     exact .trans (etaAt_swap Θ.onElements.onElements (S := _ ⋙ _) _ (by
       simpa -dsimp [map_homClass_comp] using! congr(TotalH.map (restrictAlong _)
         (.map (restrictAlong _) $e))) ⟨_, (·.1.2)⟩ _) ((comp_assoc ..).trans
-      (congrArg _ (by erw [TotalH.map_comp, Θ.onElements.map_etaAt_onElements]; rfl)))))) i
+      (congrArg _ (by erw [TotalH.totalH_map_comp, Θ.onElements.map_etaAt_onElements]; rfl)))))) i
     ⟨(sliceEquiv.symm.toAddMonoidHom.comp (TotalH.map (restrictAlong _))).toIntLinearMap,
     LinearMap.ext fun x ↦ ((map_homClass_comp.trans (a .. ▸ rfl)).congr (a _ x)).1
     (congrArg _ (sliceEquiv.right_inv _))⟩).1.symm.bijective
@@ -564,7 +564,7 @@ lemma isGood_principal_open a :
     (·.2 ▸ map_multihomIdeal _ _ fun _ ↦ unimodularRow_map ..)⟩
   let Q := @IdealFamily.ofMaximalIdeal A _ _
   have γ := Theory.locallyConstant.onElements.isCohomDense_botLocus (I (maximalIdeal A)).pullToTests
-  have δ := γ.mono (V := Q.botLocus.whisker (testOfPoint ..)) fun _ _ ↦ eq_bot_mono le_sup_right
+  have δ := γ.isCohomDense_mono (V := Q.botLocus.whisker (testOfPoint ..)) fun _ _ ↦ eq_bot_mono le_sup_right
   obtain ⟨ι, -, h⟩ :=
     exists_lerayHirsch_basis (Theory.onZeros ..) ((I _).isDetectedAtPoints_of_proper
     (isProperOver_projLinePow _) _ (IdealFamily.bijective_toZerosCoeff _ _) γ) δ ⟨0, 0⟩

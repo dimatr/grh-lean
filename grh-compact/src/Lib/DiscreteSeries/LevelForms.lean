@@ -51,7 +51,7 @@ weight u. The mean over |s| = 1 of F(diag(s^o)h)·∏_{τ,i} s^(−o_i u^τ_i) e
 m^hol_u(h)·F(1), for every h in U(diag ε)^Φ. -/
 lemma IsHolOfWeight.circle_mean_holMinorsPi h : ∫ θ : UnitAddCircle, F ((fun _ ↦ diagTorus ε
   (θ.toCircle ^ o ·)) * h) * ∏ τ, ∏ i, ↑((θ.toCircle ^ o i) ^ u τ i)⁻¹ = holMinorsPi ε u h *
-  F 1 := by simp [← integral_mul_const]; convert! (hF.mul ho.1 (isHolOfWeight_weightMinors ho.1 1
+  F 1 := by simp [← integral_mul_const]; convert! (hF.isHolOfWeight_mul ho.1 (isHolOfWeight_weightMinors ho.1 1
   (ho.isKDominant_shift hu false))).circle_mean_weightMinors ho.1 (by
   simpa using! ho.isKDominant_shift hu true) _ 1 analyticOnNhd_const using
   2 <;> simp (maxDischargeDepth := 4) [-mul_ite, Pi.add_def, ← weightMinors_ite_eq_zpow, funext_iff]

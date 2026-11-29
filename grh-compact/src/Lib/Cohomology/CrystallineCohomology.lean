@@ -850,7 +850,7 @@ lemma ellAdicCohom.continuous_galoisAction n K [Field K] [Algebra K Ω] [Algebra
   filter_upwards [s.eventually_all.2 fun b _ ↦ (G.6 b).mem_nhds rfl] with g hg
   simp; refine (w.exists_smul_eq_of_push_eq_zero _ ?_).elim fun _ e ↦
     map_sub L .. ▸ congr(L $e) ▸ by simpa using! b (by simp)
-  erw [map_sub, sub_eq_zero, ← H.map_push, ← ht, ← HV.map_comp, ← Functor.map_comp, ← op_comp]
+  erw [map_sub, sub_eq_zero, ← H.map_push, ← ht, ← HV.hV_map_comp, ← Functor.map_comp, ← op_comp]
   congr with a; exact (g.toAlgHom.restrictScalars R).adjoin_le_equalizer 1 hg a.2
 
 open TensorProduct Function AlgebraicGeometry Functor AlgebraTensorModule Comparison PadicTest

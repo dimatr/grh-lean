@@ -78,7 +78,7 @@ lemma exists_isEtaleChart x {d} (H : SmoothOfRelativeDimension d f) : ∃ V, ∃
       ∧ (PointFn.ofSection · C y) ∘ g ∘ .X = l ↔ ρ.hom.comp g =
         eval₂Hom σ.hom l).trans RingHom.ext_iff
     obtain ⟨⟨σ, rfl⟩, ξ, rfl⟩ := landsIn_opensRange.1 (hU.opensRange_fromSpec ▸ h.landsIn_of_comp
-      (w ▸ landsIn_preimage.1 (i.mono e))), landsIn_opensRange.1 (hV.opensRange_fromSpec ▸ i)
+      (w ▸ landsIn_preimage.1 (i.landsIn_mono e))), landsIn_opensRange.1 (hV.opensRange_fromSpec ▸ i)
     algebraize [g, eval₂Hom σ.1 l, eval₂Hom (σ ≫ ψ).1 (ψ ∘ l)]
     have n : IsNilpotent (ker ψ.hom) := ⟨2, by simp_all [h.1, ← le_bot_iff, Ideal.mul_le]⟩
     obtain ⟨ρ, rfl⟩ : ∃ ρ : AlgHom .., ofHom ρ.1 ≫ ψ = ξ := ⟨_, congr(ofHom $(comp_liftOfSurjective

@@ -100,7 +100,7 @@ tame character ϑ. -/
 def twistedChi := D.χ ^ j.1 * ϑ.toAutChar
 
 lemma twistedChi_hasWeight : (twistedChi ϑ j).HasWeight 0 (D.liftTamePart ϑ j) :=
-  (D.chi_hasWeight.zpow j).mul ϑ.hasWeight
+  (D.chi_hasWeight.zpow j).hasWeight_mul ϑ.hasWeight
 
 /-- The index set of the padding I_j⁻ ⊕ I_{3m−j} of W_j: a block of j elements and a block of 2m
 + (m − j) elements. -/
@@ -148,7 +148,7 @@ gap. -/
 def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.h : ℤ)
 
 lemma carrierChar_hasWeight : (carrierChar j).HasWeight (↑(D.m + bigCharExp j) - D.w j ·) 1 := by
-  convert! D.muFlat_hasWeight.mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
+  convert! D.muFlat_hasWeight.hasWeight_mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
 
 /-- The character μ_j⁰ϑ·υ^{j + ⌊(t+k−1)/2⌋} of [U(1)], with μ_j⁰ϑ = `Data.liftChar` ϑ j. -/
 abbrev bigChar := D.liftChar ϑ j * upsilonU1 ^ bigCharExp j

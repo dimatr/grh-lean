@@ -28,9 +28,9 @@ lemma LineBundle.IsProjEmbedding.comp : L.IsProjEmbedding s → ∀ p [@IsClosed
 
 /-- Segre embedding of a tower: if L embeds X over S along s, and N embeds S over S' along b (any
 index sets), then L ⊗ s*N embeds X over S' along the composite. -/
-lemma LineBundle.IsProjEmbedding.mul {N b} : L.IsProjEmbedding s → @IsProjEmbedding S Y κ N b →
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_mul {N b} : L.IsProjEmbedding s → @IsProjEmbedding S Y κ N b →
   (L.mul (N.pull s)).IsProjEmbedding (s ≫ b)
-  | ⟨l, _, H⟩, ⟨k, _, G⟩ => ⟨l.mul (k.isLinearSystem_pull _), {}, by simp_all; grind [→ transition_self]⟩
+  | ⟨l, _, H⟩, ⟨k, _, G⟩ => ⟨l.isLinearSystem_mul (k.isLinearSystem_pull _), {}, by simp_all; grind [→ transition_self]⟩
 
 /-- If L, with finitely many coordinates ι, is a projective embedding for s: X → S, then L is
 the pull-back of O(1), cover and transition functions included, along a closed immersion of

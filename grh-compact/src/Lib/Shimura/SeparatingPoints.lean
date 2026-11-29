@@ -136,7 +136,7 @@ has Q for every section s over U, then `HasGermAt` holds for Q, φ, w₀. -/
 lemma of_affine (hU : IsAffineOpen U) (h : ∀ᶠ w in 𝓝 w₀, LandsIn (φ w) U)
     (k : ∀ s, Q (@PointFn.ofSection X U s _ <| φ ·)) : HasGermAt Q φ w₀ := fun V f hf hV ↦ by
   have ⟨H, l, m⟩ := hU.exists_basicOpen_le ⟨_, hV ⟨⟩⟩ (landsIn_iff_mem.1 h.self_of_nhds)
-  cases (hf.mono l).exists_ofSection; have ⟨n, G, e⟩ :=
+  cases (hf.isRegularOn_mono l).exists_ofSection; have ⟨n, G, e⟩ :=
     exists_eq_pow_mul_of_isAffineOpen _ _ hU _ ‹_›
   simp [← (landsIn_iff_mem), h.self_of_nhds] at m
   have c := hQ.1 (k <| ![G, H] ·)
@@ -144,7 +144,7 @@ lemma of_affine (hU : IsAffineOpen U) (h : ∀ᶠ w in 𝓝 w₀, LandsIn (φ w)
     (eventually_and.1 ((h.and ((c.1.apply_nhds 1).eventually_ne m)).mono fun w _ ↦ ?_))
   have := congr(PointFn.ofSection $e.symm _ (φ w))
   erw [ofSection_eq, map_mul, map_pow, ← ofSection_eq, ofSection_map, ofSection_map,
-    ← ofSection_eq] at this <;> simp_all [LandsIn.mono _ l, field]
+    ← ofSection_eq] at this <;> simp_all [LandsIn.landsIn_mono _ l, field]
 
 /-- Let N embed X in projective space over Spec R, all φ(w) lie over one point b, and p(w) be
 homogeneous coordinates of φ(w) near w₀, each coordinate function in the germ class Q. Then
@@ -193,7 +193,7 @@ lemma isJet_unique : IsJet φ w₀ ℓ τ' → τ = τ' := have ⟨U', a⟩ := e
 
 lemma comp_hom (p : X ⟶ Y) : IsJet (φ · ≫ p) w₀ ℓ (τ ≫ p) := (h _ <| p.app · ·)
 
-lemma congr (e : φ =ᶠ[𝓝 w₀] ψ) : IsJet ψ w₀ ℓ τ :=
+lemma isJet_congr (e : φ =ᶠ[𝓝 w₀] ψ) : IsJet ψ w₀ ℓ τ :=
   (by erw [← (e.fun_comp _).fderiv_eq, ← e.eq_of_nhds]; apply h · ·)
 
 lemma fst_comp : specMap (fstHom ℂ ℂ M).1 ≫ τ =
@@ -343,7 +343,7 @@ lemma pointFn_ext (hξ : IsSeparatingFamily ξ) {U f g} (hf : IsRegularOn f U) (
   (h : ∀ z, LandsIn (ξ z) U → f _ (ξ z) = g _ (ξ z)) A t : LandsIn t U → f A t = g A t :=
   by_contra fun _ ↦ have ⟨_, x⟩ := hξ.2.exists_mem_open (X.basicOpen (hf.exists_ofSection.choose -
     hg.exists_ofSection.choose)).2 (by simp [nonempty_iff_ne_empty, hξ.1]; grind)
-  by grind [landsIn_iff_mem.2 x, landsIn_basicOpen, ofSection_eq, LandsIn.mono, X.basicOpen_le,
+  by grind [landsIn_iff_mem.2 x, landsIn_basicOpen, ofSection_eq, LandsIn.landsIn_mono, X.basicOpen_le,
     isUnit_iff_ne_zero]
 
 variable {X G : Over S} {e : ∀ z, mk (η z) ⟶ X} (he : IsSeparatingFamily (e · |>.left)) {p : ∀ z,

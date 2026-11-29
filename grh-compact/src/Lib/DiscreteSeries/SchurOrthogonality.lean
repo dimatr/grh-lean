@@ -225,7 +225,7 @@ functions on that group. -/
   funext (by simp [↓← finsum_smul, f.sum_eq_one])⟩⟩
 
 @[fun_prop] lemma continuous_dsCoeff {X} [TopologicalSpace X] {f : X → USign ε} :
-    Continuous f → Continuous (l.dsCoeff <| f ·) := (SmoothU.continuous l.dsCoeffSmooth).comp
+    Continuous f → Continuous (l.dsCoeff <| f ·) := (SmoothU.smoothU_continuous l.dsCoeffSmooth).comp
 end
 
 -- part: Lib.DiscreteSeries.FlenstedJensen.CasimirOnPsi

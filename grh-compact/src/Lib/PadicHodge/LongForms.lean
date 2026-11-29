@@ -189,8 +189,8 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     choose _ _ _ h using exists_factorisation_le (σ : ℂ →+* ℂ) e 1
     simp at h; grw [h, ht]; repeat grw [norm_conj_intAlgPart_le]
     use D.le_of_hasLogBound D.lt_of_hasLogBound; all_goals apply_assumption
-  refine (((heightLe_norm_trivialLift_sq hE).mul
-    ((o.3 j q₂ 1 (by simpa [Pair.IsRamified, c₂] using D.omega_zpow_ne_one 1)).heightLe_pow 2)).mul
+  refine (((heightLe_norm_trivialLift_sq hE).heightLe_mul
+    ((o.3 j q₂ 1 (by simpa [Pair.IsRamified, c₂] using D.omega_zpow_ne_one 1)).heightLe_pow 2)).heightLe_mul
     (y' := fun ι ↦ (q₂.ratio ((θ ι).powTwist j) / ‖Pair.pair_trivialLift H ((θ ι).powTwist j)‖) ^ 2 /
     N ^ 3) ⟨V * star V, _, fun l ↦
     γ l + 2 • (D.forcedPart l * log l), by simpa [prod_eq_zero_iff, t0] using congr($e = 0), fun σ ↦
@@ -241,7 +241,7 @@ lemma heightLe_inv_heckeValueProd_div {θ} (hf : D.IsFitFamily θ) j :
   HeightLe (10 * D.m * D.x ^ 999 + D.k * (6 * D.B₀ - D.dirCost)) fun ι ↦ (heckeValueProd j
   ((θ ι).powTwist j) / heckeValueProd j 1)⁻¹ := hf.heightLe_of_eq_zpow_mul (((HeightLe.heightLe_prod (s :=
   Ioc (7 * (D.m / 2)) D.heckeCount) fun z _ ↦ heightLe_inv_ratio hf j ((linePair j none).lowerPoint
-  z) (by simp [IsRankOne, HasLiftRank, Pair.lowerPoint, linePair]; grind [heckeCount, le_m])).mul
+  z) (by simp [IsRankOne, HasLiftRank, Pair.lowerPoint, linePair]; grind [heckeCount, le_m])).heightLe_mul
   (.heightLe_prod (s := univ.sigma (Ioc 0 <| Option.elim · (7 * (D.m / 2)) D.eSign)) fun x _ ↦
   hf.3 j ((linePair j x.1).lowerPoint x.2) (x.1.getD 1)
   (by cases x.1 <;> exact omega_zpow_ne_one _ (by simp [Int.natAbs_mul]; grind)))).heightLe_pow
@@ -371,7 +371,7 @@ lemma heightLe_liftVolume_ratio {θ} (O : D.IsFitFamily θ) (j : D.LiftIndex) :
     normDet_eq_zero_iff_ker_ne_bot, ← orthogonal_range, range_eq_top.2 sur]))
   have sep ϑ z (h : (gl ϑ).adjoint z.1 = 0) :=
     ker_eq_bot'.1 (equivOfDetNeZero _ (T ϑ)).ker z (by simp [compressedGramOp, h])
-  refine O.heightLe_of_eq_zpow_mul (.mul (y := fun ι ↦ u ((θ ι).powTwist j) / u 1) ⟨_, _,
+  refine O.heightLe_of_eq_zpow_mul (.heightLe_mul (y := fun ι ↦ u ((θ ι).powTwist j) / u 1) ⟨_, _,
     (_ : ℕ) * (D.r * β), T 1, d _ ▸ norm_det_compressedGramOp_arch_le (sep 1)
     (fun | ⟨_, y, rfl⟩ => tst 1 y) rfl S, fun ι ↦ ?_, .of_forall
     fun _ ↦ by simp [← mul_sum]; grw [g]; simp⟩ ((heightLe_inv_heckeValueProd_div O j).heightLe_pow _))
@@ -1273,7 +1273,7 @@ lemma Data.heightLe_volume_ratio_sq {θ} (o : D.IsFitFamily θ) : HeightLe (2 * 
   -- the constants have height `2 m² t x ^ 999`
   have consts : HeightLe (2 * (D.logB * D.budget)) fun ι ↦ (‖c (θ ι) / c 1‖ ^ 2 :)⁻¹ :=
     (const θ o).mono (by simpa using D.le_of_hasLogBound) fun _ ↦ le_rfl
-  exact ((lifts.heightLe_pow 2).mul (consts.heightLe_pow D.rowDim)).mono (by grind) fun ι ↦
+  exact ((lifts.heightLe_pow 2).heightLe_mul (consts.heightLe_pow D.rowDim)).mono (by grind) fun ι ↦
     (congrArg (‖ι.2 ·‖) (by simp [vol, mul_pow, div_pow, ← pow_mul]; ring)).le
 
 include i hn I hV
@@ -1310,7 +1310,7 @@ lemma Data.integral_forms_long : D.rowDim * (D.mainHeight - 3 * (D.logB * D.budg
   -- one twist `θ ι` for each `ι`, with the congruence bounds; the volumes do not vanish
   obtain ⟨⟨θ, o⟩, _, -, Z⟩ := exists_isFitFamily D, D.volume_iota_eq_prod_liftVolume
   -- `(𝔷 θ / 𝔷 1)² (𝔷 1² / 𝔷 θ²) = 1`, heights add, and the height of `1` is `≥ 0`
-  have formula : 0 ≤ 2 * (V + _ + _) + _ := ((((heightLe_volume_rows i hn I hV o).heightLe_pow 2).mul
+  have formula : 0 ≤ 2 * (V + _ + _) + _ := ((((heightLe_volume_rows i hn I hV o).heightLe_pow 2).heightLe_mul
     (heightLe_volume_ratio_sq o)).mono le_rfl (by simp [field]; simp [(Z _).1])).nonneg
   linarith [(by gcongr; exact D.le_of_hasLogBound : D.rowDim * D.b ≤
     D.rowDim * (D.logB * D.budget))]

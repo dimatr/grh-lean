@@ -246,8 +246,8 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
       simp; rfl)) (sub_mem (hQ v x (by bound)) (hZ _)) γ hγ β hβ)
   let ε := .funCongrLeft O O ((((prodComm ..).trans (J.prodCongr (.refl X))).trans
     (prodAssoc ..)).trans (prodComm ..)) ≪≫ₗ .curry ..
-  have := (IndexDvd.of_det_dvd (d'.det_transpose ▸ h₁) le_sup_left).comp le_top
-    (key.comp le_top (.of_det_dvd h₀ le_sup_left))
+  have := (IndexDvd.of_det_dvd (d'.det_transpose ▸ h₁) le_sup_left).indexDvd_comp le_top
+    (key.indexDvd_comp le_top (.of_det_dvd h₀ le_sup_left))
   simp_rw [mul_left_comm, ← mul_pow, ← sq, pow_mul, w_sq, ← pow_mul, ← pow_add] at this
   refine ⟨by simp [hY], _, ?_, this.map (f ∘ₗ ε) (by simp) ?_⟩
   grw [← (by bound : c / 2 ≤ y)]
