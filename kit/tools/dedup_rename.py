@@ -217,10 +217,20 @@ unindexed_cache = {}
 PROTECTED = {"Main", "Statements"}
 taken = set(all_leaves)
 plan, skipped = {}, []
+# names undone after a failed build in any earlier pass: never rename them again
+undone_before = set()
+for rv in sorted((P.parent / "kit" / "dedup").glob("pass*/reverted.txt")) + \
+          [P.parent / "kit" / "dedup" / "reverted.txt"]:
+    if rv.exists():
+        undone_before |= {l.split("#")[0].strip() for l in rv.read_text().splitlines()} - {""}
+
+
 def blocked(n, lf):
     """reason why n must keep its name, or None"""
     if refs[n]["defmod"] in PROTECTED:
         return "in Main/Statements"
+    if n in undone_before:
+        return "undone after a build failure in an earlier pass"
     g = GENERATING.search(thm[n][1])
     if g:   # the attribute derives other names (X.ext_iff, X_apply, X_assoc, …) from this one
         return f"@[{g.group(1)}] generates names from it"
