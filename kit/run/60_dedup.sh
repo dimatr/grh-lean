@@ -9,7 +9,8 @@ source "$(dirname "$0")/env.sh"
 KINDS="${KINDS:-theorem,lemma,def}"   # def included: the .ilean count matches the published 4.22% only with defs
 mkdir -p "$KIT/dedup"
 # a previous pass is archived, so its undo list does not shadow this pass's renames
-if [ -f "$KIT/dedup/report.json" ] && [ -f "$KIT/dedup/APPLIED" ]; then
+if [ -f "$KIT/dedup/APPLIED" ] && git -C "$REPO" ls-files --error-unmatch "$KIT/dedup/report.json" >/dev/null 2>&1 \
+   && git -C "$REPO" diff --quiet HEAD -- "$KIT/dedup/report.json"; then   # committed = an applied pass
   k=1; while [ -d "$KIT/dedup/pass$k" ]; do k=$((k+1)); done
   mkdir -p "$KIT/dedup/pass$k"
   git -C "$REPO" mv "$KIT/dedup/report.json" "$KIT/dedup/pass$k/report.json" 2>/dev/null || mv "$KIT/dedup/report.json" "$KIT/dedup/pass$k/"
