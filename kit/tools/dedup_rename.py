@@ -207,6 +207,9 @@ def unindexed_dot_uses(lf):
                 continue
             for mm in rx.finditer(L):
                 s0, e0 = mm.start(), mm.end()
+                # `Subtype.ext`: a namespace-qualified name (capitalised prefix), not `.ext` shorthand
+                if re.search(r"(?<![\w'!?.])[A-Z][\w'!?.]*$", L[:s0]):
+                    continue
                 if not any(a <= s0 + 1 and e0 <= b for a, b in covered.get((m_, k), [])):
                     hits.append((m_, k + 1))
     return hits
