@@ -45,7 +45,7 @@ the X_i(A). -/
 def sigma := mk (Σ i, X i ·) fun f ↦ ↾(⟨_, (X _).map f ·.2⟩)
 
 /-- The inclusion of X_i into the disjoint union of the family of functors X. -/
-def sigma.ι i : X i ⟶ sigma X where app _ := ↾(⟨i, ·⟩)
+def sigma.sigma_ι i : X i ⟶ sigma X where app _ := ↾(⟨i, ·⟩)
 
 variable {Y E W : C ⥤ Type 1} (ι : C ⥤ CommRingCat.{0}) (R) [Ring R] (N F G : AbFunctor C) (n : ℕ)
   (U : Subfunctor Y) (φ : C' ⥤ C) (u : W ⟶ Y) (p : E ⟶ Y)
@@ -128,7 +128,7 @@ def fibreProd := mk ({x // u.app · x.1 = p _ x.2})
   fun f ↦ ↾fun x ↦ ⟨(W.map f x.1.1, E.map f x.1.2), by aesop⟩
 
 /-- The first projection W ×_Y E → W from the fibre product of u: W → Y and p: E → Y. -/
-def fibreProd.fst : fibreProd u p ⟶ W where app _ := ↾(·.1.1)
+def fibreProd.fibreProd_fst : fibreProd u p ⟶ W where app _ := ↾(·.1.1)
 
 /-- The second projection W ×_Y E → E from the fibre product of u: W → Y and p: E → Y. -/
 def fibreProd.snd : fibreProd u p ⟶ E where app _ := ↾(·.1.2)
@@ -138,7 +138,7 @@ def pointMap {A} (y : Y A) : reprBy A ⟶ Y := uliftCoyonedaEquiv.symm y
 
 /-- For maps f_i: X_i → Y of set-valued functors, the map from the disjoint union of the X_i to
 Y that is f_i on X_i. -/
-def sigma.desc {ι X} (f : ∀ i : ι, X i ⟶ Y) : sigma X ⟶ Y :=
+def sigma.sigma_desc {ι X} (f : ∀ i : ι, X i ⟶ Y) : sigma X ⟶ Y :=
   ⟨fun A ↦ ↾(f _ A ·.2), by aesop (add simp sigma)⟩
 
 /-- For a subfunctor U of Y and φ: C' → C, the subfunctor U∘φ of Y∘φ. -/
@@ -197,7 +197,7 @@ of the groups F_i(A). -/
 def piAbFunctor : AbFunctor C := .mk _ fun f ↦ ofHom (.piMap (F · |>.map f |>.hom))
 
 /-- The projection from the product of the family of functors to its i-th factor F_i. -/
-def piAbFunctor.π i : piAbFunctor F ⟶ F i where app _ := ofHom (Pi.evalAddMonoidHom ..)
+def piAbFunctor.piAbFunctor_π i : piAbFunctor F ⟶ F i where app _ := ofHom (Pi.evalAddMonoidHom ..)
 
 /-- For a family of maps f_i : A_i → B_i, the assertion that every f_i is bijective. -/
 abbrev AllBijective {ι} {A B : ι → Type*} (f : ∀ i, A i → B i) := ∀ i, Bijective (f i)

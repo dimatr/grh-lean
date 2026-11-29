@@ -190,12 +190,12 @@ lemma scalarFin_centralGen_mem n [Fintype n] : scalarFin n (D.centralGen w) ∈ 
 
 /-- The representation of the norm-one finite adeles U(1)(𝔸_f) on columns, by right translation
 by scalar matrices. -/
-noncomputable def centralRep : Representation ℂ (unitary (𝔸f D.E)) D.Column := algFormCentralRep
+noncomputable def data_centralRep : Representation ℂ (unitary (𝔸f D.E)) D.Column := algFormCentralRep
 
 /-- For a set s of primes dividing π, the operator ∏_{w∈s}(1 − z_w) on columns, z_w the
 translation by the scalar `Data.centralGen` at w. -/
 noncomputable def ramifyingOp s :=
-  D.centralRep.asAlgebraHom (∏ w ∈ s, (1 - .of _ _ (D.centralGen w)))
+  D.data_centralRep.asAlgebraHom (∏ w ∈ s, (1 - .of _ _ (D.centralGen w)))
 
 /-- The ramified columns: the image on columns of ∏_{w∣π}(1 − z_w), z_w the translation by the
 scalar `Data.centralGen` at w. -/
@@ -211,7 +211,7 @@ lemma exists_eq_sub_centralGen {φ} : φ ∈ D.ramifiedColumns → ∃ ψ : D.Co
 lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.κ τ h ≤ D.a := by
   grind [sum_eq_ite 1, card_X, n, κ]
 
-lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.centralRep (D.centralGen w)).ker ≤
+lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.data_centralRep (D.centralGen w)).ker ≤
   (D.N - 1 : ℝ)⁻¹ * finrank ℂ D.Column :=
   let K := D.columnLevel 0 ⊔ .zpowers (scalarFin _ (D.centralGen w))
   have a : K ≤ _ := sup_le inf_le_left (by simp [D.mem_chosenLevel_of_supportedOn _
@@ -241,7 +241,7 @@ lemma ramifyingOp_finrank_comap_and_short s p : finrank ℂ (Submodule.comap (D.
   erw [card_cons, ramifyingOp, prod_cons, map_mul, map_sub, map_one, asAlgebraHom_of,
     p.comap_comp (D.ramifyingOp s)]
   use by grw [(a _).1, (by simpa [↓← finrank_eq_rank, ← Nat.cast_add] using
-    (1 - D.centralRep (D.centralGen w)).lift_rank_comap_le :), Nat.cast_add,
+    (1 - D.data_centralRep (D.centralGen w)).lift_rank_comap_le :), Nat.cast_add,
     finrank_ker_one_sub_centralGen_le]; grind, by simpa [pow_succ', mul_assoc] using!
     ((a p).2 · · · |>.sub_translate (scalarFin_centralGen_mem ..).1)
 

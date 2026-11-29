@@ -195,7 +195,7 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
       ⟨by simp [s, val_flipIdele, ← hδ, mul_assoc], s.inv_mul⟩ _ _ (hf _) _ rfl
   choose C₃ ζ hζ R using zeroTermFin_finHeisOp_vacElem D.splitting k (fromRows 0 (c ⊗ₖ 1)) (by
     simp [Splitting.iAdelic, Splitting.kAdelic, Space.ratMap, ArrowPair.splitting, Splitting.comp,
-      Splitting.homTarget, hom, GradeZeroPart.splitting, ArrowPair.homZeroPart, GradeZeroPart.hom,
+      Splitting.homTarget, hom, GradeZeroPart.gradeZeroPart_splitting, ArrowPair.homZeroPart, GradeZeroPart.gradeZeroPart_hom,
       ← coe_snd, ← coe_comp, *, B, S, J, inclMatrix, xFin, f, toAdele, ← map_inv, add_kronecker,
       ← submatrix_map, Matrix.mul_assoc, Matrix.mul_add, map_kronecker, ↓transpose_mul]) hB
   have τ : Bᴴ *ᵥ stackedTFin Y Y' Y'' = 0 := by
@@ -268,7 +268,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
   use (range D.ϱ.succ).prod ?Grading.c, fun ϑ y hy ↦ ?_; swap
   have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.E))).carrier
     ϑ.levelNorm _ (ϑ.Q = ∅) 1 (translatedUpsilon ϑ y k).1 :=
-    .smul (.bind (.map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
+    .isAdmissibleComb_smul (.bind (.map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
     erw [Nat.cast_prod, ← prod_coe_sort]
     exact mul_mem_mul (span_piGBar D ▸ by simp) (prod_mem_prod fun _ _ ↦ absNorm_mem _)) (by
     simp [ite_mem]) (by erw [Pi.single_comp_equiv (.curry ..)]; simp [apply_ite])
@@ -284,7 +284,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
       simp +contextual [finMultiplier_eq_one_of_mem, mem_Kf_iff, I _, one_notMem])) (mul_one _).dvd)
     (fun l _ hl ↦ by simp [D.hasWeight_liftChar.hasWeight_rankTwist.norm_padic_det,
     localLevel_le_integralAbove_of_coprime hl (hy _)]) ?_
-  refine .bind (.pure (D.cutBound ^ 4) 1 _ fun i hi ↦ (((a.map_bilinear arrowProduct.toLinearMap₁₂
+  refine .bind (.isAdmissibleComb_pure (D.cutBound ^ 4) 1 _ fun i hi ↦ (((a.map_bilinear arrowProduct.toLinearMap₁₂
     a).of_eq_isOfFinOrder_smul fun y hy ↦ ?_).map (D.pairEvalY i)).bind _ _ (hC i (by omega) _ _
     ϑ.7.coprime_mul_left) ?_) 1 1 (fun t h ↦ (congrArg _ (pure_smul _ _ _ fun i _ ↦ ?_)).mpr
     (.single t h)) (by rw [m_eq_two_mul_varrho_add_two]; ring_nf; rfl)
@@ -322,7 +322,7 @@ lemma isAdmissibleComb_reducedVacuum {q p} ⦃t⦄ (ht : t ∈ D.admissibleTrans
   IsAdmissibleComb (fun x ↦ pure (fun _ ↦ D.translateDatum x _ ⊗ₜ D.translateDatum x _) _)
   (D.admissibleTranslations (q * D.N)) q (1 ^ D.ϱ.succ) p (|↑(D.N ^ (D.f * D.n D.m))| ^ D.ϱ.succ)
   (D.reducedVacuum t) := by
-  apply IsAdmissibleComb.pure (α := (D.X ·.succ × _ → _)) (v := fun i x ↦
+  apply IsAdmissibleComb.isAdmissibleComb_pure (α := (D.X ·.succ × _ → _)) (v := fun i x ↦
     heisFinPart _ x.1 _ ⊗ₜ heisFinPart _ x.2 _)
   simp_intro .. [pairTranslates, translateSum]
   refine .of_eq_isOfFinOrder_smul (congr(∑ _, $(one_smul ..)).subst (.of_sum (by simp) (by
@@ -342,15 +342,15 @@ lemma exists_isGoodDatum_of_invariant {w} (hw :
   IsAdmissibleComb D.reducedVacuum (D.admissibleTranslations ϑ.levelNorm) ϑ.levelNorm 1 (ϑ.Q = ∅)
   (↑(D.cutBound ^ (2 * D.m)) * D.cutBound ^ (2 * D.ϱ + 2)) w) (hi : ∀ b : ∀ k, D.columnLevel k,
   b (2 * D.ϱ + 2) = 1 → TensorChain.map (twoKernelAction (D.liftKernel ϑ) (b ·)) _ w = w) : ∃ Ψ,
-  IsGoodDatum ϑ Ψ ∧ ∀ φ, TensorChain.lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.lift)) φ _
-  w = chainComb ϑ Ψ D.translateDatum _ φ := let T := TensorChain.lift (TensorChain.liftInPairs (M :=
+  IsGoodDatum ϑ Ψ ∧ ∀ φ, TensorChain.tensorChain_lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ _
+  w = chainComb ϑ Ψ D.translateDatum _ φ := let T := TensorChain.tensorChain_lift (TensorChain.liftInPairs (M :=
     (TensorChain _ ·)) fun _ ↦ TensorProduct.mk ..) _ _
   hw.bind _ _ D.isAdmissibleComb_reducedVacuum
     (hB := by simpa using fun _ ↦ Real.le_exp_of_log_le D.le_of_hasLogBound).imp fun Ψ s ↦
   ⟨⟨s.1, @id (_ = 2 * (_ + 1)) D.m_eq_two_mul_varrho_add_two ▸ fun b h β ↦ by simpa [s,
     twoKernelAction, ← ((lift_pure ..).trans (liftInPairs_pure ..) : T _ = TensorChain.pure ..)]
     using (congr(β (T $(hi b (h _ .refl))))), fun φ ↦ by
-  simpa [s] using! congrArg (TensorChain.lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.lift)) φ
+  simpa [s] using! congrArg (TensorChain.tensorChain_lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ
     _) (hw.elim fun r e ↦ by simp +contextual [e, reducedVacuum, D.projOnFinPart_pairTranslates ϑ,
     e.1.1, ← pairTranslates.eq_1] : w = TensorChain.map (fun i ↦ translateSum .. ∘ₗ
     TensorProduct.map (projOnFinPart ..) (projOnFinPart ..)) _ w)⟩, by simp [s, chain]⟩
@@ -383,7 +383,7 @@ lemma Data.filling_fits : D.filling.Fits _ D.paramW D.κ (D.gradingY 0) (scalarF
 then takes its values at the class representatives in the coordinates of
 `Filling.Fits.columnCoords`. -/
 noncomputable def Data.columnCoords :=
-  .ofBijective _ (D.centralRep.apply_bijective (D.latticeScale 0)) ≪≫ₗ D.filling_fits.columnCoords
+  .ofBijective _ (D.data_centralRep.apply_bijective (D.latticeScale 0)) ≪≫ₗ D.filling_fits.fits_columnCoords
 
 /-- For s in 𝖦, the linear map y ↦ |𝖦|·e₀(sy) from the forms `Data.principalForms` on Y₀ to the
 image of the good idempotent e₀. -/
@@ -415,7 +415,7 @@ product), with χ(n) = `stdAddChar`(−σ(n)/(gϖ)), σ = `simpleRootSum`, A =
 `Filling.Fits.weylBesselEquiv`. -/
 lemma Filling.Fits.poincare_bessel_normal_form ψ [S.IsAdmissible] {n} (hn :
   n ∈ Y.unipotent) a {x} (hx : x.2 ∈ S.stdPrincipalLevel) :
-  h.poincare (h.columnCoords ψ) Y.ratBessel (n * (Y.inclX a * x)) = stdAddChar E
+  h.poincare (h.fits_columnCoords ψ) Y.ratBessel (n * (Y.inclX a * x)) = stdAddChar E
   (toAdele (-(S.g * S.ϖ : E)⁻¹) * simpleRootSum (h.adelicEquiv n)) * h.weylBesselEquiv.1
   (conjWeylRep _ 0 a.1⁻¹ (ψ.1.1 (a.2 * η))) ⬝ᵥ S.besselFn (h.realHomeo x.1) := by
   have A {g} o : S.adelicToFin (h.adelicEquiv g) ∈ besselU :=
@@ -424,8 +424,8 @@ lemma Filling.Fits.poincare_bessel_normal_form ψ [S.IsAdmissible] {n} (hn :
     (·.out_eq) (a.2 * η), exists_besselU_approx (A hn) (S.inclHFin (a.2 * η))
   have U u (o : u ∈ besselU) :=
     h.mem_unipotent_iff.1.2 ((h.adelicEquiv_ratEquiv u).substr (o.map_mem_unitriangularOn _))
-  have Q g (k : (S.h d)⁻¹ * (S.inclHFin η * h.finiteEquiv g.2) ∈ S.principalLevel) :
-      h.poincare (h.columnCoords ψ) Y.ratBessel g =
+  have Q g (k : (S.h d)⁻¹ * (S.inclHFin η * h.finiteEquiv g.2) ∈ S.filling_principalLevel) :
+      h.poincare (h.fits_columnCoords ψ) Y.ratBessel g =
     h.weylBesselEquiv.1 (ψ.1.1 d.out) ⬝ᵥ S.besselFn (h.realHomeo g.1) := by
     have key γ w {c i} (o : h.cutBessel (c, i) (γ * g) ≠ 0) : c = d ∧ ∃ u : S.classUnip c,
       Subtype.mk _
@@ -457,7 +457,7 @@ the
 Poincaré series over the rational Bessel subgroup of an algebraic form ψ of level Kc
 satisfies the hypotheses `Grading.IsGeneric` of the unfolding step on Y. -/
 lemma Filling.Fits.isGeneric_poincare ψ [S.IsAdmissible] (hjc : WeilData.j * Y.c = -(S.g * S.ϖ :
-  E)⁻¹) : Y.IsGeneric (h.poincare (h.columnCoords ψ) Y.ratBessel) := by
+  E)⁻¹) : Y.IsGeneric (h.poincare (h.fits_columnCoords ψ) Y.ratBessel) := by
   choose F L C using fun g ↦ (by_contra fun H ↦ H ⟨0, fun u y k ↦ .trans (by_contra fun e ↦ H
     ((h.exists_besselFin_mul_mem_of_ne_zero _ e).elim fun r ⟨hr, l⟩ ↦
     (Y.exists_unipotent_mul_inclX (inv_mem (mul_mem hr (Y.unipotent_le_besselGroup u.2)))).elim
@@ -467,7 +467,7 @@ lemma Filling.Fits.isGeneric_poincare ψ [S.IsAdmissible] (hjc : WeilData.j * Y.
       mul_assoc] <;> simp [*, mul_mem, ← h.mem_unipotent_iff.1]
     simpa using mul_mem l (mul_mem (inv_mem k) i), by fun_prop⟩)) (by simp), by fun_prop⟩ :
     ∃ F, (∀ (n : Y.unipotent) x,
-    (g⁻¹ * x).2 ∈ S.stdPrincipalLevel → h.poincare (h.columnCoords ψ) _ (n * x) =
+    (g⁻¹ * x).2 ∈ S.stdPrincipalLevel → h.poincare (h.fits_columnCoords ψ) _ (n * x) =
     stdAddChar E (_ * simpleRootSum (h.adelicEquiv n)) * F x) ∧ Continuous F)
   have K g x := by simpa [simpleRootSum_eq_zero_of_mem_besselH] using L g 1 x
   use continuous_of_cover_nhds (⟨·, S.stdPrincipalLevel.2.preimage_of_continuous.mem_nhds

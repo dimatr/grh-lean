@@ -59,14 +59,14 @@ lemma vacuumFn_eq_prod : vacuumFn x = ∏ i, vacuumFn fun _ : Unit ↦ x i := by
 /-- For a sign c and an adele a, the number θ(ϱ(a)vac), with θ a chosen theta functional of the
 standard hermitian line of sign c. -/
 def lineTheta c a :=
-  (signedSpace E fun _ ↦ c).exists_isThetaFunctional.choose (heisOp (fun () ↦ a) IsVacuum.vacElem)
+  (signedSpace E fun _ ↦ c).exists_isThetaFunctional.choose (heisOp (fun () ↦ a) IsVacuum.isVacuum_vacElem)
 
 /-- The standard space of signs s has a theta functional θ with θ(ϱ(x)vac) = ∏_i θ_i(ϱ(x_i)vac)
 for all adelic x, where θ_i is the theta functional chosen on the line of sign s_i. -/
 lemma exists_isThetaFunctional_signedSpace : ∃ θ, (signedSpace E s).IsThetaFunctional θ ∧ ∀ x,
-  θ (heisOp x IsVacuum.vacElem) = ∏ i,
+  θ (heisOp x IsVacuum.isVacuum_vacElem) = ∏ i,
   lineTheta (s i) (x i) := have ⟨θ, h, m⟩ := (signedSpace E s).exists_isThetaFunctional
-  let a x := θ (heisOp x IsVacuum.vacElem)
+  let a x := θ (heisOp x IsVacuum.isVacuum_vacElem)
   have k x y : ∏ i, lineTheta _ (x i) * star (lineTheta _ (y i)) = a x * star (a y) :=
     tendsto_nhds_unique (tendsto_finsetProd _ fun i _ ↦ (piUnique _).symm.hasSum_iff.2
     (exists_isThetaFunctional.choose_spec.elim (fun p ↦ p.hasSum_modelInner p) _ _))
@@ -81,19 +81,19 @@ lemma exists_isThetaFunctional_signedSpace : ∃ θ, (signedSpace E s).IsThetaFu
 namespace Space
 
 lemma IsThetaFunctional.comp {V₁ : Space E _ s'} {θ σ} [RingHomIsometric σ] [RingHomInvPair σ σ]
-  (h : V.IsThetaFunctional θ) (T : _ →SL[σ] _) (φ : _ ≃ₜ+ _) (hφ : ∀ x ∈ V₁.ratVectors,
-  φ x ∈ V.ratVectors) (hρ : ∀ x v, T (heisOp x v) = heisOp (φ x) (T v)) (h1 :
-  modelInner (T IsVacuum.vacElem) (T IsVacuum.vacElem) = 1) : V₁.IsThetaFunctional
+  (h : V.IsThetaFunctional θ) (T : _ →SL[σ] _) (φ : _ ≃ₜ+ _) (hφ : ∀ x ∈ V₁.space_ratVectors,
+  φ x ∈ V.space_ratVectors) (hρ : ∀ x v, T (heisOp x v) = heisOp (φ x) (T v)) (h1 :
+  modelInner (T IsVacuum.isVacuum_vacElem) (T IsVacuum.isVacuum_vacElem) = 1) : V₁.IsThetaFunctional
   (σ.toSemilinearMap.mkContinuous 1 (by simp) ∘SL θ ∘SL T) := ⟨by simp_all [IsRatInvariant,
   IsThetaFunctional], by rw [← (one_mul _).trans h1, ← h.1.quotMean_eq _ h.2, ← quotMean_comp _
   (.mk' φ _) _ hφ φ.surjective] <;> simp [*, mul_conj', ↓IsRatInvariant.isContPeriodic, h.1]⟩
 
 /-- The Heisenberg representation y ↦ ϱ(y) of (𝔸^n, β) on the Banach space 𝒮(V). -/
-def heisRep : (adelicHeis E s).Rep (𝒮 V) := IsVacuum.heisRep
+def space_heisRep : (adelicHeis E s).Rep (𝒮 V) := IsVacuum.heisRep
 
 /-- For an adelic vector y, the Heisenberg operator ϱ(y) on 𝒮(V): the bounded operator sending c
 to x ↦ β(y,x)c(x−y). -/
-abbrev ϱ := V.heisRep.ρ y
+abbrev ϱ := V.space_heisRep.ρ y
 
 /-- The Weil representation: the homomorphism from the adelic unitary group G to bounded
 operators on 𝒮(V) given by ω(g)c = Δ(g) ∫ c(y) ϱ(gy)vac dy. -/
@@ -104,12 +104,12 @@ first variable. -/
 def dataInner : 𝒮 V →L⋆[ℂ] 𝒮 V →L[ℂ] ℂ := modelInner
 
 /-- The vacuum: the function e (Gaussian times twisted lattice indicator) as an element of 𝒮(V). -/
-def vacElem : 𝒮 V := IsVacuum.vacElem
+def vacElem : 𝒮 V := IsVacuum.isVacuum_vacElem
 
 /-- The functional θ_s∘ω(g) on 𝒮(V), g a chosen element carrying rational vectors of V to those
 of the standard space of signs s; any chosen theta functional if none exists. -/
-def rawTheta : 𝒮 V →L[ℂ] ℂ := if h : ∃ g, ∀ γ ∈ V.ratVectors,
-  G.mat g *ᵥ γ ∈ (signedSpace E s).ratVectors then exists_isThetaFunctional_signedSpace.choose ∘L
+def rawTheta : 𝒮 V →L[ℂ] ℂ := if h : ∃ g, ∀ γ ∈ V.space_ratVectors,
+  G.mat g *ᵥ γ ∈ (signedSpace E s).space_ratVectors then exists_isThetaFunctional_signedSpace.choose ∘L
   V.ω h.choose else V.exists_isThetaFunctional.choose
 
 /-- The theta functional of V: the bounded functional `Space.rawTheta` composed with the
@@ -134,7 +134,7 @@ instance : FunLike (𝒮 V) (n → 𝔸 E) ℂ :=
 /-- The bounded bilinear map (v, f) ↦ v ⊗ f = ∫ v(y) ϱ(y)f dy, for v in the Fock space, f in
 𝒮(V), y over real vectors in Fock coordinates. -/
 def integrated : Model (realHeis (realSigns E s)) →L[ℂ] 𝒮 V →L[ℂ] 𝒮 V :=
-  (V.heisRep.left (adelicSum ..)).integrated
+  (V.space_heisRep.left (adelicSum ..)).rep_integrated
 
 /-- For a finite adelic vector x, the operator ψ(½c₀ȷαᾱ x*x) ϱ(αx) on 𝒮(V). -/
 def finHeisOp x := stdLattice.semichar x • V.ϱ (finVec x)
@@ -160,11 +160,11 @@ lemma ϱ_apply : V.ϱ y f x = (adelicHeis E s).β x y * f (x + y) := (by aesop :
 
 lemma θ_apply : V.θ f = f 0 := rfl
 
-lemma add_apply : (f + f') x = f x + f' x := map_add (_ ∘L _) ..
+lemma space_add_apply : (f + f') x = f x + f' x := map_add (_ ∘L _) ..
 
-lemma smul_apply : (c • f) x = c * f x := map_smul (_ ∘L _) ..
+lemma space_smul_apply : (c • f) x = c * f x := map_smul (_ ∘L _) ..
 
-lemma zero_apply : (0 : 𝒮 V) x = 0 := map_zero (_ ∘L _)
+lemma space_zero_apply : (0 : 𝒮 V) x = 0 := map_zero (_ ∘L _)
 
 @[ext] lemma data_ext {f f' : 𝒮 V} : (∀ x, f x = f' x) → f = f' := DFunLike.ext _ _
 
@@ -185,7 +185,7 @@ lemma ω_ϱ : V.ω g (V.ϱ x f) = V.ϱ (g.mat *ᵥ x) (V.ω g f) := weilRep_heis
 
 /-- The form ⟨f, f'⟩ on 𝒮(V) equals the mean of conj(f(x)) f'(x) over adelic vectors x modulo
 the rational vectors of V, data being read as functions by f(x) = θ(ϱ(x)f). -/
-lemma dataInner_eq_quotMean : V.dataInner f f' = quotMean V.ratVectors fun x ↦ f' x * conj (f x) :=
+lemma dataInner_eq_quotMean : V.dataInner f f' = quotMean V.space_ratVectors fun x ↦ f' x * conj (f x) :=
   V.isThetaFunctional_rawTheta.elim (·.quotMean_eq ‹_›) _ _ ▸ (one_mul _).symm
 
 lemma dataInner_rho : V.dataInner (V.ϱ x f) (V.ϱ x f') = V.dataInner f f' := modelInner_heisOp ..
@@ -209,7 +209,7 @@ lemma dataInner_omega_of_vacElem : V.dataInner V.vacElem (V.ω g V.vacElem) =
   (conj (weilMultiplier g))⁻¹ := by erw [modelInner_vacElem,
   eq_inv_of_mul_eq_one_right (conj_delta_mul_weilRep_vacElem ..), adelicAction]
 
-attribute [simp] ϱ_apply θ_apply add_apply smul_apply zero_apply dataInner_rho dataInner_omega
+attribute [simp] ϱ_apply θ_apply space_add_apply space_smul_apply space_zero_apply dataInner_rho dataInner_omega
   dataInner_vacElem_vacElem dataInner_rho_of_vacElem dataInner_omega_of_vacElem Prod.mk_one_one
   Circle.norm_coe WeilData.j_ne_zero v_uniformizer U.norm_det
 
@@ -226,7 +226,7 @@ lemma hasSum_dataInner : HasSum (fun γ ↦ V.dataInner f' (V.ϱ (V.vecAtPoint �
 
 lemma ext_of_vacElem {Y} [NormedAddCommGroup Y] [NormedSpace ℂ Y] [CompleteSpace Y] {T T' :
   _ →L[ℂ] Y} (h : ∀ y, T (V.ω g (V.ϱ y V.vacElem)) = T' (V.ω g (V.ϱ y V.vacElem))) : T = T' :=
-  (ContinuousLinearEquiv.arrowCongr (.ofUnit (V.ω.toHomUnits g⁻¹)) 1).injective (hom_ext h)
+  (ContinuousLinearEquiv.arrowCongr (.ofUnit (V.ω.toHomUnits g⁻¹)) 1).injective (isVacuum_hom_ext h)
 
 end Space
 
@@ -259,7 +259,7 @@ def G.onHom := (toUnitary : G E (homSigns s s') ≃* _).symm.toMonoidHom.comp ((
 
 /-- The determinant, as a homomorphism from the adelic unitary group of signs s to the group of
 adeles x of E with x x̄ = 1. -/
-def G.det := (U.det (isUnit_stdForm.map detMonoidHom)).comp (toUnitary : G E s ≃* _).toMonoidHom
+def G.det := (U.u_det (isUnit_stdForm.map detMonoidHom)).comp (toUnitary : G E s ≃* _).toMonoidHom
 
 /-- For g in the finite adelic unitary group, the determinant of the element (1, g) of G, as an
 adele of norm one. -/

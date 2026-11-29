@@ -76,7 +76,7 @@ omit hx
 @[simp] lemma weightMinors_one : weightMinors w 1 = 1 := by simp [weightMinors]
 
 @[simp] lemma weightMinors_diagonal (hd : ∀ i, d i ≠ 0) : weightMinors w (diagonal d) = ∏ i,
-  d i ^ w i := by simpa using weightMinors_diagonal_mul (IsHermInvolution.det_ne_zero 1) hd
+  d i ^ w i := by simpa using weightMinors_diagonal_mul (IsHermInvolution.isHermInvolution_det_ne_zero 1) hd
 
 include ho in
 lemma det_eq_prod_diag_of_blockTriangular : b.BlockTriangular o → b.det = ∏ i,
@@ -145,7 +145,7 @@ lemma blockDiagPart_eq x : blockDiagPart ε x = (2⁻¹ : ℂ) • (x + signMatr
 lemma blockDiagPart_mem x : blockDiagPart ε x ∈ blockDiagAlg ε := by simp_all [blockDiagPart]
 
 lemma U.inv_mat : g.1.1⁻¹ =
-  signMatrix ε * gᴴ * signMatrix ε := by simp [← coe_inv IsHermInvolution.mul_self]
+  signMatrix ε * gᴴ * signMatrix ε := by simp [← u_coe_inv IsHermInvolution.mul_self]
 
 lemma maxCompactU.coe_inv (k : maxCompactU ε) : k.1.1.1⁻¹ = kᴴ :=
   inv_eq_left_inv (U_one_mem_unitaryGroup ⟨_, k.2⟩).1

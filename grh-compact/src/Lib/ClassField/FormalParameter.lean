@@ -28,7 +28,7 @@ lemma CMLattice.jet_theta_prod_integral {d} [PrimeSevenModEight d] (C : CMLattic
   p.Prime] [PadicPlace p] {I σ} [Fintype I] [Fintype σ] {c : I → σ → _} {δ} (k : ∀ i x, ‖(ιₚ (conj
   δ))⁻¹ * c i x / d‖ ≤ 1) (u : δ ∈ quadInt d) (h0 : δ ≠ 0) {y : I → ℂ} (w : ∀ i, δ * y i ∈ C.Λ) Q :
   jet _ (.map ιₚ (.map ((valRingCp p).comap ιₚ).subtype Q)) (∏ i, (taylorVia ιₚ (C.twistedTranslate
-  1 (y i) C.θ)).subst (linearSeries (c i))) ∈ valRingCp p := have ⟨L, _, l⟩ := C.exists_log_theta
+  1 (y i) C.cMLattice_θ)).subst (linearSeries (c i))) ∈ valRingCp p := have ⟨L, _, l⟩ := C.exists_log_theta
   have s i : HasSubst ((ιₚ (conj δ))⁻¹ • linearSeries (c i)) := by simp
   let S := adjoin (valRingCp p)
     {f.substAlgHom (s i) | (i) (f ∈ C.phiSeriesRing.carrier ∪ {d⁄dX L, expSubst (-L)})}
@@ -137,7 +137,7 @@ lemma CMLattice.exists_formal_parameter {d} [PrimeSevenModEight d] (C : CMLattic
   (e = 1 ∧ p = d ∨ e = 2 ∧ u₀ = 0 ∧ ‖u₁.1‖ = 1) ∧ ψ = seriesToCp (u₀ • X ^ 2 + u₁ • S ^ (p + 1) +
   u₂ • S ^ (p + p ^ e) + π • R) ∧ ψ.constantCoeff = 0 ∧ ∀ n, p.Coprime n → ∃ N κ : ℂ_[p],
   (‖N‖ = 1 ∧ ‖κ‖ = p ^ ((1 - chiK d p) / 2 - 1 / (p - 1) : ℝ)) ∧ ∀ y : ℂ, n * y ∈ C.Λ → ∃ V, rescale
-  ϖ (taylorVia ιₚ (C.twistedTranslate 1 y C.θ)) = rescale N (expSubst (κ • ψ) * seriesToCp V)) := by
+  ϖ (taylorVia ιₚ (C.twistedTranslate 1 y C.cMLattice_θ)) = rescale N (expSubst (κ • ψ) * seriesToCp V)) := by
   let a := ite (p = d) (I * √d) p
   obtain ⟨e, s, ha, hq, hs, hρ, h', t, K, he, hπ⟩ : ∃ e s : ℕ, a ∈ quadInt d ∧ primeNorm d p =
     p ^ e ∧ ‖ιₚ a‖ ^ 2 = (↑p)⁻¹ ^ s ∧ nonsplitWeight d p = s / 2 / (primeNorm d p - 1) ∧
@@ -157,7 +157,7 @@ lemma CMLattice.exists_formal_parameter {d} [PrimeSevenModEight d] (C : CMLattic
     simp [IsSeriesGenerator, eq_comm], map_X _, hm ▸ le_self_pow he p
   have hi (i : ℤ) := hL (ζ ^ i, _) (mem_normPairClosure_of_pow_eq _ (by simp [*])
     (by simp [*, pow_succ, ← zpow_natCast, zpow_comm ζ i, hζ.zpow_eq_one]))
-  have hT@⟨_, _⟩ := G.of_mem (congr($(congruencePart_eq_sum hζ 1 _) ∈ _).ge (G.smul_mem
+  have hT@⟨_, _⟩ := G.isSeriesGenerator_of_mem (congr($(congruencePart_eq_sum hζ 1 _) ∈ _).ge (G.smul_mem
     (by simp [*]) (sum_mem fun i _ ↦ G.smul_mem (by simp [*]) (hi i).1))) (by simp) (by simp)
   set T := @congruencePart p _ m 1 _
   obtain ⟨Z, Z0, TZ, ZT, hZ⟩ := hT.exists_subst_inverse
@@ -200,7 +200,7 @@ lemma CMLattice.exists_formal_parameter {d} [PrimeSevenModEight d] (C : CMLattic
     ← pow_add, pow_le_pow_iff_right₀]; clear * - K t c; grind [ModEq.eq_of_abs_lt,
     PrimeSevenModEight]
   obtain ⟨S, S0, u, -, i⟩ :=
-    (g.of_mem (by simpa [*] using (sub_mem (sub_mem g.generator_mem (pow_mem g.generator_mem
+    (g.isSeriesGenerator_of_mem (by simpa [*] using (sub_mem (sub_mem g.generator_mem (pow_mem g.generator_mem
     m.succ)) (g.smul_mem hπ.le E))) (by simp [*]) (by simp [*])).exists_subst_inverse
   choose c hc using fun {g} ↦ (@i g).1; have ZS f := by
     simpa [← u, *, -u] using (rescale_eq_subst ϖ f).symm

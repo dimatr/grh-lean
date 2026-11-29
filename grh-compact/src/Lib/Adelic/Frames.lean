@@ -40,7 +40,7 @@ for some unit ε of Ẑ. -/
 
 /-- If x is a frame for the form β, then for c in E and g in GL_n of the finite adeles, xg is a
 frame for cβ if and only if g is a frame for the scalar form c·1. -/
-lemma IsFrameFor.mul_iff {c : E} {g} : IsFrameFor β x → (IsFrameFor (c • β) (x * g) ↔ IsFrameFor
+lemma IsFrameFor.isFrameFor_mul_iff {c : E} {g} : IsFrameFor β x → (IsFrameFor (c • β) (x * g) ↔ IsFrameFor
   (c • 1) g) | ⟨ε, h⟩ => (Equiv.mulLeft ε⁻¹).exists_congr' fun _ ↦ by
                simpa [map_smul', gram_mul, -conjTranspose_mul, h, mul_smul, smul_comm c] using
                  ((ε.isUnit.map (Ô ℚ).subtype).map _).smul_left_cancel
@@ -55,7 +55,7 @@ def abelianDim := Fintype.card n * Fintype.card (InfinitePlace E)
 scalar finite idele of ℚ. -/
 def GU := Subgroup.ofDiv {g : GL n (𝔸f E) | ∃ c, IsScalarFrame g c} ⟨1, 1,
   rfl, 1, by simp⟩ fun _ ⟨c, _, h⟩ _ ⟨d, b, k⟩ ↦
-  ⟨d⁻¹ * c, by bound, by simpa [mul_smul, h.mul_iff, ← k.mul_iff, b.ne'] using ⟨1, by simp⟩⟩
+  ⟨d⁻¹ * c, by bound, by simpa [mul_smul, h.isFrameFor_mul_iff, ← k.isFrameFor_mul_iff, b.ne'] using ⟨1, by simp⟩⟩
 
 /-- The monoid of similitudes g in `GU` whose inverse has integral entries, that is,
 which enlarge the standard lattice. -/
@@ -93,7 +93,7 @@ def IsSignedFrame := ∃ β, IsSignedFrameFor x J β
 embedding Φ v₀. -/
 def ratConj := toConjAct (z.map (Φ v₀)) • J
 
-lemma IsReflection.conj {J} (z : GL n ℂ) : IsReflection J →
+lemma IsReflection.isReflection_conj {J} (z : GL n ℂ) : IsReflection J →
   IsReflection (z.1 * J * z⁻¹.1) | ⟨u, w, _⟩ => ⟨z *ᵥ u, w ᵥ* z⁻¹, by
   simp [dotProduct_mulVec, mul_sub, sub_mul, mul_vecMulVec, vecMulVec_mul, *]⟩
 
@@ -104,6 +104,6 @@ lemma IsFrameFor.conj_iff : IsFrameFor (zᴴ * β * z.1) x ↔
 `GU` it holds for (zxg, zJz⁻¹), with z acting on J through the embedding Φ v₀. -/
 lemma IsSignedFrame.mul {x J} (h : IsSignedFrame x J) z {g} : g ∈ GU E n →
   IsSignedFrame (toFinGL z * x * g) (ratConj z J) | ⟨c, a, k⟩ => h.rec fun _ ⟨h, H⟩ ↦
-  ⟨_, ((IsFrameFor.conj_iff _ z⁻¹).2 (by simpa)).mul_iff.2 k, fun w ↦ by
+  ⟨_, ((IsFrameFor.conj_iff _ z⁻¹).2 (by simpa)).isFrameFor_mul_iff.2 k, fun w ↦ by
   split <;> simpa [ratConj, units_smul_def, mul_assoc, ↓map_smul', ↓map_conjTranspose_mul_mul, *,
     ↓← val_map_apply] using! (z⁻¹.map _).isUnit.posDef_star_left_conjugate_iff.2 ((H w).smul a)⟩

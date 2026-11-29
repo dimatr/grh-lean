@@ -146,13 +146,13 @@ lemma lerayHirsch.longExact_hom : have t {S} n := truncMap (degreeTrunc_comp_ler
 
 /-- The Leray–Hirsch maps of θ, truncated to total degree below n, satisfy `Devissage`: the
 five lemma and the four lemmas hold for them along short exact sequences of functors S. -/
-lemma lerayHirsch.devissage : Devissage (truncMap <| degreeTrunc_comp_lerayHirsch θ · ·) :=
+lemma lerayHirsch.lerayHirsch_devissage : Devissage (truncMap <| degreeTrunc_comp_lerayHirsch θ · ·) :=
   ⟨⟨(longExact_hom · |>.four_lemma)⟩, fun _ h ↦ bijective_lerayHirsch_iff.1 (by
   obtain _ := subsingleton_of_id_eq_zero h, subsingleton_of_id_eq_zero
     (by simpa using Φ.congr_map h); aesop), fun _ e ↦ (longExact_hom e).five_lemma⟩
 
 lemma isClosedClass_lerayHirsch : IsClosedClass (IsLerayHirschBasis
-  θ ·) := by simp [bijective_lerayHirsch_iff, lerayHirsch.devissage.isClosedClass]
+  θ ·) := by simp [bijective_lerayHirsch_iff, lerayHirsch.lerayHirsch_devissage.isClosedClass]
 
 /-- Dévissage: if maps f(S, n) satisfy `Devissage` and are bijective in all degrees for S =
 ℤ[Y], Y any disjoint union of representable functors, then they are bijective in all degrees
@@ -172,9 +172,9 @@ form). -/
 lemma lerayHirsch_bijective_of_repr [Finite I] {φ} {θ : ∀ i, H (restrictAlong φ G) F (d i)} (h :
   ∀ c, IsLerayHirschBasis θ (freeAb
   (reprBy c))) S : IsLerayHirschBasis θ S := bijective_lerayHirsch_iff.2
-  (lerayHirsch.devissage.bijective_of_sigma_repr (fun _ X ↦ bijective_lerayHirsch_iff.1
+  (lerayHirsch.lerayHirsch_devissage.bijective_of_sigma_repr (fun _ X ↦ bijective_lerayHirsch_iff.1
   (have j {D} [Category D] N {F} : Injective fun x c ↦
-    pullbackAlong (G := F) (freeAb.map (@sigma.ι D _ _ N c)) x :=
+    pullbackAlong (G := F) (freeAb.map (@sigma.sigma_ι D _ _ N c)) x :=
     fun _ _ e ↦ DirectSum.ext fun m ↦ (sigma_bijective ..).1 (by simpa using congr(($e · m)))
   .of_comp_left (by exact (funext₂ fun x c ↦
     lerayHirsch_mapRange_comp θ map_homClass x).subst ((Bijective.piMap (h ∘'
@@ -268,7 +268,7 @@ alias ⟨_, Comparison.IsBijective.bijective_totalH⟩ := bijective_total_iff_is
 elements of X: restrict, then precompose with n ↦ n ⊗ [tautological point]. -/
 def sliceEquiv : TotalH (abTensor N (freeAb X)) F ≃+ TotalH (elementsProj X ⋙ N)
   (elementsProj X ⋙ F) := .ofBijective ((TotalH.comp _).comp (map (restrictAlong _)))
-  (by simpa [mapThenComp] using! IsBijective.bijective_totalH ((devissage (.restrict ..)
+  (by simpa [mapThenComp] using! IsBijective.bijective_totalH ((comparison_devissage (.restrict ..)
   (abTensor.flip (freeAb X)) ((restrictAlong _).whiskerLeft
   (tensorPoint (freeAbMap tautSection)))).bijective_of_sigma_repr (fun _ _ ↦ (IsCohomEquiv.of_isIso
   (freeAb.prod ..)).bij.trans (hasUnivPoints_elements.isBijective_of_isPullback (v :=
@@ -287,20 +287,20 @@ underlying rings are test rings. -/
 abbrev TestOver := @FullSubcategory (CommAlg A) _ (IsTest ·)
 
 /-- The functor from tests over A to test rings that forgets the A-algebra structure. -/
-def TestOver.toTest : TestOver A ⥤ TestRing := lift _ (ι _ ⋙ forget₂ ..) (·.2)
+def TestOver.testOver_toTest : TestOver A ⥤ TestRing := lift _ (ι _ ⋙ forget₂ ..) (·.2)
 
 variable {A}
 
 /-- For g from C to tests over A, the functor sending c to the abelian group of locally constant
 functions Spec g(c) → ℤ/ℓ. -/
 abbrev locConstAlong {ℓ} (g : C ⥤ TestOver A) [InvertsPrime A ℓ] :=
-  g ⋙ TestOver.toTest A ⋙ locConstCoeff ⟨ZMod ℓ⟩
+  g ⋙ TestOver.testOver_toTest A ⋙ locConstCoeff ⟨ZMod ℓ⟩
 
 variable {ℓ} [InvertsPrime A ℓ] (g : C ⥤ TestOver A) (ι : C ⥤ CommRingCat.{0})
 
 /-- For a functor g from C to tests over A, the functor sending c to the commutative ring
 underlying g(c). -/
-abbrev ringOf := g ⋙ TestOver.toTest A ⋙ testIncl
+abbrev ringOf := g ⋙ TestOver.testOver_toTest A ⋙ testIncl
 
 /-- A coefficient along g: a functor F to abelian groups, killed by ℓ, that satisfies Zariski
 descent (`HasZariskiDescent`) for the rings g(c). -/
@@ -332,7 +332,7 @@ variable {g ι} (I : IdealFamily ι) (G)
 
 /-- The pull-back of a compatible family of ideals I along a functor φ: C' → C, with ideal
 I_{φ(c')} at the object c'. -/
-def IdealFamily.whisker φ : @IdealFamily C' _ (φ ⋙ ι) := ⟨_, fun _ ↦ I.2 _⟩
+def IdealFamily.idealFamily_whisker φ : @IdealFamily C' _ (φ ⋙ ι) := ⟨_, fun _ ↦ I.2 _⟩
 
 /-- For a compatible family of ideals I, the subfunctor of the one-point functor that is
 non-empty exactly at the objects c with I_c = 0. -/
@@ -361,7 +361,7 @@ lemma IdealFamily.bijective_toZerosCoeff d (h : I.I d = ⊥) : Bijective (I.toZe
   ⟨fun _ _ ↦ (by simpa using eq_iff_sub_mem.1 · d (𝟙 _) h), mk_surjective⟩
 
 lemma IsCohomDense.isCohomEquiv_of_bijective_on {V} (h : @IsCohomDense C _ (pointFunctor C) F V)
-  (k : ∀ c, ⟨⟩ ∈ V c → Bijective (α c)) : IsCohomEquiv F α := LocalIso.isCohomEquiv (by
+  (k : ∀ c, ⟨⟩ ∈ V c → Bijective (α c)) : IsCohomEquiv F α := LocalIso.localIso_isCohomEquiv (by
   constructor <;> intros <;> apply h.of_preimage_le (toUnit _) <;> intro _ _ h
   exacts [(k _ h).1 (α.naturality_apply .. ▸ by aesop), (eq_zero_iff _).2 ((k _ h).2 _)])
 
@@ -403,7 +403,7 @@ def oneLocConst : freeAb (pointFunctor C) ⟶ locConstAlong g :=
 
 /-- For a coefficient M along g and a set-valued functor X on C, the restriction of M to the
 category of elements of X along the projection (c, x) ↦ c. -/
-protected def TorsionCoeff.onElements : TorsionCoeff (elementsProj X ⋙ g) := ⟨_, (M.killed ·.1),
+protected def TorsionCoeff.torsionCoeff_onElements : TorsionCoeff (elementsProj X ⋙ g) := ⟨_, (M.killed ·.1),
   fun Y U k a y ↦ ((hasUnivPoints_reprBy_elements a).isCohomEquiv_incl_iff ⟨fun b ↦ {f |
   ⟨⟨_, rfl⟩⟩ ∈ U.preimage (pointMap y) (X.elementsMk b (X.map f.1 a.2))}, fun g _ ↦
   ((U.preimage _).2
@@ -415,7 +415,7 @@ protected def TorsionCoeff.onElements : TorsionCoeff (elementsProj X ⋙ g) := �
 
 /-- The restriction of a theory Θ on C to the category of elements of a set-valued functor X on
 C, along the projection to C. -/
-def Theory.onElements : Theory (_root_.elementsProj X ⋙ g) := ⟨.onElements _, fun a I n ↦
+def Theory.onElements : Theory (_root_.elementsProj X ⋙ g) := ⟨.torsionCoeff_onElements _, fun a I n ↦
   (((hasUnivPoints_reprBy_elements a).isBijective_subfunctor ..).2.comp (Θ.restrict_surjective _
   I n)).forall.2 (⟨Equiv.ofBijective _ ((hasUnivPoints_reprBy_elements a).isBijective n) ·,
   map_pull_eq_pull_map ..⟩), fun a I x h ↦
@@ -444,7 +444,7 @@ lemma Theory.isCohomDense_botLocus : IsCohomDense (I.zerosCoeff Θ.F) I.botLocus
 every map c → d with I_d = 0 (`IdealFamily.zerosCoeff`). -/
 def Theory.onZeros : TorsionCoeff g :=
   ⟨_, (Quot.ind <| congrArg _ ∘' Θ.killed ·), fun _ _ hU ↦ ((Θ.isCohomDense_botLocus I).preimage
-  (toUnit _)).trans fun _ z n ↦ (fun b ↦ (bijective_iff_of_comm_sq (map_push _ _)
+  (toUnit _)).isCohomDense_trans fun _ z n ↦ (fun b ↦ (bijective_iff_of_comm_sq (map_push _ _)
   (push_bijective_of_points _ b n) (push_bijective_of_points _ (b ·
   ∘ val) n)).1 (Θ.zariski_descent hU ..)) (I.bijective_toZerosCoeff _ _ <| pointMap z · · |>.2)⟩
 
@@ -467,9 +467,9 @@ lemma TorsionCoeff.comp_abCoker_surjective : Surjective (pullbackAlong (G :=
 /-- The map from (ℤ[pt]/ℤ[O])/ℓ, O the locus where I is the unit ideal, to locally constant
 ℤ/ℓ-valued functions modulo those dying where I = 0, sending the point to 1. -/
 def IdealFamily.constToZeros : abCoker (ℓ • 𝟙 (_root_.relFreeAb I.topLocus)) ⟶ zerosCoeff
-  (locConstAlong g) I := abCoker.desc (abCoker.desc (oneLocConst ≫ I.toZerosCoeff _) (freeAb.hom_ext
+  (locConstAlong g) I := abCoker.abCoker_desc (abCoker.abCoker_desc (oneLocConst ≫ I.toZerosCoeff _) (freeAb.hom_ext
   fun _ u ↦ (eq_zero_iff _).2 fun _ f e ↦ congr(⟨$(funext (·.2.1.elim (eq_top_mono bot_le
-  (e ▸ I.topLocus.2 f u.2)))), _⟩))) (relFreeAb.hom_ext fun _
+  (e ▸ I.topLocus.2 f u.2)))), _⟩))) (relFreeAb.relFreeAb_hom_ext fun _
   _ ↦ congr(⟦$(by rw [map_nsmul, Theory.locallyConstant.killed])⟧))
 
 omit [NeZero ℓ] in
@@ -477,7 +477,7 @@ lemma IdealFamily.isCohomEquiv_constToZeros (e : Θ.F = locConstAlong g) (hF :
   HasZariskiDescent (ringOf (φ ⋙ g)) F') : IsCohomEquiv F' (φ.whiskerLeft I.constToZeros) :=
   have a c (n : ℤ) : I.constToZeros c ⟦n • relFreeAb.mk I.topLocus ⟨⟩⟧ = ⟦⟨.const _ n⟩⟧ :=
     congr(⟦$(by erw [map_zsmul, freeAb.desc_of, ← zsmul_one]; rfl)⟧)
-  LocalIso.isCohomEquiv ⟨fun c ↦ Quot.ind ((Surjective.forall (relFreeAb.mem_of_mk_mem (.zmultiples
+  LocalIso.localIso_isCohomEquiv ⟨fun c ↦ Quot.ind ((Surjective.forall (relFreeAb.mem_of_mk_mem (.zmultiples
     _) (by simp))).2 fun n k ↦ (hF ((e ▸ Θ.isLocallyEverything_ker_toZerosCoeff I :).whisker
     φ)).of_preimage_le (pointMap ⟨_, a .. ▸ k⟩) fun B f u ↦ by_cases
     (congr(⟦$(relFreeAb.mem_of_mk_mem (s := _) ⊥ fun _ ↦ relFreeAb.mk_eq_zero ·)⟧)) fun k ↦ by
@@ -491,7 +491,7 @@ lemma IdealFamily.isCohomEquiv_constToZeros (e : Θ.F = locConstAlong g) (hF :
 is surjective, where L(c) is the group of locally constant functions Spec g(c) → ℤ/ℓ. -/
 lemma TorsionCoeff.comp_oneLocConst_surjective : Surjective (@pullbackAlong _ _ _ (locConstAlong g)
   M.F oneLocConst) := let I := IdealFamily.mk ⊥ (by simp); (((isCohomEquiv_quotient_of_acyclic
-    (relFreeAb.shortExact (I.whisker g).topLocus).2 fun n _ ↦ ((M.zariski_descent (U := ⊥) fun _ y _
+    (relFreeAb.shortExact (I.idealFamily_whisker g).topLocus).2 fun n _ ↦ ((M.zariski_descent (U := ⊥) fun _ y _
   ↦ (·.1.1.elim (eq_top_mono bot_le (prop y)))).isCohomEquiv n).1
     ((subsingleton_of_id_eq_zero (freeAb.hom_ext nofun) ..).1 ..)).bijective_totalH.2.comp
     M.comp_abCoker_surjective).comp (I.isCohomEquiv_constToZeros g .locallyConstant rfl

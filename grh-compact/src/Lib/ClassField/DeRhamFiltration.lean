@@ -185,7 +185,7 @@ lemma forall_smul_eq_iff_mem_localFieldOf {x : ℂ_[p]} : (∀ g, 𝒥.toGp g �
 
 open BdRPlus Algebra IsDiscreteValuationRing IsFractionRing Submodule algebraMap
 
-lemma prime_tPeriod : Prime tPeriod := associated_xi_tPeriod.prime prime_xi
+lemma prime_tPeriod : Prime tPeriod := associated_xi_tPeriod.prime bdRPlus_prime_xi
 
 /-- The image in B_dR of Fontaine's period t (`tPeriod`), regarded as a unit of the field
 B_dR. -/

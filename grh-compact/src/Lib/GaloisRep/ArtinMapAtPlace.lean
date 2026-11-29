@@ -63,7 +63,7 @@ lemma isLocalArtin_localArtin {p} [Fact p.Prime] [Algebra (LocField w) (PadicAlg
     .trans (congrArg _ (F.isClassOfInv_classOfInv.1 ?_)) t
   simp [*, ← one_nsmul s ▸ L.pairMapH2_classOfInv (L' := F.2) (f := 1) (.id _) j F.comap_eq
     F.equivariant ⟨u.ordRat_eq_one L, (congrArg _ (ext (F.map_algebraMap π))).trans
-    ((F.isUniformiser_iff.2 (hπ ▸ v_algebraMap_eq_valuation _)).ordRat_eq_one F.2
+    ((F.isPadicAt_isUniformiser_iff.2 (hπ ▸ v_algebraMap_eq_valuation _)).ordRat_eq_one F.2
     (π := π.map _))⟩ (by bound [F.residueCard_eq]) s]
   exact congr(⟦$(by ext; simp [F.map_algebraMap])⟧)
 
@@ -110,14 +110,14 @@ lemma localArtin_adeleNorm {Γ' k : Type} [Group Γ'] [TopologicalSpace Γ'] [Fi
     ((cyclicClass_eq_zero_iff_norm (J := (ext (by simpa using! h) : QZChar.ker _ =
     φ.range) ▸ this) _).1 (neg_eq_zero.1 (E .. ▸ hx ▸ map_zero _))).imp fun _ ↦ N.trans
   obtain ⟨⟨_, ⟨⟨_, _, ⟨⟨b, q, _⟩⟩⟩⟩⟩, P⟩ := f.of_finite ⟨_, o.1⟩ _,
-    (f.isUniformiser_iff.2 (v_uniformizer _)).ordRat_eq_one f.2
+    (f.isPadicAt_isUniformiser_iff.2 (v_uniformizer _)).ordRat_eq_one f.2
   choose r s using f.exists_resH2_classOfInv_eq ⟨_, o.1⟩
   erw [N, E, DiscreteModule.cyclicClass_corestrictH0 _ χ _ (corestrictH0_ofBase_eq_norm ..) _ (s _),
     ← map_nsmul, ← map_neg, f.isClassOfInv_classOfInv.1.eq_iff,
     ← F.isClassOfInv_classOfInv.1.eq_iff, map_neg, ← (b ▸ f.pairMapH2_classOfInv φ (.id _) rfl hφ
     ⟨P, by simp [*]⟩ q :), (Quot.ind (by bound) : ∀ x y, (unitsModule _).resH2 _ x = y →
     pairMapH2 φ _ _ x = pairMapH2 ⟨φ.rangeRestrict, φ.2.subtype_mk _⟩ .id _ y) _ _ (s _),
-    ← (h.isLocalArtin_localArtin F).1 (comap φ _), hy]; bound
+    ← (h.isLocalArtin_localArtin F).1 (qZChar_comap φ _), hy]; bound
 
 /-- For A lying over w, the local Artin map from K_w^× to the abelianised decomposition group of A
 has dense image. -/
@@ -131,7 +131,7 @@ lemma denseRange_localArtin :
 for some arithmetic Frobenius s in the decomposition group of A. -/
 lemma exists_frob_inv_eq_localArtin {x} (hx : v x.1 = exp (-1)) : ∃ s : decompGroup Γ A, IsFrob A
   w.q s.1 ∧ localArtin Γ A w x = s⁻¹ := (h.exists_isCompletionEmb Γ).elim fun _ ⟨_, _, _, ⟨F⟩⟩ ↦
-  ((h.isLocalArtin_localArtin F).1.exists_frob_of_isUniformiser (F.isUniformiser_iff.2 hx)).imp
+  ((h.isLocalArtin_localArtin F).1.exists_frob_of_isUniformiser (F.isPadicAt_isUniformiser_iff.2 hx)).imp
   fun _ ↦ .imp_left (F.residueCard_eq ▸ F.comap_eq ▸ ·.map F.equivariant)
 
 /-- The local Artin map sends units into inertia: for A over w and a unit x of K_w, the Artin image
@@ -156,7 +156,7 @@ lemma exists_localArtin_eq {q g} (hs : IsFrob A q g⁻¹) (n : ℕ) (e : q = w.q
         t a.1) (hχ _ ⟨_,
       ⟨_, locIdele_mem_idelesUnitOff (by simp [exp_neg, -inv_exp]), ideleAt_locIdele ..⟩,
       rfl⟩).symm)) _ ▸
-    hψ _ (hs.inv_mul (e ▸ hφ.pow n))).imp' (· * uniformizer w ^ n) (by aesop)
+    hψ _ (hs.inv_mul (e ▸ hφ.isFrob_pow n))).imp' (· * uniformizer w ^ n) (by aesop)
 
 /-- For A lying over w, if the local Artin symbol of x is the class of g in the abelianised
 decomposition group of A, then `artinAt` sends x to the class of g in the abelianisation of Γ. -/
@@ -170,7 +170,7 @@ lemma artinAt_eq_of_localArtin_eq {x} {g : decompGroup Γ A} (hg : localArtin Γ
     (MulAut.conj t).toMonoidHom _ (by simp [mul_smul])).1 hg))) (mul_inv_cancel_comm ↑t _)
 
 lemma abelianLift_artinAt χ x : abelianLift χ (artinAt Γ w x) =
-  abelianLift (comap (subgroupIncl _) χ) (localArtin Γ A w x) :=
+  abelianLift (qZChar_comap (subgroupIncl _) χ) (localArtin Γ A w x) :=
   (Quot.exists_rep _).rec fun _ e ↦ (h.artinAt_eq_of_localArtin_eq e.symm).substr (e ▸ rfl)
 
 lemma abelianLift_artinAt_principal χ x : classOfInv _ (fixedFieldOf (decompGroup Γ A)) A
@@ -203,7 +203,7 @@ lemma localArtin_tame_symbol {π} (hπ : IsUniformiser A π) {s : decompGroup Γ
   apply_fun j at hy
   cases' _ : w.q with n <;> simp_all [F.map_algebraMap]
   obtain ⟨⟨_, n0⟩, φ, ⟨hφ⟩⟩ := ne_zero_of_tame_root (π := ϖ) hv hy,
-    hF.exists_frob_of_isUniformiser (π := ϖ) (F.isUniformiser_iff.2 a)
+    hF.exists_frob_of_isUniformiser (π := ϖ) (F.isPadicAt_isUniformiser_iff.2 a)
   have e : ∀ g, cycCharMod _ n g = 1 := (F.frobenius_spec.2.1 hφ).eq
     (by simp_all [cycCharMod_of_mem_inertiaGroup _ hv, hφ.cycCharMod_eq,
     ← val_inj]) (.of_isOpen_ker _ isOpen_ker_cycCharMod.1)
@@ -251,7 +251,7 @@ noncomputable def tameGenerator := h.exists_tameGenerator.choose
 /-- Let n be prime to w and f a homomorphism on Gal(Ω/K), trivial near 1 in inertia, with fⁿ = 1 on
 inertia. For s in inertia, f(s) is a power of f at the chosen tame generator, and f(φsφ⁻¹) = f(s)^q
 for a q-Frobenius φ. -/
-lemma tame_inertia {P} [Monoid P] (f : Gal(Ω/K) →* P) (hf : ∀ᶠ g in nhds 1, g ∈ inertiaGroup _ A →
+lemma isPlaceOver_tame_inertia {P} [Monoid P] (f : Gal(Ω/K) →* P) (hf : ∀ᶠ g in nhds 1, g ∈ inertiaGroup _ A →
   f g = 1) {n : ℕ} (hn : A.valuation n = 1) (hP : ∀ g ∈ inertiaGroup _ A, f g ^ n = 1) (s :
   inertiaGroup Gal(Ω/K) A) : (∃ i, f s = f h.tameGenerator ^ i) ∧ ∀ q φ, IsFrob A q φ →
   f (φ * s * φ⁻¹) = f s ^ q := (h.exists_tameGenerator.choose_spec n hn).rec fun π ⟨y, u, e,

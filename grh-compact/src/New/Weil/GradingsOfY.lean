@@ -123,8 +123,8 @@ This file: Two unfolding steps equal a double theta lift of the evaluated datum.
 
 open Grading Matrix MeasureTheory Space Subtype Splitting
 
-attribute [local simp] formAdjoint_formAdjoint boxProd_integrated Std.map_integrated
-  Subgroup.mem_prod GradeZeroPart.splitting vecToMat entrywise mul_assoc
+attribute [local simp] formAdjoint_formAdjoint boxProd_integrated Std.std_map_integrated
+  Subgroup.mem_prod GradeZeroPart.gradeZeroPart_splitting vecToMat entrywise mul_assoc
   realMap_flipCoords_polyVector realBoxProd_polyVector matToVec pairChar
 
 variable {E ι ι' ι'' X X' X'' X₀ q : Type} [Field E] [CMType E] [WeilData E] [Fintype ι]
@@ -152,7 +152,7 @@ lemma integral_theta_eq_lift₂ {κ e e' e'' O k k'} {a b : O → _} (hk :
     ..).exists_isCompact_of_definite) (by simp [F, tripleWeil, -circleChar_inv_apply]; fun_prop)
     (by simp_all [F, ↓theta_tripleWeil_rat_mul])
   refine (isClosed_property denseRange_polyVector ((IsLinearMap.mk' (R := ℂ) (algFormCoeff 1 ·
-    <| L · · ·) ⟨by tauto, by tauto⟩).range.closed_of_finiteDimensional.preimage_of_continuous (f :=
+    <| L · · ·) ⟨by tauto, by tauto⟩).range.closed_of_finiteDimensional.isClosed_preimage_of_continuous (f :=
     fun u o y φ g ↦ strongIntegral (.prod (stdSpace ..).quotMeasure (stdSpace ..).quotMeasure)
     (F o φ g) (integrated _ u (arrowTensor y)))) (fun P ↦ Submodule.mul_induction_on
     (mem_rename_range_mul (.map (·) (.map .inl (·) ∘ .swap)) (.map (·) (.map
@@ -177,7 +177,7 @@ lemma ArrowPair.integral_constTermAtT_mul (D : ArrowPair X'' q Y Y' Y'') : ∃ z
   obtain ⟨⟨z, h, M⟩, B, ⟨κ, K⟩, O, ⟨⟩, ⟨⟩, c⟩ := theta_arrowProduct V V' V'',
     Y.formAdjoint_apply Y', Y.integral_besselMeasure_eq_of_mean (.refl _), D.string_spec
   have hz f f' w w' : Y.constTerm Y'.gradeOf f w * Y'.constTerm Y''.gradeOf f' w' =
-    z⁻¹ * D.homZeroPart.splitting.zeroTerm (arrowProduct (homHeisOp w f) (homHeisOp w' f')) 0 := by
+    z⁻¹ * D.homZeroPart.gradeZeroPart_splitting.zeroTerm (arrowProduct (homHeisOp w f) (homHeisOp w' f')) 0 := by
     rw [eq_inv_mul_iff_mul_eq₀ h, Splitting.zeroTerm_apply,
       ← quotMean_quotMean (_root_.ratVectors ..) _ (_root_.ratVectors ..) (.mk' (fun a ↦
       matToVec ((V.formAdjoint V' (vecToMat a.1)).fromRows (vecToMat a.2)) ∘ val) (id _)) _ _
@@ -211,10 +211,10 @@ lemma ArrowPair.integral_constTermAtT_mul (D : ArrowPair X'' q Y Y' Y'') : ∃ z
       splitting, zeroTerm_comp]; rfl⟩) (by simp [tripleWeil, -circleChar_inv_apply]; fun_prop)
     (one_mul x ▸ by simp +contextual [↓theta_tripleWeil_rat_mul])
   rw [← θ_ϱ, ← zeroTerm_rho_iAdelic, ← zeroTerm_rho_kAdelic
-    ((matToVec (stackedT Y Y' Y'' * (V'.ratCoordMatrix n - 1)) - _) ∘ val), (heisRep _).2,
-    (by simp [D.homZeroPart.splitting.beta_eq_coords] : Heisenberg.β .. = 1), kAdelic_mulVec _ rfl,
+    ((matToVec (stackedT Y Y' Y'' * (V'.ratCoordMatrix n - 1)) - _) ∘ val), (space_heisRep _).2,
+    (by simp [D.homZeroPart.gradeZeroPart_splitting.beta_eq_coords] : Heisenberg.β .. = 1), kAdelic_mulVec _ rfl,
     iAdelic, Space.ratMap, Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_add, sub_add_cancel,
-    x_inv_mulVec_matToVec, (heisRep _).2, ← homBicharacter, homBicharacter_eq, ← Matrix.mul_assoc]
+    x_inv_mulVec_matToVec, (space_heisRep _).2, ← homBicharacter, homBicharacter_eq, ← Matrix.mul_assoc]
   · simp [F, one_mul (Y.inclX x) ▸ Y.constTerm_mul Y'.gradeOf_stringReversal (.inr ⟨_,
       Y'.mem_unipotent.1 o⟩) _, one_mul (Y''.inclX k) ▸ Y'.constTerm_mul Y''.gradeOf_stringReversal
       (.inr ⟨o, Y''.mem_unipotent.1 _⟩) _ _, stackedT, ↓show ∀ A B, V'.formAdjoint (flipSum V V'')
@@ -226,7 +226,7 @@ lemma ArrowPair.integral_constTermAtT_mul (D : ArrowPair X'' q Y Y' Y'') : ∃ z
       h, ↓HasDegreeGe.mul (w'' := Y.gradeOf ⊕ᵥ Y''.gradeOf) (x := stackedT Y Y' Y'') (Sum.rec (by
       simp +contextual [stackedT, B, Y.hasDegreeGe_neg_one_stringMap _, add_comm])
       Y'.hasDegreeGe_neg_one_stringMap) (Y'.mem_unipotent.1 o) le_rfl p.1 p.2 (by omega)]
-  simp [homZeroPart, GradeZeroPart.hom, D.stackedT_apply, homTarget, removePlanes, inclMatrix,
+  simp [homZeroPart, GradeZeroPart.gradeZeroPart_hom, D.stackedT_apply, homTarget, removePlanes, inclMatrix,
     Fintype.sum_prod_type, apply_ite toAdele, Finset.sum_mul,
     Finset.sum_comm, kAdelic, Matrix.mul_assoc]
 end

@@ -157,7 +157,7 @@ lemma eventually_exists_torus_entire_factor (hw : IsKDominant ε o w) (hP : P �
     p, ?_, ?_⟩ <;> nth_rw 1 [e]
   simpa [↓hw.weightMinors_oppBorel_mul ho b.2 a
     (by rw [IsBorelMatrix, det_eq_prod_diag_of_blockTriangular (neg_injective.comp ho)] <;> simp <;>
-    bound)] using hw.weightMinors_mul_borel ho (IsHermInvolution.det_ne_zero 1) c b
+    bound)] using hw.weightMinors_mul_borel ho (IsHermInvolution.isHermInvolution_det_ne_zero 1) c b
   simp_intro s [← mul_assoc]; congr 1 with; simp [A, ← zpow_natCast]
   grind [zpow_sub₀, coe_ne_zero, zpow_ne_zero]
 

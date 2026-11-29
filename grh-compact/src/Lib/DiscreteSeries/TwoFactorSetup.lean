@@ -123,7 +123,7 @@ variable {ε : _} {A J} {l : @HCParam n ε} [p : SignFrame J ε] [IsHermInvoluti
 
 /-- The isomorphism of topological groups U(J) → U(diag ε), g ↦ p⁻¹gp, for an invertible p with
 p*Jp = diag(ε). -/
-def frameEquiv : U J ≃ₜ* USign ε := .mk (U.conj _ p.2).symm
+def frameEquiv : U J ≃ₜ* USign ε := .mk (U.u_conj _ p.2).symm
 
 /-- The function g ↦ ψ_λ(p⁻¹gp) on U(J), for l = 2λ and a frame p with p*Jp = diag(ε). -/
 def HCParam.psiInFrame (l : HCParam ε) (g : U J) := l.dsCoeff (frameEquiv g)
@@ -380,7 +380,7 @@ variable {n m X S : Type} [Fintype n] [Fintype m] [Fintype X] [Group S] {ε} (l 
 
 /-- For a pair of matrices x = (x₁, x₂), the number tr(Λx₁) − tr(Λ'x₂), with Λ, Λ' the diagonal
 matrices of the weights `HCParam.lowestKType` of l and k. -/
-def HCParam.phase (x : Matrix n n ℂ × Matrix m m ℂ) :=
+def HCParam.hCParam_phase (x : Matrix n n ℂ × Matrix m m ℂ) :=
   (intDiagonal l.lowestKType * x.1).trace - (intDiagonal k.lowestKType * x.2).trace
 
 /-- With indices numbered by X and 0 ≤ i < M: sign + and Λ = 0 on X; on the rest, signs (−1)^i
@@ -404,7 +404,7 @@ def HCParam.laplaceIntegrand s := l.dsCoeff (j s).1 * conj (k.dsCoeff (j s).2) *
 Λ'(g'−1), additive, imaginary; tr(g−1) = tr(g'−1); j(S) contains U(X) diagonally; sign and
 size conditions on Λ'. -/
 structure IsTwoFactor extends IsSteep l B e where
-  phase_eq s : l.phase k (subOnePair j s) = φ s
+  phase_eq s : l.hCParam_phase k (subOnePair j s) = φ s
   trace_eq s : (subOnePair j s).1.trace = (subOnePair j s).2.trace
   phase_mul s t : φ (s * t) = φ s + φ t
   re_phase s : (φ s).re = 0
@@ -413,7 +413,7 @@ structure IsTwoFactor extends IsSteep l B e where
   exists_diagonal : ∀ u ∈ unitaryGroup X ℂ, ∃ s, subOnePair j s = (inclMatrix ℂ (e ∘ .inl) *
     (u - 1) * (inclMatrix ℂ (e ∘ .inl))ᴴ, inclMatrix ℂ τ * (u - 1) * (inclMatrix ℂ τ)ᴴ)
 
-attribute [local simp] diagonal_apply phase Matrix.mul_apply
+attribute [local simp] diagonal_apply hCParam_phase Matrix.mul_apply
 
 lemma exists_unitary_sub_one_eq_inclMatrix {Y} [Fintype Y] (e : X ⊕ Y ≃ n) (h : ∀ x,
   ε (e (.inl x)) = 1) (k : uᴴ * u = 1) : ∃ s : USign ε, s.1.1 - 1 =
@@ -435,8 +435,8 @@ variable {l k j τ B e φ}
 
 lemma IsTwoFactor.phase_logOneAdd (H :
   IsTwoFactor l k j τ B e φ) s (a : ‖(subOnePair j s).1‖ ≤ 2⁻¹) (b : ‖(subOnePair j s).2‖ ≤ 2⁻¹) :
-  l.phase k ((subOnePair j s).map logOneAdd logOneAdd) = φ s := by
-  have p i t : l.phase k (subOnePair j s ^ i * subOnePair j s * (1 + subOnePair j t)) = 0 ^ i * φ
+  l.hCParam_phase k ((subOnePair j s).map logOneAdd logOneAdd) = φ s := by
+  have p i t : l.hCParam_phase k (subOnePair j s ^ i * subOnePair j s * (1 + subOnePair j t)) = 0 ^ i * φ
     s := by induction' i with i h generalizing t <;> [have := H.phase_mul s t; have := h (s *
     t)] <;> simp_all [← H.phase_eq, pow_succ, sub_mul, mul_sub] <;> grind
   have := intervalIntegral.integral_congr_Ioo_of_le (μ := by volume_tac) zero_le_one fun r o ↦

@@ -55,7 +55,7 @@ variable [IsCMField E] (n a) {f : Ô E →+* S}
 
 @[simp] lemma Kf.map_apply g i j : map n f g i j = f ⟨_, mem_Kf.1 g.2 i j⟩ := rfl
 
-lemma Kf.map_eq_one {g} : map n f g = 1 ↔
+lemma Kf.kf_map_eq_one {g} : map n f g = 1 ↔
     ∀ i j, f (⟨_, mem_Kf.1 g.2 i j⟩ - ⟨_, mem_Kf.1 (one_mem _) i j⟩) = 0 := intGL.map_eq_one
 
 /-- The principal level K(a): the subgroup of g in K₀ = `Kf` with all entries of g − 1 in
@@ -65,7 +65,7 @@ def principalLevel : Subgroup (Gf E n) := .copy ((congruenceGL (Ô E ∙ _) id).
 
 variable {n a k} (hk : k ∈ principalLevel n a) {k : Kf E n}
 
-lemma map_eq_one_of_principalLevel (e : f a = 0) : map n f ⟨_, hk.1⟩ = 1 := (map_eq_one n).2
+lemma map_eq_one_of_principalLevel (e : f a = 0) : map n f ⟨_, hk.1⟩ = 1 := (kf_map_eq_one n).2
   fun i j ↦ (RingHom.ker f).mem_of_dvd (by simpa [dvd_def, Subtype.ext_iff] using! hk.2 ..) e
 
 omit [IsCMField E] in
@@ -94,11 +94,11 @@ lemma exists_principalLevel_subset {s} (h : s ∈ nhds 1) : ∃ M ≠ 0,
 instance : NonarchimedeanGroup (Gf E n) := ⟨fun _ h ↦ (exists_principalLevel_subset h).rec
     (⟨⟨principalLevel n ·, isOpen_principalLevel (by aesop)⟩, ·.2⟩)⟩
 
-lemma Kf.reduceAt_eq_of_atPlace {t} (h : k.1.atPlace w = .map (LocInt w).subtype t) : reduceAt w k =
+lemma Kf.reduceAt_eq_of_atPlace {t} (h : k.1.atPlace w = .map (LocInt w).subtype t) : kf_reduceAt w k =
   .map (residue _) t := congr(reduceGL ⟨$h, t, by aesop⟩)
 
 lemma Kf.reduceAt_eq_one_of_atPlace : k.1.atPlace w = 1 →
-  reduceAt w k = 1 := by simpa using reduceAt_eq_of_atPlace (t := 1)
+  kf_reduceAt w k = 1 := by simpa using reduceAt_eq_of_atPlace (t := 1)
 
 variable (w : ι → FinPlace E) (H : Subgroup (∀ i, GL n (ResField (w i))))
 
@@ -110,7 +110,7 @@ class IsConjApart where
 
 /-- The homomorphism from K₀ to ∏_i GL_n(k_{w_i}) given by reduction modulo each place of the
 family w_i. -/
-def Kf.reduceFamily : Kf E n →* ∀ i, GL n (ResField (w i)) := .pi (reduceAt <| w ·)
+def Kf.reduceFamily : Kf E n →* ∀ i, GL n (ResField (w i)) := .pi (kf_reduceAt <| w ·)
 
 /-- The subgroup of G_f of elements of K₀ whose reductions modulo the places w_i form an element
 of the subgroup H of ∏_i GL_n(k_{w_i}). -/
@@ -124,7 +124,7 @@ lemma mem_levelOf {g} : g ∈ levelOf w H ↔ ∃ h, reduceFamily w ⟨g, h⟩ �
 
 variable (w H) in
 /-- The homomorphism from the level `levelOf` w H to H given by reduction modulo the places w_i. -/
-def levelOf.reduction : levelOf w H →* H :=
+def levelOf.levelOf_reduction : levelOf w H →* H :=
   ((reduceFamily w).comp (inclusion levelOf_le_Kf)).codRestrict _ (mem_levelOf.1 ·.2 |>.2)
 
 lemma inf_trivialOn_le_levelOf : Kf .. ⊓ trivialOn n (.range w) ≤ levelOf w H :=
@@ -351,7 +351,7 @@ open Nat Circle NumberField Ideal Quotient RingOfIntegers Subgroup Kf algebraMap
 variable {E} [Field E] [NumberField E] {n} [Fintype n] {a b : 𝓞 E} (h : a ≠ 0) {ι} [Fintype ι]
   {w : ι → FinPlace E}
 
-attribute [local simp] Subtype.ext_iff map_eq_one mem_span_singleton dvd_def principalLevel
+attribute [local simp] Subtype.ext_iff kf_map_eq_one mem_span_singleton dvd_def principalLevel
 
 /-- A continuous character χ : G → S¹ of a nonarchimedean topological group G is trivial on a
 neighbourhood of 1. -/

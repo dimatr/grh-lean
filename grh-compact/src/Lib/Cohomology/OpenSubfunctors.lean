@@ -151,10 +151,10 @@ lemma IsOpenSub.mem_of_isSquareZero (h : IsOpenSub V) (s : IsSquareZero φ) x : 
   x ∈ V A := (h A x).elim
   fun I h _ ↦ by simpa [← s.2 ▸ I.sup_pow_eq_top (by simp_all [IsSquareZero])] using h _ (𝟙 _)
 
-lemma IsOpenSub.inf {W} (h : IsOpenSub V) (h' : IsOpenSub W) : IsOpenSub (V ⊓ W) := fun _ x ↦
+lemma IsOpenSub.isOpenSub_inf {W} (h : IsOpenSub V) (h' : IsOpenSub W) : IsOpenSub (V ⊓ W) := fun _ x ↦
   (h _ x).elim fun I _ ↦ (h' _ x).imp' (I * ·) (by simp_all [I.map_mul, ← one_eq_top])
 
-lemma IsOpenSub.preimage (h : IsOpenSub V) u : @IsOpenSub _ _ Y (V.preimage u) := by aesop_cat
+lemma IsOpenSub.isOpenSub_preimage (h : IsOpenSub V) u : @IsOpenSub _ _ Y (V.preimage u) := by aesop_cat
 
 lemma IsOpenSub.whisker_restrictAlg {E} [CommRing E] [Algebra k E] (h : IsOpenSub V) :
   IsOpenSub (V.whisker (restrictAlg k E)) := fun _ x ↦ (h _ x).imp fun _ H _ _ ↦ H _ _

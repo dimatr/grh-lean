@@ -89,7 +89,7 @@ lemma exists_norm_theta_mul_le : ∃ C A, ∀ φ g h, ‖K.θ (K.ω (g, h) φ) *
   introv; grw [norm_mul, H, le_abs_self C, ← le_abs_self, ← ·] <;> simp [field]⟩)
 
 lemma integrable_theta_mul φ h : Integrable (fun g ↦ K.θ (K.ω (g, h) φ) * y g) S.quotMeasure :=
-  (hr.2.mul (isModerate ..)).integrable (hr.1.rec (by fun_prop))
+  (hr.2.mul (isModerate ..)).isRapid_integrable (hr.1.rec (by fun_prop))
 
 /-- The theta lift (φ, y) ↦ `Space.lift` K φ y as a ℂ-bilinear map from X and rapidly
 decaying automorphic functions for S to functions on the group of T. -/

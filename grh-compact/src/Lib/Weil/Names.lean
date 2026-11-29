@@ -66,7 +66,7 @@ lemma dataInner_heisenbergComb c c' f f' :
   V.dataInner (V.heisenbergComb S c f) (V.heisenbergComb S c' f') = localInner S
   (schrodingerComb S c) (schrodingerComb S c') * V.dataInner (V.projOn S f) (V.projOn S f') := by
   simp [mul_mul_mul_comm,
-    (integrableOn (continuous_conj.comp' (locally_constant S).continuous)).const_mul]
+    (isSchwartzBruhat_integrableOn (continuous_conj.comp' (locally_constant S).continuous)).const_mul]
   congr! 2 with z - y
   obtain ⟨z, rfl⟩ := add_left_surjective y z
   rw [← dataInner_rho _ (finVec (idem S.conjClosure • -y)), fourier_boxIndicator y z

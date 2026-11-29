@@ -224,7 +224,7 @@ lemma Gauge.lintegral_mul_invWeight_le {b Φ ρ} [SFinite ρ] (hj : j ≤ 𝔰.�
     n) ⟨inv_mem (mul_mem (unipotentBelow_le_unitriGroup (heisenbergElem_mem_floorUnipotent a t).2)
     (unipotentBelow_le_unitriGroup l)), by simpa using hg⟩ hp.star_head .refl).elim fun L k
     i ↦ by simpa [Γ.neg_star_mem_ofSize] using
-    Γ.mul_mem_ofSize L (sub_mem_ofSize (k.2 i) (HasMatSize.one ..))⟩, ?_⟩
+    Γ.mul_mem_ofSize L (sub_mem_ofSize (k.2 i) (HasMatSize.hasMatSize_one ..))⟩, ?_⟩
   grw [invWeight, indicator_le_self .., floorWeight_succ, ENNReal.mul_inv, ENNReal.inv_pow, ← (h
     _).1, ← show invWeight .. = (floorWeight ..)⁻¹ from ite_eq_left
       ((mem_of_indicator_ne_zero n).imp (by grind))]; gcongr

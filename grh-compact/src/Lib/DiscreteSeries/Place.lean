@@ -186,7 +186,7 @@ lemma IsDisintegration.finite_on_compacts {l} (h : IsDisintegration μ T l) b :
 
 /-- Two disintegrations l, l' of the same measure μ along the form with matrix T agree at every
 skew element b. -/
-lemma IsDisintegration.unique {l l'} (h : IsDisintegration μ T l) (k : IsDisintegration μ T l') :
+lemma IsDisintegration.isDisintegration_unique {l l'} (h : IsDisintegration μ T l) (k : IsDisintegration μ T l') :
   l b = l' b := have := h.finite_on_compacts; have :=
       k.finite_on_compacts; ext_of_integral_eq_on_compactlySupported_nnreal fun f ↦ by
       obtain ⟨⟨c, -⟩, d, -⟩ := h.1 f.1.2 f.2, k.1 f.1.2 f.2

@@ -17,7 +17,7 @@ open MeasureTheory Measure Matrix Real Fintype Set Complex ComplexConjugate Sum
 variable {κ : Type} [Fintype κ] (𝔰 : Shape) (l : ℕ) (c : ℂ)
 
 lemma exists_unitary_mulVec_eq ω {v : κ → ℂ} (h : star ω ⬝ᵥ ω = star v ⬝ᵥ v) : ∃ u : U 1,
-  u.1.1 *ᵥ ω = v := if o : _ then ⟨1, by have := h.symm; aesop⟩ else (witt ⟨I, by simp⟩ (by simp)
+  u.1.1 *ᵥ ω = v := if o : _ then ⟨1, by have := h.symm; aesop⟩ else (frameAction_witt ⟨I, by simp⟩ (by simp)
   isUnit_one (.of_ne_zero o) (.of_ne_zero (by aesop)) (by aesop)).imp fun _ ↦ replicateCol_inj.1
 
 attribute [local simp] wave skewAdjoint.mem_iff LeftInverse Matrix.mul_apply inclMatrix frameGram
@@ -70,7 +70,7 @@ lemma lintegral_eq_polar k {g} (m : Measurable g) : ∫⁻ ω : κ → ℂ, g ω
     .ofReal (sphereDensity (card κ) r / 2) * ∫⁻ h : U 1, g (h.1.1 *ᵥ √r • Pi.single k 1) := by
   erw [← lintegral_withDensity_eq_lintegral_mul,
     ← (@measurePreserving_normSq_sphereDensity _ _ ⟨k⟩).lintegral_comp, ← lintegral_eq_const
-    (ae_of_all volume fun h : U 1 ↦ (complexPlace.measurePreserving_mulVec _ (U.det (by simp) h).2.1
+    (ae_of_all volume fun h : U 1 ↦ (complexPlace.measurePreserving_mulVec _ (U.u_det (by simp) h).2.1
     ).lintegral_comp m), lintegral_lintegral_swap] <;> try fun_prop
   refine lintegral_congr fun ω ↦ (exists_unitary_mulVec_eq ω ?_).elim fun u e ↦
     (lintegral_mul_right_eq_self _ u).symm.trans (by simp [-mulVec_smul, ← mulVec_mulVec, e]; rfl)
@@ -133,7 +133,7 @@ lemma map_orbitPoint_cellLaw_top (_ : 1 < 𝔰.k) : (cellLaw 𝔰.ϱ ∗ₘ volu
   let χ Γ (p : ℂ × U 1) := open Calc in update
     (𝔰.definiteCols *ᵥ (√(Γ + ‖p.1‖ ^ 2) * p.2.1.1 · 𝔰.k₀)) 𝔰.z p.1
   erw [(HyperbolicBasis.isDisintegration_floorVolume _ _
-    (map_inclMatrix_eq_floorVolume (inr ∘ inl))).unique (l' :=
+    (map_inclMatrix_eq_floorVolume (inr ∘ inl))).isDisintegration_unique (l' :=
     ((fun Γ ↦ map (χ Γ) (volume.withDensity fun p ↦ .ofReal (sphereDensity 𝔰.k (Γ + ‖p.1‖ ^ 2)⁺)))
     <| 2 * im ·.1)) ⟨fun a s ↦ ?_, fun f m ↦ ?_⟩] <;> simp (disch := with_unfolding_all fun_prop)
     only [lintegral_map, lintegral_mconv, lintegral_withDensity_eq_lintegral_mul, Pi.mul_apply]

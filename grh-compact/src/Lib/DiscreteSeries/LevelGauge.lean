@@ -96,7 +96,7 @@ lemma measurePreserving_orbitPoint : MeasurePreserving (orbitPoint b) (F.floorMe
   (F.floorQuadric b) := ⟨by fun_prop, b.lastCases
   (by simp [floorMeasure, theta_spec]) fun a ↦ ext_of_lintegral _ fun Φ _ ↦ by
   rw [← ((isDisintegration_quadricMeasure (IsHermitian.submatrix ‹IsHermUnit _›.1 (·.1))).map _
-    ((gram_inclMatrix (![.inl a, eStar a] ⊕ᵥ @Subtype.val _ (a + 1 ≤ floorOf ·)) 1).trans _)).unique
+    ((gram_inclMatrix (![.inl a, eStar a] ⊕ᵥ @Subtype.val _ (a + 1 ≤ floorOf ·)) 1).trans _)).isDisintegration_unique
     (F.isDisintegration_floorVolume _ (map_inclMatrix_eq_floorVolume _ _ _))]
   any_goals simp [gram_inclMatrix, ← ext_iff]; grind
   simp (disch := with_unfolding_all fun_prop) [floorMeasure, heisenbergMeasure, lintegral_map,
@@ -115,7 +115,7 @@ lemma measurePreserving_orbitPoint : MeasurePreserving (orbitPoint b) (F.floorMe
 θ_b to the quadric measure δ^(b). -/
 lemma measurePreserving_mulVec_orbitPoint (hs : s ∈ GT b) : MeasurePreserving (s *ᵥ orbitPoint b ·)
   (F.floorMeasure b) (F.floorQuadric b) := .comp ⟨by fun_prop,
-  ((F.isDisintegration_floorVolume b rfl).map s.2 s.1.4).unique (F.isDisintegration_floorVolume b
+  ((F.isDisintegration_floorVolume b rfl).map s.2 s.1.4).isDisintegration_unique (F.isDisintegration_floorVolume b
   ((measurePreserving_floor_block_mulVec hs).of_semiconj (hfm := ⟨by fun_prop, rfl⟩)
   (inclMatrix_mulVec_floor_block b.is_le hs) (by fun_prop)).2)⟩ (measurePreserving_orbitPoint b)
 

@@ -42,7 +42,7 @@ lemma of_isPullback {V W b v q p u} (hb : @IsProperOver W T b) (H : @IsPullback 
 
 /-- Properness is stable under base change: if Z is proper over D via s: Z → h_D and φ: D → T is
 a ring homomorphism, then Z ×_{h_D} h_T is proper over T via its second projection to h_T. -/
-lemma baseChange φ : IsProperOver (fibreProd.snd s (@reprMap _ _ D T φ)) := (fun p : ∀ {D},
+lemma isProperOver_baseChange φ : IsProperOver (fibreProd.snd s (@reprMap _ _ D T φ)) := (fun p : ∀ {D},
   IsProperOver (𝟙 (reprBy D)) ↦ p.of_isPullback p isPullback_fibreProd h φ rfl) ⟨fun _ x y ↦
   ⟨⨆ d, .span {x.1.hom d - y.1.hom d}, fun _ _ ↦ ULift.up_inj.trans (by
   simp [ConcreteCategory.hom_ext_iff])⟩, _, ⟨𝟙 _⟩, fun O ↦ (⟨ofHom <| ·.1.1.codRestrict O ·, rfl⟩)⟩
@@ -62,7 +62,7 @@ space of places `ResiduePlace.placeSpace` has dense image in Z for Λ. -/
 lemma exists_placeSpace_cover : ∃ P ξ z, HasCohomDenseImage Λ (@placeSpaceMap Z D P s ξ z) := by
   obtain ⟨T, a, ha⟩ := h.2
   let K (j : PrimeSpectrum T) := AlgebraicClosure j.1.ResidueField
-  have (q) i := (@IsTest.exists_valuationSubring_atPrime (∀ j, K j) _ .pi q i).1
+  have (q) i := (@IsTest.exists_valuationSubring_atPrime (∀ j, K j) _ .isTest_pi q i).1
   refine (Classical.skolem.1 fun j ↦ ha (valSubring j) (Z.map (ofHom (algebraMap ..)) a)
     (by simpa using! j.base_mem)).elim fun u e ↦ ⟨⟨∀ j, K j⟩, Z.map (ofHom (algebraMap ..)) a,
     ⟨Z.map (ofHom (.pi (u · |>.1))) a, ?z, h, (⟨·⁻¹, by aesop⟩), inferInstance⟩,

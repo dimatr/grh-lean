@@ -21,7 +21,7 @@ lemma det_mulLeft_mulRight_real {m} [Fintype m] P Q : (mulRightLinearMap m ℝ Q
 
 lemma exists_U_coe_eq : xᴴ * J * x = J → ∃ g : U J, g = x := (⟨U.of isUnit x ·, rfl⟩)
 
-lemma isClosedEmbedding_U : IsClosedEmbedding (·.1.1 : U J → _) := U.isClosedEmbedding_mat isUnit
+lemma isClosedEmbedding_U : IsClosedEmbedding (·.1.1 : U J → _) := U.u_isClosedEmbedding_mat isUnit
 
 lemma continuous_U_iff_matrix {X} [TopologicalSpace X] {f : X → U J} : Continuous f ↔
   Continuous (f · |>.1.1) := isClosedEmbedding_U.continuous_iff
@@ -159,7 +159,7 @@ variable {n} [Fintype.{0} n] (J J' : Matrix n n ℂ) [IsHermInvolution J] (y : M
 matrix y; the denominator in Cayley's chart. -/
 def cayleyDenom := 1 - (2⁻¹ : ℂ) • (J⁻¹ * skewOfReal y)
 
-attribute [local simp] det_ne_zero inv_smul cayleyDenom Function.comp_def logDerivU InjOn mul_assoc
+attribute [local simp] isHermInvolution_det_ne_zero inv_smul cayleyDenom Function.comp_def logDerivU InjOn mul_assoc
   subset_def ENNReal.mul_lt_top_iff isUnit_iff_isUnit_det
 
 /-- The Cayley chart: the element of U(J) with matrix (1+X)(1−X)⁻¹, X = ½J⁻¹Y, Y = `skewOfReal` y

@@ -85,11 +85,11 @@ lemma Lift.Chart.IsChartOf.dvd_extendToBPlus (hc : c.IsChartOf 𝒥.toGp) {ι} [
     cases (F.map (ofId _ BdRPlus).1).binomExpansion (a l) (t - a l)
     grw [pow_succ, pow_mul, h]
     simp_all [aeval_algebraMap_apply, F]
-  have I m y : (c.E : BPlus) ^ m ∣ ∑ l, (t ..).1 * _ ↔ _ ∣ (↑) ∘ a ⬝ᵥ ofId _ BdRPlus ∘ y :=
+  have I m y : (c.chart_E : BPlus) ^ m ∣ ∑ l, (t ..).1 * _ ↔ _ ∣ (↑) ∘ a ⬝ᵥ ofId _ BdRPlus ∘ y :=
     (c.associated_E_xi.map _).pow_pow.dvd_iff_dvd_left.trans (xi_pow_dvd_iff.symm.trans
     (dvd_iff_dvd_of_dvd_sub
     (by simpa [sub_mul] using! Finset.dvd_sum fun _ _ ↦ (ht ..).mul_right _)))
-  simpa [← IsDiscreteValuationRing.addVal_le_iff_dvd, prime_xi.irreducible,
+  simpa [← IsDiscreteValuationRing.addVal_le_iff_dvd, bdRPlus_prime_xi.irreducible,
     ENat.forall_natCast_le_iff_le] using! ((I ..).1 <| I · y |>.2 · |>.imp' _ fun u h ↦ by
     simpa [c.extendToBPlus_mul, pow_mem] using congr(c.extendToBPlus f $h) :)
 
@@ -149,7 +149,7 @@ def galMonoid := MonoidHom.mrange (inr.comp k.Γ'.subtype)
 /-- The element δ = zτ of A_inf, where z is the coordinate of the Kummer chart. -/
 def zTau := tau * k.z
 
-lemma frobE_eq : (k.frobE a).1 = φ ^ a • k.E := by erw [phi_pow_smul, k.coe_φ_pow]
+lemma frobE_eq : (k.frobE a).1 = φ ^ a • k.chart_E := by erw [phi_pow_smul, k.coe_φ_pow]
 
 lemma p_not_dvd_frobE : ¬↑p ∣ (k.frobE a).1 := fun ⟨_, h⟩ ↦ not_p_dvd_xi (.trans
   ⟨_, by simpa [frobE_eq, ← eq_inv_smul_iff] using h⟩ k.associated_E_xi.dvd)
@@ -171,7 +171,7 @@ attribute [local simp] Chart.theta_z_ne_zero ne frobE_dvd_iff zTau coeff_derivat
 
 /-- For a Kummer chart there is a polynomial P over Λ with E dividing P(z) in S and θ(P'(z))
 dividing p^d in the integers of C_p, where d = 0 if e = 1 and d = v_p(e) + 1 otherwise. -/
-lemma exists_derivative_dvd_p_pow : ∃ P : (WittFq k.f)[X], k.E ∣ aeval k.z P ∧
+lemma exists_derivative_dvd_p_pow : ∃ P : (WittFq k.f)[X], k.chart_E ∣ aeval k.z P ∧
   theta (aeval k.z P.derivative).1 ∣ p ^ differentExp := by
   choose r h u using k.weierstrass_division 0 (one_mul _)
   obtain ⟨⟨R, D⟩, _, -⟩ :=
@@ -183,7 +183,7 @@ lemma exists_derivative_dvd_p_pow : ∃ P : (WittFq k.f)[X], k.E ∣ aeval k.z P
   have t := u _ (p ^ _ • _) (by simpa [mul_sub] using (h x).mul_left _) ▸ u _ ⟨_, by
     simp [degreeLT]; grind⟩ (dvd_sub_comm.1 H)
   simpa [by simpa [Padic.norm_eq_zpow_neg_valuation] using PadicComplex.norm_extends' p k.e, D,
-    OC.dvd_iff_norm_le, norm_p_eq_inv, NeZero.one_le, inv_le_inv₀, pos, pow_le_pow_iff_right₀,
+    OC.oC_dvd_iff_norm_le, norm_p_eq_inv, NeZero.one_le, inv_le_inv₀, pos, pow_le_pow_iff_right₀,
     Fact.out] using
     (theta.comp (algebraMap ..)).map_dvd ⟨_, congr($(t).1.coeff k.e.pred).trans (nsmul_eq_mul ..)⟩
 
@@ -219,7 +219,7 @@ lemma not_frobE_dvd_zTau a : ¬↑(k.frobE a) ∣ k.zTau :=
   (·.trans (zTau_dvd_phi_pow_smul a)).mt (by simp)
 
 /-- For a Kummer chart, g in its group Γ' and s ∈ S, the element zτE divides gs − s in A_inf. -/
-lemma zTau_mul_E_dvd_smul_sub (s : k.S) : zTau * k.E ∣ g • s - s := let ⟨_, g, rfl⟩ := g
+lemma zTau_mul_E_dvd_smul_sub (s : k.S) : zTau * k.chart_E ∣ g • s - s := let ⟨_, g, rfl⟩ := g
   by obtain ⟨⟨h, hg⟩, _⟩ := fixes g, k.theta_z_ne_zero
      grw [zTau, mul_rotate, mul_assoc,
        k.associated_E_mul_tau_mu.dvd]; apply k.dvd_smul_sub_of_fixesLambda _ h

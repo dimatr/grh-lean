@@ -18,7 +18,7 @@ set_option synthInstance.maxHeartbeats 200000 in
 /-- Let S be a locally Noetherian scheme, with finitely many complex points η_i of dense image.
 Every point s of S is the image of the closed point under some Spec V → S extending an η_i, V the
 ring of a real-valued valuation on ℂ. -/
-lemma exists_arc {S ι} [IsLocallyNoetherian S] [Finite ι] η (hη :
+lemma normalGeneration_exists_arc {S ι} [IsLocallyNoetherian S] [Finite ι] η (hη :
   @IsDenseFamily ι S η) s : ∃ᵉ (i) (v : Valuation ℂ NNReal) (a),
   specMap v.valuationSubring.subtype ≫ a = η i ∧ a (closedPoint _) = s := by
   obtain ⟨i, h⟩ := by simpa [← iUnion_singleton_eq_range, ← specializes_iff_mem_closure] using hη s
@@ -131,7 +131,7 @@ noncomputable def HasGoodReduction.normBall (_ : HasGoodReduction B χ v r) f :=
 
 include G in
 omit [IsFullRankLattice L] in
-lemma HasGoodReduction.pow j : HasGoodReduction (r ^ j • B) (χ ^ r ^ j) v r := { G.nsmul (by grind
+lemma HasGoodReduction.hasGoodReduction_pow j : HasGoodReduction (r ^ j • B) (χ ^ r ^ j) v r := { G.isAmpleType_nsmul (by grind
   [HasGoodReduction]), G with dual_torsion := G.dual_torsion.imp' (· * r ^ j) (by simp_all [G.3,
   mul_smul, mem_dualLattice_nsmul]) }
 
@@ -167,7 +167,7 @@ containing r⁻¹L. Then the r-th power of the ball of radius ‖f‖ is the bal
 in degree rB. -/
 lemma HasGoodReduction.normBall_pow (R : HasGoodReduction (r • B) (χ ^ r) v r) : G.normBall f ^ r =
   R.normBall (f ^ r) := by
-  obtain ⟨Y, p, P, a, rfl⟩ := Z.nsmul r, thetaSpace.pow hf, thetaSpace.pow Hf,
+  obtain ⟨Y, p, P, a, rfl⟩ := Z.nsmul r, thetaSpace.thetaSpace_pow hf, thetaSpace.thetaSpace_pow Hf,
     le_iff_exists_add'.1 G.one_lt.le
   exact le_antisymm (by delta normBall; exact a.rec (by simp) fun _ h ↦ (mul_left_mono h).trans (by
     simpa [↓thetaNorm_pow, pow_add, add_smul, ↓Submodule.mul_le] using fun _ i k _ j l ↦
@@ -179,7 +179,7 @@ lemma HasGoodReduction.normBall_pow (R : HasGoodReduction (r • B) (χ ^ r) v r
       simp; grind)) <;> grind [Y.thetaShift_mem, Submodule.mul_mem_mul, Submodule.pow_mem_pow,
       thetaShift_mul, (dualLattice_nsmul_le _ dv ·), thetaShift_pow, succ_nsmul,
       mem_dualLattice_nsmul, HasGoodReduction, sizeAt_mul, G.thetaNorm_thetaShift,
-      G.thetaShift_mem_of_dual, G.hasMultiplicativeNorm ⟨G.nsmul _, _⟩ ⟨G.1, _⟩]) h
+      G.thetaShift_mem_of_dual, G.hasMultiplicativeNorm ⟨G.isAmpleType_nsmul _, _⟩ ⟨G.1, _⟩]) h
 
 include hf Z Hf dv in
 /-- Integral normal generation: under good reduction, if f is a theta function for (L, χ) and
@@ -188,8 +188,8 @@ of radius ‖f^(r^j)‖ in degree r^j B.
 
 Known result: Normal generation of sections on abelian varieties, kept under good reduction. -/
 lemma HasGoodReduction.normBall_pow_pow j : G.normBall f ^ r ^ j =
-  (G.pow j).normBall (f ^ r ^ j) := by induction j <;> simp_all [pow_add, pow_mul, mul_nsmul,
-  thetaSpace.pow, ← (G.pow _).normBall_pow _ (Z.nsmul _)]
+  (G.hasGoodReduction_pow j).normBall (f ^ r ^ j) := by induction j <;> simp_all [pow_add, pow_mul, mul_nsmul,
+  thetaSpace.thetaSpace_pow, ← (G.hasGoodReduction_pow _).normBall_pow _ (Z.nsmul _)]
 
 lemma HasGoodReduction.exists_eq_smul_normBall (hf : f ∈ B.thetaSpace χ) (f0 : f ≠ 0) (hg : g ∈
   thetaSpace χ B) : ∃ c, ∃ y ∈ G.normBall f, g = c • y ∧ B.thetaNorm v g = v c * B.thetaNorm v f :=

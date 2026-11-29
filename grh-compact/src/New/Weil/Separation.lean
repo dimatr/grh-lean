@@ -256,7 +256,7 @@ lemma reproducing_formula_modKernel [WeilData E] {𝔪 N} [Fact (N ≠ 0)] (hN :
     simp [realPairWeil, rep_apply_apply, ← map_mul, inv_eq_conj]), hi.mul_const, mul_assoc, mul_add,
     eq_zero_of_modelInner_self.mt, mul_left_comm (holMinorsPi ..), integral_add,
     fun ψ : rapidOfLevel S N ↦
-    IsBoundedMeasurable.integrable_mul_comp (.of ψ.2.1.2.bounded ψ.2.1.1.1) hi (x * ⟨·, 1⟩)]
+    IsBoundedMeasurable.integrable_mul_comp (.isBoundedMeasurable_of ψ.2.1.2.bounded ψ.2.1.1.1) hi (x * ⟨·, 1⟩)]
 end
 
 -- part: New.Exchange.AlgebraicPartConjugates
@@ -312,7 +312,7 @@ log|σ(‖Ξ‖²)| = c + r + ∑_τ (log λ_τ! − λ_τ log(Ω/g)), λ_τ = c
 4f if all λ_τ = 0. -/
 lemma Data.Pair.log_norm_map_norm_sq_trivialLift {P} (D : Data P) n [Fintype n] (σ : Gal(ℂ/K P)) :
     ∃ c, ∀ (p : D.Pair) (H : p.HasLiftRank n), ∃ r : ℝ, -(4 * D.f) ≤ r ∧ (p.IsFlat n →
-  r ≤ 4 * D.f) ∧ log ‖σ (‖trivialLift H .one‖ ^ 2)‖ = c + r + ∑ τ, D.jetSize (p.c τ - p.z) := by
+  r ≤ 4 * D.f) ∧ log ‖σ (‖pair_trivialLift H .one‖ ^ 2)‖ = c + r + ∑ τ, D.jetSize (p.c τ - p.z) := by
   choose t c z _ _ J using map_trivialLift n (D.levelPlaces .one) ⟨nofun⟩
   constructor; intro p H
   let X := lValueData H .one
@@ -327,7 +327,7 @@ lemma Data.Pair.log_norm_map_norm_sq_trivialLift {P} (D : Data P) n [Fintype n] 
     log ‖ℓ‖, by grw [← log_natCast_nonneg]; linarith!,
     fun d ↦ by grw [Fintype.card_le_one_iff.2 fun _ _ ↦ linearIndependent_nablaBasis
     (R := ℂ).injective (by simp [nablaBasis_eq_one, Y, X, d])]; simp; linarith!
-  erw [trivialLift, mul_pow, ← mul_assoc, mul_smul, norm_smul, norm_mul, norm_pow (star _),
+  erw [pair_trivialLift, mul_pow, ← mul_assoc, mul_smul, norm_smul, norm_mul, norm_pow (star _),
     Complex.ofReal_mul, mul_pow, ← inner_self_eq_norm_sq_to_K (_ • X.trivialLift),
     ← Complex.ofReal_pow, mul_pow, pow_right_comm, D.norm_map_star_piG_sq 1, map_mul,
     LevelPlaces.map_inner_self_eq σ _ (J σ hν Y.7 rfl H.1 rfl hb) (J {(starRingAut * σ.toRingEquiv *
@@ -775,9 +775,9 @@ lemma exists_isFlat n [Fintype n] (hn : 4 ≤ Fintype.card n ∧ Fintype.card n 
 `Data.Pair.trivialLift`, as a constant family, has height (`HeightLe`) at most B₀ − ∑_τ st(w₀(τ)),
 st = `Data.jetSize`. -/
 lemma heightLe_norm_trivialLift_sq {j p} (H : @IsRankOne P D p j) :
-    HeightLe (D.B₀ - ∑ τ, D.jetSize (D.w 0 τ)) fun _ ↦ ‖trivialLift H.1 .one‖ ^ 2 := by
+    HeightLe (D.B₀ - ∑ τ, D.jetSize (D.w 0 τ)) fun _ ↦ ‖pair_trivialLift H.1 .one‖ ^ 2 := by
   obtain ⟨q, -, h⟩ := D.exists_isFlat (RankOneIndex p.z) (by grind [IsRankOne]) 1
-  refine ⟨q.intAlgPart h.2 .one / ‖trivialLift H.1 .one‖ ^ 2, _, 0, by simp,
+  refine ⟨q.intAlgPart h.2 .one / ‖pair_trivialLift H.1 .one‖ ^ 2, _, 0, by simp,
     (P.exists_algEquiv_norm_eq · |>.elim fun σ e ↦
     (log_norm_map_norm_sq_trivialLift D (RankOneIndex p.z) σ).elim fun _ k ↦
     le_exp_of_log_le ?_), by simp [(isIntegralMeasure_intAlgPart ..).norm_apply_one_le], by aesop⟩
@@ -855,7 +855,7 @@ namespace Data
 variable {P : _} {D : Data P} {j : D.LiftIndex} (F : D.goodForms (D.spaceW j))
 
 lemma goodForms_mem_rapidOfLevel {a} (d : D.piGBar ∣ a := by simp) :
-  F.1.1.1 ∈ rapidOfLevel (D.spaceW j) a := ⟨F.1.1.2.mem_rapidFunctions D.isCuspKernel_paramW,
+  F.1.1.1 ∈ rapidOfLevel (D.spaceW j) a := ⟨F.1.1.2.isForm_mem_rapidFunctions D.isCuspKernel_paramW,
   (funext <| Space.mem_levelSpace_formRep_iff.1 F.1.2 _ <| D.principalLevel_le_chosenLevel d ·.2)⟩
 
 /-- For a good form F on U(W_j), F·F♮_i is rapidly decreasing of level π̄² (π̄ = `Data.piGBar`), and

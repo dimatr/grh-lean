@@ -27,7 +27,7 @@ noncomputable abbrev decompRep := matrixRep (r.comp (decompGroup _ A).subtype)
 
 /-- r is trivial on the inertia group of A if ℓ is a unit at A, and crystalline along every
 embedding in Q̄_ℓ inducing A. -/
-def IsGoodAt := (A.valuation ℓ = 1 → ∀ s ∈ inertiaGroup _ A, r s = 1) ∧
+def localEmbedding_IsGoodAt := (A.valuation ℓ = 1 → ∀ s ∈ inertiaGroup _ A, r s = 1) ∧
   ∀ [PadicPlaceEmbedding E A ℓ], IsCrystalline (decompRep r A)
 
 /-- r is trivial on the inertia elements near 1 if ℓ is a unit at A, and potentially crystalline
@@ -56,7 +56,7 @@ abbrev OccursIn m n := m ≠ 0 → n ≠ 0
 
 /-- At every A above w: r is unramified or crystalline, its jump multiplicities are related to J
 by R, and P kills every geometric Frobenius. -/
-def SphericalClause P := ∀ ⦃A⦄, IsPlaceOver A w → IsGoodAt r A ∧ JumpsRelAt r A R J ∧
+def SphericalClause P := ∀ ⦃A⦄, IsPlaceOver A w → localEmbedding_IsGoodAt r A ∧ JumpsRelAt r A R J ∧
   ∀ s, IsFrob A w.q s⁻¹ → PolyKillsAt r A s P
 
 variable {ℓ : _} [ThePrime ℓ] {E : _} [Field E] [Algebra E Ω] {A : _} [h :
@@ -69,10 +69,10 @@ lemma PadicPlaceEmbedding.isFrob_iff {q s} : IsFrob (intQpBar ℓ) q (h.toGp s) 
   simpa [IsFrob, isLocalGalois_padic.4, val_comap_lt_one, ← k,
     ← mem_ball_zero_iff, -Metric.mem_ball, -AlgEquiv.smul_def] using
     ⟨by tauto, (isClosed_property (denseRange_emb_padicAlgCl e) (isClosed_imp (Valued.isOpen_integer
-    (PadicAlgCl ℓ)) (IsUltrametricDist.isClosed_ball ..).preimage_of_continuous) ·)⟩
+    (PadicAlgCl ℓ)) (IsUltrametricDist.isClosed_ball ..).isClosed_preimage_of_continuous) ·)⟩
 
 lemma PadicPlaceEmbedding.isWeilPair_zero_iff {s} : IsWeilPair (h.toGp s) 0 ↔
-  s ∈ inertiaGroup _ A := _root_.isWeilPair_zero_iff.trans isFrob_iff
+  s ∈ inertiaGroup _ A := _root_.defs_isWeilPair_zero_iff.trans isFrob_iff
 
 lemma PadicPlaceEmbedding.cyclotomicGp_eq_cycChar g : cyclotomicGp (h.toGp g) = cycChar Ω ℓ g.1 :=
   (cycChar_eq_of_equivariant ℓ (symm ∘' h.inducesPlace.1.2 g)).symm

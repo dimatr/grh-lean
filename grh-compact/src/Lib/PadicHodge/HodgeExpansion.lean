@@ -52,7 +52,7 @@ lemma galMonoid_smul_localFieldOf (c : localFieldOf k.Γ') : ∀ g : k.galMonoid
 if μ(φ^{−a}x) is in K' modulo t^n, then μφ^{−a} of p^c x + υΣ(t_l − 1)x/(zτ) is in K' modulo
 t^{n+1}, c = v_p(n) + d + 3a. -/
 lemma exists_reaches_depth_succ a n : ∃ m, ∃ t : Fin m → galMonoid, ∃ υ : Ainf, ∀ x ∈ kisinLoc,
-  ∀ μ ∈ L.forms, (∃ c : localFieldOf Γ', valueAt a μ x - c ∈ hodgeFil n) → ∃ c : localFieldOf Γ',
+  ∀ μ ∈ L.jumpLattice_forms, (∃ c : localFieldOf Γ', valueAt a μ x - c ∈ hodgeFil n) → ∃ c : localFieldOf Γ',
   valueAt a μ (p ^ cost a n • x + ∑ l, υ • zTauUnit⁻¹ • (t l • x - x)) - c ∈ hodgeFil (n + 1) := by
   obtain hn | rfl := ne_or_eq n 0
   · let ⟨t, ω, υ, X, hω, hg, ht, hX⟩ := exists_depth_step a hn
@@ -117,7 +117,7 @@ lemma mem_hodgeFil_of_hodge_basis (hx : x ∈ fracSpan) (H : ∀ κ, ∀ ν ∈ 
     basisValues) (fun _ _ h ↦ sum_mem fun l _ ↦ mul_mem_hodgeFil (h _) (mem_hodgeFil.2 ⟨P.1 l m, by
     simp [A]⟩)) fun _ _ g h ↦ congrFun ((equivariant_iff_basisValues A.isUnit (G g)).1 h) m
 
-lemma valueAt_coordRetract_sub_mem_hodgeFil (hμ : μ ∈ forms) (y : L.kisinLocAinf) {v} (hv :
+lemma valueAt_coordRetract_sub_mem_hodgeFil (hμ : μ ∈ jumpLattice_forms) (y : L.kisinLocAinf) {v} (hv :
   v ∈ valueField l) : valueAt l μ y - v ∈ hodgeFil n → valueAt l μ (coordRetract y) - v ∈ hodgeFil
   n := have ⟨_, r, w, e⟩ := mem_span_set'.1 (span_kisinLoc.ge y.2)
   by simpa [coordRetract_sum _ e, ← e, S_smul, sub_eq_neg_add] using
@@ -189,8 +189,8 @@ lemma wittPairing_mem_withExponents {x : L.Ambient} {b : A.Carrier →ₗ[O] L.C
   {y : A.Ambient} (hb : ∀ g y x, b (A.ρ g y) (L.ρ g x) = C.ρ g (b y x)) {c' c''} (hy :
   y ∈ A.withExponents i c') (hx : x ∈ L.withExponents i c) (H : ∀ a, ∀ u ∈ A.U (i.stepBack a),
   ∀ u' ∈ L.U (i.stepBack a), ∀ v ∈ C.U (i.stepBack a), u + u' ≤ v → c'' a v ≤ c a u' + c' a u) :
-  wittPairing b y x ∈ C.withExponents i c'' := have F {μ x y n m} hx (hμ : μ ∈ C.forms) i u (H : ∀ᵉ
-    (κ) (ν ∈ L.formsOfType i κ) (σ ∈ A.forms), (μ ∈ C.formsOfType i u → σ ∈ A.formsOfType i
+  wittPairing b y x ∈ C.withExponents i c'' := have F {μ x y n m} hx (hμ : μ ∈ C.jumpLattice_forms) i u (H : ∀ᵉ
+    (κ) (ν ∈ L.formsOfType i κ) (σ ∈ A.jumpLattice_forms), (μ ∈ C.formsOfType i u → σ ∈ A.formsOfType i
     (u - κ)) → σ (m • y) * ν (m • x) ∈ hodgeFil n) : μ (m • wittPairing b y x) ∈ hodgeFil n :=
     (μ.congr_arg (baseChangePairing_map _ (hb _) ..)).subst (L.mem_hodgeFil_of_hodge_basis
     (smul_mem_fracSpan m hx) fun _ _ e D f d ↦ (fun I ↦ H _ _ e

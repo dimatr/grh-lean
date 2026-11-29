@@ -18,7 +18,7 @@ variable {R Γ H} [CommRing R] [Group Γ] [TopologicalSpace Γ] [IsTopologicalGr
 
 /-- For a continuous homomorphism φ: H → Γ, the additive map from continuous ℚ/ℤ-valued
 characters of Γ to those of H, χ ↦ χ∘φ. -/
-noncomputable def QZChar.comap : QZChar Γ →+ QZChar H := pairMapZ1 φ .id
+noncomputable def QZChar.qZChar_comap : QZChar Γ →+ QZChar H := pairMapZ1 φ .id
 
 lemma QZChar.exists_ker_eq_of_isCyclic [U.Normal] (h : IsCyclic (Γ ⧸ U.1)) : ∃ χ, ker χ = U.1 :=
   ⟨ofZModCocycle _ ⟨((zmodCyclicMulEquiv h).symm · |>.toAdd), by fun_prop, by simp⟩, by
@@ -87,7 +87,7 @@ lemma mapH2_sum_eq_index_smul β α : M.resH2 _ α = M.shapiroH2 U β → (M.sum
   (const ..).mapH2 ⟦x⟧) h ▸ .symm congr(⟦$(by ext; apply index_smul_eq_sum_const)⟧)
 
 lemma cyclicClass_corestrictH0 χ w {v : M.H0} (e : M.corestrictH0 U w = v) α (a : M.resH2 _ α =
-  cyclicClass _ (QZChar.comap (subgroupIncl U) χ) w) : cyclicClass _ χ v =
+  cyclicClass _ (QZChar.qZChar_comap (subgroupIncl U) χ) w) : cyclicClass _ χ v =
   U.index • α := have h g : M.ρ (@QuotientGroup.mk _ _ U g).out w = M.ρ g
                                                w := by cases mk_out_eq_mul U g; simp [*]; erw [w.2]
   mapH2_sum_eq_index_smul U (cyclicClass _ χ ⟨(M.ρ ·.out w), by simp [funext_iff, forall_mk, h]⟩) _
@@ -101,7 +101,7 @@ omit [IsTopologicalGroup Γ] [CompactSpace Γ] in
 every subgroup U that fixes r and on which kχ vanishes. -/
 lemma resH2_cyclicClass_eq_zero {χ k r} : ∀ {w : M.H0}, (k : ℕ) • r = ↑w → (∀ g : U', M.ρ g r = r ∧
   k • χ.1 g = 0) → M.resH2 U' (cyclicClass _ χ w) = 0 | ⟨_, _⟩, rfl, h => (by erw [map_nsmul
-  (cyclicClass _ (QZChar.comap _ χ)) k ⟨r, (h · |>.1)⟩, ← AddMonoidHom.flip_apply, ← map_nsmul,
+  (cyclicClass _ (QZChar.qZChar_comap _ χ)) k ⟨r, (h · |>.1)⟩, ← AddMonoidHom.flip_apply, ← map_nsmul,
   bot_le (a := AddMonoidHom.ker _) (by ext; exact (h _).2)])
 
 instance _root_.isGalois_fixedFieldOf (U : Subgroup Γ') [U.Normal] : IsGalois K (fixedFieldOf

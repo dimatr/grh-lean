@@ -43,7 +43,7 @@ the mean of ρ(a⁻¹b)x over (a, b) in H × H. -/
 variable {ρ H B} (hB : IsUnitary ρ B) {K : Subgroup G} {σ : ℂ →+* ℂ} (φ : V →ₛₗ[σ] W)
 unseal compactMean
 
-@[simp] lemma apply_compactMean {h} (hh : h ∈ H) x : ρ h (compactMean ρ H x) = compactMean ρ H x :=
+@[simp] lemma compactMean_apply_compactMean {h} (hh : h ∈ H) x : ρ h (compactMean ρ H x) = compactMean ρ H x :=
   .symm (map_classIntegral (ρ h).toAddMonoidHom (⟨h, hh⟩, 1))
 
 @[simp] lemma compactMean_apply {h} (hh : h ∈ H) x : compactMean ρ H (ρ h x) = compactMean ρ H x :=
@@ -76,5 +76,5 @@ lemma IsUnitary.adjoint_eq_inv g x y : B (ρ g x) y = B x (ρ g⁻¹ y) := by si
 /-- For ρ smooth with invariant scalar product B, the mean of ρ over a compact subgroup H
 (`compactMean`) is self-adjoint for B. -/
 lemma IsUnitary.compactMean_adjoint x y : B (compactMean ρ H x) y = B x (compactMean ρ H y) :=
-  (map_compactMean_of_const _ fun _ m ↦ congr(B $(apply_compactMean m x) _).symm.trans
+  (map_compactMean_of_const _ fun _ m ↦ congr(B $(compactMean_apply_compactMean m x) _).symm.trans
   (hB.2 ..)).symm.trans (map_compactMean_of_const (B.flip _) (by simp_all [adjoint_eq_inv]))

@@ -186,7 +186,7 @@ variable (S : LevelPlaces E) (H : Subgroup (∀ i, GL n (ResField (S.placeAt i))
 
 /-- The space of algebraic forms of weight (κ, e) on I_n on which the level cut out by H at the
 places of S acts through the character χ. -/
-def LevelForm : Type := levelSpace (algFormRep κ e) _ (χ.comp (levelOf.reduction ..))
+def LevelForm : Type := levelSpace (algFormRep κ e) _ (χ.comp (levelOf.levelOf_reduction ..))
   deriving AddCommGroup, Module ℂ, Module ℚ
 
 instance : CoeFun (S.LevelForm H χ κ e) fun _ ↦ Gf E n → WeylIndex n κ → ℂ := ⟨(·.1.1)⟩
@@ -250,14 +250,14 @@ instance : FiniteDimensional ℂ (S.LevelForm H χ κ e) := finite_levelSpace_sm
 
 attribute [local simp] LevelForm.innerAt_eq_stdClassSum
 
-lemma isOfFinOrder_level_char k : IsOfFinOrder (χ.comp (levelOf.reduction ..) k) :=
+lemma isOfFinOrder_level_char k : IsOfFinOrder (χ.comp (levelOf.levelOf_reduction ..) k) :=
   χ.isOfFinOrder (isMulTorsion_of_finite _)
 
 variable {E n : Type} [Field E] [NumberField E] [IsCMField E] [Fintype n] {S : LevelPlaces E}
   {H : Subgroup (∀ i, GL n (ResField (S.placeAt i)))} {χ : H →* ℂ} in
-instance : Fact (χ.comp (levelOf.reduction _ H) =ᶠ[nhds 1] 1) := ⟨.mono ((isOpen_levelOf (w :=
+instance : Fact (χ.comp (levelOf.levelOf_reduction _ H) =ᶠ[nhds 1] 1) := ⟨.mono ((isOpen_levelOf (w :=
   S.placeAt) (H := ⊥)).preimage continuous_subtype_val |>.mem_nhds (by simp)) fun k h ↦ by
-  simp [show levelOf.reduction _ _ k = 1 from Subtype.ext (mem_levelOf.1 h).2]⟩
+  simp [show levelOf.levelOf_reduction _ _ k = 1 from Subtype.ext (mem_levelOf.1 h).2]⟩
 
 /-- Let φ, B be forms, σ ∈ Aut ℂ, p a permutation of the infinite places carrying the weight of φ to
 that of B. If always σ(φ(g)_i) = c·a(g)·B(g)_{p i}, conj σ(conj φ(g)_i) = c'·a'(g)·B(g)_{p i},

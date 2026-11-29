@@ -111,7 +111,7 @@ variable {p : ℕ} [ThePrime p] {Γ R T T' R' ι κ : Type _} [Group Γ] [CommRi
 
 /-- For a φ-semilinear map i: T' → T equivariant near 1, the Q̄_p-linear map f ↦ f∘i between the
 spaces `hodgeTateMaps` for u, of T at γ and T' at γ' = γ∘φ. -/
-def hodgeTateMaps.pull [RingHomCompTriple φ (toRingHom γ) γ'] (i : _ →ₛₗ[φ] T) (hi : ∀ᶠ g in nearOne
+def hodgeTateMaps.hodgeTateMaps_pull [RingHomCompTriple φ (toRingHom γ) γ'] (i : _ →ₛₗ[φ] T) (hi : ∀ᶠ g in nearOne
   Γ, ∀ x, i (σ g x) = ρ g (i x)) : hodgeTateMaps ρ γ u →ₗ[PadicAlgCl p] hodgeTateMaps σ γ' u :=
   ⟨⟨fun f ↦ ⟨f.1 ∘ₛₗ i, (i · |> f.2 |>.mp (hi.mp (by simp_all)))⟩, by tauto⟩, by tauto⟩
 
@@ -122,9 +122,9 @@ lemma jump_baseChange {φ} (f : T →ₛₗ[toRingHom φ] _) (b : Basis ι R T) 
   ∀ i, f (b i) = b' i) (hf : ∀ᶠ g in nearOne Γ, ∀ x, f (ρ g x) =
   σ g (f x)) [Algebra.IsAlgebraic ℤ_[p] R'] : jump σ γ' u = jump ρ (γ'.comp φ) u :=
   have := RingHomCompTriple.mk (γ'.comp_toRingHom φ).symm
-  finrank_eq {pull f hf,
+  finrank_eq {hodgeTateMaps_pull f hf,
     (Equiv.ofBijective (comp · f) (.of_comp_left (by simpa only [evalOnBasis, ← hb] using!
-    (evalOnBasis b').bijective) (evalOnBasis b).injective)).subtypeEquiv fun F ↦ ⟨(pull f hf ⟨F, ·⟩
+    (evalOnBasis b').bijective) (evalOnBasis b).injective)).subtypeEquiv fun F ↦ ⟨(hodgeTateMaps_pull f hf ⟨F, ·⟩
   |>.2), (mem_hodgeTateMaps_of_span b'.span_eq fun i ↦ · (b i) |>.mp (hf.mp (by aesop)))⟩ with}
 
 /-- If ρ'(g) = a(g)ρ(g) with scalars a(g) in R, and some nonzero y in C_p has γ(a(g))y =
@@ -199,7 +199,7 @@ jump of T' at γ' is a jump of some S_i at γ_i. -/
 lemma exists_jump_of_linearIndependent : jump σ γ' u ≠ 0 → ∃ i, jump (τ i) (δ i) u ≠ 0 := by
   choose _ _ _ _ b hb _ using (h · |>.exists_isHodgeTateFrame (finBasis ..) _); have := of_basis e
   contrapose; simpa [jump_eq_zero_iff] using fun z _ m ↦ (span_eq_bot.2 (by aesop)).le
-    ((mem_span_same_weight · m (top_le_span_pullback e f hi b ⟨⟩)) (pull _ (hf _) ⟨_,
+    ((mem_span_same_weight · m (top_le_span_pullback e f hi b ⟨⟩)) (hodgeTateMaps_pull _ (hf _) ⟨_,
     hb _ ·.2⟩ |>.2))
 
 include h in

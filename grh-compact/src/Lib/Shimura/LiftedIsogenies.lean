@@ -34,7 +34,7 @@ lemma exists_torusModel {τ} {X : ThetaFamily D Z τ} {x : ThetaObject X _} (e :
     (mixedEmbedding.latticeBasis E).map (by aesop) : ∃ d, ∀ i, d i = cmEmbedding ↑(basis E i)), by
     simpa [conj_eq_iff_im] using D.emb_star_beta_ne, X.signature 0 x
   choose F hF using fun i ↦ u.universal ((IsAddMonHom.addMonoidHom (basis E i • 𝟙 x.groupScheme)
-    _).comp u.expMap) (atGeneric_eq _ ▸ (u.immersive 0).1.comp_hom _)
+    _).comp u.expMap) (atGeneric_eq _ ▸ (u.immersive 0).1.hasGermAt_comp_hom _)
   let G := d.constr ℝ F
   have he (c : 𝓞 E) z : u.expMap (G (cmEmbedding c) z) = c • u.expMap z :=
     (basis E).sum_repr c ▸ by simp [G, ← hb, hF, ↓sum_smul, -zsmul_eq_mul, ↓map_sum]
@@ -58,7 +58,7 @@ lemma exists_torusModel {τ} {X : ThetaFamily D Z τ} {x : ThetaObject X _} (e :
   have K c w : Q (c • w) = G c (Q w) := by simp [Q, P, G.map_mul_iff.2 (ext_basis d d fun i j ↦
     u.linear_ext (by simp [← map_mul, mul_smul, *]))]
   obtain ⟨X, o, _, ξ, s⟩ := (reindex_equiv Q).2.1.1
-    (u.hasSignature_iff he J x.isGroupBaseChange (by simp) (ρ := x.baseHom).1 R)
+    (u.hasSignature_iff he J x.thetaObject_isGroupBaseChange (by simp) (ρ := x.baseHom).1 R)
   have H c : G c (Q X) = c v₀ • Q X := d.sum_repr c ▸ by simp [sum_smul, mul_smul, *]
   have A (w : RealVectors E D.Index) := by
     simpa [H, ← K, smul_comm (w _), ← map_sum, ← smul_sum, smul_smul (ξ _), ← dotProduct.eq_1,
@@ -182,7 +182,7 @@ lemma isLinear_and_pairing_eq_of_reduction : IsLinear f ∧ (∀ {T} y, y ≫ f 
     simpa [X] using _ ≫= Spec.homEquiv.injective (by aesop (add simp CharP.cast_eq_zero))) :
     CategoryTheory.Over.map (sqZeroReduction k k) (CategoryTheory.Over.mk
     (X.hom ≫ specMap (frobPow (natCast_eq_zero_of_over_charP (𝟙 _)) 1))) ⟶ T) ≫ y) :=
-    picClass_pull_absFrobenius 1 X (x.isProjEmbedding.1.pull _)
+    picClass_pull_absFrobenius 1 X (x.isProjEmbedding.1.isLinearSystem_pull _)
   simp_all [(ThetaObject.hasClassLaws _).1.pairing_nsmul_left]
   simp [Pic.pairing, smul_sub, U, ← AddMonObj.add_comp, ← assoc, (F _).2]
 
@@ -195,11 +195,11 @@ lemma exists_lift_of_kills_ker (ha : a ≠ 0) {x₁} (hq₁ : IsPullbackAlong _ 
   a • a • y = 0 → y ≫ F = 0) : ∃ μ, IsAdditive μ ∧ hq'.schemeMap ≫ μ = c • hq₁.schemeMap := by
   obtain ⟨e, ⟨_, L, -⟩⟩ := by simpa [← hf] using congr($(hq'.isGroupBaseChange.2.2 a (𝟙 _)).1),
     isLinear_and_pairing_eq_of_reduction f hf, of_finite k k[ε], x₀.finite_flat_surjective_smul ha,
-    of_isPullback hq'.isGroupBaseChange.1.flip isSqZeroExt_fstHom.surjective, of_isPullback
+    of_isPullback hq'.isGroupBaseChange.1.flip isSqZeroExt_fstHom.isSqZeroExt_surjective, of_isPullback
     hq'.isGroupBaseChange.1.flip (IsClosedImmersion.spec_of_surjective _ isSqZeroExt_fstHom.1.1)
   obtain ⟨G⟩ := finite_flat_of_quasiFinite f (.of_finite_preimage_singleton _ fun z ↦
     .of_preimage (e ▸ (_ ≫ hq'.schemeMap.1).finite_preimage_singleton z :)
-    (of_isPullback hq.isGroupBaseChange.1.flip isSqZeroExt_fstHom.surjective).1)
+    (of_isPullback hq.isGroupBaseChange.1.flip isSqZeroExt_fstHom.isSqZeroExt_surjective).1)
     (@.of_comp _ _ _ hq.schemeMap.1 _ (e ▸ inferInstance)), epi_of_epi_left (a • 𝟙 x₀.groupScheme)
   refine (exists_factor_through_isogeny f F fun _ ↦ fun y g ↦ h _ y g ?_).imp fun _ ↦ .imp_right
     (by simp [← hF, ← cancel_epi ((CategoryTheory.Over.map (sqZeroReduction k k)).map (a • 𝟙

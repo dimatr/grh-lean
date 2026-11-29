@@ -85,7 +85,7 @@ lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : 
   ∧ (∀ κ, HasJumpsAt R (conjPlace A) (jumps κ j) → HasJumpsAt R A (jumps κ j)) ∧ ∀ s ∈ inertiaGroup
   _ (conjPlace A), ∀ Q, PolyKillsAt R (conjPlace A) s Q → PolyKillsAt R A (conjGal s⁻¹) Q := by
   let r' := twistByChar (cycCharIn _ Ω ℓ ^ j.pred)⁻¹ (.mk' (transposeGL <| R ·⁻¹) (by simp))
-  choose P h using (.twist (fun x hx h ↦ transpose_injective (hd.2 _ (span_mono (by simp [-map_inv])
+  choose P h using (.isTraceNondeg_twist (fun x hx h ↦ transpose_injective (hd.2 _ (span_mono (by simp [-map_inv])
     (apply_mem_span_image_of_mem_span (transposeLinearEquiv ..).1 hx))
     (by simpa [← trace_transpose_mul x] using h ·⁻¹))) _ :
     IsTraceNondeg r').exists_conj_of_trace_eq _ (.id ..)

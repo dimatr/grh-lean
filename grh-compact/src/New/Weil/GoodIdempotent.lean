@@ -99,7 +99,7 @@ elsewhere; it generates the fractional ideal 𝔞 = 𝔞₀/π₀π₁. -/
 def ideleA := WeilData.α / star D.chosenIdele
 
 /-- The principal finite idele of E given by the nonzero element π. -/
-def piIdele := principalIdele (.mk0 D.π (by simp) : D.Eˣ)
+def piIdele := principalIdele (.mk0 D.data_π (by simp) : D.Eˣ)
 
 lemma piIdele_spec : IsSplitSquarefree D.piPlaces D.N D.piIdele := ⟨by simp [piIdele, ← map_mul,
   ← coe_star_ringOfIntegers, π_mul_star], (⟨by split <;> erw [v_algebraMap_eq_intValuation] <;>
@@ -143,7 +143,7 @@ abbrev spaceW := signedSpace D.E (D.signsW j)
 /-- The space of forms on V of parameter ς (`Data.paramW` = 2ς) fixed by the principal level at
 the chosen places above the primes g₀, g₁ (`Data.g`). -/
 abbrev principalForms :=
-  levelSpace (V.formRep (typeKernel D.paramW s)) _ (.comp 1 (levelOf.reduction D.chosen ⊥))
+  levelSpace (V.formRep (typeKernel D.paramW s)) _ (.comp 1 (levelOf.levelOf_reduction D.chosen ⊥))
 
 /-- The complex representation of G = ∏ GL_r(k_w), over the chosen places w above g (k_w the residue
 field), on the forms on V of principal level

@@ -59,12 +59,12 @@ def HasSignature [Fintype ι] (ρ : O →+* R) b b' (m : O → Matrix ι ι R) :
 variable {ψ z f y}
 attribute [local simp] dotProduct funext_iff sq
 
-lemma IsSqZeroExt.surjective (h : IsSqZeroExt ψ) : Surjective (map ψ) :=
+lemma IsSqZeroExt.isSqZeroExt_surjective (h : IsSqZeroExt ψ) : Surjective (map ψ) :=
   ⟨(PrimeSpectrum.isHomeomorph_comap _
   (⟨1, by simp [h.1.1 ·]⟩) fun _ _ ↦ ⟨2, by simp_all [h.1]⟩).3.2⟩
 
 lemma IsSqZeroExt.landsIn_of_comp (h : IsSqZeroExt ψ) {y V} : @LandsIn X _ (map ψ ≫ y) V →
-  LandsIn y V := (h.surjective.1.forall.2 ·)
+  LandsIn y V := (h.isSqZeroExt_surjective.1.forall.2 ·)
 
 open MvPolynomial Algebra FormallySmooth FormallyUnramified RingHom in
 /-- If f : X → S is smooth of relative dimension d, every point x of X has an open neighbourhood
@@ -111,7 +111,7 @@ variable (hz : IsEtaleChart A.hom V z) (i : LandsIn (0 : mk t ⟶ A).left V) (hy
   IsInfinitesimal ψ y) {χ}
 include hy
 
-lemma IsInfinitesimal.smul (c : O) : IsInfinitesimal ψ (c • y) := by simp_all [IsInfinitesimal]
+lemma IsInfinitesimal.isInfinitesimal_smul (c : O) : IsInfinitesimal ψ (c • y) := by simp_all [IsInfinitesimal]
 
 variable {t' : Spec D ⟶ S} (a : mk t' ⟶ mk t) (e : a.left = Spec.map χ) [h : IsSqZeroExt ψ]
 
@@ -157,7 +157,7 @@ lemma exists_isLieChart {g} (hd : SmoothOfRelativeDimension g A.hom) [IsLocalRin
     (φ ∘ b c · ⬝ᵥ (tangentCoords z y ⊕ᵥ tangentCoords z y')) := by
     set L := _ ⊕ᵥ _
     have N :=
-      IsInfinitesimal.smul ((comp_add ..).trans ((add_eq_left.2 (hY .inr)).trans (hY .inl))) c
+      IsInfinitesimal.isInfinitesimal_smul ((comp_add ..).trans ((add_eq_left.2 (hY .inr)).trans (hY .inl))) c
     have hl m : ψ (m ⬝ᵥ L) = 0 := by simp [L, hz.map_tangentCoords_eq_zero, *]
     algebraize [φ.1]
     let q :=

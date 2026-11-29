@@ -109,7 +109,7 @@ lemma exists_uniform_trace_sum_eq_jump {p} [ThePrime p] Γ [Group Γ] [𝒥 : Ov
   let O := (toAlgHom ..).liftEquiv ℤ_[p] Amax R BdRPlus
   let ⟨c, B⟩ := (@End.isNilpotent_iff_of_finite Amax (_ ⧸ (((toAlgHom _ BPlus _).toLinearMap
     ∘ₗ Algebra.linearMap ..).coprod (.mulLeft _ (xi ^ m.succ • 1))).range.comap
-    O.toLinearMap) _ _ _ _ p).2 (Quot.ind (O · |>.exists_Ainf_approx m.succ |>.imp fun l ⟨a, w, h⟩ ↦
+    O.toLinearMap) _ _ _ _ p).2 (Quot.ind (O · |>.bdRPlus_exists_Ainf_approx m.succ |>.imp fun l ⟨a, w, h⟩ ↦
     mod_cast (mk_eq_zero _).2 ⟨(a, w), by simp [← h, smul_def, ← algebraMap_apply]⟩))
   have B {z y} (h : O y = e • z) : ‖thetaBdR (p ^ (2 * m) * (δ * (p ^ c * z)))‖ ≤ 1 := by
     obtain ⟨a, w, k⟩ := by simpa [h, smul_def, ← he, pow_succ, mul_assoc, mul_left_comm (_ ^ c),
@@ -118,7 +118,7 @@ lemma exists_uniform_trace_sum_eq_jump {p} [ThePrime p] Γ [Group Γ] [𝒥 : Ov
     cases amaxImage.p_pow_mul_mem_of_dvd_mu ⟨_, xi_mul_tau.symm⟩ ⟨a, by simpa [smul_def]⟩
     convert (thetaAmax ‹_›).2; clear K B H hR
     simp_all [← thetaBPlus_algebraMap_Amax, ← thetaBdR_algebraMap_BPlus, ← algebraMap_apply,
-      prime_xi.1]
+      bdRPlus_prime_xi.1]
   use (p ^ (2 * m) * thetaBdR δ * p ^ c)⁻¹; introv hx; choose _ U U' Q hr using H ε hx
   obtain ⟨⟨Y, Z⟩, W, k, ⟨W, rfl⟩, A, E, H, I⟩ :=
     exists_hodge_frame Γ le_top (isUnit_of_mul_isUnit_left
@@ -146,7 +146,7 @@ lemma exists_uniform_trace_sum_eq_jump {p} [ThePrime p] Γ [Group Γ] [𝒥 : Ov
     Pi.single c 1) by simp [pi_eq_sum_univ' (col _ c), F, ← eb, ↓mul_apply, mul_comm]]
   refine (LinearMap.eqOn_span (f := dotProductBilin ℤ _ _ ∘ₗ .pi (.flip .id ∘ ε)) (g := .mulLeft
     .. ∘ₗ .flip .id x) (Set.forall_mem_image.2 fun l e ↦ ?_) (hodgeTateMaps.mem_span_same_weight hβ
-    (hodgeTateMaps.pull (φ :=
+    (hodgeTateMaps.hodgeTateMaps_pull (φ :=
     algebraMap ..) ⟨applyVec u _, by simp⟩ (by simp [v]) ⟨_, hb i⟩).2 (β.mem_span _)) :)
   rw [← ε.sum_repr x, map_sum]
   simpa [-toRingHom_ofId, eβ, e.out, D, entrywise, smul_def, diagonal,

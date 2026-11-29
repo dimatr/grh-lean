@@ -101,7 +101,7 @@ lemma IsAdmissible.baseChange_mem_span_fixedPeriods (h : IsAdmissible ρ F) {f :
   T →ₗ[ℤ_[p]] T'} (hf : ∀ᶠ g in F, ∀ x, f (ρ g x) = ρ' g (f x)) x : periodTensorMap Bcris _ f x ∈
   span Bcris (fixedPeriods ρ' Bcris F) := mapsTo_span (fun _ ↦ .map hf) (h.ge ⟨⟩)
 
-lemma IsCrystalline.isPotCrys : IsCrystalline ρ → IsPotCrys ρ := (·.mono le_top)
+lemma IsCrystalline.isCrystalline_isPotCrys : IsCrystalline ρ → IsPotCrys ρ := (·.mono le_top)
 
 lemma isAdmissible_of_cyclotomicGp_zpow : (∀ g x, ρ g x = (χ g ^ c).1 • x) → IsAdmissible ρ F :=
   (isAdmissible_of_one_tmul_mem_span (ρ := 1) (by simp [fixedPeriods, mem_span_of_mem])).tate_twist

@@ -59,7 +59,7 @@ variable {Φ n : Type} [Fintype Φ] [Fintype n]
 norm at most b. -/
 def HasWeightNormLe (p : Prop) κ F b := ∃ ξ, toPoly (Φ := Φ) n κ ξ = F ∧ (p → weylNormSq ξ ≤ b)
 
-lemma HasWeightNormLe.prod {p ι} {s : Finset ι} {κ F b} :
+lemma HasWeightNormLe.hasWeightNormLe_prod {p ι} {s : Finset ι} {κ F b} :
   (∀ i ∈ s, @HasWeightNormLe Φ n _ _ p (κ i) (F i) (b i)) →
   HasWeightNormLe p (s.sum κ) (s.prod F) (s.prod b) := s.induction_on (by simpa using ⟨weylEval _
   _ 0, by simp [weylKernel, highestPoly, tableauPoly, weylNormSq, PolyRep.star_weylEval]⟩) <| by
@@ -164,7 +164,7 @@ def auxLevelChar : auxLevel O.1 O.incl →* ℂ :=
 
 /-- The character of the level subgroup of the auxiliary pair O obtained by reducing modulo the
 places of M and Q and applying `AuxPair.auxLevelChar`. -/
-abbrev levelChar := O.auxLevelChar.comp (levelOf.reduction ..)
+abbrev levelChar := O.auxLevelChar.comp (levelOf.levelOf_reduction ..)
 
 /-- Algebraic forms on V = I_n of weight (κ, e), with level fixing the `O.incl`-basis vectors mod M
 and the span of the others mod Q, and character `AuxPair.auxLevelChar`. -/

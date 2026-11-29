@@ -24,7 +24,7 @@ lemma exists_common_coset_reps : ∃ (ℓ : (_ → ℂ) →ₗ[ℂ] ℂ) (r : GL
   lcoeFun.dualMap_surjective_of_injective DFunLike.coe_injective (lsum ℂ 1)
   with | ⟨k, _⟩, ⟨ℓ, L⟩ => ⟨ℓ ∘ₗ .funLeft .., (·.out) * k, fun t f h ↦ congr($L (onFinset t _
   h)).trans (by simp), fun y h ↦ (valPair.exists_isPrimitiveMatrix_mul h).elim fun u p ↦ by
-  have := (p.2.mul_iff.trans <| isPrimitiveMatrix_iff_mem_intGL <| u⁻¹ * ·)
+  have := (p.2.isPrimitiveMatrix_mul_iff.trans <| isPrimitiveMatrix_iff_mem_intGL <| u⁻¹ * ·)
   simp_all [← coe_units_inv, -Pi.mul_apply]
   simp_all [↓← invTransposeGL_mem_intGL (_ * _⁻¹), ← QuotientGroup.eq, mul_assoc]⟩
 

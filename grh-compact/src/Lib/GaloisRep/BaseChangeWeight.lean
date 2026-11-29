@@ -241,7 +241,7 @@ variable {E E' n : _} [Field E] [Field E'] [Algebra E E'] [IsGalois E E'] [Finty
 
 /-- Base change of a weight κ from E to E': its column numbers and determinant exponent at an
 infinite place are those of κ at the place of E below. -/
-noncomputable def Weight.baseChange (κ : Weight E) : Weight E' :=
+noncomputable def Weight.weight_baseChange (κ : Weight E) : Weight E' :=
   ((κ.1 <| ·.comap (algebraMap ..)), (κ.2 <| ·.comap (algebraMap ..)))
 
 /-- For E'/E Galois of prime degree p, σ ≠ 1, compatible CM types and ρ the pulled-back weight
@@ -250,7 +250,7 @@ whenever δσ(δ)⋯σ^{p−1}(δ) = γ. -/
 lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').Prime] [CMType E] [c :
   CMOver E E'] (κ : Weight E) : let j := U.map (J := 1) (algebraMap E E') (map_star_CM _)
   let ω := U.mapEnd (map_star_CM σ)
-  let ρ := (stdSpace _ n).weightRep κ.baseChange.1 κ.baseChange.2
+  let ρ := (stdSpace _ n).weightRep κ.weight_baseChange.1 κ.weight_baseChange.2
   ∃ s, (∀ δ, s * ρ δ = ρ (ω δ) * s) ∧ ∀ δ γ, twistedNorm ω (finrank E E') δ = j γ →
     (s * ρ δ).trace ℂ _ =
   ((stdSpace ..).weightRep κ.1 κ.2 γ).trace ℂ _ := (Nat.exists_eq_add_one.2 hp.1.pos).elim (by
@@ -262,7 +262,7 @@ lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').
   let e := ofBijective _ ((Nat.bijective_iff_injective_and_card fun u ↦ (⟨i u, u.comap (algebraMap E
     _)⟩ : Σ _, _)).2 ⟨fun _ ↦ by grind [mk_Φ, cancel_right, surjective], by simp [mul_comm, *, (⟨by
     simp [InfinitePlace.IsUnramified]⟩ : IsUnramifiedAtInfinitePlaces E E').card_infinitePlace]⟩)
-  let A : WeylIndex n κ.baseChange.1 ≃ (_ → WeylIndex ..) :=
+  let A : WeylIndex n κ.weight_baseChange.1 ≃ (_ → WeylIndex ..) :=
     .trans (.symm (e.symm.piCongrLeft' _)) (piCurry _)
   let G l := (weylRep κ.1 κ.2).comp (.pi fun v ↦ GeneralLinearGroup.map (n := n)
     ((lift _ ((Φ v).comp conj)).comp (σ ^ l).toRingHom))

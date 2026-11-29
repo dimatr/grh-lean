@@ -96,7 +96,7 @@ lemma Data.IsMarked.p_mem (h : D.IsMarked Λ) (a : l ∈ Λ) : ↑p ∈ l.1 := b
 lemma Data.IsMarked.valuation_p (h : D.IsMarked Λ) (a : l ∈ Λ) : l.valuation D.E p = .exp (-1) := by
   erw [l.valuation_of_algebraMap p, intValuation_p] <;> grind
 
-lemma Data.IsMarked.star_ne (h : D.IsMarked Λ) (a : l ∈ Λ) : l.IsSplit := by grind
+lemma Data.IsMarked.isMarked_star_ne (h : D.IsMarked Λ) (a : l ∈ Λ) : l.IsSplit := by grind
 
 lemma Data.IsMarked.maxCompactAt_le_columnLevel (h : D.IsMarked Λ) (a : l ∈ Λ) :
     maxCompactAt _ l ≤ D.columnLevel 0 := (inf_supportedOn_le_principalLevel
@@ -107,7 +107,7 @@ lemma Data.IsMarked.maxCompactAt_le_columnLevel (h : D.IsMarked Λ) (a : l ∈ �
 A_l = `Data.markExponent` and 𝔯 least with m ≤ p^𝔯. -/
 noncomputable def Data.IsMarked.markOperator (h : D.IsMarked Λ) (l : Λ) :
   Module.End embValRing D.Column := .restrictScalars _
-  <| (p : ℂ) ^ markExponent l.1 • (heckeSplit _ (h.star_ne l.2) (D.ceilLogM p)).restrict fun _ a ↦
+  <| (p : ℂ) ^ markExponent l.1 • (heckeSplit _ (h.isMarked_star_ne l.2) (D.ceilLogM p)).restrict fun _ a ↦
   heckeSplit_mem_levelSpace _ _ (levelSpace_anti (h.maxCompactAt_le_columnLevel l.2) a) IsLevel.le a
 
 /-- The number (1/(p−1) − ρ_p)L − ((1 − (p/d))/2)·C − fn³(⌊log_p L⌋ + 1), L the boxes in columns

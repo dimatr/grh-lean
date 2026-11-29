@@ -63,7 +63,7 @@ def tableauPoly e (T : Tableau σ N k) := ∏ h, ∏ j, @minor m R _ _ (e ∘ T 
 
 /-- For x in ℂ^N and l : ℕ → ℕ, the alternant det(x_i^{l(N−1−j)+j}), 0 ≤ i, j < N, if l(N) = 0,
 and zero otherwise. -/
-def PolyRep.alternant (x : Fin N → ℂ) (l : ℕ → ℕ) :=
+def PolyRep.polyRep_alternant (x : Fin N → ℂ) (l : ℕ → ℕ) :=
   ite (l N = 0) (det (of fun i j ↦ x i ^ (l j.rev + j))) 0
 
 /-- The minor products of s form a basis of the span of all minor products over every commutative
@@ -72,8 +72,8 @@ ring, and Σ_{T∈s} x^T times a_0(x) equals a_l(x), l(j) = Σ_{j<h<N} k(h), a t
 def IsStdTableauSet (s : Finset (Tableau m N k)) :=
   (∀ R [CommRing R], let v (T : Tableau m N k) := tableauPoly R id T
   LinearIndepOn R v s ∧ ∀ T, v T ∈ Submodule.span R (v '' s)) ∧ ∀ M (e : Fin M ≃ m) x, (∑ T ∈ s,
-  ∏ h, ∏ j, ∏ a, x (T h j a)) * PolyRep.alternant (x ∘ e) 0 =
-  PolyRep.alternant (x ∘ e) (∑ h ∈ Ioo · N, k h)
+  ∏ h, ∏ j, ∏ a, x (T h j a)) * PolyRep.polyRep_alternant (x ∘ e) 0 =
+  PolyRep.polyRep_alternant (x ∘ e) (∑ h ∈ Ioo · N, k h)
 
 /-- The finite type of fillings belonging to the chosen standard set for rows m and column data
 N,k. -/

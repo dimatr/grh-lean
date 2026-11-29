@@ -104,7 +104,7 @@ attribute [local simp] Fintype.card_subtype ratCoordMatrix_inclX diagonal_apply 
 
 /-- The splitting of V over its weight-zero part V'' whose isotropic frame k consists of the basis
 vectors of positive weight. -/
-def GradeZeroPart.splitting (Z : GradeZeroPart V V'' w) : V.Splitting V'' {i // 0 < w i} :=
+def GradeZeroPart.gradeZeroPart_splitting (Z : GradeZeroPart V V'' w) : V.Splitting V'' {i // 0 < w i} :=
   have := congr((fun M ↦ (trace M, M * V.J⁻¹)) (V.J⁻¹ * $(show diagonal (if 0 < w · then 1 else 0) *
     V.J = V.J * diagonal fun i ↦ 1 - ite (0 < w i) 1 0 - ite (w i = 0) 1 0 by simp; grind
     [GradeZeroPart])))
@@ -115,7 +115,7 @@ def GradeZeroPart.splitting (Z : GradeZeroPart V V'' w) : V.Splitting V'' {i // 
 
 /-- If V'' is the weight-zero part of V, all weights even, and Y' has a string of even length,
 then Hom(X', V'') is the weight-zero part of Hom(V', V). -/
-def GradeZeroPart.hom (Z : GradeZeroPart V V'' w) (hs' : Even s') (hw : ∀ i, Even (w i)) :
+def GradeZeroPart.gradeZeroPart_hom (Z : GradeZeroPart V V'' w) (hs' : Even s') (hw : ∀ i, Even (w i)) :
     GradeZeroPart (V'.hom V) ((stdSpace E X').hom V'') fun r ↦ w r.1 - Y'.gradeOf r.2 := by
   use Z.index.prodMap (.trans .inl Y'.indexEquiv.toEmbedding), ?_, Z.incl ⊗ₖ inclMatrix E
     (Y'.indexEquiv ∘ .inl) <;> simp [gram_incl, hom_J, Y'.J_inv_eq_gradedGram] <;> simp [gradedGram,
@@ -156,12 +156,12 @@ variable {Y Y' Y''} (D : ArrowPair X'' q Y Y' Y'')
 
 /-- For a pair D of consecutive lifts, Hom(X', grade-zero part of V⁻ ⊕ V'') as the degree-zero
 part of Hom(V', V⁻ ⊕ V''). -/
-def ArrowPair.homZeroPart := D.zeroPart.hom Y' (by grind [ArrowPair])
+def ArrowPair.homZeroPart := D.zeroPart.gradeZeroPart_hom Y' (by grind [ArrowPair])
   (by simp [reindex_equiv Y.indexEquiv, reindex_equiv Y''.indexEquiv]; grind [ArrowPair])
 
 /-- The splitting of Hom(V', V⁻ ⊕ V'') that removes first the maps of nonzero degree, then the
 maps into the hyperbolic planes, leaving Hom(X', X⁻ ⊕ X''). -/
-def ArrowPair.splitting := D.homZeroPart.splitting.comp ((removePlanes q _).homTarget _)
+def ArrowPair.splitting := D.homZeroPart.gradeZeroPart_splitting.comp ((removePlanes q _).homTarget _)
 
 /-- The finite evaluation on data for Hom(V', V⁻ ⊕ V''): translate by α⁻¹(T*, T'), take the
 finite zero term along `ArrowPair.splitting`, and apply a left inverse of `arrowTensor`. -/
@@ -184,14 +184,14 @@ lemma ArrowPair.zeroTerm_splitting_tripleWeil a b g g' k f :
   let x := G.sum ((Y.inclX g).neg, Y''.inclX k); have : ∀ i l, w i ≠ 0 ∨ w l ≠ 0 →
           (flipSum V V'').ratCoordMatrix x i l =
     ite (i = l) 1 0 := by simp [w, x, reindex_equiv Y.indexEquiv, reindex_equiv Y''.indexEquiv]
-  have Z := zeroTerm_omega_of_inclMatrix D.homZeroPart.splitting rfl (g := .onHom (Y'.inclX g', x))
+  have Z := zeroTerm_omega_of_inclMatrix D.homZeroPart.gradeZeroPart_splitting rfl (g := .onHom (Y'.inclX g', x))
     (g₀ := .onHom (g', .sum (1, .sum (g.neg, D.embX k)))) (u := (g.det * k.det) ^ j * g'.det⁻¹ ^ #{i
     | 0 < w i}) (C := blockDiagonal (if Y'.gradeOf · < 0 then (flipSum V V'').ratCoordMatrix x else
     1) * (blockDiagonal (if 0 < w · then (V'.ratCoordMatrix (Y'.inclX g'⁻¹))ᵀ else 1)).submatrix
     .swap .swap) ?_ ?_ (by simp [(det_classical _).symm.trans (det_blockDiagonal _), x,
     w, ↓reindex_equiv Y'.indexEquiv, ↓@prod_sum_type X', ↓Fin.prod_univ_add, prod_ite, ite_eq_right,
     ← two_mul, apply_ite Matrix.det, det_ratCoordMatrix, ← Equiv.coe_prodComm, -inv_pow]) ?_
-  rcases D.zeroPart.splitting.card_eq, card_congr Y'.indexEquiv, D.2, D.3
+  rcases D.zeroPart.gradeZeroPart_splitting.card_eq, card_congr Y'.indexEquiv, D.2, D.3
   have R r := (removePlanes q (flipSum (stdSpace E X) (stdSpace E X''))).homTarget_zeroTerm_pairWeil
     (stdSpace E X') 1 1 (.sum (1, r)) _ 1 ?_
     (.trans (congrArg _ ?_) ((coord_mul_frame_mul _).2.1 r.mat).2.1)
@@ -201,8 +201,8 @@ lemma ArrowPair.zeroTerm_splitting_tripleWeil a b g g' k f :
   iterate 2 simp [kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, sum,
     blockGL, -coe_units_inv]
   all_goals simp [-Sum.forall, ↓reindex_equiv Y'.indexEquiv, ↓@Sum.forall X', ← map_inv,
-    sum_prod_type, HasDegreeGe, blockDiagonal_apply, Matrix.ite_apply, GradeZeroPart.splitting,
-    GradeZeroPart.hom, apply_ite toAdele, -sum_sum_type, homZeroPart]
+    sum_prod_type, HasDegreeGe, blockDiagonal_apply, Matrix.ite_apply, GradeZeroPart.gradeZeroPart_splitting,
+    GradeZeroPart.gradeZeroPart_hom, apply_ite toAdele, -sum_sum_type, homZeroPart]
   grind; grind; simp [x, hypSum, ← sum_mul, ← mul_right_comm _ (toAdele _), ← mul_assoc,
     by simpa [-Sum.forall] using D.intertwines g k]
 

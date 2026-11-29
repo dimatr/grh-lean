@@ -122,10 +122,10 @@ instance : GermClass (ContinuousAt · w₀) w₀ := ⟨fun _ ↦ ⟨by fun_prop,
 
 namespace HasGermAt
 
-lemma comp_hom (h : HasGermAt Q φ w₀) (f : X ⟶ Y) : HasGermAt Q (φ · ≫ f) w₀ := fun _ _ a ↦
-  h (a.pull f)
+lemma hasGermAt_comp_hom (h : HasGermAt Q φ w₀) (f : X ⟶ Y) : HasGermAt Q (φ · ≫ f) w₀ := fun _ _ a ↦
+  h (a.isRegularOn_pull f)
 
-lemma exists_isHomogCoords (h : HasGermAt Q φ w₀) (hN : N.IsLinearSystem) : ∃ p : T → ι → ℂ,
+lemma hasGermAt_exists_isHomogCoords (h : HasGermAt Q φ w₀) (hN : N.IsLinearSystem) : ∃ p : T → ι → ℂ,
   (∀ i, Q (p · i)) ∧ ∀ᶠ w in 𝓝 w₀, N.IsHomogCoords (φ w) (p w) := have ⟨i, a⟩ := N.exists_landsIn _
   ⟨_, fun j ↦ (h (hN.1 i j).1 a).2, (h (isRegularOn_ofSection 0) a).1.mono fun _ ↦ hN.2⟩
 
@@ -152,7 +152,7 @@ regular functions near φ(w₀) pull back into Q. -/
 lemma of_isHomogCoords {s b} (hN : @IsProjEmbedding X (Spec R) ι N s) (hp : ∀ i,
   Q (p · i)) (h : ∀ᶠ w in 𝓝 w₀, N.IsHomogCoords
   (φ w) (p w)) (hb : ∀ w, φ w ≫ s = b := by intro; apply Over.w) : HasGermAt Q φ w₀ :=
-  h.self_of_nhds.ne_zero.elim fun i a ↦ have ⟨u, _, s, V⟩ := hN.exists_affine_chart i
+  h.self_of_nhds.isHomogCoords_ne_zero.elim fun i a ↦ have ⟨u, _, s, V⟩ := hN.exists_affine_chart i
   have E := (((hQ.1 hp).1.apply_nhds i).eventually_ne a).and h
   of_affine u (E.mono (by aesop)) (s.forall.2 fun F ↦ (hQ.1 hp).2 (.aeval_mvPolynomial (proj ·
   |>.analyticAt _ |>.div ((proj i).analyticAt _) a) (F.map (preimage b).1)) (E.mono (by aesop)))
@@ -165,12 +165,12 @@ lemma of_jointly_mono {W : Over (Spec R)} [p : IsProper W.hom] {Z : ι → _} (�
   y) {φ b} (h : ∀ l, HasGermAt Q (φ · ≫ (π l).left) w₀) (o : ∀ w, φ w ≫ W.hom =
   b := by intro; apply Over.w) : HasGermAt Q φ w₀ := by
   choose ν N _ hN using ((hasProjEmbedding_iff _).1 <| e ·)
-  choose p hp k using (h · |>.exists_isHomogCoords (hN _).1)
+  choose p hp k using (h · |>.hasGermAt_exists_isHomogCoords (hN _).1)
   exact of_isHomogCoords (isProjEmbedding_pi π hN H) (fun i ↦ (hQ.1 (hp · (i _))).2
     (g := (∏ l, · l)) (ContDiffAt.analyticAt (by fun_prop)) .rfl) (.mono (.all k) (by
     simp_all [landsIn_iInf, Finset.prod_eq_zero_iff])) o
 
-lemma lift {A N} (e : @IsProjEmbedding _ _ ι N A.hom) {φ ψ : _ → ComplexPoint A} (h :
+lemma hasGermAt_lift {A N} (e : @IsProjEmbedding _ _ ι N A.hom) {φ ψ : _ → ComplexPoint A} (h :
   HasGermAt Q (φ · |>.left) w₀) (h' : HasGermAt Q (ψ · |>.left) w₀) : HasGermAt Q
   (fun w ↦ (CartesianMonoidalCategory.lift (φ w) (ψ w)).left) w₀ := of_jointly_mono (p := e.2.rec
   (by simp; tauto)) ![fst A A, snd A A] (e := fun _ ↦ ⟨e⟩) (by aesop) (by simp [↓← comp_left, *])
@@ -188,7 +188,7 @@ namespace IsJet
 variable (h : IsJet (M := M) φ w₀ ℓ τ)
 include h
 
-lemma unique : IsJet φ w₀ ℓ τ' → τ = τ' := have ⟨U', a⟩ := exists_isAffineOpen_landsIn (φ w₀)
+lemma isJet_unique : IsJet φ w₀ ℓ τ' → τ = τ' := have ⟨U', a⟩ := exists_isAffineOpen_landsIn (φ w₀)
   (by apply point_eq_of_ofSection_eq a.1 <;> simp_all [h U' 0, · U' 0])
 
 lemma comp_hom (p : X ⟶ Y) : IsJet (φ · ≫ p) w₀ ℓ (τ ≫ p) := (h _ <| p.app · ·)
@@ -201,7 +201,7 @@ lemma fst_comp : specMap (fstHom ℂ ℂ M).1 ≫ τ =
   by apply point_eq_of_ofSection_eq a.1 <;> simp_all [isRegularOn_ofSection _ _, h U' 0]
 
 lemma comp_base_eq (e : ∀ w, φ w ≫ s = b) : τ ≫ s = specMap (algebraMap ..) ≫ b :=
-  (h.comp_hom s).unique (by simp_all [isRegularOn_ofSection _ _])
+  (h.comp_hom s).isJet_unique (by simp_all [isRegularOn_ofSection _ _])
 
 end IsJet
 
@@ -233,8 +233,8 @@ attribute [local simp ←] map_comp_assoc ofHom_comp
 
 lemma Uniformisation.immersive_of_isPullback {p c} (H : IsPullback p A.hom s c) z :
   IsHolImmersionAt (atGeneric u.expMap · ≫ p) z :=
-  (u.immersive z).imp (·.comp_hom p) fun i v k ↦ have ⟨_, h⟩ := (u.immersive z).1.exists_isJet _
-  i v ((H.hom_ext ((h.comp_hom p).unique k :) (by simp [h.comp_base_eq])).subst h)
+  (u.immersive z).imp (·.hasGermAt_comp_hom p) fun i v k ↦ have ⟨_, h⟩ := (u.immersive z).1.exists_isJet _
+  i v ((H.hom_ext ((h.comp_hom p).isJet_unique k :) (by simp [h.comp_base_eq])).subst h)
 
 /-- Let 𝒜 be a commutative group scheme over X, smooth of relative dimension d, φ a family of
 complex points of 𝒜 holomorphic at w₀, and n ≠ 0. If nφ is constant to first order in the
@@ -243,11 +243,11 @@ lemma HolomorphicAt.isFirstOrderConst_of_nsmul {𝒜 : Over X} [AddObj 𝒜] {φ
   HolomorphicAt φ w₀) (hd : SmoothOfRelativeDimension d 𝒜.hom) (hn : n ≠ 0) (k : IsFirstOrderConst
   (φ · ≫ (n • 𝟙 𝒜).left) w₀ v) : IsFirstOrderConst φ w₀ v := (h.exists_isJet _).elim fun τ t ↦
   (by simpa using! (congr($(sub_eq_zero.1 ((IsInfinitesimal.nsmul_injective_and_eq_zero (y :=
-  homMk _ ((t.comp_hom _).unique (by simpa using k.comp_hom 𝒜.hom)) ≫ 𝟙 _ - homMk _ ≫ 𝟙 _)
+  homMk _ ((t.comp_hom _).isJet_unique (by simpa using k.comp_hom 𝒜.hom)) ≫ 𝟙 _ - homMk _ ≫ 𝟙 _)
   (by erw [IsInfinitesimal, AddGrpObj.comp_sub, sub_eq_zero]; ext; exact t.fst_comp.trans (by simp))
   hd (𝟙 _) n).1 (by simpa [isUnit_iff_isUnit_fst]) (by
             simp_rw [smul_sub, sub_eq_zero, ← comp_nsmul]
-            ext; exact (t.comp_hom _).unique k))).1)) : τ = _).subst t
+            ext; exact (t.comp_hom _).isJet_unique k))).1)) : τ = _).subst t
 
 /-- Let O act on A = V/L by linear F_a on V and by matrices m_a in dim V coordinates at 0. Some
 ρ-eigenline of m contains the image of m_b − ρ(c) iff some ρ-eigenline of F contains that of
@@ -272,7 +272,7 @@ lemma Uniformisation.hasSignature_iff {O g} [CommRing O] [ModuleObj O A] {F : O 
     (J.2 rfl).1 (N v) (by simp [*])).1).trans (by simp [Z])).subst ((k v).comp_hom _))) (by simpa)
   have M a v : D (F a v) = m a *ᵥ D v := by simpa [d, mulVec_eq_sum, snd_sum, ← map_smul,
     ← (by ext; exact ((isJet_comp_iff (by fun_prop) (u.immersive _).1).2 ((F a).map_zero ▸
-    k _)).unique (by simpa [hF, ← comp_left] using (k v).comp_hom (τ := (τ v).1) (a • 𝟙 A).1) :
+    k _)).isJet_unique (by simpa [hF, ← comp_left] using (k v).comp_hom (τ := (τ v).1) (a • 𝟙 A).1) :
     τ (F a v) = a • τ v)] using! congr(snd ∘ $(((J.2 rfl).2 (N v)).1 a))
   simp [HasSignature, ↓reindex_equiv D.symm, ← D.apply_eq_iff_eq, M, ext_iff_mulVec,
     reindex_equiv (D.symm.dualMap ≪≫ₗ (dotProductEquiv ..).symm).symm, vecMulVec_mulVec]
@@ -350,7 +350,7 @@ variable {X G : Over S} {e : ∀ z, mk (η z) ⟶ X} (he : IsSeparatingFamily (e
   mk (η z) ⟶ G}
 include he
 
-lemma hom_ext [IsSeparated G.hom] {f g : X ⟶ G} (h : ∀ z, e z ≫ f = e z ≫ g) : f = g := have := he.1
+lemma isSeparatingFamily_hom_ext [IsSeparated G.hom] {f g : X ⟶ G} (h : ∀ z, e z ≫ f = e z ≫ g) : f = g := have := he.1
   have := he.2.surjective _ _ (congr($(lift_ι _ <| h ·).1))
   by ext; exact ext_of_isDominant_of_isSeparated G.hom (by simp) _ congr($(condition f g).1)
 

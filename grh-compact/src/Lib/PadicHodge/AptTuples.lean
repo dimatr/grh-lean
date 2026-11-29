@@ -44,7 +44,7 @@ potentially crystalline (finite on inertia off ℓ) with jumps J, and crystallin
 off ℓ) if the place is prime to g. -/
 structure IsColumn extends IsConjSelfDual t R where
   local_conditions : ∀ v ∉ S \ (placesDividing _ ℓ ∪ placesAboveG D), ∀ ⦃A : ClosurePlace⦄,
-    IsPlaceOver A v → IsFiniteTypeAt R A ∧ HasJumpsAt R A J ∧ (v ∉ placesAboveG D → IsGoodAt R A)
+    IsPlaceOver A v → IsFiniteTypeAt R A ∧ HasJumpsAt R A J ∧ (v ∉ placesAboveG D → localEmbedding_IsGoodAt R A)
 
 /-- A row: `IsColumn` with S empty, jumps as in `IsRowType`, bounded v(det(R(γ) −
 1)) at places above g, lattices spanning all matrices, and two elements acting by scalars,
@@ -93,7 +93,7 @@ labels of degree r', twisted labels lack the root 1, and over each g_k one label
 primitive with r' = r, or X − 1 with r' = 1. -/
 structure IsApt (ϑ : D.Twist) where
   toLevelPlaces_eq : O.toLevelPlaces = D.levelPlaces ϑ
-  tame_part_eq : ∃ j ∈ Icc 1 D.m, O.ψ = D.ω ^ (j : ℤ) * ϑ.ψ
+  tame_part_eq : ∃ j ∈ Icc 1 D.m, O.ψ = D.data_ω ^ (j : ℤ) * ϑ.ψ
   odd : Odd (card r) ∧ Odd O.rankDiff
   rank_le : card r ≤ D.r ∧ O.rankDiff ≤ D.t
   isLabel i : IsLabel (card r) (c i)
@@ -174,7 +174,7 @@ lemma IsLatticeIn.continuous (h : IsLatticeIn R u) (_ : Continuous R) : Continuo
 lemma IsLatticeIn.eq_one (h : IsLatticeIn R u) {g} (e : R g = 1) : u g = 1 :=
   h.exists_algHom.elim (by aesop)
 
-lemma IsLatticeIn.trace_eq (h : IsLatticeIn R u) g : (u g).trace.1 = (R g).1.trace :=
+lemma IsLatticeIn.isLatticeIn_trace_eq (h : IsLatticeIn R u) g : (u g).trace.1 = (R g).1.trace :=
   h.exists_algHom.elim (by grind)
 
 variable {r} {n : Type} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {c : (i : O.ChosenIndex) →
@@ -182,7 +182,7 @@ variable {r} {n : Type} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {c : (i : 
 
 namespace IsApt
 
-lemma card_le : IsApt O c ϑ → Fintype.card n ≤ 2 * D.n D.m := by
+lemma isApt_card_le : IsApt O c ϑ → Fintype.card n ≤ 2 * D.n D.m := by
   grind [IsApt, Data.n, mul_le_mul_left D.le_m D.t]
 
 lemma isSymmetric_tupleProj : (tupleProj O c).IsSymmetric :=

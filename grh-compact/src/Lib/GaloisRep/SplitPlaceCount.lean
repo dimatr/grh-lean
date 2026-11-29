@@ -27,7 +27,7 @@ unramified or crystalline at w, with the jumps of κ in rank N, and ιQ kills ge
 f has Hecke polynomial Q at w. -/
 def SphericalCompat N w := ∀ ⦃P κ f⦄, f ∈ (stdSpace ..).forms κ → IsEigenform f P →
   (∃ r : GalRep ℓ E n, Attached P r) ∧ ∀ ⦃r : GalRep ℓ E n⦄, Attached P r → f ∈ levelSpace
-  (rightRegular ℂ ..) (maxCompactAt n w) 1 → ∀ A, IsPlaceOver A w → IsGoodAt r A ∧
+  (rightRegular ℂ ..) (maxCompactAt n w) 1 → ∀ A, IsPlaceOver A w → localEmbedding_IsGoodAt r A ∧
   HasJumpsAt r A (jumps κ N) ∧ ∀ hw Q,
   HasHeckePolyAt f w hw Q → ∀ s, IsFrob A w.q s⁻¹ → PolyKillsAt r A s (Q.map ιℓ.toRingHom)
 

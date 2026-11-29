@@ -110,7 +110,7 @@ noncomputable def tupleIdem := piTensorElem (labelIdem n <| c ·)
 /-- For every tuple (c_w) of polynomials, the element ⊗_w e_{c_w} is a central idempotent of the
 group algebra of ∏_w GL_n(k_w). -/
 lemma isCentralProj_tupleIdem : IsCentralProj (tupleIdem n c) :=
-  .piTensorElem (⟨labelIdem_orthogonal.1 <| c ·, by aesop⟩)
+  .isCentralProj_piTensorElem (⟨labelIdem_orthogonal.1 <| c ·, by aesop⟩)
 
 /-- The elements ⊗_w e_{c_w} of the group algebra of ∏_w GL_n(k_w), indexed by all tuples (c_w)
 of polynomials, are idempotents, and those of distinct tuples have product zero. -/

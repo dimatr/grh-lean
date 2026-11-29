@@ -1,0 +1,143 @@
+Gm.ext  # Gm.gm_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+Heisenberg.IsVacuum.ext  # Heisenberg.IsVacuum.isVacuum_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+baseChangeOf.ext  # baseChangeOf.baseChangeOf_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+Gf.ext  # Gf.gf_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+IsUnimodCoords.ext  # IsUnimodCoords.isUnimodCoords_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+LineBundle.IsProjEmbedding.ext  # LineBundle.IsProjEmbedding.isProjEmbedding_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+Hall.ext  # Hall.hall_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+Space.ext  # Space.space_ext ; src/Lib/Adelic/Model.lean:90 `Heisenberg.IsVacuum.ext_iff`
+TotalH.map  # TotalH.totalH_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+U.map  # U.u_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+relFreeAb.map  # relFreeAb.relFreeAb_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+specOver.map  # specOver.specOver_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+intGL.map  # intGL.intGL_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+Std.map  # Std.std_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+Kf.map  # Kf.kf_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+TwistingData.map  # TwistingData.twistingData_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+DiscreteModule.trivialisedCocycles.map  # DiscreteModule.trivialisedCocycles.trivialisedCocycles_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+CutsOutLocus.IsHomogSolution.map  # CutsOutLocus.IsHomogSolution.isHomogSolution_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IsAdmissibleComb.map  # IsAdmissibleComb.isAdmissibleComb_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IndexDvd.map  # IndexDvd.indexDvd_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IsFrob.map  # IsFrob.isFrob_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IsLocalSymbol.map  # IsLocalSymbol.isLocalSymbol_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+PairH.map  # PairH.pairH_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+fixedPeriods.map  # fixedPeriods.fixedPeriods_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+Lift.DiagTensor.map  # Lift.DiagTensor.diagTensor_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+TensorChain.map  # TensorChain.tensorChain_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IsLabel.map  # IsLabel.isLabel_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+LineBundle.IsHomogCoords.map  # LineBundle.IsHomogCoords.isHomogCoords_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+Place.IsDisintegration.map  # Place.IsDisintegration.isDisintegration_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+decompGroup.map  # decompGroup.decompGroup_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+IsCentralProj.map  # IsCentralProj.isCentralProj_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+crysCocycles.map  # crysCocycles.crysCocycles_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map`
+CutsOutLocus.IsHomogSolution.refl  # CutsOutLocus.IsHomogSolution.isHomogSolution_refl ; src/Lib/Shimura/ProjectiveSpace.lean:88 `.refl`
+LineBundle.IsIsomorphic.refl  # LineBundle.IsIsomorphic.isIsomorphic_refl ; src/Lib/Shimura/ProjectiveSpace.lean:88 `.refl`
+LineBundle.one  # LineBundle.lineBundle_one ; src/Lib/Shimura/ProjectiveSpace.lean:101 new name `lineBundle_one` in message
+LineBundle.mul  # LineBundle.lineBundle_mul ; src/Lib/Shimura/ProjectiveSpace.lean:107 new name `lineBundle_mul` in message
+LandsIn.mono  # LandsIn.landsIn_mono ; src/Lib/Shimura/ProjectiveSpace.lean:283 new name `landsIn_mono` in message
+IsCohomDense.mono  # IsCohomDense.isCohomDense_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+PointFn.IsRegularOn.mono  # PointFn.IsRegularOn.isRegularOn_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+HeightLe.mono  # HeightLe.heightLe_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+Cancels.mono  # Cancels.cancels_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+HasLargeSplit.mono  # HasLargeSplit.hasLargeSplit_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+IsAdmissible.mono  # IsAdmissible.isAdmissible_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+Size.HasMatSize.mono  # Size.HasMatSize.hasMatSize_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+Level.IsPairingKernel.mono  # Level.IsPairingKernel.isPairingKernel_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono`
+HV.map_comp  # HV.hV_map_comp ; src/Lib/Shimura/DrinfeldLifting.lean:20 `map_comp_assoc`
+TotalH.map_comp  # TotalH.totalH_map_comp ; src/Lib/Shimura/DrinfeldLifting.lean:20 `map_comp_assoc`
+HodgeH.map_comp  # HodgeH.hodgeH_map_comp ; src/Lib/Shimura/DrinfeldLifting.lean:20 `map_comp_assoc`
+relFreeAb.map_comp  # relFreeAb.relFreeAb_map_comp ; src/Lib/Shimura/DrinfeldLifting.lean:20 `map_comp_assoc`
+specOver.map_comp  # specOver.specOver_map_comp ; src/Lib/Shimura/DrinfeldLifting.lean:20 `map_comp_assoc`
+IsBorelMatrix.inv  # IsBorelMatrix.isBorelMatrix_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+Filling.termsOver.inv  # Filling.termsOver.termsOver_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+IsNormalForm.inv  # IsNormalForm.isNormalForm_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+Grading.IsAdaptedBasis.inv  # Grading.IsAdaptedBasis.isAdaptedBasis_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+IsWeilPair.inv  # IsWeilPair.isWeilPair_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+Filling.HasLevel.inv  # Filling.HasLevel.hasLevel_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+IsTameFor.inv  # IsTameFor.isTameFor_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+Size.HasMatSize.inv  # Size.HasMatSize.hasMatSize_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+LineBundle.IsFrame.inv  # LineBundle.IsFrame.isFrame_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv`
+G.neg  # G.g_neg ; src/New/Weil/ExchangeTheorem.lean:1311 `Space.neg`
+Space.neg  # Space.space_neg ; src/New/Weil/ExchangeTheorem.lean:1311 `Space.neg`
+IsAppellHumbert.neg  # IsAppellHumbert.isAppellHumbert_neg ; src/New/Weil/ExchangeTheorem.lean:1311 `Space.neg`
+IsIntMatrix.neg  # IsIntMatrix.isIntMatrix_neg ; src/New/Weil/ExchangeTheorem.lean:1311 `Space.neg`
+Filling.IsNear  # Filling.filling_IsNear ; src/New/Filling/NearTerms.lean:305 used in the failing declaration
+AutChar.HasWeight.mul  # AutChar.HasWeight.hasWeight_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Filling.termsOver.mul  # Filling.termsOver.termsOver_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Lift.mul  # Lift.lift_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Size.HasMatSize.mul  # Size.HasMatSize.hasMatSize_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsBorelMatrix.mul  # IsBorelMatrix.isBorelMatrix_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+HeightLe.mul  # HeightLe.heightLe_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Data.CostsSquares.mul  # Data.CostsSquares.costsSquares_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+HasDegreeGe.mul  # HasDegreeGe.hasDegreeGe_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+thetaSpace.mul  # thetaSpace.thetaSpace_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsTameFor.mul  # IsTameFor.isTameFor_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+PointFn.IsRegularOn.mul  # PointFn.IsRegularOn.isRegularOn_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+spanOn.mul  # spanOn.spanOn_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+HasLargeSplit.mul  # HasLargeSplit.hasLargeSplit_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+HasThetaCoords.mul  # HasThetaCoords.hasThetaCoords_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsSignedFrame.mul  # IsSignedFrame.isSignedFrame_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Space.IsRapid.mul  # Space.IsRapid.isRapid_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsHolOfWeight.mul  # IsHolOfWeight.isHolOfWeight_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsOrthoIntegral.mul  # IsOrthoIntegral.isOrthoIntegral_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsRootQuotient.mul  # IsRootQuotient.isRootQuotient_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsTranslationLift.mul  # IsTranslationLift.isTranslationLift_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+LineBundle.IsLinearSystem.mul  # LineBundle.IsLinearSystem.isLinearSystem_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsChar.mul  # IsChar.isChar_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+LineBundle.IsIsomorphic.mul  # LineBundle.IsIsomorphic.isIsomorphic_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+LineBundle.IsProjEmbedding.mul  # LineBundle.IsProjEmbedding.isProjEmbedding_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+PolyRep.HasLeadingTerm.mul  # PolyRep.HasLeadingTerm.hasLeadingTerm_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsCarriedBy.mul  # IsCarriedBy.isCarriedBy_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsLowestTerm.mul  # IsLowestTerm.isLowestTerm_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsMatchingPair.mul  # IsMatchingPair.isMatchingPair_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+IsWeilPair.mul  # IsWeilPair.isWeilPair_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+LineBundle.IsHomogCoords.mul  # LineBundle.IsHomogCoords.isHomogCoords_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+LineBundle.IsFrame.mul  # LineBundle.IsFrame.isFrame_mul ; src/New/Filling/AmplitudeSums.lean:356 `.mul`
+Comparison.pull  # Comparison.comparison_pull ; src/Lib/Cohomology/Functoriality.lean:99 used in the failing declaration
+Parameters.E  # Parameters.parameters_E ; src/Lib/ClassField/PeriodDefs.lean:138 new name in message/goal
+Space.Splitting.comp  # Space.Splitting.splitting_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+LandsIn.comp  # LandsIn.landsIn_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsUnimodCoords.comp  # IsUnimodCoords.isUnimodCoords_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+ellAdicPull.comp  # ellAdicPull.ellAdicPull_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+HolomorphicAt.comp  # HolomorphicAt.holomorphicAt_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsBoundedMeasurable.comp  # IsBoundedMeasurable.isBoundedMeasurable_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsChar.comp  # IsChar.isChar_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsSectionLift.comp  # IsSectionLift.isSectionLift_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsPotCrys.comp  # IsPotCrys.isPotCrys_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsTraceNondeg.comp  # IsTraceNondeg.isTraceNondeg_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsRelAffine.comp  # IsRelAffine.isRelAffine_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+schwartzBruhat.comp  # schwartzBruhat.schwartzBruhat_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IndexDvd.comp  # IndexDvd.indexDvd_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+IsSchwartzBruhat.comp  # IsSchwartzBruhat.isSchwartzBruhat_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+LineBundle.IsProjEmbedding.comp  # LineBundle.IsProjEmbedding.isProjEmbedding_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+Space.IsThetaFunctional.comp  # Space.IsThetaFunctional.isThetaFunctional_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp`
+cech.proj  # cech.cech_proj ; src/Lib/Cohomology/ConnectedComponents.lean:119 new name `cech_proj` in message
+IsRelAffine.baseChange  # IsRelAffine.isRelAffine_baseChange ; src/Lib/Cohomology/ConnectedComponents.lean:123 used in the failing declaration
+AuxPair.θ  # AuxPair.auxPair_θ ; src/New/Weil/AlgebraicPartDefs.lean:213 used in the failing declaration
+OFlat.exists_dvd_pow  # OFlat.oFlat_exists_dvd_pow ; src/Lib/Cohomology/ValuativeDensity.lean:515 `OFlat.exists_dvd_pow`
+JumpsRelAt.congr  # JumpsRelAt.jumpsRelAt_congr ; src/Lib/Cohomology/RootSystems.lean:186 `.congr`
+IsDerivedComplete.congr  # IsDerivedComplete.isDerivedComplete_congr ; src/Lib/Cohomology/RootSystems.lean:186 `.congr`
+IsJet.congr  # IsJet.isJet_congr ; src/Lib/Cohomology/RootSystems.lean:186 `.congr`
+IsClosedClass.of_bijective  # IsClosedClass.isClosedClass_of_bijective ; src/Lib/Cohomology/ProperSchemes.lean:419 `.of_bijective`
+IsAcyclicOver.of_bijective  # IsAcyclicOver.isAcyclicOver_of_bijective ; src/Lib/Cohomology/ProperSchemes.lean:419 `.of_bijective`
+IsAcyclicOver.isCohomEquiv  # IsAcyclicOver.isAcyclicOver_isCohomEquiv ; src/Lib/Cohomology/ProperSchemes.lean:376 used in the failing declaration
+IsProperOver.of_isPullback  # IsProperOver.isProperOver_of_isPullback ; src/Lib/Cohomology/ProperSchemes.lean:376 used in the failing declaration
+IsRelAffine.preimage  # IsRelAffine.isRelAffine_preimage ; src/Lib/Cohomology/ProperSchemes.lean:376 used in the failing declaration
+IsClosedClass.comap  # IsClosedClass.isClosedClass_comap ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+cup  # cupProduct_cup ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+HodgeTest.hom_ext  # HodgeTest.hodgeTest_hom_ext ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+IsLocallyEverything.whisker  # IsLocallyEverything.isLocallyEverything_whisker ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+projSpace.mk  # projSpace.projSpace_mk ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.mk` still uses the old name
+QZ.mk  # QZ.qZ_mk ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.mk` still uses the old name
+tensorWith.mk  # tensorWith.tensorWith_mk ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.mk` still uses the old name
+IsHolOfWeight.continuous  # IsHolOfWeight.isHolOfWeight_continuous ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.continuous` still uses the old name
+IsLatticeIn.continuous  # IsLatticeIn.isLatticeIn_continuous ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.continuous` still uses the old name
+SmoothU.continuous  # SmoothU.smoothU_continuous ; src/Lib/GaloisRep/AvatarCompatibility.lean:505 `.continuous` still uses the old name
+G.sum  # G.g_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+U.sum  # U.u_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+DiscreteModule.sum  # DiscreteModule.discreteModule_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+HasPrimeDensity.sum  # HasPrimeDensity.hasPrimeDensity_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+PolyRep.HasLeadingTerm.sum  # PolyRep.HasLeadingTerm.hasLeadingTerm_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+IsHolOfWeight.sum  # IsHolOfWeight.isHolOfWeight_sum ; src/New/Weil/Separation.lean:581 `IsHolOfWeight.sum`
+HeightLe.of_le  # HeightLe.heightLe_of_le ; src/Lib/PadicHodge/LongForms.lean:1246 `.of_le`
+IndexDvd.of_le  # IndexDvd.indexDvd_of_le ; src/Lib/PadicHodge/LongForms.lean:1246 `.of_le`

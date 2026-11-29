@@ -187,17 +187,17 @@ def seriesEquiv : (WittFq c.f)⟦X⟧ ≃ₐ[WittFq c.f] c.S := .ofInjective _ (
   aesop (add simp [seriesMap_X, toWittResidue, z, C_eq_algebraMap, ((residue_eq_zero_iff _).2)]))))
 
 /-- For a chart, the image E in S of the series X^e A + p; it equals ξ times a unit of A_inf. -/
-@[irreducible, local simp] def E := c.z ^ c.e * c.seriesEquiv c.unitSeries + p
+@[irreducible, local simp] def chart_E := c.z ^ c.e * c.seriesEquiv c.unitSeries + p
 
-lemma associated_E_xi : Associated ↑c.E xi := by simpa using! c.7
+lemma associated_E_xi : Associated ↑c.chart_E xi := by simpa using! c.7
 
-lemma theta_E : theta c.E = 0 := theta_eq_zero_iff_xi_dvd.2 c.associated_E_xi.dvd'
+lemma theta_E : theta c.chart_E = 0 := theta_eq_zero_iff_xi_dvd.2 c.associated_E_xi.dvd'
 
-lemma z_dvd_E_sub_p : c.z ∣ c.E - p := by simp
+lemma z_dvd_E_sub_p : c.z ∣ c.chart_E - p := by simp
 
 @[simp] lemma seriesEquiv_symm_z : c.seriesEquiv.symm c.z = X := c.seriesEquiv.left_inv X
 
-lemma z_pow_mem_span : c.z ^ c.e ∈ span {c.E, ↑p} := by simp [span_insert (_ * _), mem_sup_left]
+lemma z_pow_mem_span : c.z ^ c.e ∈ span {c.chart_E, ↑p} := by simp [span_insert (_ * _), mem_sup_left]
 
 lemma exists_z_dvd_sub_const s : ∃ a t, s = algebraMap (WittFq c.f) _ a + c.z * t := by
   simp [← sub_eq_iff_eq_add', ← dvd_def, ← map_dvd_iff c.seriesEquiv.symm, X_dvd_iff]
@@ -256,7 +256,7 @@ def φ : c.S →+* c.S :=
   simpa [F, e, C_eq_algebraMap, z, seriesMap_X]⟩) · |>.choose_spec⟩))
 
 /-- The element φ^n(E) of S, the image of E under the n-th power of the Frobenius φ of S. -/
-def frobE n := (c.φ ^ n) c.E
+def frobE n := (c.φ ^ n) c.chart_E
 
 lemma coe_φ_pow n : ∀ r, ((c.φ ^ n) r).1 = frobEnd^[n] ↑r := by induction n <;> aesop
 

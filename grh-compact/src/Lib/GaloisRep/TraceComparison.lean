@@ -498,7 +498,7 @@ lemma Orbital.exists_laurent_orbital_integral [Nonempty n] (hg :
 
 open Complex ComplexOrder Filter
 
-attribute [local simp] prod_eq_zero_iff Finsupp.sum IsHermInvolution.det_ne_zero
+attribute [local simp] prod_eq_zero_iff Finsupp.sum IsHermInvolution.isHermInvolution_det_ne_zero
   IsAccretive.det_ne_zero integral_div mul_zpow
   zpow_add₀ _root_.zpow_mul zpow_sub₀ zpow_sum_of_ne_zero
 
@@ -937,8 +937,8 @@ theorem exists_trace_eq [Nonempty n] [StablyUnram E]
     x).symm.trans ((congrArg _ (funext fun y : G E s ↦ by simp +contextual [Set.indicator,
     ← mem_levelSpace_formRep_iff.1 v.2 y.2 _ (_, x.2), Prod.mul_def])).trans
     ((integral_prod_mul ..).trans (congr($(v.1.2.3 he.1.2) x * $p).trans (mul_comm ..))))))
-  erw [← integral_finsetSum _ fun i _ ↦ (b i).1.2.memLp.star.integrable_mul
-    (V.formRep _ h _).2.memLp, ← integral_const_mul]
+  erw [← integral_finsetSum _ fun i _ ↦ (b i).1.2.isForm_memLp.star.integrable_mul
+    (V.formRep _ h _).2.isForm_memLp, ← integral_const_mul]
   congr with x
   refine .mp ?_ congr(star $(b.sum_inner_mul_inner (k x) (k (x * (1, h)))))
   simp [*, geometricTerm, mul_assoc, mul_left_comm, ← mul_sum, Set.indicator,
@@ -947,7 +947,7 @@ theorem exists_trace_eq [Nonempty n] [StablyUnram E]
   simpa using ⟨1, rfl⟩
   obtain ⟨Y, d, hy, ht⟩ := F a s σ ((hU ..).1 (o a))
   obtain ⟨b, l, h, -, hγ⟩ := V.exists_eq_move Y
-  set j := U.conj b h
+  set j := U.u_conj b h
   have c z (h : y a * z = z * y a) : (u a)⁻¹ * toFinGL z * u a = Y.xFin⁻¹ * toFinGL z * Y.xFin := by
     simp [*, mul_assoc, (hc _ _ _ _ h).left_comm]
   simp [← r, -real_smul]

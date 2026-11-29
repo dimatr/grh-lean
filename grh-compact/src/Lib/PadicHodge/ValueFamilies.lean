@@ -92,7 +92,7 @@ tame character (`Data.TameChar`) for D with set of places Q = I. -/
 lemma invAvatar_eq_of_artinMap_eq [PadicIso ℓ] {τ : D.TameChar} {x} {g : AbsGal D} (H :
   artinMap (AbsGal D) x = g) : τ.invAvatar g = ιℓ
   (τ.toAutChar.baseChange.finPart x)⁻¹ := ((exists_avatar.choose_spec _).2 x g H).trans
-  (by simp [HasWeight.toAlgebraic, IsHeckeOfType.toAlgebraic])
+  (by simp [HasWeight.toAlgebraic, IsHeckeOfType.isHeckeOfType_toAlgebraic])
 
 lemma exists_tameChar_invAvatar_eq [PadicIso ℓ] {I} (hI : IsAuxiliary (badPlaces D ℓ) I) {ψ} (h :
   IsFromU1 (placesDividing _ ℓ) I ψ) : ∃ τ :

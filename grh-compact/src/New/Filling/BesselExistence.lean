@@ -37,7 +37,7 @@ noncomputable def Shape.besselGraph : Subgroup (𝔰.G₁ × U (1 : Matrix 𝔰.
     (mem_unitriGroup_of_mem_floorGroup (toBesselH_mem t.2)) _).1 (mul_mem a (inv_mem b))
 
 instance : IsClosed (SetLike.coe 𝔰.besselGraph) :=
-  (isClosed_of_entries_eq_one mem_besselU).preimage_of_continuous
+  (isClosed_of_entries_eq_one mem_besselU).isClosed_preimage_of_continuous
 
 attribute [simp] ofDiv
 
@@ -128,7 +128,7 @@ lemma IsSteep.exists_isTwoFactor_besselPairHom {X} [Fintype X] {B} {l : HCParam 
   let f := @Sum.map X _ Unit ℕ id 0 ⊕ᵥ .inr ∘ .succ ∘ @val 𝔰.n
   let Y := inclMatrix ℂ (.inr ∘ .inl ∘ .inl ∘ τ ⊕ᵥ 𝔰.besselFrame)
   have ⟨g, z⟩ : ∃ g : 𝔰.G₁, (g.1 * p.p).1 * C.submatrix id f = Y := by
-    simp [-Subtype.exists]; refine witt ⟨I, by simp⟩ isHermitian isUnit ⟨_,
+    simp [-Subtype.exists]; refine frameAction_witt ⟨I, by simp⟩ isHermitian isUnit ⟨_,
       (Matrix.mul_assoc ..).trans (nonsing_inv_mul _
       (det_eq_one_of_unitriangular (lev := 0 ⊕ᵥ Fin.val) (Z := diagonal (1 ⊕ᵥ -1) * (Vᴴ *
       𝔰.J₁).submatrix (f ∘ .inl ⊕ᵥ (.inr <| 2 * 𝔰.ϱ + 1 - Fin.val ·)) id * _) (fun a b h ↦ ?_) ▸
@@ -144,12 +144,12 @@ lemma IsSteep.exists_isTwoFactor_besselPairHom {X} [Fintype X] {B} {l : HCParam 
     (dotProduct_comm ..) (by simpa +arith using! @hC (.inr a.succ) (.inr b.succ) h))
   have hq := gram_mul_of_gram_eq g.2 p.gram_eq; set q := _ * p.p
   have J s : subOnePair (besselPairHom g) s = (q⁻¹.1 * (s.1.1 - 1) * q,
-    s.1.2.1.1 - 1) := by simp [q, besselPairHom, frameEquiv, U.conj]
+    s.1.2.1.1 - 1) := by simp [q, besselPairHom, frameEquiv, U.u_conj]
   refine ⟨H, fun s ↦ ?_, fun s ↦ ?_, by simp [simpleRootSum_mul]; intros; ring, by simp, by
     simp [ha], by simp [ha, ite_nonneg], fun v hw ↦
     (exists_unitary_sub_one_eq_inclMatrix τ (by simp) hw.1).rec fun (⟨k, _⟩ : USign 1) hk ↦
     ⟨𝔰.besselGraphChart (1, ⟨k, by rwa [← signMatrix_one]⟩), (J _).trans (Prod.ext ?_ hk)⟩⟩
-  rw [HCParam.phase, J, trace_mul_comm, mul_assoc, trace_mul_cycle]
+  rw [HCParam.hCParam_phase, J, trace_mul_comm, mul_assoc, trace_mul_cycle]
   set D := _ * q⁻¹.1
   have d i := by simpa [↓mul_inclMatrix, Y, f, @eq_comm 𝔰.BesselIndex i] using (z ▸ by
     simp [D, q.1.mul_apply, f, C, t, reindex_equiv e, H.weight_eq_zero, sum_mul, ← sum_add_distrib]

@@ -144,7 +144,7 @@ lemma toWittResidue_smul_of_isFrob {m} (h : IsFrob (intQpBar p) (p ^ m) g⁻¹) 
   absurd (@(g • (a.1 n).untilt).1.induction_on _ _ _ (isClosed_imp (isOpen_closedBall 0 (ne 1))
   ((isClosed_ball 0 1).preimage (.fun_sub (continuous_const_smul g⁻¹) (continuous_pow _))))
   (by simpa [↓smul_coe_Cp, coe_eq, ← map_pow, ← map_sub] using! h.2) (by simp [← mem_OC]))
-  (by simpa [untilt_frobGal_smul, OC.dvd_iff_norm_le] using (isUnit_iff_isUnit_constantCoeff.2
+  (by simpa [untilt_frobGal_smul, OC.oC_dvd_iff_norm_le] using (isUnit_iff_isUnit_constantCoeff.2
   ((map_sub _ (teichmuller p _) (teichmuller p _)).symm.subst u)).map theta))
 
 lemma not_p_dvd_tau : ¬↑p ∣ tau := theta_tau_ne_zero ∘ by aesop

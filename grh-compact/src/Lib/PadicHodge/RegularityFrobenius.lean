@@ -15,7 +15,7 @@ killing polynomials. -/
 open TensorProduct Filter Classical Submodule Finsupp Module LinearMap Function Polynomial Lift Free
   Bcris Multiplicative IsPrincipal Fint Multiset
 attribute [-simp] Set.forall_neg_mem _root_.map_eq_zero map_smul_of_tower smul_assoc
-attribute [local simp] isWeilPair_zero_iff tensorAction_smul
+attribute [local simp] defs_isWeilPair_zero_iff tensorAction_smul
 variable {p} [ThePrime p] {Γ R'} [Group Γ] [CommRing R'] [Algebra ℤ_[p] R'] [𝒥 : OverGp Γ p] {F} (hF
   : nearOne Γ ≤ F) {s t m k R T T' T''} [CommRing R] [AddCommGroup T] [Module R T] [Algebra ℤ_[p] R]
   [Module ℤ_[p] T] [IsScalarTower ℤ_[p] R T] [AddCommGroup T'] [Module R' T'] [Module ℤ_[p] T']
@@ -145,7 +145,7 @@ lemma linearFrob_mul (ht : IsWeilPair (toGp t) k) : linearFrob ρ (s * t) (m + k
 
 lemma linearFrob_pow n : linearFrob ρ (s ^ n) (n * m) = linearFrob ρ s m ^ n :=
   n.rec (ext_on h fun _ hd ↦ by simpa [*] using! mem_of_mem_nhds (mem_comap'.1 hd) toGp.map_one)
-  (by simp_all [pow_add, add_mul, linearFrob_mul, ↓hs.pow])
+  (by simp_all [pow_add, add_mul, linearFrob_mul, ↓hs.isWeilPair_pow])
 
 /-- Let T, T' be potentially crystalline, (j(s), m) a Weil pair, f: T → T' Z_p-linear and
 equivariant for s and for all g near 1. Then 1⊗f: B⊗T → B⊗T' intertwines the operators
@@ -172,7 +172,7 @@ include hs hf hi in
 /-- Let T' have jointly injective φ-semilinear maps, equivariant near 1 and at s, to finitely
 many potentially crystalline S_i on which P = φ(Q) kills the Weil pair (s,m), j having open
 image. Then T' is potentially crystalline and Q kills (s,m) on T'. -/
-lemma IsKilledBy.of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀ i, IsKilledBy (τ i) s m P)
+lemma IsKilledBy.isKilledBy_of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀ i, IsKilledBy (τ i) s m P)
     {φ Q} (e : .map φ Q = P) (hφ : ∀ i a x, f i (a • x) = φ a • f i x) : IsKilledBy ρ' s m
   Q := have a := IsAdmissible.of_jointly_injective le_rfl (h · |>.1) f (hf · |> k |>.1) hi
   ⟨a, ext fun x ↦ (exists_retraction f hi).choose_spec.injective (funext fun i ↦ .trans (by
@@ -184,7 +184,7 @@ lemma IsKilledBy.of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀
 identity. -/
 lemma IsCrystalline.linearFrob_eq_one (h : IsCrystalline ρ) (hs : IsWeilPair (toGp s) 0) :
   linearFrob ρ s 0 = 1 :=
-  ext_on h fun _ hd ↦ linearFrob_apply h.isPotCrys hs ((nearOne Γ).univ_mem' hd) ▸ hd s
+  ext_on h fun _ hd ↦ linearFrob_apply h.isCrystalline_isPotCrys hs ((nearOne Γ).univ_mem' hd) ▸ hd s
 
 variable [AddCommGroup T''] [Module R T''] [Module ℤ_[p] T''] [IsScalarTower ℤ_[p] R T''] (c : ℤ)
   {σ : Representation R Γ T''} (v : IsPotCrys σ)

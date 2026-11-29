@@ -81,7 +81,7 @@ Known result: Main theorem of complex multiplication for elliptic curves, soft f
 lemma exists_taylorVia_twistedTranslate_theta (e : D.a₁ = σ C.a₁) Ω (H : ∀ {z},
   z ∈ C.latticeModule ↔ ∃ a ∈ quadInt d, Ω * a = z) (S :
   Finset (QuadField d)) : ∃ v ∈ D.latticeModule, ∀ x ∈ S, taylorVia σ
-  (C.twistedTranslate 1 (x * Ω) C.θ) = taylorAtZero (D.twistedTranslate 1 (x * v) D.θ) := by
+  (C.twistedTranslate 1 (x * Ω) C.cMLattice_θ) = taylorAtZero (D.twistedTranslate 1 (x * v) D.cMLattice_θ) := by
   obtain ⟨n, o, k⟩ := exists_integral_multiples ℤ ℚ S
   obtain ⟨e, u, rfl⟩ : C.a₁ = σ.symm D.a₁ ∧ (2 * n ^ 2 : ℂ) ∣ Ω := by simp [*]
   obtain ⟨M, w, _, μ, ν, -, T⟩ := taylorAtZero_monomialSection σ.symm e, H.2 ⟨1, by simp, rfl⟩,
@@ -104,8 +104,8 @@ lemma exists_taylorVia_twistedTranslate_theta (e : D.a₁ = σ C.a₁) Ω (H : �
     cases (by grind : z = (a - (n * x + n * x)) * u)
     simp [Z (P v) q (sub_mem m (add_mem h h)) p.1]
     grind [thetaShift_apply, by simpa using Z (monomialSection_mem ..) (M 1 0 0) (zsmul_mem m n)])
-  have U {C : CMLattice d} {y z} (h : y = z + z) : C.twistedTranslate 1 y C.θ (-z) = C.θ z ∧
-    (C.θ z = 0 → C.twistedTranslate 1 y C.θ 0 = -1) := by simp +contextual [h,
+  have U {C : CMLattice d} {y z} (h : y = z + z) : C.twistedTranslate 1 y C.cMLattice_θ (-z) = C.cMLattice_θ z ∧
+    (C.cMLattice_θ z = 0 → C.twistedTranslate 1 y C.cMLattice_θ 0 = -1) := by simp +contextual [h,
     thetaShift_apply, ↓thetaShift_of_mem C.θ_mem, multiplier_eq_neg_sigmaSign, add_div, add_comm,
     -hermitianForm_apply, fun h : z + C.t ∈ _ ↦ by simpa using add_mem h (sub_mem h C.two_t_mem)]
   simpa [o, show c = 1 by grind [by simpa using congr((
@@ -153,8 +153,8 @@ lemma CMLattice.complex_multiplication_theta {d} [PrimeSevenModEight d] (C :
   CMLattice d) σ {Ω₀} (h₀ : C.latticeModule = scaledIdeal d (Ω₀, 1)) : let D := C.galConjugate σ
   ∃ Ω : ℂˣ, D.area = ‖Ω.1‖ ^ 2 * √d / 2 ∧ ∃ e : ℕ+, Ω.1 * e ∈ D.latticeModule ∧ ∃ β a,
     MapClusterPt β .atTop (algebraMap (QuadField d) (𝔸f (QuadField d)) ∘ a) ∧ ∀ S :
-    Finset (QuadField d), ∀ x ∈ S, taylorVia σ (C.twistedTranslate 1 (x * Ω₀) C.θ) =
-    taylorAtZero (D.twistedTranslate 1 (x * Ω * a S) D.θ) := by
+    Finset (QuadField d), ∀ x ∈ S, taylorVia σ (C.twistedTranslate 1 (x * Ω₀) C.cMLattice_θ) =
+    taylorAtZero (D.twistedTranslate 1 (x * Ω * a S) D.cMLattice_θ) := by
   obtain ⟨⟨v, 𝔞⟩, h⟩ := (C.galConjugate σ).exists_latticeModule_eq_scaledIdeal
   cases' classGroup_sq_bijective.2.comp ClassGroup.mk0_surjective (.mk _ 𝔞) with 𝔠
   obtain ⟨p, u, e⟩ := Ideal.absNorm_pos_of_nonZeroDivisors 𝔠, by
@@ -301,7 +301,7 @@ lemma CMLattice.exists_unit_coeff_degree_le {d} [PrimeSevenModEight d] (E :
     by simpa [Z0] using congr(($hx).constantCoeff), K fun _ ↦ by simp [monomialSection]
   obtain ⟨⟨R, e'⟩, v, hu⟩ := (@mem_range_seriesToCp p _ (Q.map ιₚ)).2 (by simpa), hZ hu
   have l : Q.coeff q ^ 2 = 1
-  rcases k 0, k (-E.t), (thetaSpace.pow E.θ_mem q).2 _ E.two_t_mem 0
+  rcases k 0, k (-E.t), (thetaSpace.thetaSpace_pow E.θ_mem q).2 _ E.two_t_mem 0
   simp_all [monomialSection, multiplier_eq_neg_sigmaSign, sigmaSign, add_mul, mul_add, self_eq_neg]
   simp_all [← two_mul, E.θ_eq_zero_iff.2, o.neg_pow]; grind [Complex.exp_ne_zero, pow_right_comm]
   simp (disch := first | fun_prop | simp) [E.taylorAtZero_congr (E.monomialSection_eq _), taylorVia,

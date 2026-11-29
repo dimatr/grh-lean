@@ -62,7 +62,7 @@ abbrev Pairing.wittPairing :=
 
 /-- The pair (w, y) is safe: p^e times the pairing of the components of w, y in W(C^♭) ⊗ Y,
 W(C^♭) ⊗ L lies in the image of W(𝔪^♭). -/
-def Pairing.IsSafe e w y := p ^ e • P.wittPairing (S.wittFst w) (S'.wittFst y) ∈ smallPart _
+def Pairing.pairing_IsSafe e w y := p ^ e • P.wittPairing (S.wittFst w) (S'.wittFst y) ∈ smallPart _
 
 /-- The cup product under P of α(c) and p^e α'(c') is a continuous coboundary
 (`Lift.Pairing.CupBounds`) for every topology on Γ making j = `Γ.overGp.toGp` an open embedding. -/
@@ -70,7 +70,7 @@ def Pairing.ScaledCupBounds e c c' := ∀ ⦃_ : TopologicalSpace Γ⦄, IsOpenE
   P.CupBounds (S.α c) (p ^ e • S'.α c')
 
 lemma wittFst_smul : ∀ x, S.wittFst (n • x) =
-  n • S.wittFst x + S.trivLattice.wittMap S.kerLattice (.fst .. ∘ₗ extensionRep S.α (snd n) ∘ₗ
+  n • S.wittFst x + S.trivLattice.wittMap S.kerLattice (.fst .. ∘ₗ extensionRep S.α (frobGroup_snd n) ∘ₗ
   .inr ..) (n • S.projTriv.wittMap x) := diagTensor_induction (by simp; simp [extensionRep])
 
 lemma Pairing.smul_wittPairing x y : n • P.wittPairing x y = P.wittPairing (n • x) (n • y) :=
@@ -86,8 +86,8 @@ h in Γ', then `Lift.Pairing.ScaledCupBounds` holds for e, c, c'. -/
 lemma Pairing.ScaledCupBounds.of_isSafe {e₁ e₂ e₃ c c'} x w x' (he : e₁ + e₂ + e₃ ≤ e) (hx :
   S.projTriv.wittMap x = p ^ e₁ • .mk 1 c) (hw : S.projTriv.wittMap w = p ^ e₁ • .mk 1 c) (hx' :
   S'.projTriv.wittMap x' = p ^ e₂ • .mk 1 c') (H : ∀ g : k.galMonoid, (∀ h :
-  k.galMonoid, P.IsSafe e₃ (g • x - x) (g • (h • x' - x'))) ∧ P.IsSafe e₃ (w - x) (g • x' - x') ∧
-  P.IsSafe e₃ (g • w - w) (g • (φ • x' - x')) ∧ P.IsSafe e₃ (φ • x - w) (g • φ • x' - φ • x')) :
+  k.galMonoid, P.pairing_IsSafe e₃ (g • x - x) (g • (h • x' - x'))) ∧ P.pairing_IsSafe e₃ (w - x) (g • x' - x') ∧
+  P.pairing_IsSafe e₃ (g • w - w) (g • (φ • x' - x')) ∧ P.pairing_IsSafe e₃ (φ • x - w) (g • φ • x' - φ • x')) :
   P.ScaledCupBounds e c c' := by
   intro _ hj; let B y := p ^ e₃ • P.wittPairing (S.wittFst y)
   have V {T : PairingSide O} {c} h := eventually_eq_pow_smul T.inClass.isPotCrys (c := c) h P.m
@@ -193,7 +193,7 @@ noncomputable def liftIdeal (S : PairingSide O) (r l : ℕ) i :=
 
 /-- p^κE^s kills the cokernel at the letter i: it multiplies the letter-i part of A_inf ⊗ C into
 the image of the extension's module of standard exponents of level 0. -/
-def KillsCokernel (S : PairingSide O) i (κ s : ℕ) := ↑(p ^ κ * k.E ^ s) ∈ S.liftIdeal 0 0 i
+def KillsCokernel (S : PairingSide O) i (κ s : ℕ) := ↑(p ^ κ * k.chart_E ^ s) ∈ S.liftIdeal 0 0 i
 
 /-- s lies in `Lift.KummerChart.PairingSide.liftIdeal` iff for some t in A_inf and every c in C, (s
 − rt) times the letter-i part of 1⊗c lifts to an element of the extension with the standard
@@ -213,7 +213,7 @@ lemma phi_pow_smul_constantAt c : FrobGroup.φ ^ l • S.constantAt i c = S.cons
   ((letterFrob ^ l) i) c := by simp [constantAt, smul_letterProj phi_pow_smul_letterTeich]
 
 lemma mul_E_pow_mem_liftIdeal_one (H : s ∈ S.liftIdeal r 0 i) (hn : ∀ u ∈ S.U i, u ≤ n) :
-    s * k.E ^ n ∈ S.liftIdeal r 1 i := mem_liftIdeal_iff.2 ((mem_liftIdeal_iff.1 H).imp' (· * _ ^ n)
+    s * k.chart_E ^ n ∈ S.liftIdeal r 1 i := mem_liftIdeal_iff.2 ((mem_liftIdeal_iff.1 H).imp' (· * _ ^ n)
   fun _ ↦ forall_imp fun _ ⟨_, s, q⟩ ↦ ⟨_, frobEUnit_zpow_mem_withExponents 0 n s
   (by rintro ⟨⟩ <;> simp_all), by simp [*, frobEUnit_pow_smul]; module⟩)
 
@@ -258,7 +258,7 @@ lemma exists_lift_of_mem_liftIdeal (H : ↑f ∈ S.liftIdeal r l i) : ∃ t, ∀
 and zτE(s + βf) = α(gf − f) with g in Γ' and s, α, β in A_inf, then s lies in the same ideal
 (τ = [ε^{1/p}] − 1; Γ' is the subgroup of the chart). -/
 lemma mem_liftIdeal_of_derivation α β (g : k.galMonoid) (H : ↑f ∈ S.liftIdeal r 1 i) (e : k.zTau *
-  k.E * (s + β * f) = α * (g • f - f)) : s ∈ S.liftIdeal r 1 i := (exists_lift_of_mem_liftIdeal
+  k.chart_E * (s + β * f) = α * (g • f - f)) : s ∈ S.liftIdeal r 1 i := (exists_lift_of_mem_liftIdeal
   H).rec fun t K ↦ (zTau_mul_E_dvd_smul_sub g t).rec fun v hv ↦ mem_liftIdeal_iff.2 ⟨α * v - β * t,
   fun c ↦ (K _ (constantAt_mem_locLetterPart c)).rec fun x ⟨⟨m, o⟩, q⟩ ↦ ⟨_,
   sub_mem (smul_mem _ α (frobEUnit_zpow_mem_withExponents 0 (-1) (smul_sub_mem_zTauUnit_smul_of_deep
@@ -287,7 +287,7 @@ lemma mem_liftIdeal_zero_of_mem_one c κ (hm : p * a ≤ n) (H :
 /-- If p^c z^a E^n lies in the level-one ideal `Lift.KummerChart.PairingSide.liftIdeal` at the
 letter i, then so does p^b z^κ whenever b ≥ c + dn + v_p(n!) and κ ≥ a + n, where
 d = `Lift.KummerChart.differentExp`. -/
-lemma mem_liftIdeal_of_mul_E_pow {b} (H : ↑(p ^ c * k.z ^ a * k.E ^ n) ∈ S.liftIdeal r 1 i) (e :
+lemma mem_liftIdeal_of_mul_E_pow {b} (H : ↑(p ^ c * k.z ^ a * k.chart_E ^ n) ∈ S.liftIdeal r 1 i) (e :
   c + k.differentExp * n + padicValNat p
   n.factorial ≤ b ∧ a + n ≤ κ) : p ^ b * k.z.1 ^ κ ∈ S.liftIdeal r 1 i := by
   induction' n with n ih generalizing a c
@@ -296,7 +296,7 @@ lemma mem_liftIdeal_of_mul_E_pow {b} (H : ↑(p ^ c * k.z ^ a * k.E ^ n) ∈ S.l
     (by clear H; grind [cost, padicValInt, Nat.factorial, padicValNat.mul])
   obtain ⟨g, ω, υ, _, _, -, ⟨b, R⟩, Q⟩ := exists_depth_step 0 n.cast_add_one_ne_zero
   have ⟨v, _⟩ := zTau_mul_E_dvd_smul_sub g k.z
-  have ⟨t, _⟩ := sub_one_dvd_pow_sub_one (1 + tau * k.E * v) a
+  have ⟨t, _⟩ := sub_one_dvd_pow_sub_one (1 + tau * k.chart_E * v) a
   refine mem_liftIdeal_of_derivation (k.z * υ) (k.z * b + υ * v * t * ω ^ n.succ) g H ?_
   simp_all [zpow_add, sub_eq_iff_eq_add', mul_assoc, ← mul_one_add, mul_comm tau]
   grobner

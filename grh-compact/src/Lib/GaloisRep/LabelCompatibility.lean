@@ -153,7 +153,7 @@ lemma isLocalMatching_shintani {S : GalSemidirect (ResField w) _ n → ℂ} (c :
 over E', a weak base change of f off w, has label Ξ' at u. -/
 lemma exists_baseChange_hasLabel [StablyUnram E'] {κ f} (hf : f ∈ (stdSpace E n).forms κ) (hΞ :
   IsChar (Ξ.evalGL (n := n))) {Ξ'} (hsh : Lift ℕ Ξ Ξ') (hl : HasLabel f hw Ξ.evalGL) :
-  ∃ f' ∈ (stdSpace E' n).forms κ.baseChange, ∃ P, IsEigenform f' P ∧ IsWeakBaseChange μ {w} f f' ∧
+  ∃ f' ∈ (stdSpace E' n).forms κ.weight_baseChange, ∃ P, IsEigenform f' P ∧ IsWeakBaseChange μ {w} f f' ∧
   HasLabel f' hu Ξ'.evalGL := have ⟨_, c, L, K⟩ := hsh.exists_descendsTo n
   have C := isChar_of_mem_virtualChars c
   (isLocalMatching_shintani hw hu h hD hR hq C.isClassFunction L).elim fun φ M ↦
@@ -166,8 +166,8 @@ lemma exists_baseChange_hasLabel [StablyUnram E'] {κ f} (hf : f ∈ (stdSpace E
     (exists_rep_inflateConj hu ⊤).rec fun ρ hρ ↦ have E := e.symm.trans (hρ _ ⟨v, hv, ⟨⟩⟩).1
     ⟨_, f'.2, _, a, b, E ▸ (hρ ..).2.2 (DescendsTo.iff_comp_inl_eq_evalGL.1 K ▸ fun H ↦
       a.1 (by simpa [*, ← mk_eq_inl_mul_inr] using (congr(ρ.asAlgebraHom
-      $(((irreducible_criteria_of_isClassFunction ℤ (C.comp inl).star.isClassFunction).2.2 _ fun _ ↦
-      C.star.groupAlgElem_eq_zero _ (inr φ) ∘ (C.comp inl).groupAlgElem_eq_zero_iff.1).choose_spec)
+      $(((irreducible_criteria_of_isClassFunction ℤ (C.comp inl).isChar_star.isClassFunction).2.2 _ fun _ ↦
+      C.isChar_star.groupAlgElem_eq_zero _ (inr φ) ∘ (C.comp inl).groupAlgElem_eq_zero_iff.1).choose_spec)
       ⟨v, hv, ⟨⟩⟩))))⟩
 end
 
@@ -242,9 +242,9 @@ lemma Attached.isLabelledAt {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E n} [Nonempty 
     ((algebraMap_ResField_surjective _).forall.2 (hφ · ▸ hj _ ▸ (e _).symm))
   choose _ n using by simpa using ((charName T).surjective <| .map j.1 <| charName T <| χ ·)
   obtain ⟨⟨f', hf', _, he', hs, hl⟩, hχ⟩ := exists_baseChange_hasLabel hw hu hb (by simp [D]) hj
-    hd.symm hf (isChar_of_mem_virtualChars ((lift_labelChar_self T h₁).mul (prod_hom_rel .one fun _
+    hd.symm hf (isChar_of_mem_virtualChars ((lift_labelChar_self T h₁).mul (prod_hom_rel .lift_one fun _
     _ _ ↦ .mul (.rankPart_of_descendsTo (lift_detChar T
-    rfl _)))).evalGL_mem_virtualChars) ((shintani_lift_labelChar hp T h₁).mul (prod_hom_rel .one
+    rfl _)))).evalGL_mem_virtualChars) ((shintani_lift_labelChar hp T h₁).mul (prod_hom_rel .lift_one
     fun l _ _ ↦ .mul (.rankPart_of_descendsTo (lift_detChar T (n _) _)))) h₄, h₂.map (f := j)
   simp [w, pow_mul, hq', ← (c * _).aroots_map K (S := ResField u), ← c.aeval_map_algebraMap
     (ResField u), ← n, j.algebraMap_toAlgebra, -FinPlace.q_bounds] at hg hz hq hχ ⊢

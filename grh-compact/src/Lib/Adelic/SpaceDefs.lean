@@ -93,7 +93,7 @@ deriving instance Subsingleton for Gf E n
 
 @[simp] lemma Gf.coe_mul' (g : Gf E n) (k : U 1) : (g * k).1 = g.1 * k.1 := rfl
 
-@[simp] lemma Gf.coe_inv (g : Gf E n) : g⁻¹.1 = g.1⁻¹ := rfl
+@[simp] lemma Gf.gf_coe_inv (g : Gf E n) : g⁻¹.1 = g.1⁻¹ := rfl
 
 @[simp] lemma Gf.coe_one : (1 : Gf E n).1 = 1 := rfl
 
@@ -182,7 +182,7 @@ variable {n S} (w) (g k : G E s) {K : Subgroup (Gf E n)}
 
 /-- Reduction modulo w: the homomorphism from K_0 = G_f ∩ GL_n(Ô) to GL_n of the residue field
 at w. -/
-def Kf.reduceAt := map n (_root_.reduceAt w)
+def Kf.kf_reduceAt := map n (_root_.reduceAt w)
 
 lemma mem_localLevel {K g} : g ∈ localLevel n S K ↔ ∀ w ∈ S, g.atPlace w ∈ K w := .rfl
 
@@ -275,7 +275,7 @@ namespace Space
 variable {E} (V : Space E n s)
 
 /-- For a space (J, x), the isomorphism g ↦ x g x⁻¹ from G to the adelic unitary group U(J)(𝔸). -/
-def toRatCoords := G.toUnitary.trans (U.conj _ V.gram_point)
+def toRatCoords := G.toUnitary.trans (U.u_conj _ V.gram_point)
 
 /-- For a space (J, x), the homomorphism γ ↦ x⁻¹ γ x from the rational unitary group U(J)(E) to
 G. -/

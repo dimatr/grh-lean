@@ -22,7 +22,7 @@ def freeAb.desc (s : ∀ A, _ → F A) (h : ∀ A B f y, s B (Y.map f y) = F.map
 lemma freeAb.hom_ext {z z' : freeAb Y ⟶ F} (h : ∀ A y, z A (of y) = z' A (of y) := by tauto) :
     z = z' := by ext; apply_rules [lift_ext]
 
-@[simp] lemma freeAb.map_of {E} (u : E ⟶ Y) A y : freeAb.map u A (of y) = of (u A y) := rfl
+@[simp] lemma freeAb.freeAb_map_of {E} (u : E ⟶ Y) A y : freeAb.map u A (of y) = of (u A y) := rfl
 
 /-- The universal property of Z[Y]: the bijection between maps Z[Y] → F of functors to abelian
 groups and maps Y → F of functors to sets. -/
@@ -53,10 +53,10 @@ Ext groups are the relative cohomology of (V, U). -/
 def relFreeAb := abCoker (freeAb.map U.ι)
 
 /-- For a subfunctor U⊂V, the quotient morphism Z[V]→Z[V]/Z[U]. -/
-def relFreeAb.π : freeAb Y ⟶ relFreeAb U := abCoker.π _
+def relFreeAb.relFreeAb_π : freeAb Y ⟶ relFreeAb U := abCoker.π _
 
 /-- For x∈V(A), the class of the generator [x] in Z[V(A)]/Z[U(A)]. -/
-abbrev relFreeAb.mk {A} x := π U A (.of x)
+abbrev relFreeAb.mk {A} x := relFreeAb_π U A (.of x)
 
 variable {U α} {g : N ⟶ F}
 
@@ -71,10 +71,10 @@ lemma shortExact_of_app (i : ∀ A, Injective (α A)) (e : ∀ A, Exact (α A) (
   AddCommGrpCat.mono_iff_injective]) (by simpa [epi_iff_epi_app, AddCommGrpCat.epi_iff_surjective])⟩
 
 /-- For f:N→F with f∘α=0, the induced morphism coker α→F through which f factors. -/
-def abCoker.desc (f : N ⟶ F) (h : α ≫ f = 0) : abCoker α ⟶ F := ⟨fun A ↦ ofHom (lift _ (f A).hom
+def abCoker.abCoker_desc (f : N ⟶ F) (h : α ≫ f = 0) : abCoker α ⟶ F := ⟨fun A ↦ ofHom (lift _ (f A).hom
   (by simp [LE.le, ← comp_app_apply, h])), by delta abCoker; aesop⟩
 
-lemma relFreeAb.hom_ext {f g : _ ⟶ F} (h : ∀ A x, f A (mk U x) = g A (mk U x) := by tauto) :
+lemma relFreeAb.relFreeAb_hom_ext {f g : _ ⟶ F} (h : ∀ A x, f A (mk U x) = g A (mk U x) := by tauto) :
     f = g := (cancel_epi (abCoker.π _)).1 freeAb.hom_ext
 
 end
@@ -105,7 +105,7 @@ def boundary m := ∑ j, (-1) ^ j.1 • freeAb.map (reindexWitness R (@succAbove
 
 /-- The map induced by the boundary, from chains with m + 1 witnesses modulo boundaries to
 chains with m witnesses. -/
-def cokerBoundary m := desc (α :=
+def cokerBoundary m := abCoker_desc (α :=
   boundary ..) (boundary R m) (m.casesOn (by simpa [boundary, add_neg_eq_zero] using freeAb.hom_ext)
   (AlgebraicTopology.AlternatingFaceMapComplex.d_squared (.mk _ (reindexWitness R ·.1) ⋙ freeAb)))
 
@@ -141,7 +141,7 @@ variable {U : Subfunctor V} (hU : ∀ A, ∀ x ∈ U A, ∃ l, (x, l) ∈ R _) {
 /-- If every point of U ⊂ V has a witness, the map x ↦ [x] from ℤ[V]/ℤ[U] to chains with no
 witness modulo boundaries. -/
 def fromRel : relFreeAb U ⟶ abCoker (boundary R 0) :=
-  desc (freeAb.map (noWitness R).2 ≫ π _) (hom_ext (proj_boundary_of_eq_zero <| hU · _ ·.2))
+  abCoker_desc (freeAb.map (noWitness R).2 ≫ π _) (hom_ext (proj_boundary_of_eq_zero <| hU · _ ·.2))
 
 /-- The additive map sending a cocycle, a map to F from chains with n witnesses modulo
 boundaries, to its class in Ext^n(ℤ[V]/ℤ[U], F). -/
@@ -171,9 +171,9 @@ lemma map_cocycleClass Φ [IsExactFunctor Φ] (β : Φ F ⟶ F') {α} (q : ∀ _
   have h m := (by simp [boundary, Preadditive.sum_comp, Preadditive.comp_sum, h] :
     boundary .. ≫ q m = q _ ≫ Φ.map (boundary ..)).trans (_ ≫= Φ.4 (π _) (cokerBoundary ..))
   let k m :=
-    abCoker.desc (q m ≫ Φ.map (π _)) (by simp [reassoc_of% h, ← Φ.4, shortExact_cokerBoundary.1])
+    abCoker.abCoker_desc (q m ≫ Φ.map (π _)) (by simp [reassoc_of% h, ← Φ.4, shortExact_cokerBoundary.1])
   ⟨k n ≫ Φ.map y ≫ β, by aesop, by simpa using congrArg (push ..) (n.rec (by simpa using (congrArg
-    mk₀ relFreeAb.hom_ext)) fun n _ ↦ by simp_all [← comp_assoc (h₁₂ :=
+    mk₀ relFreeAb.relFreeAb_hom_ext)) fun n _ ↦ by simp_all [← comp_assoc (h₁₂ :=
           n.zero_add), shortExact_cokerBoundary.2.extClass_naturality
     (shortExact_cokerBoundary.2.map_of_exact Φ) ⟨k _, _, k _, (cancel_epi (π _)).1 (h _).symm,
     rfl⟩] : .map _ α n ((cocycleClass hU (𝟙 _)).mapExactFunctor Φ) = cocycleClass hU' (k n))⟩

@@ -112,10 +112,10 @@ lemma exists_lift_ofAlgForm_eq_smul [CMType E] [Fintype n] [Fintype n'] {κ l l'
   IsLiftWeight n n' κ eb ec) {c} (hc : c ≠ 0) : ∃ β : ℂ, ∀ {a b : AutChar E} {ψ ψ'} {ha :
   a.HasWeight ea ψ} {hb : b.HasWeight eb ψ'} K [IsLevel K] k, thetaKernel hκ c ha hb K = k → ∀ f φ,
   lift (pairThetaKer (stdSpace ..) _ a b) (integrated _ (jointHarmonic ea eb l l' 1 1) f.1)
-  (ofAlgForm l 1 φ) = (β / stdLevelIndex K) • ofAlgForm l' 1 (k.lift f φ) := by
+  (ofAlgForm l 1 φ) = (β / stdLevelIndex K) • ofAlgForm l' 1 (k.kernel_lift f φ) := by
   choose u U using fun w ↦ have m :=
-      (h.paramsCorrespond_iff hκ).2 h' w; m.unique (Classical.epsilon_spec
-    m.exists_isJointHarmonic).2.isPreJointHarmonic (staircase_harmonic_highest m.2.1 m.1.1
+      (h.paramsCorrespond_iff hκ).2 h' w; m.isMatch_unique (Classical.epsilon_spec
+    m.isMatch_exists_isJointHarmonic).2.isPreJointHarmonic (staircase_harmonic_highest m.2.1 m.1.1
       (by tauto) (Pi.single 1 (κ w)) (by fin_cases · <;> simp_all [IsLiftWeight, FitsRanks])
       (by simp) (by simp [h'.lowestKType_eq, diagramWeight_apply, vacuumWeight])).isPreJointHarmonic
   have ⟨β, e⟩ : ∃ c : ℂ, c • schurCoeffPoly (highestVector κ l' ᵥ* weylGramOver)
@@ -133,7 +133,7 @@ lemma exists_lift_ofAlgForm_eq_smul [CMType E] [Fintype n] [Fintype n'] {κ l l'
   rw [lift, integral_mul_eq_classIntegral h K ((pairThetaKer ..).isAutomorphic J
     (by erw [pairWeil_integrated_fin, H · ·]; simp) _) (L.comp <| k.jetMatrix
     <| k.ω ⟨·, z⟩ f), map_classIntegral L 1 (k.integrand_mem_smoothInvariants f φ z)]
-  iterate 2 simp [L, algFormCoeff, Kernel.lift, field]
+  iterate 2 simp [L, algFormCoeff, Kernel.kernel_lift, field]
   simp [← e, pairWeil_integrated_all, realPairWeil_schurCoeffPoly hκ, gramForm_apply, ← i,
     thetaKernel, star_highestVector, field, conjWeylRep,
     schurJet_jetSeries_eq_smul hκ c, ↓dotProduct_schurJet_mulVec, dotProduct_mulVec, -mulVec_mulVec]
@@ -146,7 +146,7 @@ Known result: Theta lift for a definite unitary pair as a class sum on algebraic
 lemma isThetaLift_thetaKernel [CMType E] [WeilData E] [Fintype n] [Fintype n'] {κ e ea eb} [Nonempty
   n] [Nonempty n'] {O a c} {K : Subgroup (Gf E n)} [IsLevel K] {hκ : IsLiftWeight n n' κ eb e} (hc :
   c ≠ 0) {ψ ψ' : O → _} {ha hb : ∀ _, _} : IsThetaLift κ e ea a fun o ↦ (thetaKernel hκ c
-  (ha o : (a o n).HasWeight _ (ψ o)) (hb o : (a o n').HasWeight _ (ψ' o)) K).lift := fun P t ↦ by
+  (ha o : (a o n).HasWeight _ (ψ o)) (hb o : (a o n').HasWeight _ (ψ' o)) K).kernel_lift := fun P t ↦ by
   obtain ⟨g, k⟩ := isHCParam_hcParameter n κ e, isHCParam_hcParameter n' κ ea
   obtain ⟨r, rfl⟩ :=
     Finsupp.mem_span_range_iff_exists_finsupp.1 (FiniteDimensional.mem_span_of_iInf_ker_le_ker
@@ -173,7 +173,7 @@ variable {E n m n' m' : Type} [Field E] [CMType E] [Fintype n] [Fintype m] [Fint
   [Fintype m'] {s t s' t'} {S : Space E n s} {T : Space E m t} {S' : Space E n' s'}
   {T' : Space E m' t'}
 
-lemma Space.height_reindex e he g : (S.reindex e he).height (.reindex (t := t) e he g) =
+lemma Space.height_reindex e he g : (S.reindex e he).height (.g_reindex (t := t) e he g) =
   S.height g := by simp [height, firstMinimum, image, reindex_equiv (e.piCongrLeft' _).symm,
   baseLattice, archCoords, ↓move_vecAtPoint, vecAtPoint, reindex,
   ← map_inv, PiLp.norm_eq_of_L2, sum_prod_type, mulVec_eq_sum, reindex_equiv e, funext_iff]
@@ -181,7 +181,7 @@ lemma Space.height_reindex e he g : (S.reindex e he).height (.reindex (t := t) e
 lemma Space.integrable_moderate_mul_forms {k d e r} (h : IsConjKernelPair k) (w :
   S.ModerateWeight T) (f : S.Form (k d)) (y : T.Form e) : Integrable (fun z ↦ w.weightFn z * f z * y
   (w.groupMap z * r)) S.quotMeasure := y.2.isBoundedMeasurable.integrable_mul_comp
-  (((h.form_mem_rapidFunctions f).2.mul w.3).integrable (w.weightFn.2.mul f.2.continuous)) _
+  (((h.form_mem_rapidFunctions f).2.mul w.3).isRapid_integrable (w.weightFn.2.mul f.2.continuous)) _
 
 /-- The bilinear form (f, y) ↦ ∫ M(z) f(z) y(j(z)r) dz over [U(S)], for forms f on S, y on T,
 continuous moderate M, continuous j and a real point r. -/
@@ -222,7 +222,7 @@ lemma seesaw_periods [WeilData E]
   refine (H _ (fun p Q Ψ M β hM ↦ ?_) _).imp fun _ ↦ (· · |>.symm)
   choose β H using β; choose α e using h.exists_lift_eq_realConv Q
   have K o i (U : T.Form (l d)) := U.2.isBoundedMeasurable.integrable_mul_comp (α.integrable (μ :=
-    volume).mul_prod (((hf o i).2.mul (M o i).3).integrable ((hf ..).1.rec (by fun_prop)))) fun (r,
+    volume).mul_prod (((hf o i).2.mul (M o i).3).isRapid_integrable ((hf ..).1.rec (by fun_prop)))) fun (r,
     x) ↦ (M o i).groupMap x * (r, 1)
   use ∫ r, α r * β r
   simp_rw [← integral_mul_const, mul_assoc (α _), ← H, Finset.mul_sum, mul_left_comm _ (u ..),
@@ -287,12 +287,12 @@ points, then ∫k(x)y(gx)dx = 0 for all g.
 Known result: Non-vanishing of theta lifts in large rank. -/
 lemma realConv_eq_zero_of_lift_eq_zero γ (hk : Integrable (realInner v <|
   realPairWeil γ γ' ⟨·, 1⟩ v)) : realConv (realInner v <| realPairWeil γ γ'
-  ⟨·, 1⟩ v) y = 0 := have m := IsBoundedMeasurable.of hy.2.bounded hy.1.1
+  ⟨·, 1⟩ v) y = 0 := have m := IsBoundedMeasurable.isBoundedMeasurable_of hy.2.bounded hy.1.1
   let ⟨A, b⟩ := isAutomorphic_realConv _ m hy.1.2 hy.1.3.choose_spec hk
   A.eq_zero_of_petersson_self (b.memLp_top.mono_exponent le_top)
     (by simp [petersson_realConv_right m, ← conj_petersson (F' := realConv _ y),
     fun x ↦ m.comp (· * x), integral_eq_zero_of_lift_eq_zero hF v hJ hy hM h0 γ
-    ⟨hy.1.comp_mul_right _, hy.2.comp_mul_right⟩, *])
+    ⟨hy.1.comp_mul_right _, hy.2.isRapid_comp_mul_right⟩, *])
 
 /-- Rallis inner product formula, rk T > 2 rk S, v an edge from type e: there is A ≠ 0 such
 that, for F sharp for J of mass c, the lift L by v ⊗ F kills no nonzero J-invariant form y,
@@ -312,7 +312,7 @@ lemma rallis_inner_product_euler {γ v e e'} (K : IsEdge (realPairWeil γ γ') e
          (A y).1 hM (A.coe_formLift y ▸ congr($e.1)) γ (A y).1), fun y' ↦ (inner_product_formula hM
     _ _ (hF.clean v) (A y).1 (A y').1).rec fun I e ↦ e ▸ .congr_fun (.mul_left _ (by
     simpa [↓hF.partialIntegral_eq v hJ γ, y'.2.petersson_real_translate K.isCuspKernel_source
-      (y.2.comp_mul_right _), ← mul_assoc] using hasSum_partialIntegral_coset ∅ cosetRep
+      (y.2.isForm_comp_mul_right _), ← mul_assoc] using hasSum_partialIntegral_coset ∅ cosetRep
       (hF.vacuum_off _ v disjoint_compl_right) I nofun (left_eq_inf.2 nofun) ((existsUnique_congr
       (by simp +contextual [cosetRep, Quotient.eq_mk_iff_out, QuotientGroup.leftRel_apply])).1 <|
       @existsUnique_eq _ ⟦·⟧))) fun _ ↦ by rw [cosetTerm]; ring!⟩

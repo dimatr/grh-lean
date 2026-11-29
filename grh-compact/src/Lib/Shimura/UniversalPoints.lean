@@ -36,32 +36,32 @@ lemma ThetaObject.TorusModel.isRigid_pullback {E O W} [Field E] [CMBase E] [Comm
   have ⟨c, P, e⟩ : ∃ c > m, (c : k) ≠ 0 := by by_contra!; simpa [*] using @cast_succ k _ m.succ
   let M {S} (x : ThetaObject X S) := x.lineBundle.pull (c • 𝟙 x.groupScheme).1
   let Λ {R} [CommRing R] x := pullSections (.id R) (by simp) (refl (M x))
-  let Q := pullSections _ h.schemeMap.w (by simp [M, h.lineBundle_eq_pull, ← pull_comp _,
+  let Q := pullSections _ h.schemeMap.w (by simp [M, h.lineBundle_eq_pull, ← lineBundle_pull_comp _,
     h.isGroupBaseChange.nsmul_id_comp] : M x = .pull (M y) _)
   obtain ⟨hΦ, hR, N⟩ := (isSectionLift_pullSections ..).comp (Θ := Q) (exists_isSectionLift (L :=
-    .pow _ _) (𝟙 _) (picClass_pow .. ▸ pull_nsmul_eq_sq_smul y.hasClassLaws.1 c)).choose_spec,
+    .lineBundle_pow _ _) (𝟙 _) (picClass_pow .. ▸ pull_nsmul_eq_sq_smul y.hasClassLaws.1 c)).choose_spec,
     a.uniformisation.card_torsion P.ne_zero, P.ne_zero
   obtain ⟨⟨_, h'⟩, F, ⟨⟩⟩ := exists_isSectionLift (𝟙 _) (L := M x) hΦ.picClass_eq.symm,
     (equivFinOfCardPos (hR.trans_ne
     (by simp [N]))).symm, by exact_mod_cast x.finite_flat_surjective_smul (cast_ne_zero.2 N)
   let τ {B} [CommRing B] {x} (j : _ →+ _) := ∑ z, pullSections (.id B) (by simp) (by simp [M,
-    ← pull_comp _, ← comp_nsmul _, (F z).2] : M x = (M x).pull (translation (j (F z).1)).1)
+    ← lineBundle_pull_comp _, ← comp_nsmul _, (F z).2] : M x = (M x).pull (translation (j (F z).1)).1)
   refine ⟨C, top_unique fun σ _ ↦ (smul_mem_iff_of_isUnit _ ((e.isUnit.map ϕ.1).pow _)).1
     ((apply_mem_span_image_iff_mem_span (isSectionLift_pullSections ..).injective).1 (Eq.subst (by
     ext; simp [τ, Λ, ← comp_nsmul _, (F _).2, *]; rfl) (mem_comap.1 ((h'.injective.mem_set_image
     (a := Λ x σ)).1 (span_le.2 (range_subset_iff.2 fun j ↦
     (((isSectionLift_pullSections _ h.schemeMap.w rfl).exists_eq_smul C (h'.comp hΦ)).choose_spec
-    (coordSection (a.hasThetaCoords.pow _).1 j)).symm.subst (smul_mem _ _ (mem_map_of_mem ((fun θ ↦
+    (coordSection (a.hasThetaCoords.hasThetaCoords_pow _).1 j)).symm.subst (smul_mem _ _ (mem_map_of_mem ((fun θ ↦
     by_contra fun hσ : τ h.isGroupBaseChange.pullSection (Q θ) ∉ span B (Λ x '' _) ↦ ?_) _))))
     ((h.lineBundle_pow_eq_pull _ ▸ g.lineBundle_eq_pull ▸
-    hN (c ^ 2) (by nlinarith)) ((a.hasThetaCoords.pow _).1.pull _) ▸ ⟨⟩))))))⟩
+    hN (c ^ 2) (by nlinarith)) ((a.hasThetaCoords.hasThetaCoords_pow _).1.isLinearSystem_pull _) ▸ ⟨⟩))))))⟩
   let ω := τ (.id _) θ; let v z := a.uniformisation.expMap ((c : ℂ)⁻¹ • z)
   have hv z : c • v z = a.uniformisation.expMap z := by simp [v, ← cast_smul_eq_nsmul ℂ, N]
   have J z : atGeneric v z ≫ (c • 𝟙 y.groupScheme).1 =
     atGeneric a.uniformisation.expMap z := by simp [atGeneric, ← hv]
-  have s := a.hasThetaCoords.pull 1 (J · |>.symm) fun _ ↦ id
-  obtain ⟨r, _, _⟩ := by simpa using (s.exists_theta_of_isSection (s.pow 0) (w :=
-    (ω.1 ·.1)) (by simpa [IsSection, LineBundle.pow, inf_of_le_left] using! ω.2.1) (fun _ ↦
+  have s := a.hasThetaCoords.hasThetaCoords_pull 1 (J · |>.symm) fun _ ↦ id
+  obtain ⟨r, _, _⟩ := by simpa using (s.exists_theta_of_isSection (s.hasThetaCoords_pow 0) (w :=
+    (ω.1 ·.1)) (by simpa [IsSection, LineBundle.lineBundle_pow, inf_of_le_left] using! ω.2.1) (fun _ ↦
     (a.uniformisation.immersive _).1.comp (by fun_prop)) fun l _ _ _ ↦
     by simp [ω, τ]; apply Fintype.sum_equiv (F.symm.permCongr (.subtypeEquiv (.addLeft (v l)) _))
     <;> simp_all [v, atGeneric, add_assoc])
@@ -210,7 +210,7 @@ def AnalyticFamily.heckeTranslate (f : AnalyticFamily D) (γ : GUPlus E D.Index)
   AnalyticFamily D := by
   choose c h k using γ.2.1
   exact ⟨_, f.isConnected, f.frame * γ, _, fun b ↦ let x := f.torus b
-    ⟨⟨_, _, c • x.B, x.isFrameFor.mul_iff.2 k,
+    ⟨⟨_, _, c • x.B, x.isFrameFor.isFrameFor_mul_iff.2 k,
       x.isPeriodMap, by simp [x.re_symm], by simp [map_rat_smul, x.riemannForm_eq, Rat.smul_def,
       mul_left_comm], isPosRiemann_of_re_pos (by simpa [h] using f.re_pos b)⟩,
       x.reflection, by simpa [h.ne'] using x.adjoint, x.exists_std_equiv⟩, f.analyticAt,
@@ -375,7 +375,7 @@ lemma heckeIsogeny_inv_mulVec_of_ne {u} (hu : u ≠ w.1) (hu' :
 lemma isScalarFrame_heckeIsogeny : IsScalarFrame (heckeIsogeny w C)
   (w.1.q ^ Module.finrank (ResField w.1) C : ℕ) := ((centralScalar_mem_GU _).2 _ (by simp
   [finIdeleAbs_adeleNorm, norm_locField_eq_q_zpow])).imp_right
-  (congr(IsFrameFor $(one_smul ..) _).mp <| ·.mul_iff.2 ⟨1, by simp⟩)
+  (congr(IsFrameFor $(one_smul ..) _).mp <| ·.isFrameFor_mul_iff.2 ⟨1, by simp⟩)
 
 lemma heckeIsogeny_torsionClass C v (hβ : D.β = algebraMap _ _ (c₀ d₀)) (hw :
   IsSafe D.𝔑 w) {b : ℤ} (co : IsCoprime (D.β - b) (star D.β - b)) (hb : D.β - b ∈
@@ -436,7 +436,7 @@ abbrev ThetaFamily.proj i := (Pi.π _ i : X.fibrePower κ ⟶ _).left
 /-- The T-point of the fibre power `ThetaFamily.fibrePower` lying over the object y whose i-th
 component is the section Q_i of the abelian scheme of y. -/
 def ThetaObject.pointOf : T ⟶ (X.fibrePower κ).left :=
-  (Pi.lift (y.isGroupBaseChange.pointEquiv <| Q ·)).left
+  (Pi.lift (y.thetaObject_isGroupBaseChange.pointEquiv <| Q ·)).left
 
 variable {y Q} (a : ModuliPoint E D.Index ν) (t :
   Spec ⟨O⟩ ⟶ (X.fibrePower (NonzeroTorsion 𝔪 D.Index ⊕ Fin ν)).left)
@@ -445,7 +445,7 @@ variable {y Q} (a : ModuliPoint E D.Index ν) (t :
 images of the non-zero 𝔪-torsion classes and of the P_i under the model. -/
 @[mk_iff] inductive ThetaFamily.IsPointOf : Prop | mk {x V} [FinComplexSpace V] {Y :
   PeriodMap D a.x a.reflection V} (m : TorusModel x Y)
-  (h : t = x.pointOf ((m.fullStructure.torsionPoint ·.1) ⊕ᵥ (m.π <| a.P ·)))
+  (h : t = x.pointOf ((m.fullStructure.torsionPoint ·.1) ⊕ᵥ (m.torusModel_π <| a.P ·)))
 
 @[reassoc (attr := simp)] lemma ThetaObject.pointOf_hom : y.pointOf Q ≫ hom _ =
   y := by simp [pointOf]
@@ -471,7 +471,7 @@ attribute [local simp] act isLevelIso_iff fibrePower_ext_iff
 lemma ThetaFamily.IsPointOf.of_generic (k : IsPointOf 𝔪 a (genericPt ≫ t)) : IsPointOf 𝔪 a t :=
   k.rec fun m h ↦ have H : IsPullbackAlong .. := ((reassoc_of% h) _).trans pointOf_hom
   (m.exists_model_over_arc H).elim fun m' E ↦ ⟨m', ext_of_isDominant_of_isSeparated (hom _)
-    (by simp) genericPt (by simp [*, reassoc_of% E, H.comp_toFamily, fullStructure, ← π.eq_1])⟩
+    (by simp) genericPt (by simp [*, reassoc_of% E, H.comp_toFamily, fullStructure, ← torusModel_π.eq_1])⟩
 
 /-- Let s, u be complex points of a fibre power of the family X, attached (`ThetaFamily.IsPointOf`)
 to a and b with their 𝔪-torsion. Then s = u iff some z is an isomorphism from a to b
@@ -480,9 +480,9 @@ lemma ThetaFamily.IsPointOf.eq_iff (h : X.IsPointOf 𝔪 a s) (k : IsPointOf �
     s = u ↔ ∃ z, a.IsLevelIso (levelGU _ D.𝔑 ⊓ levelGU _ 𝔪) z b := by
   obtain ⟨⟨m, rfl⟩, m', rfl⟩ := h, k
   have J :=
-    (Over.forget _).map_injective.comp ((isGroupBaseChange ‹_›).pointEquiv (T := 𝟙_ _)).injective
+    (Over.forget _).map_injective.comp ((thetaObject_isGroupBaseChange ‹_›).pointEquiv (T := 𝟙_ _)).injective
   simp [show ∀ w, w ∈ frameLattice b.x ↔ ‹PeriodMap ..›.Q w ∈ m'.uniformisation.L by
-    simp [m'.lattice_eq, mem_classLattice, frameLattice], ← π.eq_1]
+    simp [m'.lattice_eq, mem_classLattice, frameLattice], ← torusModel_π.eq_1]
   use fun ⟨rfl, s, P⟩ ↦ ?_, fun ⟨z, ⟨h, k⟩, hz, P⟩ ↦ (m.exists_isogeny z hz m' rfl h.2.1.isIntMatrix
     (levelGU.isScalarFrame_inv_one h)).elim fun ρ ⟨ψ, _, _, c, v, p⟩ ↦ by
     suffices T : ∀ {𝔞}, _ ∈ levelGU D.Index 𝔞 → ∀ s ∈ torsionBy _ _ 𝔞,
@@ -501,7 +501,7 @@ lemma ThetaFamily.IsPointOf.eq_iff (h : X.IsPointOf 𝔪 a s) (k : IsPointOf �
     mul_one k ▸ torsionClass_eq_zero.1 (h (torsionClass_eq_zero.2 ((Ô E).matrix.one_mem · j))) i
   have K {𝔞} h (s : ∀ {y}, 𝔞 • y = 0 → m.fullStructure.torsionPoint y = _) : k ∈ levelGU _ 𝔞 :=
     ⟨⟨1, by
-    simp [k, ↓← ‹PeriodMap ..›.isFrameFor.mul_iff, mul_assoc, ← IsFrameFor.conj_iff]
+    simp [k, ↓← ‹PeriodMap ..›.isFrameFor.isFrameFor_mul_iff, mul_assoc, ← IsFrameFor.conj_iff]
     convert ← ‹PeriodMap _ a.x ..›.isFrameFor
     ext; exact sub_eq_zero.1 ((traceForm_nondegenerate ℚ E).1 _ fun a ↦ by
       simpa [show D.ξ ≠ 0 from (by simpa [·] using D.xi_im_pos_and_re_eq_zero v₀), mul_assoc,
@@ -532,13 +532,13 @@ lemma datumPoint_eq_iff : U.datumPoint 𝔪 a = datumPoint 𝔪 b ↔ ∃ z, a.I
 
 instance : HasProjEmbedding X.A.hom := ⟨X.embeds⟩
 
-instance : HasProjEmbedding (X.fibrePower κ).hom := .pi (𝟙 _)
+instance : HasProjEmbedding (X.fibrePower κ).hom := .hasProjEmbedding_pi (𝟙 _)
 
-instance : HasProjEmbedding C.W.hom := .pi C.incl
+instance : HasProjEmbedding C.W.hom := .hasProjEmbedding_pi C.incl
 
 lemma GraphClosure.exists_level_point_eq : ∃ m : (𝓞 E)⁰, ∀ {a b z}, IsLevelIso (levelGU _ m) z a b →
   C.point a = C.point b := (exists_level_conj_mem D.level_ne_zero (.image γ .univ)).imp fun _ h _ _
-  z r ↦ C.hom_ext fun j ↦ by simpa [datumPoint_eq_iff, -act] using
+  z r ↦ C.reducedClosure_hom_ext fun j ↦ by simpa [datumPoint_eq_iff, -act] using
   ⟨z, by simpa [mul_assoc] using h _ (by simp) _ r.mem_level, r.reflection_eq,
   (by simpa using realVecAction_mem_frameLattice (A := 1) (by simpa using (γ j).2.2.2) <|
   r.sub_mem_lattice ·)⟩
@@ -551,12 +551,12 @@ lemma fibrePower_spec ν : let Z := (Over.map U.base.hom) (fibrePower (_ ⊕ Fin
     E D.Index) Z.hom ∧ IsDenseFamily (c · |>.1) ∧ ∃ m : _ → _, ∀ g α a, c (.act a g) ≫ m α =
     c (a.act g α) := suffices _ from ⟨Nat.add_comm .. ▸ smoothOfRelativeDimension_comp (hf := this)
     (hg := U.smooth) .., U.dense.of_fibres _ (s := this.smooth) fun a y h ↦ ⟨a.1.ballPoint 0 (_,
-    fun i ↦ surjInv (U.model a).uniformisation.surjective ((ThetaObject.isGroupBaseChange
+    fun i ↦ surjInv (U.model a).uniformisation.surjective ((ThetaObject.thetaObject_isGroupBaseChange
     _).pointEquiv.2 (homMk (y ≫ U.family.proj (.inr i))))), (IsPt.eq_datumPoint ⟨U.model a,
-    fibrePower_ext_iff.2 (by simp_all [π, IsGroupBaseChange.pointEquiv, surjInv_eq])⟩).symm⟩,
+    fibrePower_ext_iff.2 (by simp_all [torusModel_π, IsGroupBaseChange.pointEquiv, surjInv_eq])⟩).symm⟩,
     fun α ↦ (Over.map _).map (Limits.Pi.map (·.swap.elim α 1 • 𝟙 _)), fun g α a ↦
     isPointOf_datumPoint.rec fun m h ↦ by ext; exact IsPt.eq_datumPoint ⟨by exact m,
-    (h =≫ _).trans (congrArg Hom.left (Pi.hom_ext (_ ≫ _) _ (by simp [π, m.equivariant])))⟩⟩
+    (h =≫ _).trans (congrArg Hom.left (Pi.hom_ext (_ ≫ _) _ (by simp [torusModel_π, m.equivariant])))⟩⟩
   Exists.elim (by refine ν.rec ⟨⟨Fan.mk (𝟙_ _) nofun, .mk (toUnit ·.1)⟩, ?_⟩ fun m ⟨F, H⟩ ↦
     ⟨⟨_, extendFanIsLimit _ F.2 (tensorProductIsBinaryProduct ..)⟩, ?_⟩ <;> simp [extendFan,
     add_mul, pullback.condition, add_comm] <;> infer_instance) fun F ↦

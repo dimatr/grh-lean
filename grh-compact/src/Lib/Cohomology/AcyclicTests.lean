@@ -119,7 +119,7 @@ lemma IsSolutionClosed.map_dvd_iff (h : IsSolutionClosed g) {x y} : g x ∣ g y 
 
 /-- If a ring map g: W → V satisfies the closure condition `Envelope.IsSolutionClosed` and V is a
 test ring, then W is a test ring. -/
-lemma IsSolutionClosed.isTest (h : IsSolutionClosed g) : IsTest V → IsTest W
+lemma IsSolutionClosed.isSolutionClosed_isTest (h : IsSolutionClosed g) : IsTest V → IsTest W
   | ⟨a, c, _⟩ => ⟨⟨fun P m d ↦ by simpa [P.eval_eq_sum_range, ← h.1.eq_iff] using! (h.2 (_ + 3)
     _ (by simpa [P.eval₂_eq_sum_range] using! a.exists_eval₂_eq_zero g m d))⟩,
     fun x y ↦ by simpa [← h.map_dvd_iff, ← h.1.eq_iff, IsIdempotentElem] using!
@@ -133,8 +133,8 @@ lemma exists_functorial_test (R : J → _) : ∃ E, ∃ θ : 𝟭 CommRingCat �
   φ := let e {S} := Pi.evalRingHom fun x : Σ q : {q : Σ o, Ideal
     (MvPolynomial (SolutionName (R o)) (R o)) // IsTest (_ ⧸ q.2)}, S ⟶ of (_ ⧸ q.1.2) ↦ _ ⧸ x.1.1.2
   ⟨.mk _ fun f ↦ ofHom (.pi (e ⟨_, f ≫ ·.2⟩)), .mk fun _ ↦ ofHom (.pi (·.2.1)),
-        fun _ ↦ .pi (·.1.2), fun _ A φ ↦ (exists_isSolutionClosed φ.1).elim fun g h ↦
-    ⟨ofHom (g.kerLift.comp (e ⟨⟨⟨_, _⟩, h.2.isTest A.2⟩, ofHom (algebraMap ..)⟩)), hom_ext h.1⟩⟩
+        fun _ ↦ .isTest_pi (·.1.2), fun _ A φ ↦ (exists_isSolutionClosed φ.1).elim fun g h ↦
+    ⟨ofHom (g.kerLift.comp (e ⟨⟨⟨_, _⟩, h.2.isSolutionClosed_isTest A.2⟩, ofHom (algebraMap ..)⟩)), hom_ext h.1⟩⟩
 end Envelope
 end
 

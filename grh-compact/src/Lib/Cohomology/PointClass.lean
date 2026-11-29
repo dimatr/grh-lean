@@ -60,8 +60,8 @@ lemma DepthVanishing.subsingleton_of_isWeaklyRegular l (hl : ofList l ≤ span (
   refine (by ext; simp [W, Subfunctor.whisker]; rfl : W.whisker ψ = someUnitLocus f) ▸ have :=
       (depth_vanishing (fun n M ↦ .of _ (H (ψ' ⋙ relFreeAb W) (moduleCoeff (asModules P ⋙ tensorWith
       _ M)) n)) (fun n M _ ↦ span_le.2 (fun | _, ⟨i, rfl⟩ => exists_exists_eq_and.1 (mem_ker_iff
-      (.powers _) (g := TensorProduct.mk _ (Away (f i)) _ 1).1 ((ind (FP.isClosedClass.comap
-      (restrictAlong ψ')) (bij ⟨.of .., _⟩ · |> FP.isClosedClass.of_bijective _ <|
+      (.powers _) (g := TensorProduct.mk _ (Away (f i)) _ 1).1 ((ind (FP.fP_isClosedClass.comap
+      (restrictAlong ψ')) (bij ⟨.of .., _⟩ · |> FP.fP_isClosedClass.of_bijective _ <|
       hasFlatBaseChange_reprFunctor _) _ c.baseAlg ..).1 (((relFreeAb.isCohomEquiv_iff_subsingleton
       (W.whisker _)).1 (IsCohomDense.isCohomEquiv (.mono (U := (U _).whisker ψ') ?_ fun _ ↦ le_iSup
       (U ∘ f) i _)) n).1 ..))))) (fun _ M r h i _ _ ↦ eq_of_tensorPush_eq (exact_lsmul_mkQ_smul_top
@@ -236,7 +236,7 @@ lemma sum_minor_eq_mul_det (t : Matrix _ _ c.baseAlg) f i (h : ∀ j, t j ⬝ᵥ
 
 /-- The map (v, l_1, …, l_d) ↦ det(l_i)·ω(v), on points with d witnesses l_i·f̄(v) = 1, kills
 boundaries; this is the induced map on the cokernel of the boundary. -/
-def detCocycle := abCoker.desc (α := boundary (jouanolouRel f) d) (detCochain ω) (hom_ext fun c ⟨⟨v,
+def detCocycle := abCoker.abCoker_desc (α := boundary (jouanolouRel f) d) (detCochain ω) (hom_ext fun c ⟨⟨v,
   l⟩, t⟩ ↦ by simpa [boundary, sum_app_apply, -NatTrans.app_sum, ← smul_assoc,
   sum_smul] using! congr($(sum_minor_eq_mul_det (vecCons
   0 <| l · |>.1) (vecCons 0 _) 0 (by simpa)) • ω.app c (.of v)))
@@ -321,7 +321,7 @@ seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
 /-- In characteristic 0: under 𝔸^d × 𝔸^1 → 𝔸^{d+1}, which
 respects the complements of the origin, the class [dT/T] of
 degree d + 1 pulls back to the external product of the classes [dT/T] of degrees d and 1. -/
-lemma symbolClass_succ [CharZero k] : ∃ h, HodgeH.map (relFreeAb.prod ..)
+lemma symbolClass_succ [CharZero k] : ∃ h, HodgeH.map (relFreeAb.relFreeAb_prod ..)
   (_root_.cup exteriorAlg.mulPairing (@symbolClass k _ d) symbolClass (add_comm ..) :) =
   HodgeH.map (relFreeAb.map (affineSpace.snoc ..) h) symbolClass := by
   refine (symbolClass_one k).elim fun ω ⟨hω, e₁⟩ ↦ e₁ ▸ ⟨?h, by
@@ -532,7 +532,7 @@ def IsPointSum (s : Set _) (n : _ → k) (ξ : HodgeH (relFreeAb U) d) := ∀ z 
 /-- The class of a k-point z: the image in Hdg^d(X) of a chosen class in Hdg^d(X, X∖z) with
 local multiplicity 1 at z (`IsPointSum`), arbitrary if none exists. -/
 noncomputable def pointClass d (z : X _) :=
-  HodgeH.map (q := d) (π (offPoints {z})) (epsilon (IsPointSum {z} 1))
+  HodgeH.map (q := d) (relFreeAb_π (offPoints {z})) (epsilon (IsPointSum {z} 1))
 
 lemma exists_isOpenSub_le_offPoints [IsSepFunctor X] (h : z ∈ U _) ⦃K⦄ (hK : IsField K.1) ⦃x⦄ (n :
   x ∉ U K) :
@@ -547,7 +547,7 @@ lemma EtaleChart.exists_isLocalSymbol [IsSepFunctor X] {g} (h : CutsOutLocus X (
   (exists_isOpenSub_le_offPoints w) rfl e).2 _).imp fun _ l ↦ (⟨·, by rintro _ ⟨⟩; tauto⟩) ⟨h, _, l⟩
 
 lemma IsPointSum.map_eq_smul_pointClass [IsSepFunctor X] {n ξ} (h : IsPointSum {z} n ξ) :
-  .map (π (offPoints {z})) ξ = n z • pointClass d z := by
+  .map (relFreeAb_π (offPoints {z})) ξ = n z • pointClass d z := by
   have ⟨a, g, hz, h⟩ := h z rfl
   have ⟨b, g₀, e, h'⟩ := epsilon_spec ⟨_, (a.exists_isLocalSymbol h.1 hz).choose_spec.2⟩ _ rfl
   have ⟨c, E⟩ := a.exists_locus_eq_inf b; have ⟨⟨_, e₁⟩, _, e₂⟩ := E ▸ c.point_mem_locus
@@ -559,9 +559,9 @@ lemma IsPointSum.map_eq_smul_pointClass [IsSepFunctor X] {n ξ} (h : IsPointSum 
 /-- Let X be separated, s a finite set of k-points, U = X∖s. If ξ ∈ Hdg^d(X, U) has local
 multiplicity n(z) ∈ k at each z ∈ s (`IsPointSum`), its image in Hdg^d(X) is Σ_{z∈s} n(z)·cl(z). -/
 lemma IsPointSum.map_eq_sum_pointClass [IsSepFunctor X] {s : Finset _} {n} (h :
-  IsPointSum s n ξ) (e : U = offPoints s) : .map (π _) ξ = ∑ z ∈ s, n z • pointClass d z := by
+  IsPointSum s n ξ) (e : U = offPoints s) : .map (relFreeAb_π _) ξ = ∑ z ∈ s, n z • pointClass d z := by
   induction' s using Finset.induction with z s hz ih generalizing U
-  simp [(freeAb.hom_ext fun _ _ ↦ mk_eq_zero (e ▸ nofun) : π U = 0)]
+  simp [(freeAb.hom_ext fun _ _ ↦ mk_eq_zero (e ▸ nofun) : relFreeAb_π U = 0)]
   cases show U = offPoints {z} ⊓ offPoints s by aesop (add simp [offPoints, fieldLocus])
   obtain ⟨x, y : HodgeH .., E : y.map (relFreeAb.map _ (by simp)) = _⟩ :=
     ((hodge_excision (u := (offPoints s).ι) (by simp) (exists_isOpenSub_le_offPoints (z :=
@@ -572,7 +572,7 @@ lemma IsPointSum.map_eq_sum_pointClass [IsSepFunctor X] {s : Finset _} {n} (h :
   have O {t A B l l' x y} t' (e : ξ = .map (map (𝟙 X) (U := A) l) x + .map (map (𝟙 X) (U := B)
       l') y) : B = offPoints t' → t = ↑(insert z s) \ t' → IsPointSum t n x := by
     rintro rfl rfl w o; peel 4 h w o.1
-    exact ⟨_, by simpa [e, -ComesFromPoints, (hom_ext fun _ _ ↦ mk_eq_zero fun K _ l ↦
+    exact ⟨_, by simpa [e, -ComesFromPoints, (relFreeAb_hom_ext fun _ _ ↦ mk_eq_zero fun K _ l ↦
       (mem_offPoints_iff l).1 (X.map_comp_apply .. ▸ by_contra (exists_isOpenSub_le_offPoints (z :=
       w) (by aesop) l · |>.elim (by tauto))) : map _ this.1 ≫ map _ l' = 0)] using this.2⟩
   cases add_eq_of_eq_sub' E

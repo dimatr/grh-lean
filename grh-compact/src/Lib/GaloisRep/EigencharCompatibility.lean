@@ -45,7 +45,7 @@ lemma Attached.local_global_of_eigencharacter [Nonempty n] [WeilData E]
       hA.exists_frob_inv_eq_localArtin (Γ := Gal(Ω/E)) (v_uniformizer w)
     have ⟨a, b, z⟩ := this _ _ 1 (by simpa) e (by simp) one_pos
     have G n h := (this (s * φ⁻¹ ^ n) (x * uniformizer w ^ n) n
-      (by simpa using (hφ.pow n).mul_iff.2 hQ) (by simp_all) (by simp [*]) h).2.2
+      (by simpa using (hφ.isFrob_pow n).mul_iff.2 hQ) (by simp_all) (by simp [*]) h).2.2
     use a, b, fun l ↦ eval₂_eq_zero_of_pos_pow ⟨_, by simp [commutes]⟩ ⟨_, by simp
                   [commutes]⟩ (z.1 l) (by simp) (by simpa using! G · · |>.1 l), @fun j d _ c ↦ ?_
     obtain ⟨⟨f, hf, -⟩, p⟩ := w.exists_q_eq_pow (hA.valuation_natCast_lt_one_iff.1
@@ -54,7 +54,7 @@ lemma Attached.local_global_of_eigencharacter [Nonempty n] [WeilData E]
     use p, eval₂_eq_zero_of_pos_pow ⟨_, forall_mem_range.2 (commute_coefEnd_linearFrob p c)⟩ ⟨_,
       forall_mem_range.2
       (commute_coefEnd_linearFrob p W)⟩ (z.2 W).2 (by simp) fun n h ↦ linearFrob_pow p W _ ▸
-      linearFrob_mul p c (W.pow _) ▸ by simpa using! ((G n h).2 (c.mul (W.pow _))).2
+      linearFrob_mul p c (W.isWeilPair_pow _) ▸ by simpa using! ((G n h).2 (c.mul (W.isWeilPair_pow _))).2
   replace hs : Antitone (‖ξ · x |>.1‖) := fun i j c ↦ le_of_pow_le_pow_left₀ w.q_bounds.1.ne'
     (by simp) (by simpa [← norm_pow, by simpa [div_pow, div_eq_iff, ← pow_mul]
     using (H.char_pow_q_sub_one_eq_one (x / uniformizer w ^ k) (by simp [*]))] using

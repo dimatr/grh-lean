@@ -323,11 +323,11 @@ lemma Parameters.norm_gal_vacuumRoot P s (σ : Gal(ℂ/K P)) : ‖σ (vacuumRoot
 
 /-- A chosen CM datum whose lattice is a complex multiple Ω₀𝓞_K of 𝓞_K: the curve 𝓔 = ℂ/Ω₀𝓞_K. -/
 noncomputable def Parameters.cmCurve (P : Parameters) :=
-  (@QuadField.exists_latticeModule_eq_scaledIdeal P.d _ 1).choose
+  (@QuadField.quadField_exists_latticeModule_eq_scaledIdeal P.d _ 1).choose
 
 /-- A chosen nonzero complex number with the lattice of 𝓔 equal to Ω₀𝓞_K. -/
 noncomputable def Parameters.Ω₀ (P : Parameters) :=
-  (@QuadField.exists_latticeModule_eq_scaledIdeal P.d _ 1).choose_spec.choose
+  (@QuadField.quadField_exists_latticeModule_eq_scaledIdeal P.d _ 1).choose_spec.choose
 
 /-- The number (2π/√d)^{1/2}, as a unit of ℂ. -/
 noncomputable def Parameters.areaScale (P : Parameters) : ℂˣ :=

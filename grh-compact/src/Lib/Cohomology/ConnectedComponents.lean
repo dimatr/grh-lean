@@ -32,7 +32,7 @@ set_option backward.isDefEq.respectTransparency false
 
 /-- For s: X → Y, the base change functor from functors over Y to functors over X, sending E → Y
 to X ×_Y E → X. -/
-def pullbackOver : Over Y ⥤ Over X := .mk (.mk <| fibreProd.fst s ·.3)
+def pullbackOver : Over Y ⥤ Over X := .mk (.mk <| fibreProd.fibreProd_fst s ·.3)
   fun f ↦ homMk (.mk fun _ ↦ ↾(⟨(_, f.1 _ _), congr(($f.w) _ _) ▸ ·.2⟩))
 
 instance : (pullbackOver s).IsRightAdjoint := ⟨_, ⟨(mapPullbackAdj s).ofNatIsoRight
@@ -262,7 +262,7 @@ noncomputable def cellPoint B {I} [n : Nonempty I] {W : I → _} [∀ i, CommRin
 
 /-- The product ring of a p-adic test c is a test ring: reduced, absolutely integrally closed,
 and any a, b admit an idempotent e with a ∣ eb and b ∣ (1 − e)a. -/
-lemma PadicTest.isTest : IsTest c.ProdRing := .pi
+lemma PadicTest.isTest : IsTest c.ProdRing := .isTest_pi
 
 instance PadicTest.instIsAICR : IsAIC c.ProdRing := c.isTest.1
 

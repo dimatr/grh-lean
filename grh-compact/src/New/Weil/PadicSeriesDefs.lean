@@ -20,7 +20,7 @@ variable {d} (C : CMLattice d) (x : ℕ × ℕ × ℕ) {f g : ℂ → ℂ} {p : 
 /-- For a triple (a, b, c) of natural numbers, the function θ^a·σ^{2b}·G^c on ℂ, with σ the
 sigma function and G = `CMLattice.phiThetaCube` the entire function φθ³. -/
 @[local simp] noncomputable def CMLattice.monomialSection :=
-  C.θ ^ x.1 * ((C.σ ^ 2) ^ x.2.1 * C.phiThetaCube ^ x.2.2)
+  C.cMLattice_θ ^ x.1 * ((C.σ ^ 2) ^ x.2.1 * C.phiThetaCube ^ x.2.2)
 
 @[fun_prop] lemma CMLattice.differentiable_monomialSection :
   Differentiable ℂ (C.monomialSection x) := by fun_prop [monomialSection, phiThetaCube]
@@ -28,7 +28,7 @@ sigma function and G = `CMLattice.phiThetaCube` the entire function φθ³. -/
 /-- For x = (a, b, c) in ℕ³ and z + t ∉ Λ, the monomial θ^a·σ^{2b}·G^c (G the entire extension of
 φθ³) has value θ(z)^{a+2b+3c}·ξ(z)^b·φ(z)^c at z. -/
 lemma CMLattice.monomialSection_eq z (hz : z + C.t ∉ C.Λ) :
-    C.monomialSection x z = C.θ z ^ monomialDeg x *
+    C.monomialSection x z = C.cMLattice_θ z ^ monomialDeg x *
   (C.translatedWp z ^ x.2.1 * C.translatedWpDeriv z ^ x.2.2) := by simp [phiThetaCube_spec, *]; ring
 
 /-- For a CM datum C and x = (a, b, c) in ℕ³, the monomial θ^a·σ^{2b}·G^c, with G the entire
@@ -48,8 +48,8 @@ degree m + k that vanishes at the zeros of g is cg with c in any subspace S cont
 of degree k. -/
 lemma CMLattice.section_division {e} D y {m k S f g a} (s : C.sections k ≤ S) (hg :
   g ∈ C.sections m) (hf : f ∈ C.sections (m + k)) (a0 : a ≠ 0) (E : g =
-  (@twistedTranslate e D 1 y D.θ <| a * ·)) (h : ∀ z, g z = 0 → f z = 0) : ∃ c ∈ S, c * g = f := by
-  replace E z : g z = 0 → deriv g z ≠ 0 := E ▸ by simp (disch := fun_prop) [↓deriv_comp_mul_left, θ,
+  (@twistedTranslate e D 1 y D.cMLattice_θ <| a * ·)) (h : ∀ z, g z = 0 → f z = 0) : ∃ c ∈ S, c * g = f := by
+  replace E z : g z = 0 → deriv g z ≠ 0 := E ▸ by simp (disch := fun_prop) [↓deriv_comp_mul_left, cMLattice_θ,
     funext (thetaShift_apply _ _ _), add_assoc, deriv_comp_add_const]; grind [thetaSpace_two_eq_span
     sigma_mem_thetaSpace D.σ_ne_zero sigma_apply_zero, CMLattice, exp_ne_zero]
   obtain ⟨⟨u⟩, ⟨v⟩⟩ := hf, hg; let T z h : ℂ → ℂ := ite (g z = 0) (dslope h z) h
@@ -77,7 +77,7 @@ lemma CMLattice.sections_le_span_monomialSection m : C.sections m ≤ span ℂ (
 
 /-- If 0 ≠ δ ∈ ℤ[ω], δδ̄ = N and δy ∈ Λ, then z ↦ (U_yθ)(δ̄z) is a section of degree N. -/
 lemma CMLattice.twistedTranslate_comp_mem [PrimeSevenModEight d] {δ y N} (h : C.IsIsogeny C.1
-  (conj δ) N) (h0 : δ ≠ 0) (hy : δ * y ∈ C.Λ) : (C.twistedTranslate 1 y C.θ <| conj δ * ·) ∈
+  (conj δ) N) (h0 : δ ≠ 0) (hy : δ * y ∈ C.Λ) : (C.twistedTranslate 1 y C.cMLattice_θ <| conj δ * ·) ∈
   C.sections N := by convert (thetaShift_mem_of_dual (a := y / conj δ) (mem_dualLattice_nsmul.2
   (C.isAppellHumbert_multiplier.le_dualLattice (Eq.subst ?_ hy))) (C.comp_mul_mem_sections h
   C.θ_mem)) using 2 <;> simp [thetaShift_apply, ← by simpa [ne_of_gt] using h.2] <;> field [h0]

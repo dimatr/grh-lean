@@ -84,7 +84,7 @@ lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
     (formCoeff.map f)) (abTensorMap (formCoeff.map f) (contractionCocycle.component f)) |>.hom)),
     fun _ _ ↦ addCommGrp_tensor_hom_ext (by simp [funext_iff, contractionCocycle.cocycle_comp,
     add_tmul, tmul_add, piAbFunctor, abTensor])⟩
-  have h b : (comp (.cup x.toTotalH y) E.cohomClass).comp (.homClass (piAbFunctor.π _ b)) =
+  have h b : (comp (.cup x.toTotalH y) E.cohomClass).comp (.homClass (piAbFunctor.piAbFunctor_π _ b)) =
     cond b (.cup (x.toTotalH.comp contractionCocycle.cohomClass) y)
     ((-1) ^ a • .cup x.toTotalH (y.comp contractionCocycle.cohomClass)) := by
     simp_rw [TotalH.cup, TotalH.map_comp, comp_assoc]
@@ -94,10 +94,10 @@ lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
     cases b <;> refine congrArg (_ ∘ _) (.trans (E.cohomClass_comp_eq_extClass (S := ⟨_, _, _⟩) _ _
       _ (fun _ ↦ by apply abTensorMap <;> first | apply 𝟙 | exact ofHom (.inr _ (formCoeff _))) ?_
       ?_) id_comp) <;> intros <;> apply addCommGrp_tensor_hom_ext <;> simp [Cocycle.extension,
-      abTensor, piAbFunctor, E, piAbFunctor.π, ← add_tmul, ← tmul_add]
+      abTensor, piAbFunctor, E, piAbFunctor.piAbFunctor_π, ← add_tmul, ← tmul_add]
   rw [sum_choose_succ_nsmul fun _ _ ↦ _, contractionPow, ← TotalH.comp_assoc_of_sq
-    (E.cohomClass_naturality _ _ ((piAbFunctor.π _ false ≫ abTensor.map (toHodgeTest.whiskerLeft
-    (HodgeTest.scaleModule ..)) _ + piAbFunctor.π _ true) ≫ wedgePairing) fun _ _ _ ↦
+    (E.cohomClass_naturality _ _ ((piAbFunctor.piAbFunctor_π _ false ≫ abTensor.map (toHodgeTest.whiskerLeft
+    (HodgeTest.scaleModule ..)) _ + piAbFunctor.piAbFunctor_π _ true) ≫ wedgePairing) fun _ _ _ ↦
     addCommGrp_tensor_hom_ext (congrArg _ <| contraction_mul _ (neg_one_smul k) ·.1 ·.1))]
   simp [TotalH.homClass, Abelian.Ext.mk₀_add, homClass_comp, ← comp_assoc, h,
     ← cup_comp_homClass_left]

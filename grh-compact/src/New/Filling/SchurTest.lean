@@ -86,7 +86,7 @@ lemma exists_lifts_linkDiscSq_le [StablyUnram E] [Fintype τ]
   rw [Matrix.mul_assoc, h₇, classCoord_mul_isotropicFramePair] at q; let F :=
     (isotropicFramePair k).submatrix id f
   choose hs b using jacobi_perp_discriminant (F := F) (N :=
-    finAdeleMat M) S.isUnimodular_latMiddle.splitGram (by tauto) hn (congr(submatrix $q f _).trans
+    finAdeleMat M) S.isUnimodular_latMiddle.isUnimodular_splitGram (by tauto) hn (congr(submatrix $q f _).trans
     (by simp)) (by simp [← card_congr r, hL ▸ card_eq_finrank_colSpan hv, finrank_link]; lia)
     (S.classCoord c * finAdeleMat (s.fromCols p)) (principalIdele (.mk0 S.N (by simp))) (by
     unfold F; erw [← classCoord_mul_isotropicFramePair, ← mul_fromCols, ← fromCols_map,
@@ -214,7 +214,7 @@ lemma minorNorm_sq_le_linkDiscSq_mul {r i w} (y : Matrix _ (Fin r) E) v (hp : i 
     Unique.forall_iff] using congrFun₂ (gram_linkForm_eq_zero_of_le_link ε₁ ε₁) (.inl ()) (.inr ())
   have p : ρ.Injective := fun _ _ _ ↦ by_contra (hρ <| det_zero_of_row_eq · (by aesop))
   let g h := Equiv.ofBijective ρ (p.bijective_of_nat_card_le h)
-  apply S.isUnimodular_latMiddle.splitGram.isIntMatrix.mul at I; simp_rw
+  apply S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.mul at I; simp_rw
     [← framePair_last_eq_zFormPair_mul, Matrix.mul_assoc, o, ← ε₂ hy] at e q
   have' L := liouville_gram linkMetric_posDef (ε.submatrix id ρ) y 1 v (ε₂ hy ▸ hρ) _ _
   erw [submatrix_mul_equiv (εᴴ * S.linkMetric) ε ρ (.refl _)] at L
@@ -308,7 +308,7 @@ lemma pairInvariant_mul_le (h' : γ' ∈ S.termsOver c s c') (hd : S.HasLevel j 
     (by simpa [gram_linkForm_eq_zero_of_le_link e₆, gram_linkForm_eq_zero_of_le_link (γ := γ'),
     ← finAdeleMat_conjTranspose, ← Matrix.map_mul, *, ← (finAdeleMat _).mul_assoc, -Nat.cast_mul]
     using (congr($kᴴ * finAdeleMat ((S.g⁻¹ : E) • S.linkForm) * $k').subst (by
-    convert ((i.isInt_conjTranspose.mul S.isUnimodular_latMiddle.splitGram.isIntMatrix).mul
+    convert ((i.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix).mul
       ((S.principalLevel_eq_unitaryLevel.le (mul_inv_cancel s ▸ termsOver.mul h
       (.inv h'))).2.mul l)).neg
     simpa [Matrix.map_sub, Units.smul_def, smul_sub, coe_termPosition, classCoord, gIdele,
@@ -385,7 +385,7 @@ lemma col_eq_zero_of_norm_lt_one {n} {l : Matrix 𝔰.κ n E} (h : IsIntMatrix (
   (S.classCoordX₀ c * finAdeleMat l)) {i} a (H : ∀ v, ∑ a, ‖Φ v (l a i)‖ ^ 2 < 1) :
   l a i = 0 := congr($(S.eq_zero_of_ratMiddle_form_eq_zero (lᵀ i ⊕ᵥ 0) rfl
   (eq_zero_of_norm_Φ (by simpa [↓gram_mul, ↓gram_classCoordX₀, ← algebraMap_mem_Ô] using
-  (h.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isIntMatrix).mul h i i)
+  (h.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isUnimodular_isIntMatrix).mul h i i)
   (by simp; grw [norm_sum_le]; simpa [← sq]))) (.inl a))
 
 lemma IsLabelledTerm.eq_of_frameImage_eq [S.IsAdmissible]
@@ -545,7 +545,7 @@ lemma exists_kernel_frameVolume_le {y θ} (hθ : besselSize y ≤ θ) {σ j} [Fi
     Yᴴ * (𝔰.J₁ * Y)) (by simp [Y, *, C, ← Matrix.mul_assoc, ← B.conjTranspose_mul]), Y, t,
     isHermitian.eq, mul_mul_eq_of_mul_eq mul_self, mul_mul_eq_of_mul_eq (U.form_mul_inv_eq γ).symm,
     ← D.conjTranspose_mul, show D * Dᴴ = -(C * (𝔰.J₁ * Cᴴ)) by
-    simpa [D, C, B, mul_mul_eq_of_mul_eq mul_self] using congr(C * $(U.coe_inv mul_self y⁻¹) *
+    simpa [D, C, B, mul_mul_eq_of_mul_eq mul_self] using congr(C * $(U.u_coe_inv mul_self y⁻¹) *
       Dᴴ), show D * Q = 1 by simp [D, C, mul_mul_eq_of_mul_eq hB, mul_inclMatrix pᴴ, *,
     mul_eq_one_comm (a := T), ← show y⁻¹.1.1 * I = Q * T by
     ext a b; simp_rw +zetaDelta [mul_inclMatrix]; apply congr($(frameVector_eq_sum (i b) ι) a).trans
@@ -557,7 +557,7 @@ lemma exists_kernel_frameVolume_le {y θ} (hθ : besselSize y ≤ θ) {σ j} [Fi
 
 lemma frameX₀Part_unipotentOf_inv_mul q : frameX₀Part ((unipotentOf q)⁻¹ * γ) =
   frameX₀Part γ + q.1ᴴ * Filling.xRows (realFrameGram γ) := by simp [← ext_iff, inclMatrix,
-  splitGram, middleGram, val_unipotentOf_coe, ↓by simpa using U.coe_inv mul_self (unipotentOf q)]
+  splitGram, middleGram, val_unipotentOf_coe, ↓by simpa using U.u_coe_inv mul_self (unipotentOf q)]
 end
 end
 

@@ -35,7 +35,7 @@ lemma Lift.smul_mem_hodgeFil [ThePrime a] {x} (g : Gp a) (h : x ∈ hodgeFil n) 
 namespace Lift.KummerChart
 
 noncomputable instance : MulSemiringAction k.galMonoid BdR :=
-  .compHom _ ((toGp.comp snd).domRestrict _)
+  .compHom _ ((toGp.comp frobGroup_snd).domRestrict _)
 
 instance : SMulDistribClass k.galMonoid Ainf BdR := ⟨fun ⟨_, γ, rfl⟩ ↦ smul_distrib_smul (toGp γ)⟩
 
@@ -101,7 +101,7 @@ If φ^a(E) divides (g − 1)∑ t_l s for all s in S, then (g − 1)∑ t_l x li
 lemma smul_sub_mem_hodgeFil_of_valueField (g : galMonoid) {m} (t : Fin m → galMonoid) (hx :
   x ∈ valueField a) (h : x ∈ hodgeFil 0) (hg : ∀ s : k.S, (k.frobE a).1 ∣ g • ∑ l, t l • s.1 - ∑ l,
   t l • s.1) : g • ∑ l, t l • x - ∑ l, t l • x ∈ hodgeFil 1 :=
-  (mem_hodgeFil.1 h).rec fun y E ↦ (y.exists_Ainf_approx 1).rec fun m ⟨r, e⟩ ↦
+  (mem_hodgeFil.1 h).rec fun y E ↦ (y.bdRPlus_exists_Ainf_approx 1).rec fun m ⟨r, e⟩ ↦
   (mul_mem_hodgeFil_iff_of_not_frobE_dvd (not_frobE_dvd_p a) m).1 (by
   have F := sum_mem (t := univ) fun l _ ↦ galMonoid_smul_mem_hodgeFil (t l)
     (sum_map_mem_of_valueField k.coord₀ ![p ^ m • x, -1] ![1, «φ» ^ a • r] (by simp; bound)

@@ -22,7 +22,7 @@ variable {X Y Z ι κ A} {L : LineBundle X ι} {M : LineBundle X κ} {u s} (hu :
 lemma LineBundle.isUnit_transition {t} : LandsIn t (K.opens i) → LandsIn t (K.opens j) →
   IsUnit (K.transition i j A t) := by grind [K.5, → K.6]
 
-@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
+@[simp] lemma LineBundle.lineBundle_pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
 
 @[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := rfl
 
@@ -34,7 +34,7 @@ lemma LineBundle.exists_section_mul {u} (hu : ((M.mul L.inv).pull π).IsSection 
   u i B s := by simp) : ∃ r, (M.IsSection r ∧ ∀ i A t, ¬LandsIn t (M.opens i) → r i A t = 0) ∧
   (∀ i a A t, LandsIn (t ≫ π) (M.opens i) → LandsIn (t ≫ π) (L.opens a) → r i A (t ≫ π) =
   u (i, a) A t * s a A (t ≫ π)) ∧ (((M.mul L.inv).pull π).IsFrame u → L.IsFrame s → M.IsFrame r) :=
-  (Classical.skolem.1 fun i ↦ exists_ofSection_glue π (L.pull π) (u.curry i * PointFn.pull π
+  (Classical.skolem.1 fun i ↦ exists_ofSection_glue π (L.pull π) (u.curry i * PointFn.pointFn_pull π
   ∘ s) (by simp_all) (by simp_all; grind)).imp' (ofSection <| · ·) fun r K ↦
   (fun e ↦ ⟨⟨e, fun _ _ _ ↦ (dite_eq_right ·)⟩, K,
     fun _ _ ↦ ⟨e, fun i _ _ h ↦ (landsIn_basicOpen h _).1
@@ -60,14 +60,14 @@ lemma LineBundle.IsIsomorphic.mul {μ ν N P} : L.IsIsomorphic M → @IsIsomorph
   (L.mul N).IsIsomorphic (M.mul P)
   | ⟨u, _⟩, ⟨v, _⟩ => ⟨fun ((a, b), c, d) ↦ u (a, c) * v (b, d), by simp_all; grind⟩
 
-lemma LineBundle.IsSection.pull (hs : L.IsSection s) (p : Y ⟶ X) :
-  (L.pull p).IsSection (s · |>.pull p) := by aesop
+lemma LineBundle.IsSection.isSection_pull (hs : L.IsSection s) (p : Y ⟶ X) :
+  (L.pull p).IsSection (s · |>.pointFn_pull p) := by aesop
 
 namespace LineBundle.IsFrame
 
 include hu
 
-lemma pull : (L.pull p).IsFrame (u · |>.pull p) := by aesop
+lemma isFrame_pull : (L.pull p).IsFrame (u · |>.pointFn_pull p) := by aesop
 
 lemma inv : L.inv.IsFrame (inverse <| u · · ·) := by simp_all; grind
 
@@ -111,14 +111,14 @@ lemma LineBundle.exists_isFrame_of_picClass_eq_zero : L.picClass = 0 → Exists 
 
 /-- For p: Y → X, the homomorphism Pic X → Pic Y sending the class of a line bundle to the class
 of its pull-back. -/
-noncomputable def Pic.pull : Pic X →+ Pic Y := .mk'
-    (.map (⟨_, ·.2.pull p⟩) fun _ _ ⟨_, h⟩ ↦ ⟨_, h.pull p⟩) (by rintro ⟨⟩ ⟨⟩; rfl)
+noncomputable def Pic.pic_pull : Pic X →+ Pic Y := .mk'
+    (.map (⟨_, ·.2.pull p⟩) fun _ _ ⟨_, h⟩ ↦ ⟨_, h.isFrame_pull p⟩) (by rintro ⟨⟩ ⟨⟩; rfl)
 
-@[simp] lemma Pic.pull_picClass : pull p K.picClass = (K.pull p).picClass := rfl
+@[simp] lemma Pic.pull_picClass : pic_pull p K.picClass = (K.pull p).picClass := rfl
 
-lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := c.out_eq ▸ rfl
+lemma Pic.pull_comp c : pic_pull (q ≫ p) c = pic_pull q (pic_pull p c) := c.out_eq ▸ rfl
 
-@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := c.out_eq ▸ rfl
+@[simp] lemma Pic.pic_pull_id c : pic_pull (𝟙 X) c = c := c.out_eq ▸ rfl
 
 lemma Pic.eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
     (exists_landsIn _ (𝟙 _)).elim fun i h ↦
@@ -194,7 +194,7 @@ lemma LineBundle.IsLinearSystem.isSection (h : M.IsLinearSystem) :
 
 variable {Y} {ι : Type} {A : CommRingCat} {L : LineBundle X ι} {v : ι → A} {p : Y ⟶ X} (p : Y ⟶ X)
 
-lemma LineBundle.IsLinearSystem.pull (h : L.IsLinearSystem) :
+lemma LineBundle.IsLinearSystem.isLinearSystem_pull (h : L.IsLinearSystem) :
   (L.pull p).IsLinearSystem := by simp; grind
 
 variable {κ} {A : CommRingCat} {L : LineBundle X ι} {N : LineBundle X κ} {t : Spec A ⟶ X} {v : ι →
@@ -206,7 +206,7 @@ lemma LineBundle.IsLinearSystem.mul (h : L.IsLinearSystem) : N.IsLinearSystem �
 lemma LineBundle.IsHomogCoords.pull_iff {p : Y ⟶ X} {t} : (L.pull p).IsHomogCoords t v ↔
   L.IsHomogCoords (t ≫ p) v := .rfl
 
-lemma LineBundle.IsHomogCoords.smul (l : L.IsHomogCoords t v) {u : A} : IsUnit u →
+lemma LineBundle.IsHomogCoords.isHomogCoords_smul (l : L.IsHomogCoords t v) {u : A} : IsUnit u →
   L.IsHomogCoords t (u • v) := by simp; grind
 
 lemma LineBundle.IsHomogCoords.map {i : ι} {L : LineBundle X ι} {t : Spec A ⟶ X} {v : ι → A} (l :
@@ -216,7 +216,7 @@ lemma LineBundle.IsHomogCoords.map {i : ι} {L : LineBundle X ι} {t : Spec A �
 lemma LineBundle.IsHomogCoords.mul (l : L.IsHomogCoords t v) {w} :
     N.IsHomogCoords t w → (L.mul N).IsHomogCoords t fun i ↦ v i.1 * w i.2 := by simp; grind
 
-lemma LineBundle.IsHomogCoords.ne_zero (l : L.IsHomogCoords t v) [IsLocalRing A] :
+lemma LineBundle.IsHomogCoords.isHomogCoords_ne_zero (l : L.IsHomogCoords t v) [IsLocalRing A] :
     ∃ i, v i ≠ 0 := (L.exists_landsIn t).imp (by aesop)
 
 /-- A vector v in A^ι with some entry v_i a unit is a vector of homogeneous coordinates of some
@@ -227,7 +227,7 @@ lemma ProjSpace.exists_isHomogCoords {S : Scheme} {ι : Type} {A : CommRingCat} 
   rw [IsHomogCoords.pull_iff, lift_fst]; convert!
     (isLinearSystem_hyperplaneBundle.2 (landsIn_fromSpec (isAffineOpen_chart i) (Spec.map
     ((basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl).2 ≫ ofHom
-    ((awayLift (eval₂Hom (castRingHom _) v) (X i) (by simpa)).comp (algebraMap ..)))))).smul
+    ((awayLift (eval₂Hom (castRingHom _) v) (X i) (by simpa)).comp (algebraMap ..)))))).isHomogCoords_smul
     h; ext; dsimp [hyperplaneBundle, coordRatio]; erw [ofSection_map_fromSpec,
     comp_apply, Iso.hom_inv_id_apply, awayLift_mk (v := h.unit.2), mul_left_comm] <;> simp⟩
 
@@ -246,7 +246,7 @@ lemma LineBundle.IsProjEmbedding.eq_of_isHomogCoords {a} (h : L.IsProjEmbedding 
 
 protected lemma LineBundle.IsProjEmbedding.of_isPullback {T p t b} : L.IsProjEmbedding s →
   IsPullback p t s b → @IsProjEmbedding Y T _
-  (L.pull p) t | ⟨l, o, h⟩, H => ⟨l.pull _, of_isPullback H o, by simp; grind [H.hom_ext, H.w]⟩
+  (L.pull p) t | ⟨l, o, h⟩, H => ⟨l.isLinearSystem_pull _, of_isPullback H o, by simp; grind [H.hom_ext, H.w]⟩
 
 /-- For finite κ and any scheme S, the pull-back of O(1) to ℙ^κ × S embeds ℙ^κ × S projectively over
 S along the second projection (`LineBundle.IsProjEmbedding`). -/
@@ -278,7 +278,7 @@ lemma LineBundle.exists_picClass_eq_pull_hyperplane [Finite κ] [o : Surjective 
     LandsIn t (L.opens i) ∧ IsUnit (s j i A t)); choose F e r using fun {p A t} h ↦
     @ProjSpace.exists_isHomogCoords X _ _ (Prod.snd p) (s · p.1 A t) t (N.1 h).2; refine
     (exists_hom_of_cover (mk _ 1 ?c) @F fun _ q _ _ φ _ a _ ↦ isProjEmbedding_projSpace.2.2 (i :=
-    q.2) (have := (r a).map (ProjSpace.isLinearSystem_hyperplaneBundle.pull _) (N.1
+    q.2) (have := (r a).map (ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) (N.1
       a).2 φ; ?_) ?_).imp' (· ≫ fst) fun _ _ ↦ (⟨picClass_eq_iff.2
     ⟨s.uncurry ∘ .swap, ?_, ·⟩, ?_⟩) fun _ _ _ a ↦ (N.1 (a.mono (le_of_cover (mk _ 1 ?c) ?_))).2
   simpa [SetLike.ext_iff, o.1.forall] using fun x ↦ flip Exists.imp (L.exists_landsIn
@@ -290,7 +290,7 @@ transition functions included, along some morphism X → ℙ^κ × S over S. -/
 lemma LineBundle.IsLinearSystem.exists_hom_projSpace [Finite κ] (h : N.IsLinearSystem) (s : X ⟶ S) :
   ∃ j, j ≫ snd = s ∧ ((ProjSpace.hyperplaneBundle κ).pull fst).pull j = N :=
   (exists_picClass_eq_pull_hyperplane (𝟙 _) h.isSection (by grind [transition_self])).imp'
-  (prod.lift · s) (by grind [pull_comp, lift_fst, lift_snd, ext_of_transition_eq_mul, pull,
+  (prod.lift · s) (by grind [lineBundle_pull_comp, lift_fst, lift_snd, ext_of_transition_eq_mul, isLinearSystem_pull,
   ProjSpace.isLinearSystem_hyperplaneBundle])
 
 /-- For s: X → S, some linear system on X with finitely many coordinates satisfies

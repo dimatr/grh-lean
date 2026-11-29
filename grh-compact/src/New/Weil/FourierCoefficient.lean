@@ -64,7 +64,7 @@ lemma zeroTerm_integrated : ∀ v f, D.zeroTerm (V.integrated v f) =
 lemma mixedTerm_integrated x v f : D.mixedTerm (t⁻¹.1ᴴ *ᵥ x) (V.integrated v f) =
   V₀.integrated (h.mixedModel.slice (realCoord x) v) (D.mixedTerm (t⁻¹.1ᴴ *ᵥ (0, x · |>.2))
   (V.projReal f)) := by simp (disch := simp [mulVec_eq_sum]) [← rho_integrated _ v, rho_integrated _
-  IsVacuum.vacElem, ← by simpa using zeroTerm_integrated h, ← mulVec_add, realVec_realCoord_add]
+  IsVacuum.isVacuum_vacElem, ← by simpa using zeroTerm_integrated h, ← mulVec_add, realVec_realCoord_add]
 
 end
 
