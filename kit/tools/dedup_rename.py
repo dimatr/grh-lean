@@ -178,6 +178,23 @@ for name, r in refs.items():
 IDC = r"[\w'!?]"
 
 
+# import closure: a `.leaf` shorthand in module M can only mean a constant M can see
+imports = {mod: [l.split()[1] for l in lines[mod] if l.startswith("import ")] for mod in mods}
+closure = {}
+
+
+def closure_of(mod):
+    if mod not in closure:
+        seen, stack = {mod}, [mod]
+        while stack:
+            x = stack.pop()
+            for i in imports.get(x, []):
+                if i in mods and i not in seen:
+                    seen.add(i); stack.append(i)
+        closure[mod] = seen
+    return closure[mod]
+
+
 def unindexed_dot_uses(lf):
     rx = re.compile(rf"\.{re.escape(lf)}(?!{IDC})")
     hits = []
@@ -188,7 +205,7 @@ def unindexed_dot_uses(lf):
             for mm in rx.finditer(L):
                 s0, e0 = mm.start(), mm.end()
                 if not any(a <= s0 + 1 and e0 <= b for a, b in covered.get((m_, k), [])):
-                    hits.append(f"{m_}:{k + 1}")
+                    hits.append((m_, k + 1))
     return hits
 
 
@@ -211,8 +228,10 @@ def blocked(n, lf):
         return "has declarations in its namespace (field notation)"
     if lf not in unindexed_cache:
         unindexed_cache[lf] = unindexed_dot_uses(lf)
-    if unindexed_cache[lf]:
-        return f"`.{lf}` used where .ilean has no record, e.g. {unindexed_cache[lf][0]}"
+    home = refs[n]["defmod"]
+    near = [(m_, k) for m_, k in unindexed_cache[lf] if home in closure_of(m_)]
+    if near:   # only shorthand uses in modules that can see n's module can mean n
+        return f"`.{lf}` used where .ilean has no record, e.g. {near[0][0]}:{near[0][1]}"
     return None
 
 
