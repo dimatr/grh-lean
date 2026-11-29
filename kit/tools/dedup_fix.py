@@ -64,9 +64,17 @@ for f, line, col, body in msgs:
     before = len(pick)
     for t in names:
         lf = leaf(t)
+        stems = {t, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", t)}
+        # exact first: a rename whose old full name is the named constant (or its generator)
+        exact = [o for o in live if any(o == x or o.endswith("." + x) for x in stems if "." in x)]
+        if exact:
+            for o in exact:
+                pick.setdefault(o, f"{f}:{line} `{t}`")
+            continue
+        # namespace only guessed by Lean (e.g. `Exists.refl` from the expected type): match the leaf
         for cand in {lf, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", lf)}:
             for o in by_old_leaf.get(cand, []):
-                pick.setdefault(o, f"{f}:{line} `{t}`")
+                pick.setdefault(o, f"{f}:{line} `{t}` (leaf)")
     for o, n in live.items():
         if re.search(rf"(?<!{IDC}){re.escape(leaf(n))}(?!{IDC})", text):
             pick.setdefault(o, f"{f}:{line} new name `{leaf(n)}` in message")

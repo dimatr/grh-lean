@@ -76,7 +76,7 @@ lemma local_clauses_of_retract {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E E' m m'} [
   aesop
   exacts [by rw! [jump, hodgeTateMaps, ← n]; exact (jump_baseChange (φ := 1) (ρ :=
     decompRep (r.comp φ) _) _ _ _
-    (symm ∘' (Pi.basisFun ..).map_apply (toLin'OfInv q p)) o).symm, IsKilledBy.of_jointly_injective
+    (symm ∘' (Pi.basisFun ..).map_apply (toLin'OfInv q p)) o).symm, IsKilledBy.isKilledBy_of_jointly_injective
     ‹_› _ (by tauto) I le_rfl (fun _ ↦ @H (hD.1 b) _ d) Q.map_id (by simp)]
 
 /-- For r' = μ ⊗ r at A: finite type and unramified (crystalline above ℓ) pass from r and μ to
@@ -85,7 +85,7 @@ on r'. -/
 lemma local_clauses_twist {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m} [Field E] [Algebra E Ω] [Fintype m]
   {r r' : GalRep ℓ E m} A {μ} (h : ∀ g, (r' g).1 = (μ g).1 • (r g).1) : let ν :=
     ((GeneralLinearGroup.scalar (Fin 1)).comp μ); (IsFiniteTypeAt r A → IsFiniteTypeAt ν A →
-    IsFiniteTypeAt r' A) ∧ (IsGoodAt r A → IsGoodAt ν A → IsGoodAt r' A) ∧ (∀ {R J} {u : _ → ℤ},
+    IsFiniteTypeAt r' A) ∧ (localEmbedding_IsGoodAt r A → localEmbedding_IsGoodAt ν A → localEmbedding_IsGoodAt r' A) ∧ (∀ {R J} {u : _ → ℤ},
     JumpsRelAt r A R J → HasJumpsAt ν A ({u ·}) → JumpsRelAt r' A R fun τ ↦ (J τ).map (· + u τ)) ∧
     ∀ {s Q c}, PolyKillsAt r A s (Q.comp (C c * X)) → PolyKillsAt ν A s (X - C c) →
     PolyKillsAt r' A s Q := let B := (Algebra.lsmul ..).toLinearMap ∘ₗ .proj 0
@@ -178,7 +178,7 @@ lemma isPotCrys_of_unramified_char [Algebra (PadicAlgCl p) T] [IsScalarTower ℤ
     (by fun_prop) : IsClosed {g | Θ (toAlgHom ..) (toGp g⁻¹ • y) = ν g * Θ (toAlgHom ..) y}) _
     (Set.MapsTo.closure (by rintro _ ⟨⟨k, ⟨_, u, i, rfl⟩, hi⟩, rfl⟩; exact ⟨φ ^ k * i, by simp [↓W
     (toGp (φ ^ k * i))⁻¹ (f * k)
-    (by simpa [IsWeilPair, residueCard_padic, ↓n] using! (hφ.pow k).mul_iff.2 hi), Θ,
+    (by simpa [IsWeilPair, residueCard_padic, ↓n] using! (hφ.isFrob_pow k).mul_iff.2 hi), Θ,
     b, (hU u _).1 (inv_mem hi), coe_eq]⟩) continuous_subtype_val (F hφ ⟨toGp g⁻¹, by simpa⟩)))⟩⟩
   let Φ := Algebra.TensorProduct.map (toAlgHom ℤ_[p] Ainf Bcris) ((toAlgHom _ _ T).comp O.1.val)
   have P (m : FrobGal) h g x y : tensorAction _ m (ρ g) (1 ⊗ₜ x * Φ y) =

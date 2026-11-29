@@ -141,15 +141,15 @@ attribute [-simp] Function.extend_apply' map_smul pow_eq_one_iff map_sub Prod.al
 attribute [local fun_prop] Continuous.rpow_const
 
 /-- A Hecke character ψ of type n on the finite ideles of K is unitary: |ψ(x)| = 1 for every x. -/
-lemma norm_eq_one x : ‖(ψ x).1‖ = 1 := by
+lemma isHeckeOfType_norm_eq_one x : ‖(ψ x).1‖ = 1 := by
   let U := (normHom.toMonoidHom.comp (Units.coeHom ℂ)).ker.comap ψ
   simpa [U, pow_eq_one_iff_of_nonneg, (finiteIndex_idele_subgroup_of_isOpen U (ψ.ker.isOpen_mono
     (by aesop_cat) h.1) fun x _ ↦ by simpa using congr(‖$(h.2 x)‖)).1] using U.pow_index_mem x
 
 lemma norm_heckeCoeff_le v : ‖heckeCoeff ψ S v‖ ≤ 1 :=
-  h.norm_eq_one _ ▸ norm_indicator_le_norm_self ..
+  h.isHeckeOfType_norm_eq_one _ ▸ norm_indicator_le_norm_self ..
 
-lemma pow (d : ℕ) : IsHeckeOfType (ψ ^ d) (d • n) := h.imp (Subgroup.isOpen_mono
+lemma isHeckeOfType_pow (d : ℕ) : IsHeckeOfType (ψ ^ d) (d • n) := h.imp (Subgroup.isOpen_mono
   (by aesop_cat)) (by simp_all [Finset.prod_pow, zpow_mul', ← mul_pow])
 
 /-- Over a CM field K, if ψ is the finite part of a Hecke character of type n and n ≠ 0, then ψ
@@ -255,7 +255,7 @@ lemma exists_analyticAt_one_eulerProd (h0 : ψ ≠ 1) :
     ← mul_assoc (X c), ← sub_mul, ← mul_sub, map_mul, mul_left_comm c, tsum_mul_left,
     tsum_mul_right, ← ofReal_tsum, (by simpa [X, *, principalIdeles, mul_comm] using h.2 : ∀ γ :
     principalIdeles K, X γ = 1), A] at V
-  choose P P0 e using eulerProd_erase (locIdele · (uniformizer _) |> h.norm_eq_one |>.le)
+  choose P P0 e using eulerProd_erase (locIdele · (uniformizer _) |> h.isHeckeOfType_norm_eq_one |>.le)
   obtain ⟨B, B0⟩ := (P T).fun_mul ((mellin_analytic_on_strip (by simp) (by fun_prop) (@hA _ 0).2
     (@hA _ 2)).2.2 1 (by simp)), mul_ne_zero (P0 T) (ne_zero_of_re_pos (integral_re (@hA 1 1) ▸
     integral_pos_of_integrable_nonneg_nonzero (x := 1) (continuous_re.comp (Ac ..)) hA.re ((by
@@ -291,10 +291,10 @@ Known result: Hecke L-functions: Euler product, continuation to s = 1, non-vanis
 densities. -/
 lemma eulerProd_ne_zero (h2 : ψ ^ 2 ≠ 1) {s} (hs : 1 ≤ s) : eulerProd (heckeCoeff ψ S) s ≠ 0 := by
   choose _ m k H using fun i ↦
-    (h.pow (![1, 2] i)).exists_hasPrimeDensity hS (by fin_cases i <;> aesop)
+    (h.isHeckeOfType_pow (![1, 2] i)).exists_hasPrimeDensity hS (by fin_cases i <;> aesop)
   have := (hasPrimeDensity_const (-3)).re_le_re (.sum ![4, 1] H) (.mono hS.compl_mem_cofinite fun v
     _ _ ↦ by simp [sq,
-    heckeCoeff, *]; nlinarith [h.norm_eq_one (locIdele v (uniformizer _)) ▸ sq_norm_sub_sq_re _])
+    heckeCoeff, *]; nlinarith [h.isHeckeOfType_norm_eq_one (locIdele v (uniformizer _)) ▸ sq_norm_sub_sq_re _])
   simp_all; norm_cast at *; grind
 end IsHeckeOfType
 end

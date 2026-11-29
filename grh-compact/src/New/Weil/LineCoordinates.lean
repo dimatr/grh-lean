@@ -237,7 +237,7 @@ lemma weylNormSq_linePolyCoords_le z : let y := φ ∘ eval z ∘ linePolyCoords
     ↑(D.gProd ^ 9) ^ (31 * D.m * ∑ τ, card (DetIndex j τ))) := by
   clear_aux_decl; refine (?_ : HasWeightNormLe ..).elim fun ξ h ↦ (?_ : _ ∘ _ = ξ) ▸ h
   simp_rw [stackedDetProd, map_prod, Fintype.card_eq_sum_ones, mul_sum, ← prod_pow_eq_pow_sum]
-  convert HasWeightNormLe.prod (n := BigIndex j) fun τ _ ↦ .prod (κ := fun l : DetIndex j τ ↦
+  convert HasWeightNormLe.hasWeightNormLe_prod (n := BigIndex j) fun τ _ ↦ .hasWeightNormLe_prod (κ := fun l : DetIndex j τ ↦
     Pi.single τ (Pi.single (l.elim (·.1) fun _ ↦ D.posRank j) 1)) fun l _ ↦ ?_
   simp [funext_iff, Fintype.sum_sigma, sum_fin_eq_sum_range, ← mem_range]
   grind; generalize e : l.elim .. = h

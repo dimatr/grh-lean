@@ -86,7 +86,7 @@ lemma stdLattice.mem_cocycleRadical :
     (mul_mem (by simp) hs) (by simpa [h] using! ((saturatingElem s⁻¹.1).2.map_evalAt _).2.1))
   intro g; obtain ⟨⟨M, _, γ, e, c⟩, N, a, _, R, hb, rfl, -⟩ :=
     exists_gauss_sum_finProjAction g s, congr((fun v ↦ √‖modelInner v v‖) ($(weilOp_triple
-    finProjAction.2 g s) isVacuum_finVac.vacElem)).symm, g.exists_supportedOn_mul_trivialOn {w}
+    finProjAction.2 g s) isVacuum_finVac.isVacuum_vacElem)).symm, g.exists_supportedOn_mul_trivialOn {w}
   have := @finMultiplier_ne_zero E ι
   simp [← (commute_supportedOn_trivialOn hs hb).right_comm, *, mul_mem, field,
     finProjAction_cocycle_eq_one_of_mem, -weilOp,
@@ -174,13 +174,13 @@ variable {E : Type*} [Field E] [CMType E] [WeilData E] {n : Type _} [Fintype n] 
 
 /-- The rational points of V: the additive subgroup of 𝔸^n of vectors x⁻¹y, y in E^n, with x the
 adelic frame of V. -/
-def ratVectors := V.vecAtPoint.toAddMonoidHom.range
+def space_ratVectors := V.vecAtPoint.toAddMonoidHom.range
 
 omit [WeilData E] in
-lemma mem_ratVectors_iff {y} : y ∈ V.ratVectors ↔ V.x *ᵥ y ∈ _root_.ratVectors E n :=
+lemma mem_ratVectors_iff {y} : y ∈ V.space_ratVectors ↔ V.x *ᵥ y ∈ _root_.ratVectors E n :=
   exists_congr fun _ ↦ inv_smul_eq_iff (g := V.x)
 
-instance : CompactSpace (_ ⧸ V.ratVectors) := (Homeomorph.Quotient.congr (.smul V.x⁻¹) (by simp
+instance : CompactSpace (_ ⧸ V.space_ratVectors) := (Homeomorph.Quotient.congr (.smul V.x⁻¹) (by simp
   [QuotientAddGroup.leftRel_eq, mem_ratVectors_iff, mulVec_neg, Units.smul_def])).compactSpace (X :=
   _ ⧸ _root_.ratVectors ..)
 
@@ -191,33 +191,33 @@ lemma beta_vecAtPoint_eq_one x y : (adelicHeis E s).β (V.vecAtPoint x)
 
 /-- A bounded functional ℓ on 𝒮(V) is invariant under the rational Heisenberg operators:
 ℓ(ϱ(γ)v) = ℓ(v) for all v and all γ in `Space.ratVectors`. -/
-def IsRatInvariant := ∀ᵉ (γ ∈ V.ratVectors) (v), ℓ (heisOp γ v) = ℓ v
+def IsRatInvariant := ∀ᵉ (γ ∈ V.space_ratVectors) (v), ℓ (heisOp γ v) = ℓ v
 
 /-- A theta functional of V: a bounded θ on 𝒮(V), invariant under the rational Heisenberg
 operators, with |θ(ϱ(x)vac)|² of mean 1 over 𝔸^n modulo rational points. -/
 def IsThetaFunctional := V.IsRatInvariant θ ∧
-  quotMean V.ratVectors (fun x ↦ θ (heisOp x vacElem) * conj (θ (heisOp x vacElem))) = 1
+  quotMean V.space_ratVectors (fun x ↦ θ (heisOp x isVacuum_vacElem) * conj (θ (heisOp x isVacuum_vacElem))) = 1
 
 variable {V ℓ ℓ' θ} (h : V.IsThetaFunctional θ) (h' : V.IsRatInvariant ℓ') (hℓ : V.IsRatInvariant ℓ)
   {c : ℂ}
-  (hc : quotMean V.ratVectors (fun x ↦ ℓ (heisOp x vacElem) * conj (ℓ' (heisOp x vacElem))) = c)
+  (hc : quotMean V.space_ratVectors (fun x ↦ ℓ (heisOp x isVacuum_vacElem) * conj (ℓ' (heisOp x isVacuum_vacElem))) = c)
   (f' f : Model (adelicHeis E s))
 
-lemma isDualFamily_beta_sq : IsDualFamily V.ratVectors fun γ x ↦
+lemma isDualFamily_beta_sq : IsDualFamily V.space_ratVectors fun γ x ↦
   (adelicHeis E s).β x (V.vecAtPoint γ) ^ 2 := by
   use fun _ ↦ ⟨(adelicHeis E s).6.curry_left.pow 2, ?_⟩, ?_, ?_, ?_, fun x h ↦
     V.mem_ratVectors_iff.2 (mem_ratVectors.2 fun i ↦ mem_ratAdeles_of_psi fun a ↦
     cast ?_ (h (V.J⁻¹ *ᵥ Pi.single i (star (j⁻¹ * a))))), fun x h ↦ V.vecAtPoint_injective
     (star_injective (.trans (dotProduct_eq_zero _ fun w ↦ eq_zero_of_forall_stdAddChar_eq_one
     fun u ↦ cast ?_ (h (stdForm E s *ᵥ toAdele (j⁻¹ : E) • u • w))) (by simp)))
-  iterate 4 simp [ratVectors, beta_vecAtPoint_eq_one, mul_pow]
+  iterate 4 simp [space_ratVectors, beta_vecAtPoint_eq_one, mul_pow]
   repeat simp [-Pi.single_apply, adelicHeis, sq, vecAtPoint, comp_def, Circle.ext_iff, ← map_add,
     ← Circle.coe_mul, ← AddChar.map_add_eq_mul, ← add_mul, ← map_mul, ← mul_assoc (toAdele j),
     j_ne_zero, mul_assoc, map_J_inv, star_mulVec_dotProduct, RingHom.map_mulVec,
     -mulVec_single, -single_vecMul, Pi.apply_single fun _ ↦ @toAdele E ..]
 
 lemma summable_modelInner : Summable fun γ ↦ modelInner f' (heisOp (V.vecAtPoint γ) f) :=
-  (wiener_bound (modelInner f') (u := vacElem) (by simp [vacuumFn]) (.id _) f'.2.1 id
+  (wiener_bound (modelInner f') (u := isVacuum_vacElem) (by simp [vacuumFn]) (.id _) f'.2.1 id
   (by simp [← conj_modelInner])).elim fun _ ⟨k, _, h⟩ ↦ .of_enorm
   ((h V.vecAtPoint.toAddMonoidHom f).trans_lt ((isCovolOneLattice_ratVectors.finite_preimage
   (k.preimage_smul V.x⁻¹)).cast_ncard_eq ▸ by tauto)).ne
@@ -226,13 +226,13 @@ namespace IsRatInvariant
 
 include h' hℓ
 
-lemma isContPeriodic : IsContPeriodic V.ratVectors fun x ↦
+lemma isContPeriodic : IsContPeriodic V.space_ratVectors fun x ↦
   ℓ (heisOp x f) * conj (ℓ' (heisOp x f')) := ⟨by fun_prop,
   fun _ g x ↦ by simp [← h' _ g (heisOp x _), ← hℓ _ g (heisOp x _), mul_mul_mul_comm]⟩
 
 include hc
 
-lemma quotMean_eq : quotMean V.ratVectors (fun x ↦ ℓ (heisOp x f) * conj (ℓ' (heisOp x f'))) =
+lemma quotMean_eq : quotMean V.space_ratVectors (fun x ↦ ℓ (heisOp x f) * conj (ℓ' (heisOp x f'))) =
   c * modelInner f' f := hc ▸ integral_form_eq_mul_modelInner (fun _ ↦
   (innerSL ℂ).bilinearComp (ℓ' ∘L _) (ℓ ∘L _)) (h'.isContPeriodic hℓ · · |>.integrable_out)
   (by simpa [mul_mul_mul_comm] using! fun _ _ _ ↦ quotMean_translate (h'.isContPeriodic hℓ ..) _) ..
@@ -259,9 +259,9 @@ lemma exists_isThetaFunctional : ∃ θ, V.IsThetaFunctional θ := by
   let ℓ u := continuousLinearMapOfTendsto (∑ γ ∈ ·, modelInner u ∘L heisOp (V.vecAtPoint γ))
     (by simpa [tendsto_pi_nhds] using! (summable_modelInner u · |>.hasSum))
   simpa [vacuumFn] using (isDualFamily_beta_sq.tsum_coeff_eq_quotMean id (S := {0}) (by simp)
-    (summable_modelInner vacElem vacElem)).trans congr(quotMean _ fun a ↦ $((tsum_congr
-    (by simp [field])).trans (k (ℓ (heisOp (-a) vacElem)) (fun _ ⟨γ, h⟩ f ↦ .trans (tsum_congr (by
-    simp [beta_vecAtPoint_eq_one, ← h])) ((Equiv.addRight γ).tsum_eq _)) (heisOp (-a) vacElem))))
+    (summable_modelInner isVacuum_vacElem isVacuum_vacElem)).trans congr(quotMean _ fun a ↦ $((tsum_congr
+    (by simp [field])).trans (k (ℓ (heisOp (-a) isVacuum_vacElem)) (fun _ ⟨γ, h⟩ f ↦ .trans (tsum_congr (by
+    simp [beta_vecAtPoint_eq_one, ← h])) ((Equiv.addRight γ).tsum_eq _)) (heisOp (-a) isVacuum_vacElem))))
 
 namespace IsThetaFunctional
 

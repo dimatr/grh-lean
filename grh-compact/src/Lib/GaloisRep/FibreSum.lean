@@ -193,7 +193,7 @@ variable {k G m : Type} [Field k] [Group G] [Fintype m] (μ : G →* kˣ) (R : G
 noncomputable abbrev twistByChar := MonoidHom.mk' (fun g ↦ μ g • R g) (by aesop (add simp
         smul_mul_smul))
 
-lemma IsTraceNondeg.twist {R : G →* GL m k} (h : IsTraceNondeg R) μ :
+lemma IsTraceNondeg.isTraceNondeg_twist {R : G →* GL m k} (h : IsTraceNondeg R) μ :
   IsTraceNondeg (twistByChar μ R) := by simp_all [IsTraceNondeg, Submodule.mem_span, Units.smul_def]
 
 /-- Over algebraically closed k of characteristic 0, let r₀, r₁ be semisimple of rank n+t with

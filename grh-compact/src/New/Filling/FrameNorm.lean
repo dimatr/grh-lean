@@ -63,7 +63,7 @@ lemma norm_inclMatrix_le_one {m n : Type} [Fintype m] [Fintype n] {e : n → m} 
 /-- Let x in G₁ have all |x⁻¹f_i| ≤ M and all |x⁻¹e*_a| ≤ M, with 1 ≤ M. Then ‖x‖ + 1 ≤ 8(ϱ+1)M. -/
 lemma norm_le_of_mem_frameBox (h : x ∈ frameBox M) (h1 : 1 ≤ M) (h' :
   ∀ a, ‖toLp 2 (x⁻¹.1 · (eStar a))‖ ≤ M) : ‖x.1.1‖ + 1 ≤ 8 * (𝔰.ϱ + 1) * M := by
-  obtain ⟨e, o⟩ := congr(x⁻¹ * $(U.coe_inv IsHermInvolution.mul_self x⁻¹) * 𝔰.J₁), U.one_le_norm x
+  obtain ⟨e, o⟩ := congr(x⁻¹ * $(U.u_coe_inv IsHermInvolution.mul_self x⁻¹) * 𝔰.J₁), U.one_le_norm x
   simp_all [frameBox, Fin.forall_fin_succ', frameVector, IsHermInvolution.mul_self, ← U.norm_inv,
     ← star_eq_conjTranspose]
   have s (Z : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ) : ‖∑ j, rankOne ℂ (toLp 2 (Z · j))

@@ -18,7 +18,7 @@ instance {X S s A} [a : HasProjEmbedding A.hom] [b : @HasProjEmbedding X S s] :
 /-- If an S-scheme W has a closed immersion over S into the fibre product of finitely many
 S-schemes, each a closed subscheme of a projective space over S, then W is also a closed
 subscheme of a projective space over S. -/
-lemma HasProjEmbedding.pi {S ι W} [Finite.{1} ι] {A : ι → Over S} (i : W ⟶ ∏ᶜ A)
+lemma HasProjEmbedding.hasProjEmbedding_pi {S ι W} [Finite.{1} ι] {A : ι → Over S} (i : W ⟶ ∏ᶜ A)
     [AlgebraicGeometry.IsClosedImmersion i.left] [h : ∀ i, HasProjEmbedding (A i).hom] :
   HasProjEmbedding W.hom := by
   choose _ _ _ h using ((hasProjEmbedding_iff _).1 <| h ·)
@@ -290,7 +290,7 @@ lemma thetaNorm_thetaCoord i : x.B.thetaNorm v (x.thetaCoord i) =
   (x.dualLattice_periodLattice ▸ x.torsionLift_mem i))
 
 lemma formSpan_eq_normBall (G : HasGoodReduction x.B x.multiplier v D.r) bicharacter j :
-  _root_.formSpan _ x.thetaCoord (D.r ^ j) = (G.pow j).normBall (x.thetaCoord bicharacter ^ D.r ^
+  _root_.formSpan _ x.thetaCoord (D.r ^ j) = (G.hasGoodReduction_pow j).normBall (x.thetaCoord bicharacter ^ D.r ^
   j) := G.normBall_pow_pow (x.thetaCoord_mem_thetaSpace bicharacter) inferInstance
   (x.thetaCoord_mem_thetaSpace_lagrangian bicharacter) (fun _ h ↦
   x.latticeOver_mono D.torsion_mem_lagrangian ((x.nsmul_mem_latticeOver G.one_lt.ne_bot).1 h)) j ▸
@@ -305,8 +305,8 @@ is non-zero. -/
 lemma thetaCoord_vector_ne_zero z : (x.thetaCoord · z) ≠ 0 :=
   (x.isAppellHumbert_periodLattice.exists_apply_ne_zero z _ x.hasGoodReduction_trivial.4).rec fun _
   ⟨_, _⟩ h ↦ by
-  obtain ⟨c, _, H, ⟨⟩⟩ := (x.hasGoodReduction_trivial.pow 1).exists_eq_smul_normBall
-    (pow (x.thetaCoord_mem_thetaSpace 0) _) (by simp [thetaCoord_ne_zero]) (by simpa)
+  obtain ⟨c, _, H, ⟨⟩⟩ := (x.hasGoodReduction_trivial.hasGoodReduction_pow 1).exists_eq_smul_normBall
+    (thetaSpace_pow (x.thetaCoord_mem_thetaSpace 0) _) (by simp [thetaCoord_ne_zero]) (by simpa)
   have := (map_pow (mapHom (Pi.evalAlgHom _ _ z)) ..).le ⟨_,
     x.formSpan_eq_normBall x.hasGoodReduction_trivial .. ▸ H, rfl⟩
   simp_all [map_span, ← range_comp', bot_pow x.hasGoodReduction_trivial.4.ne_bot]

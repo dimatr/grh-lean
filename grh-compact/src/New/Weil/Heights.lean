@@ -51,13 +51,13 @@ lemma HeightLe.mul : HeightLe c y → HeightLe c' y' → HeightLe (c + c') (y * 
 
 /-- Height bounds add in finite products: if y_i has height at most c_i for each i in a finite
 set s, then ∏_{i∈s} y_i has height at most ∑_{i∈s} c_i. -/
-lemma HeightLe.prod {ι s} {c y : ι → _} (h : ∀ i ∈ s, HeightLe (c i) (y i)) : HeightLe (∑ i ∈ s,
+lemma HeightLe.heightLe_prod {ι s} {c y : ι → _} (h : ∀ i ∈ s, HeightLe (c i) (y i)) : HeightLe (∑ i ∈ s,
   c i) (∏ i ∈ s, y i) := by induction s using cons_induction <;> simp_all [mul, @of_le _ _ 0]
 
 /-- If the family y has height at most c, then for every natural number n the family yⁿ, with
 terms y_ι^n, has height at most n·c. -/
-lemma HeightLe.pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
-  simpa using prod (s := Iio n) fun _ _ ↦ h
+lemma HeightLe.heightLe_pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
+  simpa using heightLe_prod (s := Iio n) fun _ _ ↦ h
 
 /-- Product formula: if the constant family 1 has height at most c, then c ≥ 0.
 

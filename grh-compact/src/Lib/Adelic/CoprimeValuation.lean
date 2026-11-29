@@ -242,7 +242,7 @@ lemma StablyUnram.exists_i_c₀ [h : StablyUnram E] : ∃ i ω : 𝓞 E, i * i =
   simp [Finset.sum_range_succ] at *
   grind⟩
 
-lemma StablyUnram.exists_isUnit_sub_star [StablyUnram E] : ∃ y : 𝓞 E, IsUnit (y - star y) :=
+lemma StablyUnram.stablyUnram_exists_isUnit_sub_star [StablyUnram E] : ∃ y : 𝓞 E, IsUnit (y - star y) :=
   exists_i_c₀.elim fun i ⟨ω, _⟩ ↦ ⟨i * ω, .of_mul_eq_one (-i) (by grind [star_mul])⟩
 
 /-- For finite places u, w with ū = w, the homomorphism E_u → E_w of completions induced by

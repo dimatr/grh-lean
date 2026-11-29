@@ -46,10 +46,10 @@ infinite place. -/
 def IsIntBounded := (RingHom.snd ..).mapMatrix a' ∈ (Ô E).matrix ∧ ∀ w, ‖(evalInf w).mapMatrix a'‖ ≤
   r'
 
-lemma IsIntBounded.star (h : IsIntBounded r a) :
+lemma IsIntBounded.isIntBounded_star (h : IsIntBounded r a) :
     IsIntBounded r aᴴ := ⟨fun _ _ ↦ star_mem_Ô (h.1 _ _), ((norm_star _).trans_le <| h.2 ·)⟩
 
-lemma IsIntBounded.nsmul (h : IsIntBounded r a) (M : ℕ) :
+lemma IsIntBounded.isIntBounded_nsmul (h : IsIntBounded r a) (M : ℕ) :
     IsIntBounded (M * r) (M • a) := ⟨nsmul_mem h.1 M, (by grw [map_nsmul, norm_nsmul_le, h.2 ·])⟩
 
 lemma IsIntBounded.mul_and_sub {b t} (h : IsIntBounded r a) : IsIntBounded t b →
@@ -140,13 +140,13 @@ lemma _root_.Space.IsForm.norm_le_of_firstMinimum_lt (hF : V.IsForm e F) (he :
     - X i.rev * c.map f) * M * (X i)ᴴ), by simp [A, ↓Subgroup.coe_subtype, ← Matrix.map_map]⟩), ?_⟩
   set x := _ * u.1
   have h : IsIntBounded (δ / 6 / M) _ := ((((T i.rev).mul_and_sub (k c)).1.mul_and_sub
-    ((T i).mul_and_sub (k d)).1).2.mul_and_sub (T i).star).1.imp id (· · |>.trans ?_)
+    ((T i).mul_and_sub (k d)).1).2.mul_and_sub (T i).isIntBounded_star).1.imp id (· · |>.trans ?_)
   grw [o]; field_simp at *
   grw [← r, q, cuspConst, ← p]; ring_nf; bound
   have ⟨Z, hZ, e⟩ : ∃ Z, IsIntBounded _ Z ∧ x.mat - 1 = M • Z := ⟨_,
-    (((h.mul_and_sub h.star).2.mul_and_sub ((h.star.mul_and_sub hs).1.mul_and_sub
-    (h.nsmul M)).1).2.mul_and_sub hs).1.nsmul 2, by erw [mat_mul, h₃]; simp [M.cast_comm]⟩
-  obtain ⟨k, t⟩ := by simpa [← dist_eq_norm, ← e] using hZ.nsmul M
+    (((h.mul_and_sub h.isIntBounded_star).2.mul_and_sub ((h.isIntBounded_star.mul_and_sub hs).1.mul_and_sub
+    (h.isIntBounded_nsmul M)).1).2.mul_and_sub hs).1.isIntBounded_nsmul 2, by erw [mat_mul, h₃]; simp [M.cast_comm]⟩
+  obtain ⟨k, t⟩ := by simpa [← dist_eq_norm, ← e] using hZ.isIntBounded_nsmul M
   use dist_pi_le_iff'.2 (t · |>.trans (by field_simp; bound)), by simpa [mem_Kf] using! (add_mem
     k (one_mem _)), fun i j ↦ ⟨_, hZ.1 i j, by simpa [apply_ite] using congr(($e i j).2)⟩
 end Reduction
@@ -199,7 +199,7 @@ power of the height is bounded.
 
 Known result: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular
 forms. -/
-lemma Space.IsForm.mem_rapidFunctions (h : V.IsForm e F) : F ∈ V.rapidFunctions :=
+lemma Space.IsForm.isForm_mem_rapidFunctions (h : V.IsForm e F) : F ∈ V.rapidFunctions :=
     ⟨h.1, (⟨_, exists_norm_mul_height_pow_le he _ · |>.choose_spec h h.exists_level.choose_spec
   h.2.choose_spec⟩)⟩
 

@@ -198,7 +198,7 @@ lemma exists_place_of_isLocalRing : ∀ x : placeSpace z _,
   ⟨⟦projRing ⟨j.prime, O, k⟩ ≫ ofHom (φ.comp (O.inclusion _ i))⟧⟩ := by
   rintro ⟨⟨f⟩⟩; have := z.isAlgClosed_residueField
   obtain ⟨_, _, _, _, _, U, _, I⟩ :=
-    IsTest.exists_valuationSubring_atPrime .pi (comap f.hom (maximalIdeal _))
+    IsTest.exists_valuationSubring_atPrime .isTest_pi (comap f.hom (maximalIdeal _))
   obtain ⟨ψ, ⟨⟩⟩ : ∃ ψ, ofHom _ ≫ ψ = f := ⟨_, hom_ext (I.lift_comp (by simp))⟩
   have ⟨G, e⟩ : _ ≫ ofHom U.subtype ∈ range (toFieldProd ≫ ·) :=
     ⟨_, hom_ext (IsLocalization.map_comp
@@ -548,7 +548,7 @@ lemma IsCohomDense.of_affine_cover {Y Λ U J} [Finite.{1} J] {V : J → _} (r : 
   fun A y ↦ let G i := isPullback_iff.1 ((r i).isPullback (pointMap y))
   (IsRelAffine.hasCohomDenseImage_of_lifts (p := reprMap (ofHom (.pi fun i : {i // (V i).whisker _ ≤
     U} ↦ ((r i).snd _).1.1))) (.map uliftCoyoneda _) fun _ f ↦ (h ..).elim fun i ⟨a, b⟩ ↦
-    ((G i).2 _ f ⟨_, b⟩ rfl).imp' (⟨ofHom (evalRingHom _ ⟨i, a⟩) ≫ ·.1⟩) (by tauto)).trans (U :=
+    ((G i).2 _ f ⟨_, b⟩ rfl).imp' (⟨ofHom (evalRingHom _ ⟨i, a⟩) ≫ ·.1⟩) (by tauto)).isCohomDense_trans (U :=
     U.preimage (mapOnTests (pointMap y))) (hasPartitions_locConstCoeff.hasZariskiDescent (𝟙 _)
     (by simp) (·.2.2) fun _ ⟨_, ⟨g⟩, rfl⟩ m M ↦ have ⟨_, ⟨i, rfl⟩, k⟩ := (Set.not_subset.1
       (comap_ne_top g.hom M.1.1 ∘ (eq_top_mono · (span_single_eq_top _)) ∘ span_le.2))

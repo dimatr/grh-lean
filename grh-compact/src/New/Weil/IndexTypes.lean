@@ -73,24 +73,24 @@ lemma exists_residue_char_of_order (h : D.IsChosen w) : ∃ T : MulChar (ResFiel
 
 /-- The family of residue characters ω_w: at a chosen place the M-th power of a fixed character
 of order M², M = `Parameters.Mω`, and trivial elsewhere. -/
-def ω w := if h : D.IsChosen w then (D.exists_residue_char_of_order h).choose ^ P.Mω D.s else 1
+def data_ω w := if h : D.IsChosen w then (D.exists_residue_char_of_order h).choose ^ P.Mω D.s else 1
 
 /-- At a chosen place w of E, the residue character ω_w has order exactly M_ω = (N₀d)^{s+6}. -/
-lemma orderOf_ω (h : D.IsChosen w) : orderOf (D.ω w) = P.Mω D.s := by
-  simp [ω, orderOf_pow, (exists_residue_char_of_order ..).choose_spec.trans (sq _), *, ne]
+lemma orderOf_ω (h : D.IsChosen w) : orderOf (D.data_ω w) = P.Mω D.s := by
+  simp [data_ω, orderOf_pow, (exists_residue_char_of_order ..).choose_spec.trans (sq _), *, ne]
 
-@[simp] lemma omega_eq_one_of_not_isChosen : ¬D.IsChosen w → D.ω w = 1 := (dite_eq_right ·)
+@[simp] lemma omega_eq_one_of_not_isChosen : ¬D.IsChosen w → D.data_ω w = 1 := (dite_eq_right ·)
 
-lemma omega_zpow_mul_pow_eq_one {ψ} (n : ℤ) (h : ψ w = 1) : (D.ω ^ n * ψ) w ^ P.Mω D.s = 1 := by
+lemma omega_zpow_mul_pow_eq_one {ψ} (n : ℤ) (h : ψ w = 1) : (D.data_ω ^ n * ψ) w ^ P.Mω D.s = 1 := by
   by_cases D.IsChosen w <;> simp_all [← @orderOf_ω _ _ w]
 
 /-- For all natural numbers a and n there is a unitary automorphic character of U(1)(𝔸) of
 weight σ ↦ −a·w₀(σ) and tame part (ω_w^n)_w. -/
-lemma exists_char_hasWeight : ∃ μ, HasWeight μ (-a * D.w 0 ·) (D.ω ^ n) :=
+lemma exists_char_hasWeight : ∃ μ, HasWeight μ (-a * D.w 0 ·) (D.data_ω ^ n) :=
   exists_hasWeight_of_prod_eq_one (S := D.finite_isChosen.toFinset) (by aesop) fun ⟨_, _⟩ U ↦ by
   obtain ⟨_, -, rfl⟩ := exists_zeta_pow_eq
     (.of_pow ((pow_torsionOrder_eq_one _ (algebraMap_mem_Ô.1 U)).substr .one) out)
-  simp_all [↓← map_pow, w, b₁, b₂, ω, prod_eq_one, ↓zpow_mul, ↓zpow_natCast, pow_add, roundUp,
+  simp_all [↓← map_pow, w, b₁, b₂, data_ω, prod_eq_one, ↓zpow_mul, ↓zpow_natCast, pow_add, roundUp,
     pow_mul, pow_right_comm, ← Submonoid.one_def, pow_apply', ne, pow_right_comm _ _ D.N₁,
     isPrimitiveRoot_zeta.1, ↓inv_pow, pow_eq_pow_of_modEq N₁_mul_d_dvd_M_omega.modEq_zero_nat]
   simp [↓prod_phi_eq_norm,
@@ -108,7 +108,7 @@ def χ := (D.exists_char_hasWeight 0 1).choose
 lemma muFlat_hasWeight : D.muFlat.HasWeight (-D.w 0 ·) 1 := by grind [muFlat, pow_zero]
 
 /-- The character χ = `Data.χ` of U(1)(𝔸) has weight 0 and tame part ω = `Data.ω`. -/
-lemma chi_hasWeight : D.χ.HasWeight 0 D.ω := by rw [Pi.zero_def]; grind [χ, pow_one]
+lemma chi_hasWeight : D.χ.HasWeight 0 D.data_ω := by rw [Pi.zero_def]; grind [χ, pow_one]
 
 /-- A pair: an integer 1 ≤ z ≤ t and a character ν of U(1)(𝔸) of weight −c, z ≤ c(v) ≤ 4b, with
 tame part supported on the chosen places. -/
@@ -175,11 +175,11 @@ lemma exists_pi_mul_star : ∃ π : 𝓞 D.E, π * star π = D.N :=
   h⟩ ↦ StablyUnram.exists_i_c₀.imp' (a + b * ·) (h ▸ by simp; grind)
 
 /-- A chosen integer π of E with ππ̄ = N, the level. -/
-def π := D.exists_pi_mul_star.choose
+def data_π := D.exists_pi_mul_star.choose
 
 /-- The chosen integer π of E satisfies ππ̄ = N, where N is the level and the bar is complex
 conjugation. -/
-lemma π_mul_star : D.π * star D.π = D.N := by grind [π]
+lemma π_mul_star : D.data_π * star D.data_π = D.N := by grind [data_π]
 
 /-- A character of U(1)(𝔸) of weight 0 with tame part supported on a finite set Q of places of
 norm prime to gN, Q disjoint from its conjugate. -/
@@ -210,7 +210,7 @@ the restricted splitting character and h the gap. -/
 def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.h : ℤ) * D.χ) ^ j
 
 /-- For every natural number j, the character μ_j⁰ of U(1)(𝔸) has weight −w_j and tame part ω^j. -/
-lemma mu₀_hasWeight : (D.μ₀ j).HasWeight (-D.w j ·) (D.ω ^ (j : ℤ)) := by
+lemma mu₀_hasWeight : (D.μ₀ j).HasWeight (-D.w j ·) (D.data_ω ^ (j : ℤ)) := by
   convert! D.muFlat_hasWeight.mul
     (((WeilData.hasWeight_upsilonU1_zpow _).mul D.chi_hasWeight).zpow j) <;> simp; grind
 
@@ -219,7 +219,7 @@ def liftChar ϑ j := D.μ₀ j * TameChar.toAutChar ϑ
 
 /-- The family of residue field characters ω_w^j ϑ_w, with ϑ_w the tame part of ϑ; it is the
 tame part of μ_j⁰ϑ. -/
-def liftTamePart ϑ (j : ℕ) := D.ω ^ (j : ℤ) * TameChar.ψ ϑ
+def liftTamePart ϑ (j : ℕ) := D.data_ω ^ (j : ℤ) * TameChar.ψ ϑ
 
 instance hasWeight_liftChar {ϑ j} : (D.liftChar ϑ j).HasWeight (-D.w j ·)
   (D.liftTamePart ϑ j) := by simpa using! (mu₀_hasWeight ..).mul ϑ.hasWeight

@@ -164,7 +164,7 @@ lemma Std.ω_map {g g₁} (h : ∀ x, D.φ (g.mat *ᵥ x) = g₁.mat *ᵥ D.φ x
 map of Fock spaces sending v to σ∘v∘A. -/
 noncomputable def Std.realMap := transport D.beta_realEquiv D.vac_realEquiv
 
-lemma Std.map_integrated v f : D.map (V₁.integrated v f) = V.integrated (D.realMap v) (D.map f) :=
+lemma Std.std_map_integrated v f : D.map (V₁.integrated v f) = V.integrated (D.realMap v) (D.map f) :=
   IsVacuum.ext fun _ ↦ by
   erw [transport_apply, ← valueAt_apply, Rep.map_integrated_eq_integral,
     (map_integral_and_map_vacuum D.beta_realEquiv D.vac_realEquiv).1, ← valueAt_apply,

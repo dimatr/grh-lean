@@ -33,12 +33,12 @@ lemma relFreeAb.exists_glued_class {r F d} S (hS : InfClosed S) (h : ∀ A ∈ S
   have : (∀ n ≤ d, ∀ {z}, (∀ i, H.map F (restrict U (le_iSup W i)) n z = 0) → z = 0) ∧
       ∃ y, ∀ i, .map F (restrict U (le_iSup ..)) d y = x i := by
     clear hd; induction' r with _ ih
-    simp; intros; apply (H.subsingleton_of_id_eq_zero (hom_ext nofun) ..).1
+    simp; intros; apply (H.subsingleton_of_id_eq_zero (relFreeAb_hom_ext nofun) ..).1
     obtain ⟨J, I, y, hy⟩ := (ih (W ·.succ ⊓ W 0) (by tauto) 0 (by simp)).1,
       ih _ (by tauto) _ (hx ·.succ ·.succ)
     have m := by simpa [-contravariant] using (pull_hom_contravariant (t (inf_of_le_left
       (iSup_comp_le W succ))).2 (t (iSup_min ..)).2 (.id F) ⟨restrict U (iSup_mono (by simp)),
-      restrict U (le_iSup W 0), map (homOfLe (le_iSup ..)) le_rfl, hom_ext, hom_ext⟩)
+      restrict U (le_iSup W 0), map (homOfLe (le_iSup ..)) le_rfl, relFreeAb_hom_ext, relFreeAb_hom_ext⟩)
     exact have := excision _ (.of_top_le fun _ x _ ↦
         (by simpa using x.2 :).imp (⟨⟨_, ·⟩, rfl⟩) (by aesop)) rfl
       ⟨fun n hn z hz ↦ m.rotate.eq_zero_of_delta_eq_zero (fun _ ↦ ⟨0, sub_eq_zero.1 (by
@@ -50,9 +50,9 @@ lemma relFreeAb.exists_glued_class {r F d} S (hS : InfClosed S) (h : ∀ A ∈ S
 
 /-- For subfunctors U ⊂ V and W ⊂ X, the map ℤ[V × X]/ℤ[U × X ∪ V × W] → ℤ[V]/ℤ[U] ⊗ ℤ[X]/ℤ[W]
 sending [(x,y)] to [x] ⊗ [y]. -/
-def relFreeAb.prod W : relFreeAb (U.preimage (fst _ X) ⊔ preimage W (snd ..)) ⟶ abTensor
-  (relFreeAb U) (relFreeAb W) := abCoker.desc
-  (freeAb.prod .. ≫ abTensor.map (π U) _ ≫ (abTensor _).map (π W)) (freeAb.hom_ext fun _ x ↦
+def relFreeAb.relFreeAb_prod W : relFreeAb (U.preimage (fst _ X) ⊔ preimage W (snd ..)) ⟶ abTensor
+  (relFreeAb U) (relFreeAb W) := abCoker.abCoker_desc
+  (freeAb.prod .. ≫ abTensor.map (relFreeAb_π U) _ ≫ (abTensor _).map (relFreeAb_π W)) (freeAb.hom_ext fun _ x ↦
   show mk .. ⊗ₜ mk .. = 0 by cases x.2 <;> [rw [mk_eq_zero]; nth_rw 2 [mk_eq_zero]] <;> aesop)
 end
 
@@ -178,7 +178,7 @@ lemma range_pointMap_prod : .range (pointMap (X.map tensorInl a.point, Y.map ten
 
 /-- For charts a of X and b of Y, the chart of X×Y on the tensor product of their rings, with
 coordinates x_i⊗1 and 1⊗y_j. -/
-def EtaleChart.prod := mk _ _
+def EtaleChart.etaleChart_prod := mk _ _
   (append (a.coordinate · ⊗ₜ 1) (1 ⊗ₜ b.coordinate ·)) (have := Smooth.comp k a.R (a.R ⊗[k] b.R)
   etale_polyEval_iff.2 fun _ _ π e ζ _ h ↦ by
     simp_all [forall_fin_add]
@@ -187,22 +187,22 @@ def EtaleChart.prod := mk _ _
     obtain ⟨χ, ⟨⟨⟩, ⟨⟩⟩, _⟩ := existsUnique_tensor_desc s t
     use χ, ⟨(existsUnique_tensor_desc ..).unique ?_ ⟨rfl, rfl⟩, ?_⟩ <;> bound) (fun _ _ _ e ↦
   (existsUnique_tensor_desc ..).unique (by simpa [← (injective ..).eq_iff] using! Prod.mk.inj e)
-  ⟨rfl, rfl⟩) (range_pointMap_prod a _ ▸ (a.isOpenSub.preimage _).inf (b.isOpenSub.preimage _))
+  ⟨rfl, rfl⟩) (range_pointMap_prod a _ ▸ (a.isOpenSub.isOpenSub_preimage _).isOpenSub_inf (b.isOpenSub.isOpenSub_preimage _))
 
 instance HasAtlas.isChartCovered [h : HasAtlas d X] : IsChartCovered d X :=
   ⟨by choose _ _ _ _ using h.2; tauto⟩
 
 instance IsChartCovered.prod [IsChartCovered d X] [IsChartCovered n Y] :
-  IsChartCovered (d + n) (X ⊗ Y) := ⟨fun _ k _ ↦ ⟨.prod .., (range_pointMap_prod ..).ge _
+  IsChartCovered (d + n) (X ⊗ Y) := ⟨fun _ k _ ↦ ⟨.etaleChart_prod .., (range_pointMap_prod ..).ge _
   ⟨(exists_chart _ k _).choose_spec, (exists_chart _ k _).choose_spec⟩⟩⟩
 
 lemma EtaleChart.exists_locus_eq_inf [IsSepFunctor X] (b : EtaleChart n X) : ∃ c : EtaleChart n X,
-  c.locus = a.locus ⊓ b.locus := (IsSepFunctor.exists_ideal (a.prod b).R ..).rec fun J
+  c.locus = a.locus ⊓ b.locus := (IsSepFunctor.exists_ideal (a.etaleChart_prod b).R ..).rec fun J
   h ↦ have e {B} χ := ((X ⊗ X).map_comp_apply ..).trans (congr(
     (X ⊗ X).map (Y := B) χ ($((h _ (ofHom (mkₐ k J))).2 mk_ker.ge), _)))
   suffices _ = _ from ⟨b.restrict (map_comp_apply ..) (fun _ _ _ H ↦ hom_ext
     (algHom_ext _ congr($(injective _ _ ((e _).trans ((Prod.ext H H).trans (e _).symm))).1)))
-    (this.symm.subst (a.isOpenSub.inf b.isOpenSub)), this⟩
+    (this.symm.subst (a.isOpenSub.isOpenSub_inf b.isOpenSub)), this⟩
   by ext B x; exact .trans ⟨(·.choose_spec ▸ ⟨_, e _⟩), fun ⟨_, H⟩ ↦ ⟨⟨ofHom (liftₐ J _ ((h ..).1 (H
     ▸ mem_diagonal x)))⟩, X.map_comp_apply .. ▸ congr($H.2)⟩⟩ congr((x,
     x) ∈ $(range_pointMap_prod ..).1 _)
@@ -216,11 +216,11 @@ lemma EtaleChart.nonempty_basis_kaehler :
 q of the chart agree in X exactly when ∑ q(s_j)p(t_j) is a unit and p, q have equal
 coordinates. -/
 lemma EtaleChart.exists_eq_iff_coordinate_eq : ∃ e, ∀ C (χ : a.R ⊗ a.R ⟶ C),
-  X.map χ (a.prod a).point.1 = X.map χ (a.prod a).point.2 ↔
+  X.map χ (a.etaleChart_prod a).point.1 = X.map χ (a.etaleChart_prod a).point.2 ↔
   IsUnit (χ e) ∧ ∀ i, χ (a.coordinate i ⊗ₜ 1 - 1 ⊗ₜ a.coordinate i) = 0 := have := a.etale.toAlgebra
   (elem (MvPolynomial (Fin d) k) _).exists_finset.rec fun T e ↦ ⟨∑ j ∈ T, j.1 ⊗ₜ j.2, fun C χ ↦ by
     have ⟨⟨⟨p, q⟩, _⟩, h⟩ := liftEquiv.surjective χ.hom
-    algebraize [polyEval (p ∘ a.coordinate)]; simp [← h, prod, ← map_comp_apply, -Functor.map_comp,
+    algebraize [polyEval (p ∘ a.coordinate)]; simp [← h, etaleChart_prod, ← map_comp_apply, -Functor.map_comp,
       (injective ..).eq_iff, CommAlgCat.hom_ext_iff]
     use (· ▸ by simpa [lmul_elem] using congr(IsUnit (p (lmul' _ $e)))), fun ⟨u, E⟩ ↦
       ext fun s ↦ u.mul_right_cancel (by simpa [e] using (congr(productMap ⟨_, comp_aeval_apply
@@ -232,15 +232,15 @@ lemma EtaleChart.locus_comap {y} (h : u _ y = a.point) : .range (pointMap y) =
 
 /-- For u: Y → X injective on points and a chart a of X whose point is u(y), the chart of Y with
 the same ring and coordinates and the point y. -/
-def EtaleChart.comap y h := mk _ y _ a.etale (fun _ _ _ e ↦ a.injective _ (by
-  simpa [h] using congr(u _ $e))) (a.locus_comap u h ▸ a.isOpenSub.preimage _)
+def EtaleChart.etaleChart_comap y h := mk _ y _ a.etale (fun _ _ _ e ↦ a.injective _ (by
+  simpa [h] using congr(u _ $e))) (a.locus_comap u h ▸ a.isOpenSub.isOpenSub_preimage _)
 
 /-- Let u: Y → X be a monomorphism, with open image, of functors on algebras over a noetherian
 ring k. If charts of dimension d cover the field-valued points of X (`IsChartCovered`), the
 same holds for Y. -/
-lemma IsChartCovered.comap [h : IsChartCovered d X] (o : IsOpenSub (.range u)) :
+lemma IsChartCovered.isChartCovered_comap [h : IsChartCovered d X] (o : IsOpenSub (.range u)) :
   IsChartCovered d Y := ⟨fun _ ↦ (o.exists_chart_le · ⟨·, rfl⟩ |>.rec fun a ⟨m, _, h⟩ ↦
-  ⟨a.comap _ _ h, (locus_comap _ u h).ge _ m⟩)⟩
+  ⟨a.etaleChart_comap _ _ h, (locus_comap _ u h).ge _ m⟩)⟩
 
 /-- V is locally everything in X, and ℤ[V] lies in every closed class (`IsClosedClass`)
 containing ℤ[h_R] for all charts Spec R of X whose étale coordinates are units. -/

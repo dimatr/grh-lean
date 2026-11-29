@@ -75,7 +75,7 @@ with max(b − 30h³, 0) < k ≤ b + 30h³. -/
     ((2 * b).factorial * (∏ k ∈ .Ioc (b - 30 * h ^ 3) (b + 30 * h ^ 3), k) ^ h ^ 3)
 
 /-- The local loss at l: 10⁶(m/k)(b₁·v_l(g) + lam), with lam = `lambdaLoss` at h₂, b₁ and l. -/
-def loss (l : ℕ) :
+def determinantBound_loss (l : ℕ) :
   NNReal := 10 ^ 6 * (D.m / D.k * (D.b₁ * padicValNat l D.gProd + lambdaLoss D.h₂ D.b₁ l))
 
 lemma coeffEmb_surjective : (coeffEmb O).Surjective := (let := ·.toAlgebra

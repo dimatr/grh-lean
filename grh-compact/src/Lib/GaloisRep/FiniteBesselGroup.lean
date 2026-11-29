@@ -169,4 +169,4 @@ open MatMul
 lemma snd_mem_besselFin {g} : g ∈ Y₁.besselGroup → g.2 ∈ Y₁.besselFin := by aesop
 
 instance : IsClosed (SetLike.coe Y.besselFin) :=
-  Y.instIsClosedGCoeSubgroupRg.preimage_of_continuous (f := (1, ·))
+  Y.instIsClosedGCoeSubgroupRg.isClosed_preimage_of_continuous (f := (1, ·))

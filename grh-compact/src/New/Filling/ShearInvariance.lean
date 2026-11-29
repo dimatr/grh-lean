@@ -54,7 +54,7 @@ integral and its determinant is a unit of O. -/
 lemma isPrimitiveMatrix_iff_isIntegralUnit_det {A : Matrix n n F} : IsPrimitiveMatrix O A ↔
   IsIntMatrix O A ∧ IsIntegralUnit A.det := ⟨fun ⟨a, _, b, c⟩ ↦
   ⟨a, a.det_mem, _, b.det_mem, by simp [← det_mul, c]⟩, fun ⟨a, _, _, b, _⟩ ↦
-  ⟨a, _, a.adjugate.smul b, by simp [adjugate_mul, smul_smul, *]⟩⟩
+  ⟨a, _, a.adjugate.isIntMatrix_smul b, by simp [adjugate_mul, smul_smul, *]⟩⟩
 
 variable {χ s} {Ψ : Matrix n b F → ℂ}
 

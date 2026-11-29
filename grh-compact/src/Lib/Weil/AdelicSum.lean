@@ -140,7 +140,7 @@ lemma eq_sum_cosetIndicator t (per : ∀ x, Ψ x ≠ 0 → ∀ y, t⁻¹.1 • (
   exacts [by_contra fun k ↦ k ((per x k _ (QuotientAddGroup.out_eq' _)).symm.trans h),
     per _ h x (QuotientAddGroup.out_eq' _).symm]
 
-lemma integrableOn {F} (f : Continuous F) : IntegrableOn (fun x ↦ F x * Ψ x) (integralBox n Sᶜ)
+lemma isSchwartzBruhat_integrableOn {F} (f : Continuous F) : IntegrableOn (fun x ↦ F x * Ψ x) (integralBox n Sᶜ)
   (latticeMeasure ..) := hΨ.3.elim fun _ ⟨c, k⟩ ↦ .of_inter_support isOpen_integralBox.measurableSet
   (((c.add isCompact_stdLattice).integrableOn _ (f.mul hΨ.2.continuous)).mono_set fun _ h ↦ ⟨_, k _
   (right_ne_zero_of_mul h.2), _, h.1, by aesop⟩)

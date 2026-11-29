@@ -128,7 +128,7 @@ def reduceAboveG (x : (Σ i, S.chosenPlaces i) × _) :=
 /-- For k in K with reduction s at a chosen place w: the entrywise conjugate of k reduces modulo
 w to J⁻¹s⁻ᵀJ (case b true); for b false both sides are s. -/
 lemma intGL_map_reduceAboveG (k : S.latStabilizer) i w b : intGL.map (S.reduceAboveG (⟨i, w⟩, b))
-  ⟨k, k.2⟩ = S.idOrInvAdjoint b (S.reduction k i w) := b.rec rfl (k.rec fun k ⟨g, e⟩ ↦ by
+  ⟨k, k.2⟩ = S.idOrInvAdjoint b (S.filling_reduction k i w) := b.rec rfl (k.rec fun k ⟨g, e⟩ ↦ by
   obtain ⟨g, -, ⟨⟩⟩ :=
     U.mem_range_map (by simp) (Ô E).subtype_injective isUnit (S.map_splitGram_latMiddle _) congr($e)
   simpa [idOrInvAdjoint, mul_assoc, eq_inv_mul_iff_mul_eq, Units.ext_iff, map_splitGram_latMiddle,
@@ -151,7 +151,7 @@ lemma inv_gIdele_smul_mem_iff r : S.gIdele⁻¹ • r.1 ∈ Ô E ↔ ∀ x, S.re
   r = 0 := by simpa [dvd_def, Subtype.ext_iff,
   ← gIdele_val, -Nat.cast_mul, reduceAboveG, ← S.gIdele.inv_mul_eq_iff_eq_mul] using! S.g_dvd_iff r
 
-lemma principalLevel_eq_unitaryLevel : S.principalLevel = unitaryLevel (Ô E) S.gIdele _ :=
+lemma principalLevel_eq_unitaryLevel : S.filling_principalLevel = unitaryLevel (Ô E) S.gIdele _ :=
   le_antisymm (fun _ ⟨k, h, e⟩ ↦ e ▸ ⟨k.2, ((S.inv_gIdele_smul_mem_iff ⟨_, _⟩).2 fun _ ↦
   map_eq_one.1 ((intGL_map_reduceAboveG ..).trans (by aesop)) · ·)⟩) fun k ⟨m, h⟩ ↦ ⟨⟨k, m⟩,
   funext₂ (map_eq_one.2 fun _ _ ↦ (inv_gIdele_smul_mem_iff ..).1 (by apply h) ⟨⟨·, ·⟩, false⟩), rfl⟩

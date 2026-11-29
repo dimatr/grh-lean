@@ -95,7 +95,7 @@ lemma measurableSet_vecsOfSize {n} [Fintype n] :
 lemma mem_vecsOfSize_of_floorBasis_mulVec {x} (h : F.floorBasis b *ᵥ x ∈ Γ.vecsOfSize j) :
   x ∈ Γ.vecsOfSize (j + 4) := by
   have := ((by simp [HasMatSize, floorBasis, mul_apply, -ite_mul, sum_boole_mul, -star_sum,
-    Γ.data_mem_ofSize.2.1 _] : Γ.HasMatSize 1 (F.floorBasis b)ᴴ).mul Γ.gram_mem_ofSize.1).mulVec h
+    Γ.data_mem_ofSize.2.1 _] : Γ.HasMatSize 1 (F.floorBasis b)ᴴ).mul Γ.gram_mem_ofSize.1).hasMatSize_mulVec h
   simp_all +arith [gram_floorBasis, dotProduct]
 
 /-- In the basis of V_b, q is a product measure in (fixed, orthonormal, fibre) coordinates,
@@ -187,9 +187,9 @@ lemma measurableSet_positionsOfSize : MeasurableSet Γ.positionsOfSize :=
 unit of the level. Then (gx(gy)⁻¹ − 1)/𝑔 has size 14. -/
 lemma conj_mul_inv_close_to_one (hg : g ∈ F.boxSet) (h : x ∈ Γ.positionsOfSize) (k :
   y ∈ Γ.positionsOfSize) (e : σ = g * x * (g * y)⁻¹) : Γ.HasMatSize 14 (F.g⁻¹.1 • (σ.1.1 - 1)) := by
-  simpa [e] using ((Γ.hasMatSize_box hg).mul (h.2.sub k.2)).mul (((Γ.hasMatSize_box hg).mul fun a
+  simpa [e] using ((Γ.hasMatSize_box hg).mul (h.2.hasMatSize_sub k.2)).mul (((Γ.hasMatSize_box hg).mul fun a
     b ↦ by simpa using sub_mem_ofSize (Γ.mul_mem_ofSize Γ.data_mem_ofSize.1
-    (k.2 a b)) (Γ.neg_star_mem_ofSize.1.2 (HasMatSize.one a b))).inv (x := g * y))
+    (k.2 a b)) (Γ.neg_star_mem_ofSize.1.2 (HasMatSize.hasMatSize_one a b))).inv (x := g * y))
 
 /-- In a gauge, let b ≤ ϱ, σ lie in H_b and g have entries of size i. If σg is near at b+1, then
 the vector σ⁻¹f_{b+1} has size i+6. -/
@@ -218,7 +218,7 @@ lemma hasMatSize_sub_one_of_floorValues {q} (S : Gauge F) (hj : j ≤ 𝔰.ϱ) (
   (x * y)).1.1 - (u * x).1.1))) → F.IsNear j ((weylElem j p)⁻¹ * x) → F.IsNear j ((weylElem j q)⁻¹ *
   (x * y)) → (∀ a, j ≤ a.1 → ∃ c : Aˣ, ↑c ∈ F.floorValues a x y ∧ ↑c⁻¹ ∈ Γ.ofSize 1) → Γ.HasMatSize
   (99 * 𝔰.n) (F.g⁻¹.1 • (y.1.1 - 1)) := fun ⟨u, hu, v, hv, k, n, d⟩ l o hc ↦ .mono
-  (by simpa using (Γ.hasMatSize_box k).inv.mul (d.mono.sub (.mul (hasMatSize_one_sub_inv (c := 6)
+  (by simpa using (Γ.hasMatSize_box k).inv.mul (d.mono.hasMatSize_sub (.mul (hasMatSize_one_sub_inv (c := 6)
   ((unipotentBelow_eq_besselU .refl).ge (mul_mem hv (inv_mem hu))) ⟨F.star_g, Γ.data_mem_ofSize.1⟩
   fun a _ ↦ if e : a < j then have z := (hS e.ne_bot _ <| (head_entries_mem_ofSize S.hasMatSize_box
     hj l ⟨mem_unitriGroup_of_mem_besselU hu, k⟩ hp e).2.2 ·)
@@ -228,6 +228,6 @@ lemma hasMatSize_sub_one_of_floorValues {q} (S : Gauge F) (hj : j ≤ 𝔰.ϱ) (
     ((head_entries_mem_ofSize S.hasMatSize_box hj o ⟨mem_unitriGroup_of_mem_besselU hv, n⟩ hq e).2.2
     i)))⟩ else (hc a (by lia)).elim fun c ⟨⟨w, ⟨⟨m, r⟩, z⟩, e⟩, h⟩ ↦ ⟨c⁻¹.1 • u *ᵥ w, by simp; grind
   [c.inv_mul, unitriGroup_mulVec_dual (mem_unitriGroup_of_mem_besselU hu)], (mem_ofSize_mono <| by
-  simpa using Γ.mul_mem_ofSize h <| (Γ.hasMatSize_box k).mulVec (Γ.hasVecSize_ball m) ·),
+  simpa using Γ.mul_mem_ofSize h <| (Γ.hasMatSize_box k).hasMatSize_mulVec (Γ.hasVecSize_ball m) ·),
   fun i ↦ by simpa using (Γ.mul_mem_ofSize h (sub_mem_ofSize (mem_ofSize_mono ((Γ.hasMatSize_box
-  n).mulVec (Γ.hasVecSize_ball r) i)) (d.mulVec (Γ.hasVecSize_ball m) i)))⟩) (Γ.hasMatSize_box n))))
+  n).hasMatSize_mulVec (Γ.hasVecSize_ball r) i)) (d.hasMatSize_mulVec (Γ.hasVecSize_ball m) i)))⟩) (Γ.hasMatSize_box n))))

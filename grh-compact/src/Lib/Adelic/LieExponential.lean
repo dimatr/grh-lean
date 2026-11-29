@@ -158,7 +158,7 @@ lemma IsAppellHumbert.sub_eq_riemannForm :
 lemma IsAppellHumbert.thetaShift_thetaShift u v : B.thetaShift u (B.thetaShift v f) = exp (π * I *
   B.riemannForm u v) • B.thetaShift (u + v) f := by simp [← exp_add]; grind [sub_eq_riemannForm]
 
-lemma IsAppellHumbert.add : IsAppellHumbert B' χ' → IsAppellHumbert (B + B') (χ * χ') := by aesop
+lemma IsAppellHumbert.isAppellHumbert_add : IsAppellHumbert B' χ' → IsAppellHumbert (B + B') (χ * χ') := by aesop
 
 lemma IsAppellHumbert.neg : IsAppellHumbert (-B) χ⁻¹ := by aesop
 
@@ -209,7 +209,7 @@ omit hB
 
 lemma thetaSpace.mul : g ∈ B'.thetaSpace χ' → f * g ∈ (B + B').thetaSpace (χ * χ') := by aesop
 
-lemma thetaSpace.pow n : f ^ n ∈ (n • B).thetaSpace (χ ^ n) := by aesop
+lemma thetaSpace.thetaSpace_pow n : f ^ n ∈ (n • B).thetaSpace (χ ^ n) := by aesop
 
 end
 

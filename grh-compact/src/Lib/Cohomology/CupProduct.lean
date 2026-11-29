@@ -56,9 +56,9 @@ attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.pull H.map H.p
   Ext.comp_assoc
 
 /-- The sum x+y of two classes x, y in Ext^a(N,F). -/
-@[reducible] def H.add (x y : H N F a) := x + y
+@[reducible] def H.h_add (x y : H N F a) := x + y
 
-instance addCommGroupH : AddCommGroup (H N F a) := { Ext.instAddCommGroup with add := .add }
+instance addCommGroupH : AddCommGroup (H N F a) := { Ext.instAddCommGroup with add := .h_add }
 
 /-- The total Ext group, the direct sum of the Ext^n(N,F) over all n ≥ 0. -/
 abbrev TotalH N F := DirectSum ℕ (@H C _ N F)
@@ -127,7 +127,7 @@ lemma comp_homClass_eq : pullbackAlong f = DirectSum.map (H.map G f) := by aesop
 
 lemma id_comp : pullbackAlong (𝟙 M) x = x := by ext; simp [comp_homClass_eq]
 
-lemma map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
+lemma totalH_map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
 
 lemma naturality (η : Φ ⟶ Ψ) x : comp (map Φ x) (homClass (η F)) = pullbackAlong (η N)
   (map Ψ x) := by apply x.induction_on .. <;> simp_all; solve_by_elim [mapExactFunctor_naturality]

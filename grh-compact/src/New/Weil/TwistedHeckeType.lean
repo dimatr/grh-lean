@@ -150,7 +150,7 @@ lemma Data.GaugeLe.restrictToY_of_diag {d : Gf _ _} (hs : ∀ τ, .map (adeleExt
 
 /-- Let p ≠ N be prime and ι : ℂ → ℂ_p. If the gauge at ι of φ(g) on the lattice of g is at most
 c for all g, the same holds for the restriction of φ to Y_m. -/
-lemma Data.GaugeLe.restrictToY (hp : p ≠ D.N) {c φ} :
+lemma Data.GaugeLe.gaugeLe_restrictToY (hp : p ≠ D.N) {c φ} :
     GaugeLe 1 c φ → GaugeLe 1 c (D.restrictToY φ) :=
   restrictToY_of_diag D (by simp [D.notMem_piPlaces_of_ne hp, p_mem_inducedPlace, Units.ext_iff])
 
@@ -252,7 +252,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
   choose γ h h' using fun c ↦ exists_mul_mem_integralAbove D.N (c * (D.diagPointN 0 * d b)) (d b)
   use ((IndexDvd.of_det_dvd (det_diagonal.trans (prod_pow_eq_pow_sum ..)).dvd le_rfl).map
     ((Algebra.linearMap
-    ..).compLeft _) le_sup_left le_rfl).comap ⟨⟨fun φ x ↦ φ.1 (stdEmbFin (γ x.1.out) * x.1.out)
+    ..).compLeft _) le_sup_left le_rfl).indexDvd_comap ⟨⟨fun φ x ↦ φ.1 (stdEmbFin (γ x.1.out) * x.1.out)
     x.2, by tauto⟩, by tauto⟩ (fun _ H ↦ ⟨(⟨_, (weylGauge_le_one_iff _ (by simp_all [mul_assoc])).1
     (H.2 _) ·.2⟩), ⟨⟩, rfl⟩) fun φ ⟨H, _⟩ ⟨_, ⟨y, _, rfl⟩, e⟩ ↦ ⟨H, fun g ↦ ?_⟩
   obtain ⟨c, _, k, rfl⟩ := exists_eq_map_mul_rep_mul stdEmbFin (D.columnLevel 0) Quotient.out_eq g
@@ -268,7 +268,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
   use t (.inr ()) * (D.ϱ + 1 + 1), ?_
   induction _ + 1; simpa [d] using! h D.piPlaces
   simp [pow_succ', mul_add, pow_add] at *
-  use .trans ‹_› ((h D.nonInducedPlaces).comap _ (fun _ H ↦ ?_) (by tauto)); use
+  use .indexDvd_trans ‹_› ((h D.nonInducedPlaces).indexDvd_comap _ (fun _ H ↦ ?_) (by tauto)); use
     D.fourierOp_mem_column H.1; intro
   conv in fourierOp .. => unfold fourierOp
   simp; apply weylGauge_sum_le; simp; intros
@@ -291,7 +291,7 @@ lemma Data.charUnramifiedAt_rankTwist_of_N_mem {P} (D : Data P) ϑ j n [Fintype 
 
 /-- For the character ν of lift i and twist ϑ, applying `rankTwist` for X_j and then
 `AutChar.spaceChar` in rank |X_j| gives the Hecke character x ↦ ν(x/x̄). -/
-lemma Data.spaceChar_rankTwist {P} (D : Data P) ϑ j i :
+lemma Data.data_spaceChar_rankTwist {P} (D : Data P) ϑ j i :
   (rankTwist (D.chainChar ϑ i) (D.X j)).spaceChar (Fintype.card (D.X j)) =
   (D.chainChar ϑ i).baseChange := _root_.spaceChar_rankTwist (Even.two_dvd (by grind [card_X, n]))
 end
@@ -341,7 +341,7 @@ lemma Data.norm_detCharAt_diagN_le {i} (hi : i ≤ 2 * D.m) k j S : ‖ιₚ (de
 with last column ≡ the last basis vector at the primes `Data.nonInducedPlaces`. Its kernel
 multiplies ι-gauges by at most N^{fb}. -/
 lemma Data.name_lastColDatum_mem_raises x {j} (hj : j < D.m) :
-  l.name (lastColDatum lastBasisVector) (translateDatum x j) ∈ (liftKernel ϑ j).raises 1 1
+  l.isSplitLevel_name (lastColDatum lastBasisVector) (translateDatum x j) ∈ (liftKernel ϑ j).raises 1 1
   (D.N ^ (D.f * D.b)) := let q := algebraMap (𝓞 P.K) (_ ⧸ (D.inducedPlace 1).1)
   have z x : q x = 0 ↔ ‖ιₚ x‖ < 1 := phi_algebraMap .. ▸ eq_zero_iff_mem.trans (mem_placeOfEmb ..)
   have ⟨c, _⟩ := mem_multiples_of_prime_card (g' :=
@@ -352,13 +352,13 @@ lemma Data.name_lastColDatum_mem_raises x {j} (hj : j < D.m) :
     not_dvd_N₁_mul_d_of_modEq_one D.N_modEq_one])
   have ⟨𝔪, hS, hm⟩ :=
     exists_modulus_places_eq (ι := D.nonInducedPlaces) (w := (↑)) (by simp [star_notMem])
-  have := (congrArg _ (by simp [IsSplitLevel.name, lastColDatum,
-    IsSplitLevel.liftFn_eq_residueDatum, ← _root_.liftFn_eq_residueDatum hS, *]; rfl)).subst
+  have := (congrArg _ (by simp [IsSplitLevel.isSplitLevel_name, lastColDatum,
+    IsSplitLevel.isSplitLevel_liftFn_eq_residueDatum, ← _root_.liftFn_eq_residueDatum hS, *]; rfl)).subst
     ((isAdmissibleComb_name _ 𝔪 (q := 1) (B := 0) (hm (by simpa using IsSplitLevel.natCast_mem)) (by
     grind [one_mem, zero_mem]) id rfl ⟨algebraMap (𝓞 D.E) _ (star (algebraMap _ _ a)), by
     simpa [eq_zero_iff_mem] using hm (by
       simp; simp [nonInducedPlaces, inducedPlace]; intro; erw [phi_algebraMap]; grind [map_natCast])
-    ⟩).smul_mem (by simp) fun _ e ↦
+    ⟩).isAdmissibleComb_smul_mem (by simp) fun _ e ↦
     finHeisOp_mem_standardData (fun i w _ ↦ by simpa [one_notMem] using! e i w) (by
     erw [hS, Space.projOn_finHeisOp _ (by simp [intVacuum]), boxIndicator_apply]; split <;> simp
     use Submodule.subset_span ⟨_, fun i w _ ↦ mul_mem (w.coe_algebraMap_mem _ _
@@ -370,7 +370,7 @@ lemma Data.name_lastColDatum_mem_raises x {j} (hj : j < D.m) :
   simp [norm_p_eq_inv, ← rpow_natCast, ↓card_X, D.N_prime.one_lt]
   grw [D.n_mono hj, n_mono _ hj.le]; use D.le_of_hasLogBound))
 
-seal liftKernel Kernel.lift SmoothForm
+seal liftKernel Kernel.kernel_lift SmoothForm
 
 /-- Some t with ‖ι t‖ ≤ N^{4fb(ϱ+1)} serves all data v_j and ramified columns φ: the chain of ϱ+1
 pairs `Data.pairTranslates` of projected v_j at φ is t times the chain with data ω(d_j,
@@ -380,22 +380,22 @@ lemma Data.chain₂_pairTranslates_eq_smul_chain {P} (D : Data P) [PadicPlace _]
   D.isSplitLevel_nonInducedPlaces) : ∃ t, ‖ιₚ t‖ ≤ D.N ^
   (2 * D.m * D.f * D.b) ∧ ∀ᵉ (v : ∀ _, _) (φ ∈ D.ramifiedColumns),
   chain₂ (D.liftKernel ϑ) (D.pairTranslates (projOnFinPart _ D.piPlaces <| v ·)) (D.ϱ + 1) φ = t •
-  chain (D.liftKernel ϑ) (fun j ↦ (D.liftKernel ϑ j).ω (D.diagPointN j, D.diagPointN _) <| l.name
+  chain (D.liftKernel ϑ) (fun j ↦ (D.liftKernel ϑ j).ω (D.diagPointN j, D.diagPointN _) <| l.isSplitLevel_name
   (lastColDatum lastBasisVector) (v j)) _ ((fourierOp (D.nonInducedRep 0) ^ (D.ϱ + 1)) φ) := by
   refine ⟨_, ?_, fun v φ a ↦ have o j f g k := eq_inv_smul_iff.2 (congr($(D.liftKernel_ω ϑ j) _ _
     ).trans (l.pairWeilFinite_name g f _ _ k (v j))).symm
     have w j a b Φ φ := by simpa using
-      (D.liftKernel ϑ j).lift_equivariant a b Φ (smoothFormRep _ _ a⁻¹ φ)
+      (D.liftKernel ϑ j).kernel_lift_equivariant a b Φ (smoothFormRep _ _ a⁻¹ φ)
     .trans (congrArg (compUpTo · _ _) (by ext; simp [TensorChain.liftInPairs,
       l.translateSum_eq_sum_name D.isSplitLevel_piPlaces, conjEmbedGL, diagN_eq_sdiff_mul
       D.piPlaces, pairTranslates, lastColDatum, charDatum, smul_sum, smul_smul, w,
-      by simpa [↓spaceChar_rankTwist] using And.intro (o · · · 1) (o · · 1 ·⁻¹)]; rfl))
-      (compUpTo_pairs_eq_smul D.nonInducedRep (L := fun j ↦ (D.liftKernel ϑ j).lift ∘ₗ _ ∘ₗ .applyₗ
-      _ ∘ₗ name) (fun j ↦ ⟨fun b c f ↦ by simp [↓← funext (liftIntegralFn_mul (M := ·) l.reduction f
+      by simpa [↓data_spaceChar_rankTwist] using And.intro (o · · · 1) (o · · 1 ·⁻¹)]; rfl))
+      (compUpTo_pairs_eq_smul D.nonInducedRep (L := fun j ↦ (D.liftKernel ϑ j).kernel_lift ∘ₗ _ ∘ₗ .applyₗ
+      _ ∘ₗ isSplitLevel_name) (fun j ↦ ⟨fun b c f ↦ by simp [↓← funext (liftIntegralFn_mul (M := ·) l.isSplitLevel_reduction f
       b c), w, conjEmbedGL, by simpa [detCharAt_inclGL _ (D.charUnramifiedAt_rankTwist_of_N_mem _ _
       _ · <| l.natCast_mem _ ·)] using o j f (inclGL b) (inclGL c)⁻¹], fun φ ↦ by
     simp [← funext lastRowDatum_conj_u₀, lastRowDatum, w,
-      conjEmbedGL, by simpa [↓spaceChar_rankTwist, ↓card_X] using (o j · l.diagNInv l.diagNInv)]
+      conjEmbedGL, by simpa [↓data_spaceChar_rankTwist, ↓card_X] using (o j · l.diagNInv l.diagNInv)]
     exact (inv_smul_smul (_ : ℂˣ) _).symm⟩) (mem_ramified_of_mem_ramifiedColumns _ a) _)⟩
   simp; grw [norm_detCharAt_diagN_le, norm_detCharAt_diagN_le,
     IsUltrametricDist.norm_natCast_le_one, mul_inv_le_one_of_le₀] <;>
@@ -413,7 +413,7 @@ lemma Data.gaugeLe_Bmu_at_N {P} (D : Data P) [PadicPlace D.N] (l := D.isSplitLev
   * D.f * D.b)) (Bμ ϑ Ψ φ) := (D.chain₂_pairTranslates_eq_smul_chain ϑ).rec fun t h ↦
   GaugeLe.restrictToY_of_diag D (D.adeleExtension_map_diagN _ _) fun g ↦ by
   have b := H.gaugeLe_chain ϑ.1.7.coprime_mul_left (fun j ↦ (D.liftKernel ϑ j).ω (_,
-    _) ∘ₗ l.name (lastColDatum lastBasisVector)) (fun j x _ a b hb ↦ ?_) _ (φ := ⟨_, hφ.1⟩)
+    _) ∘ₗ l.isSplitLevel_name (lastColDatum lastBasisVector)) (fun j x _ a b hb ↦ ?_) _ (φ := ⟨_, hφ.1⟩)
     (fun x _ _ h _ _ _ ↦ by simpa [Kernel.ω_ω] using name_lastColDatum_mem_raises _ _ x h ..) hφ.2 g
   · have := by simpa [*, smul_comm _ t, ← Ψ.smul_sum] using H.chain_at_N φ
     simp [weylGauge_smul, @id (_ = 2 * (_ + 1)) D.m_eq_two_mul_varrho_add_two ▸ this] at *
@@ -421,13 +421,13 @@ lemma Data.gaugeLe_Bmu_at_N {P} (D : Data P) [PadicPlace D.N] (l := D.isSplitLev
   obtain ⟨⟨A, r, e⟩, B, s, f⟩ := D.atPlaces_conj_mem_mirabolic a,
     D.atPlaces_conj_mem_mirabolic ⟨b, hb⟩⁻¹; ext1
   simp [liftKernel_ω, lastColDatum,
-    pairWeilFinite_name, -coe_units_inv]; congr 1; dsimp [IsSplitLevel.name, comp_def]
+    pairWeilFinite_name, -coe_units_inv]; congr 1; dsimp [IsSplitLevel.isSplitLevel_name, comp_def]
   rw [← atPlaces_embedGL (diagN ..), ← atPlaces_embedGL (diagN (InitIndex _ j) _),
     pairWeil_name_of_mem disjoint_star (hΨ := by
     simpa only [onHom_snd_inv_mulVec, vecToMat_matToVec, Matrix.map_mul, comp_def] using!
       (l.isSchwartzBruhat_liftFn _).comp_mulVec
       (G.onHom (s := 1) (s' := 1) ((1, _), 1, _)).2⁻¹.1) (levelOf_le_Kf a.2.1) (levelOf_le_Kf hb.1)]
-  congr! 3; convert liftIntegralFn_mul l.reduction _ A B using 2 <;> simp [*, Matrix.mul_assoc,
+  congr! 3; convert liftIntegralFn_mul l.isSplitLevel_reduction _ A B using 2 <;> simp [*, Matrix.mul_assoc,
     mul_apply_eq_vecMul, vecMul_transpose, -val_map_apply, show _ᵀ _ = _ from (mulVec_single_one ..
     ).symm.trans r, (mulVec_injective_of_isUnit (Units.isUnit _)).eq_iff' s] <;> norm_cast
 
@@ -456,7 +456,7 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
   have hM {v x} : j v x ∈ Kw .. ↔ x ∈ intGL _ (v.valuation D.E).valuationSubring.1 := by
     simp [mem_intGL, ← v_algebraMap_eq_valuation, -coe_units_inv]; rfl
   obtain ⟨rfl, _, ⟨ρ, hρ, hρ'⟩, hl, hv, hpl, hl', ⟨⟩⟩ := hW, T.finite_residueField,
-    exists_reps_integralAbove (K := D.columnLevel 0) p, L.star_ne a,
+    exists_reps_integralAbove (K := D.columnLevel 0) p, L.isMarked_star_ne a,
     L.maxCompactAt_le_columnLevel a, L.p_mem a, L.valuation_p a, id big
   have hP {β} : j l (d⁻¹ * jw β * d) ∈ Kw .. ↔ β ∈ P := by
     have H β : (∀ i j, l.valuation _ ((d⁻¹ * jw β * d) i j) ≤ 1) ↔ β ∈ P := q.forall₂_congr q (by

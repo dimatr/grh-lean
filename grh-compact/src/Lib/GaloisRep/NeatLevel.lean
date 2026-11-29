@@ -277,7 +277,7 @@ lemma IsScalarFrame.eq_one_of_mem_levelGU (h : x ∈ levelGU n 𝔑) (e : IsScal
   c = 1 := by
   obtain ⟨w, rfl⟩ := e.2.exists_intCast_eq (mem_GUPlus_of_mem_levelGU (inv_mem h))
   simp_all [IsScalarFrame]; obtain ⟨left, right⟩ := e; grind
-  [inv_intCast_den, Rat.den_intCast, (right.mul_iff.1 ⟨1, by simp [left.ne']⟩).exists_intCast_eq
+  [inv_intCast_den, Rat.den_intCast, (right.isFrameFor_mul_iff.1 ⟨1, by simp [left.ne']⟩).exists_intCast_eq
   (c := w⁻¹) (mem_GUPlus_of_mem_levelGU h)]
 
 lemma levelGU.isScalarFrame_inv_one (h : x ∈ levelGU n 𝔑) : IsScalarFrame x⁻¹ 1 :=
@@ -285,7 +285,7 @@ lemma levelGU.isScalarFrame_inv_one (h : x ∈ levelGU n 𝔑) : IsScalarFrame x
 
 /-- If x is a frame for both β and β', and both are positive definite at one complex embedding σ
 of E, then β' = β. -/
-lemma IsFrameFor.unique w : IsFrameFor β x → IsFrameFor β' x → (β.map (Φ w)).PosDef →
+lemma IsFrameFor.isFrameFor_unique w : IsFrameFor β x → IsFrameFor β' x → (β.map (Φ w)).PosDef →
   (β'.map (Φ w)).PosDef → β' = β
   | ⟨ε, h⟩, ⟨δ, h'⟩, P, P' => by
     obtain ⟨⟨u, rfl⟩, b⟩ := mul_right_surjective ε δ, integralBasis E
@@ -304,7 +304,7 @@ yᴴβ'y = cβ. -/
 lemma IsSignedFrameFor.conj_eq_smul (h : IsSignedFrameFor x ℓ β) (h' :
   IsSignedFrameFor x' ℓ' β') (H : IsScalarFrame (x'⁻¹ * toFinGL y * x)⁻¹ c) :
   yᴴ * β' * y.1 = (c : E) • β := (exists_ne Ψ.v₀).rec fun w _ ↦ by
-  apply (h.1.mul_iff.2 H.2).unique w (by simp [IsFrameFor.conj_iff, *]) <;>
+  apply (h.1.isFrameFor_mul_iff.2 H.2).isFrameFor_unique w (by simp [IsFrameFor.conj_iff, *]) <;>
     simp [↓map_conjTranspose_mul_mul, ↓map_smul', cast_smul_eq_qsmul]
   exacts [.smul (by grind) H.1, (y.map _).isUnit.posDef_star_left_conjugate_iff.2 (by grind)]
 

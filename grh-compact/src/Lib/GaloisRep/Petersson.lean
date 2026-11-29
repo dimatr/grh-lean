@@ -151,14 +151,14 @@ lemma IsAutomorphic.petersson_comp_mul_right : V.IsAutomorphic F → V.IsAutomor
     .trans (by simp [petersson]) (integral_comp_mul_right x (by grind [mul_assoc])).1
 
 lemma inner_formRep k y y' : ⟪V.formRep e k y, V.formRep e k y'⟫_ℂ = ⟪y, y'⟫_ℂ :=
-  by simpa [-Prod.inv_mk] using! y.2.petersson_comp_mul_right (y'.2.comp_mul_right k).1 k
+  by simpa [-Prod.inv_mk] using! y.2.petersson_comp_mul_right (y'.2.isForm_comp_mul_right k).1 k
 
 @[simp] lemma conj_petersson : conj (V.petersson F F') = V.petersson F' F := by simp [petersson,
   mul_comm]
 
 include h
 
-lemma IsForm.conj : V.IsForm (star e) (star F) := ⟨h.1.conj, h.2.imp (by simp),
+lemma IsForm.isForm_conj : V.IsForm (star e) (star F) := ⟨h.1.isAutomorphic_conj, h.2.imp (by simp),
   by simpa [realConv, ↓funext_iff] using! congrArg star ∘ h.3 ∘ (starL' ℝ).integrable_comp_iff.1⟩
 
 include he

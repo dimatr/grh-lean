@@ -27,7 +27,7 @@ valuation ring over R with residue field k. The restriction H^n(W_A, ℤ/ℓ) �
 injective. -/
 lemma IsProperOver.injective_map_residue {A} [CommRing A] [IsAICLocal A] [PreValuationRing A] {a} :
   (⇑(map ⟨ZMod ℓ⟩ (baseChangeTransition s (ofHom (residue A)) (a := a) rfl) n)).Injective := .of_ker
-  _ fun _ ↦ (map_eq_zero_iff _ ((h.baseChange a).proper_base_change (by simpa using u.map a.1)
+  _ fun _ ↦ (map_eq_zero_iff _ ((h.isProperOver_baseChange a).proper_base_change (by simpa using u.map a.1)
   n).1).1 ∘ map_eq_zero_of_factors (w := ⟨fun _ ↦ ↾fun y ↦ ⟨(_, ⟨ofHom (Ideal.Quotient.lift
   _ _ y.2)⟩), y.1.2⟩, by intros; ext; exact baseChangeOf.ext rfl (Quot.ind (by tauto))⟩) rfl
 
@@ -75,7 +75,7 @@ lemma IsProperOver.isOpen_zero_set_and_eq_zero (T :
       ↾(⟨⟨·.1.1.2.1⟩⟩)) fun _ y ↦ by apply Or.imp <;> rintro k _ rfl <;> erw [map_mul, map_sub, k]
       <;> simpa using (y.2 _ rfl)) n rfl).2 fun _ k ↦ by
       simpa [*, ← map_mul, mul_mul_mul_comm] using (k.2.1 _ rfl).mul (k.2.2 _ rfl)).1).1
-      (by ext <;> apply (H.map_map ..).trans <;> [apply w _ j; apply w _ i] <;> simp [*,
+      (by ext <;> apply (H.h_map_map ..).trans <;> [apply w _ j; apply w _ i] <;> simp [*,
       mul_add, dvd_add])⟩, hasPartitions_locConstCoeff.eq_zero_of_zero_ring
     (by simp [unitPoints]) ..⟩, fun _ _ ↦ w (by simp)⟩
   rw [← (Set.ext fun P ↦ not_subset.trans ⟨fun ⟨b, k, l⟩ ↦ map_eq_zero_of_factors (lift_ι _ (by
@@ -84,7 +84,7 @@ lemma IsProperOver.isOpen_zero_set_and_eq_zero (T :
   simpa [HV.map, eq_top_iff_one, isClosed_zeroLocus, zeroLocus_empty_iff_eq_top] using!
     map_eq_zero_of_factors (lift_ι (𝟙 _) fun _ ↦ by simp [unitPoints])
   have ⟨_, _, _⟩ := T.2.exists_valuationSubring_atPrime P; let M := P.1.primeCompl
-  exact (((h.baseChange a).isCohomContinuous.isFilteredColimit_antitoneFamily (V := unitPoints q)
+  exact (((h.isProperOver_baseChange a).isCohomContinuous.isFilteredColimit_antitoneFamily (V := unitPoints q)
     (by tauto) (fun I ↦ isRelAffine_of_zero_unit_locus (⟨∅, baseRingMap q · '' I, by simp
     [unitPoints]⟩)) (D := (monotone_image.comp Finset.coeEmb.monotone).functor) (m :=
     ⟨M, .mk fun _ ↦ ⟨⟨image_val_subset⟩⟩⟩) (· {⟨·, ·⟩} _ (by simp))).1 ∅ _
@@ -137,7 +137,7 @@ def IsDetectedAtPoints F := (∀ c n x, let z := {P | H.map F (freeAb.map
 /-- From ideals I indexed by the points of X × Spec A in rings, the family assigning to a test B
 over A and x ∈ X(B) the ideal of I at x and the structure map A → B. -/
 def IdealFamily.pullToTests : IdealFamily (ringOf (testOfPoint A X)) :=
-  I.whisker (sectionLift (ringOf (testOfPoint A X))
+  I.idealFamily_whisker (sectionLift (ringOf (testOfPoint A X))
   ⟨(·.2, ⟨ofHom _⟩), fun f ↦ congr(⟨$(f.2), ⟨ofHom $(f.1.1.1.comp_algebraMap)⟩⟩)⟩)
 
 /-- Proper base change: ℓ invertible in A, X proper over ℤ. On pairs (test over A, point of X),
@@ -148,14 +148,14 @@ lemma IdealFamily.isDetectedAtPoints_of_proper (I : IdealFamily _) [InvertsPrime
   I.pullToTests.I a = ⊥ → Bijective (β a)) (hΓ : IsCohomDense F I.pullToTests.botLocus) :
   IsDetectedAtPoints (testOfPoint A X) F := let W : Subfunctor (baseChangeOf _ (zIsInitial.to _)) :=
     ⟨_, fun f x ↦ @I.botLocus.map ⟨x.1⟩ _ ⟨f, rfl⟩ ⟨⟩⟩
-  have ⟨h, T, a, ha⟩ := hX.baseChange _
+  have ⟨h, T, a, ha⟩ := hX.isProperOver_baseChange _
   let s := W.ι ≫ fibreProd.snd ..
   have k {C} f := @I.2 ⟨a.1⟩ (.mk (obj := C) ((baseChangeOf ..).map f a).1) ⟨f, rfl⟩
   have hs : IsProperOver s := ⟨(by convert h · ·.1 ·.1; exact Subtype.ext_iff), _, ⟨_, (k (ofHom
     _)).symm.trans (map_quotient_self _)⟩, fun O z i ↦ (ha O z.1 i).elim fun u e ↦ ⟨ofHom
     (Ideal.Quotient.lift _ _ fun _ b ↦ Subtype.ext (((k _).trans (e ▸ z.2)).le (le_comap_map b))),
     Subtype.ext ((Functor.map_comp_apply ..).symm.trans e)⟩⟩
-  let κ : Comparison (locConstCoeff _) F := ⟨_ ⋙ TestOver.toTest A, β⟩
+  let κ : Comparison (locConstCoeff _) F := ⟨_ ⋙ TestOver.testOver_toTest A, β⟩
   let u c : (I.pullToTests.botLocus.preimage (toUnit (testOfPoint A X ⋙ reprBy c))).toFunctor ⟶ κ.φ
     ⋙ testIncl ⋙ baseChangeOf s (ofHom _) := ⟨fun _ ↦ ↾fun x ↦ ⟨(⟨⟨_, congr(⟨$(zIsInitial.hom_ext
     ..)⟩)⟩, x.2⟩, ⟨_⟩), congr(⟨ofHom $(x.1.1.1.1.comp_algebraMap.symm)⟩)⟩, fun _ _ f ↦
@@ -171,7 +171,7 @@ lemma IdealFamily.isDetectedAtPoints_of_proper (I : IdealFamily _) [InvertsPrime
   have w {c k} φ n x : HV.map _ (baseChangeTransition s ((ringOf (𝟭 _)).map φ) (hom_ext
     φ.1.1.comp_algebraMap)) n _ = e _ := (t k n).1 (.trans (κ.map_pull_eq_pull_map (a :=
     freeAbMap (u c)) (a' := freeAb.map (Subfunctor.fromPreimage _
-    (Functor.whiskerLeft _ (reprMap φ)))) ..).symm (by simp [e, H.map_map, -Functor.map_comp]; rfl))
+    (Functor.whiskerLeft _ (reprMap φ)))) ..).symm (by simp [e, H.h_map_map, -Functor.map_comp]; rfl))
   ⟨fun c n x ↦ by simpa only [← e.map_eq_zero_iff, ← w] using!
     hs.isOpen_zero_set_and_eq_zero InvertsPrime.isUnit_prime ⟨of _, c.2⟩, fun V k φ a b n ↦
     (Comparison.bijective_iff_of_comm_sq (w φ n) e.bijective e.bijective).2

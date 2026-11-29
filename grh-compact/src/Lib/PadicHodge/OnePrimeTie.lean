@@ -60,7 +60,7 @@ lemma hecke_eq_frob_on_parahoricEigenspace χ (o : χ u.1 ≠ (0 : ℂ)) (hζ : 
   intro ρ U F T m
   -- induction on the polynomial; degree one is left
   induction G using recOnHorner generalizing y <;> have k : U y ∈ _ ∧ U y ∈ parahoricEigenspace
-    .. := ⟨x.map_mem (heckeFun_mem_localGroupAlgebra hw _) hy, heckeCoset_mem_parahoricEigenspace ρ
+    .. := ⟨x.isotypic_map_mem (heckeFun_mem_localGroupAlgebra hw _) hy, heckeCoset_mem_parahoricEigenspace ρ
     hϖ m⟩ <;> simp [add_mul, add_smul, smul_smul, @mul_comm ℂ, *]
   by_contra
   obtain ⟨⟨d, _⟩, h0, a, b⟩ := heckeCoset_mulSingle_zero_eq hϖ m.1, sub_ne_zero.2 this,
@@ -143,7 +143,7 @@ lemma mem_baseLevel_iff_residueRep_fixed {y} : ↑y ∈ D.formsOfLevel ![] ↔ �
 
 lemma localOps.commute_heckeAction {a} (ha : a ∈ D.localOps Q j) t :
   Commute (BaseLevel.heckeAction t) a := ha.elim fun b h ↦ Subtype.ext <| formEnd_ext fun x _
-  _ ↦ by ext; simp [BaseLevel.heckeAction, systemAction, diagOp_apply _ x, Isotypic.map_mem b.2, *]
+  _ ↦ by ext; simp [BaseLevel.heckeAction, systemAction, diagOp_apply _ x, Isotypic.isotypic_map_mem b.2, *]
 
 include hQ
 
@@ -177,7 +177,7 @@ lemma exists_localOps_aeval_hecke {a} (ha : a ∈ D.localOps Q j) g (G : EllAdic
   simpa [by simpa [ρ, -Representation.inv_apply_eq_iff] using And.intro (a.1 y).2.2 (forall_and.2
     ⟨h y, t _ (h y)⟩ ⟨reindexGL (equivFin n) (k.1.atPlace _),
     (mem_Kf_iff.1 (levelOf_le_Kf k.2) _).elim (⟨reindexGL _ ·, ·.rec rfl⟩), by
-    have := fun a b ↦ reduceAt_eq_zero.1 ((map_eq_one n).1 (congrFun (mem_levelOf.1 k.2).2 j) a b)
+    have := fun a b ↦ reduceAt_eq_zero.1 ((kf_map_eq_one n).1 (congrFun (mem_levelOf.1 k.2).2 j) a b)
     clear * - this
     simp [reindex_equiv (equivFin n), Gf.atPlace, apply_ite, ite_apply] at *
     grind⟩⁻¹)] using congr($e (a.1 y).1)
@@ -385,7 +385,7 @@ omit [Nonempty n] [V.IsStd] [WeilData E] in
 /-- Testing on eigenvectors. Let ρ(Γ) consist of operators at w, g = f(· − k) − i·f, W = ∑_γ
 g(c(γ))ρ(γ), b = B∘W. If r(x)z = s(x)Bz via ι for all nonzero z of a system x on which Γ
 acts by ψ∘c, ψ(k) ≠ i, then W·r = b·s. -/
-lemma BaseLevel.weightedSum_ext {j} {r s : D.heckeAlgebra Q.w} {Γ} [Group Γ] [Fintype Γ] {ρ :
+lemma BaseLevel.weightedSum_ext {j} {r s : D.baseLevel_heckeAlgebra Q.w} {Γ} [Group Γ] [Fintype Γ] {ρ :
   Γ →* D.integralEnd Q.w} {c g b} k i (B : _ →ₗ[ℂ] _) (hρ : ∀ g, ρ g ∈ D.localOps Q j) (hb : ∀ y,
   b.1 y = B ((weightedSum ρ c g).1 y)) (f : ZMod (ℓ ^ ν) → ℂ) (h : ∀ x (ψ : AddChar _ ℂ) z,
   z.1 ∈ x.1.1 → (∀ g, (ρ g).1 z = ψ (c g).toAdd • z) → z.1 ≠ 0 → ψ k ≠ i → ιℓ.symm (r.1 x) • z.1 =
@@ -396,7 +396,7 @@ lemma BaseLevel.weightedSum_ext {j} {r s : D.heckeAlgebra Q.w} {Γ} [Group Γ] [
   simpa [T, hb, weightedSum, e, Int.cast_smul_eq_zsmul, heckeAction, systemAction,
     diagOp_apply _ x hy, ← SetLike.mk_smul_mk, LinearMap.restrict_apply]
     using congr($(((AddChar.complexBasis _).ext fun ψ ↦ dite _ _root_.id fun o ↦ h x ψ⁻¹ _
-    (by choose a q using hρ; simp [T, q, sum_mem, smul_mem, Isotypic.map_mem (a _).2 hy]) (fun
+    (by choose a q using hρ; simp [T, q, sum_mem, smul_mem, Isotypic.isotypic_map_mem (a _).2 hy]) (fun
     g ↦ by simpa [T, Finset.smul_sum] using sum_equiv (.mulLeft g) _ _ (by simp [← ψ.map_add_eq_mul,
     smul_smul, mul_left_comm, mul_sub, add_sub])) (o ∘ by simp +contextual) (o <| by simp [← ·, T,
     sub_eq_neg_add, ψ.map_add_eq_mul]) : ιℓ.symm _ • (formsOfLevel _).subtype ∘ₗ T =
@@ -408,7 +408,7 @@ include hN
 Each coefficient of the characteristic polynomial of N_x(g), as a function of the system x,
 lies in the Hecke algebra of level L. -/
 lemma BaseLevel.charpoly_mem_heckeAlgebra g i :
-  (N ·.1 g |>.1.charpoly.coeff i) ∈ D.heckeAlgebra L := by
+  (N ·.1 g |>.1.charpoly.coeff i) ∈ D.baseLevel_heckeAlgebra L := by
   simp_rw [hN, charpoly_smul_coeff]
   refine mul_mem (pow_mem (algebraMap_mem _ (a g)) _) (isClosed_heckeAlgebra.mem_of_tendsto
     (tendsto_pi_nhds.2 (·.2.elim fun _ ⟨m, h⟩ ↦ (Isotypic.attached_galRep m.1
@@ -423,9 +423,9 @@ lemma BaseLevel.charpoly_mem_heckeAlgebra g i :
 /-- The member x ↦ tr(P(N_x(h)) N_x(g)) of the Hecke algebra, where N_x is the Galois
 representation of the system x twisted by the O-valued character a. -/
 noncomputable def BaseLevel.traceElem (P : EllAdicIntegers[X]) (h g : Gal(Ω/E)) :
-  D.heckeAlgebra L := ⟨fun x ↦ (aeval (N x h).1 P *
+  D.baseLevel_heckeAlgebra L := ⟨fun x ↦ (aeval (N x h).1 P *
   (N x g).1).trace, by simpa [aeval_eq_sum_range, Finset.sum_mul, Finset.sum_fn, neg_def, ←
-  Matrix.trace_eq_neg_charpoly_coeff] using (sum_mem fun k _ ↦ (heckeAlgebra L).smul_mem
+  Matrix.trace_eq_neg_charpoly_coeff] using (sum_mem fun k _ ↦ (baseLevel_heckeAlgebra L).smul_mem
   (neg_mem (charpoly_mem_heckeAlgebra hN (h ^ k * g) (card n - 1))) (P.coeff k))⟩
 
 include hQ ha
@@ -494,7 +494,7 @@ lemma BaseLevel.exists_tie j {e t} (ht : t ≠ 0) T (H : ∀ x, x.1 ∈ D.Eigens
     simpa [G, p, e.map_comp] using (chain_lemma ⟨hF, by tauto⟩ hK (h.2 <| by simp [·]) i o vϖ).2 _
       (((isUnit _).map a).map _).ne_zero _ _ (succ_pred ht ▸ H ξ x.2 h.1 :) _ (k1 1 _)
   intro h g u
-  let P g : _ →+ D.heckeAlgebra Q.w := .mk' (traceElem hN · θ.frob g) (by simp [traceElem, add_mul,
+  let P g : _ →+ D.baseLevel_heckeAlgebra Q.w := .mk' (traceElem hN · θ.frob g) (by simp [traceElem, add_mul,
     add_def])
   let r := P (θ.isPlaceOver.tameGenerator * g) - P g
   rw [(congr(σ (heckeAction $(by ext; simp [r, P, traceElem, sub_mul]))) : u =
@@ -533,7 +533,7 @@ with an integral base form where p(b) ≠ 0.
 Deformed trace at one auxiliary level bounds the denominator. -/
 lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.w → PadicAlgCl ℓ) (p :
   EllAdicIntegers[X]) (𝓧 : Set (D.Eigensystem Q.w)) (π : 𝓧) e {t} (ht : t ≠ 0) (he :
-  ∀ j (x : D.Eigensystem Q.w), x.1 ∈ D.Eigensystem ![] → aeval (b x) p ≠ 0 → (∀ u : D.heckeAlgebra
+  ∀ j (x : D.Eigensystem Q.w), x.1 ∈ D.Eigensystem ![] → aeval (b x) p ≠ 0 → (∀ u : D.baseLevel_heckeAlgebra
   Q.w, u.1 x = 0 → ‖u.1 π‖ < 1) → HasRootString (x.1.heckePolyAt (Q.w j)) ((e j).map (algebraMap
   EllAdicIntegers ℂ)) (Q.w j).q (algebraMap EllAdicIntegers ℂ (a (Q.frobData j).frob))⁻¹ t) (hν :
   (2 * (card n)! : ℕ) * (p.coeff 0 * c ^ 2) ^ (card J + 1) ∣ ℓ ^ ν) {m γ} (rib : ∀ S 𝒥,
@@ -543,18 +543,18 @@ lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.w → Pa
   γ ∧ ∀ l ∈ D.formsOfLevel ![], ∀ d : ℕ, d • l ∈ ellIntegralForms → ∀ y ∈ D.formsOfLevel ![],
   (∀ s, (∀ x ∈ 𝓧, s x = 0) → diagOp s y = 0) → (∀ s, (∀ x, aeval (b x) p = 0 → s x = 0) →
   diagOp s l = diagOp s y) → d • c • diagOp s y ∈ ellIntegralForms := by
-  choose u u₀ u₁ using @Subtype.prop _ (∃ u : heckeAlgebra _, u.1 · = 0 ∧ 1 ≤ ‖u.1 π.1‖)
+  choose u u₀ u₁ using @Subtype.prop _ (∃ u : baseLevel_heckeAlgebra _, u.1 · = 0 ∧ 1 ≤ ‖u.1 π.1‖)
   set k := _ + 1; let ψ := AlgHom.pi fun x : Eigensystem _ ↦ MvPolynomial.mapAlgHom (σ := J)
-    ((evalAlgHom _ _ x).comp (D.heckeAlgebra Q.w).val)
+    ((evalAlgHom _ _ x).comp (D.baseLevel_heckeAlgebra Q.w).val)
   obtain ⟨_, ⟨⟨β, hβ⟩, ⟨_, f, rfl⟩, ⟨F, hI, hf⟩, h₅, rfl⟩, hP⟩ := rib ψ.range ⟨(span _ {z :
-    MvPolynomial J (D.heckeAlgebra Q.w) | ∃ g, z = ℓ ^ ν • .C (traceElem hN 1 1 g) ∨ ∃ j, z =
+    MvPolynomial J (D.baseLevel_heckeAlgebra Q.w) | ∃ g, z = ℓ ^ ν • .C (traceElem hN 1 1 g) ∨ ∃ j, z =
     .C (traceElem hN (X - 1) (Q.frobData j).isPlaceOver.tameGenerator g) - .X j * .C
     (traceElem hN ((X - 1) * e j) (Q.frobData j).frob g)}).1.map ψ, by
     rintro ⟨_, a, rfl⟩ _ ⟨b, h, rfl⟩; use a * b, smul_mem _ a h, map_mul ..⟩ (by refine ⟨(⟨.X ·,
     ?_⟩), (⟨.C ⟨_, charpoly_mem_heckeAlgebra hN · ·⟩, ?_⟩), fun g ↦
     ⟨⟨_, subset_span ⟨g, .inl rfl⟩, ?_⟩, (⟨_, subset_span ⟨g, .inr ⟨·, rfl⟩⟩, ?_⟩)⟩⟩ <;> simp [ψ,
     traceElem, map_pow, Algebra.smul_def, funext_iff])
-  lift b to D.heckeAlgebra Q.w using (funext
+  lift b to D.baseLevel_heckeAlgebra Q.w using (funext
     (by simpa [ψ] using congr($hβ · |>.constantCoeff))).subst β.constantCoeff.2
   obtain rfl : F = .C b * f := by ext; simpa [ψ, mul_comm (f.map _)] using! congr(($hf _).coeff _)
   set o : J →₀ ℕ := Finset.sum ..

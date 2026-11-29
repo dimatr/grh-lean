@@ -112,7 +112,7 @@ instance : UniformContinuousConstSMul ℤ_[p] (PadicAlgCl p) := ⟨(uniformConti
 
 variable {p : ℕ} [ThePrime p] (x y : OC)
 
-@[local simp] lemma OC.dvd_iff_norm_le : x ∣ y ↔ ‖y.1‖ ≤ ‖x.1‖ := by
+@[local simp] lemma OC.oC_dvd_iff_norm_le : x ∣ y ↔ ‖y.1‖ ≤ ‖x.1‖ := by
   simp [norm_eq_norm, Valuation.norm_def, (PadicComplexInt.integers p).dvd_iff_le]
 
 noncomputable instance :

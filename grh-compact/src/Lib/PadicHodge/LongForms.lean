@@ -56,7 +56,7 @@ lemma exists_twisted_classSum_ge [Field E] [CMType E] (w : κ → _) S (hS : ∀
     (c ..).substr congr($h.2)⟩)) fun _ h ↦ le_sup_of_le_right hK (mem_levelOf.2 ⟨mem_Kf.2 fun _ _ ↦
     (c ..).substr h.1, by ext; simp; exact congr(reduceAt _ ⟨$(c ..), _⟩).trans (h.2 _
     (hS _))⟩))))).imp fun _ h g ↦ (h (detFin 1 g)).trans (congrArg (ψ <|
-    .ofMul ⟦·⟧) (by ext; simp [G.det, U.det, Gf.atPlace, c]; rfl : _ = g))
+    .ofMul ⟦·⟧) (by ext; simp [G.det, U.u_det, Gf.atPlace, c]; rfl : _ = g))
   refine ⟨(1 : _ ⧸ Γ ⊔ K).out⁻¹, (exists_norm_finsetSum_le ⊤ _).imp' χ fun _ ↦ (·.2.trans_eq' ?_)⟩
   simp [a, ← map_sum, ← sum_div, sum_comm, ← sum_mul, AddChar.sum_apply_eq_ite, k]
   erw [mul_div_cancel_left₀]; simp
@@ -76,7 +76,7 @@ lemma exists_factorisation_le {G F} [Group G] [Fintype G] [NormedField F] (ι : 
 Nw)^{1−m}·⟨1, den·Ξ(h)⟩·F(h), with Ξ = `Data.Pair.trivialLift` and den = `Data.Pair.denomBound`. -/
 noncomputable def Pair.xiSum ϑ (F : _ → X.auxPair.FormV) :=
   D.chosenGroupOrder • stdClassSum (lValueData H.2 ϑ).auxPair.levelGroup fun h ↦ (q.denomBound /
-  ϑ.levelNorm ^ (m - 1) * gramForm 1 ((q.denomBound : ℂ) • trivialLift H.2 ϑ h)) • F h
+  ϑ.levelNorm ^ (m - 1) * gramForm 1 ((q.denomBound : ℂ) • pair_trivialLift H.2 ϑ h)) • F h
 
 lemma Pair.xiSum_mem [PadicPlace l] (hl : l.Coprime ϑ.levelNorm) {N : Submodule embValRing _} (h :
   ∀ h, F h ∈ N) : xiSum H ϑ F ∈ N := smul_classSum_mem N (D.card_classAut_dvd_chosenGroupOrder
@@ -91,7 +91,7 @@ lemma Pair.smul_apply_xiSum g {A B} {L : _ →L⋆[ℂ] ℂ} (e : ∀ h i, L (F 
   have t := congr(star $(inner_trivialLift _ g (lValueData H.2 ϑ).trivialLift))
   simp [theta_eq_inner_kernelForm, mul_comm' _ g, ← twistedCentralOp_kernelForm,
     ← inner_twistedCentralOp, twistedCentralOp_trivialLift] at t
-  simp [inner, LevelForm.innerAt_eq_stdClassSum, xiSum, intAlgPart, trivialLift, norm_smul, mul_pow,
+  simp [inner, LevelForm.innerAt_eq_stdClassSum, xiSum, intAlgPart, pair_trivialLift, norm_smul, mul_pow,
     t, ← Complex.mul_conj', apply_eq_evalForm,
     map_classSum, ↓classSum_mul, mul_classSum, division_def, H.1, gramForm_apply, mul_sum, sum_mul,
     dot_mulVec_eq_sum_sum, -norm_pow]; congr! 6; rw [e]; ring!
@@ -139,10 +139,10 @@ lemma exists_test_form_inner_kernelForm (H : q.IsFlat (Fin (2 * p.z - 20))) (H�
       AuxPair.resDetDatum, X, ψ_eq_one, hG, univ_eq_empty, forall_and, ← ite_and]; congr! 1; tauto
   · erw [weylGauge_mul _ (Kf_le_localLevel _), weylGauge, hr] <;> simp [← map_inv, U.sum,
       funext_iff, pi_norm_le_iff_of_nonneg, norm_intCast_le_one]
-  simp [xiSum, Pair.trivialLift, apply_eq_evalForm, LValueData.trivialLift, map_classSum, mul_assoc,
+  simp [xiSum, Pair.pair_trivialLift, apply_eq_evalForm, LValueData.trivialLift, map_classSum, mul_assoc,
     ← mul_classSum, classSum_comm (K' := levelOf _ ⊥), ← innerSLFlip_apply_apply]; repeat right
   refine finsum_eq_zero_of_forall_eq_zero fun g ↦
-    smul_eq_zero_of_right _ (stdClassSum_period_eq_zero X.fitsParams_auxPair (by simpa [X, ψ_eq_one,
+    smul_eq_zero_of_right _ (stdClassSum_period_eq_zero X.lValueData_fitsParams_auxPair (by simpa [X, ψ_eq_one,
     hG] using! (ϑ.psi_ne_one _ ·.2)) (fun i _ v ↦ hy.1.1.choose_spec ▸ ?_) hy.2
     hy.1.2 (by simp; grind [IsRankOne, le_m]) (.refl _) _ (.toSpanSingleton .. ∘ₛₗ gramForm (κ :=
     (lValueData H.2 u).auxPair.κ).flip 1) (fun _ _ _ f ↦ ?_) ?_ (one_mem _) (fun _ ↦ by
@@ -174,7 +174,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     D.classAut_eq_bot_of_le_chosenLevel le_rfl (card_unit.trans_le D.nat_le_of_hasLogBound), id hE
   choose _ c₁ H₁ using D.exists_isFlat (Fin (2 * p.z - 20))
   have Z := D.exists_isFlat (Fin 4)
-  obtain ⟨⟨q₂, c₂, H₂⟩, t, t0, ht, hd⟩ := Z ⟨(D.χ, D.ω), D.chi_hasWeight, by simp_all⟩,
+  obtain ⟨⟨q₂, c₂, H₂⟩, t, t0, ht, hd⟩ := Z ⟨(D.χ, D.data_ω), D.chi_hasWeight, by simp_all⟩,
     D.depth_indicator_jet (p.c · - p.z) fun τ ↦ by
       grw [nominalWeight_le_w_sub _ j, ← @w_le_nominalWeight_add _ D j (by grind)]
       norm_cast; grind
@@ -184,14 +184,14 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
   let N := Nat.card (StdClasses (n := Unit) D.chosenLevel)
   have K (l : PrimePadicIso) [PadicPlace l.1] : let ϑ := (θ l).powTwist j; ∃ Ξ,
       AuxPair.IsTestForm _ l.1 Ξ ∧ ‖ιₚ V‖ *
-      l.1 ^ (-D.forcedPart l.1) ≤ ‖ιₚ (N ^ 2 * inner ℂ Ξ (Pair.trivialLift H ϑ) / q₂.ratio ϑ)‖ := ?_
+      l.1 ^ (-D.forcedPart l.1) ≤ ‖ιₚ (N ^ 2 * inner ℂ Ξ (Pair.pair_trivialLift H ϑ) / q₂.ratio ϑ)‖ := ?_
   have hV (σ : ℂ ≃+* ℂ) : ‖σ V‖ ≤ exp D.B₀ := by
     choose _ _ _ h using exists_factorisation_le (σ : ℂ →+* ℂ) e 1
     simp at h; grw [h, ht]; repeat grw [norm_conj_intAlgPart_le]
     use D.le_of_hasLogBound D.lt_of_hasLogBound; all_goals apply_assumption
   refine (((heightLe_norm_trivialLift_sq hE).mul
-    ((o.3 j q₂ 1 (by simpa [Pair.IsRamified, c₂] using D.omega_zpow_ne_one 1)).pow 2)).mul
-    (y' := fun ι ↦ (q₂.ratio ((θ ι).powTwist j) / ‖Pair.trivialLift H ((θ ι).powTwist j)‖) ^ 2 /
+    ((o.3 j q₂ 1 (by simpa [Pair.IsRamified, c₂] using D.omega_zpow_ne_one 1)).heightLe_pow 2)).mul
+    (y' := fun ι ↦ (q₂.ratio ((θ ι).powTwist j) / ‖Pair.pair_trivialLift H ((θ ι).powTwist j)‖) ^ 2 /
     N ^ 3) ⟨V * star V, _, fun l ↦
     γ l + 2 • (D.forcedPart l * log l), by simpa [prod_eq_zero_iff, t0] using congr($e = 0), fun σ ↦
     exp_add .. ▸ map_mul σ .. ▸ norm_mul_le_of_le (hV σ) (hV (.trans starRingAut σ)), fun ι ↦ by
@@ -201,7 +201,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
       _ from ((G ι).2 p hE).rank_one_bound _ A (b 1) (b _)]
     simp [rpow_def_of_pos, ι.1.2.pos, exp_neg, ratio_ne_zero_and_real, field, -map_natCast, N,
       ← span_singleton_smul_eq (left_ne_zero_of_smul (trivialLift_ne_zero H .one)).isUnit
-      (LValueData.trivialLift _), starProjection_singleton, ↓← Pair.trivialLift.eq_1] at this ⊢
+      (LValueData.trivialLift _), starProjection_singleton, ↓← Pair.pair_trivialLift.eq_1] at this ⊢
     grw [this]; ring_nf; rfl, Filter.eventually_atTop.2 ⟨⌈D.x₁⌉₊, fun U hU ↦ by
     simp [dirCost, forcedPart, sum_mul, mul_sum, (filter ..).sum_comm, mul_assoc,
       D.primeSum_eq_sum_localAsk hU, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.a)]
@@ -225,7 +225,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     (N : ℂ) := show stdClassSum D.chosenLevel 1 = _ by simp [classSum, A, N]; rfl
   simp [MvPowerSeries.coeff_apply, Space.jetSeries_apply, modKernel, pairTheta, pairWeil, modDatum,
     n] at hd hr E
-  grw [hd, hr, h, ratio_eq_intAlgPart_div H₂.2, Pair.trivialLift, inner_smul_right,
+  grw [hd, hr, h, ratio_eq_intAlgPart_div H₂.2, Pair.pair_trivialLift, inner_smul_right,
     ← inner_conj_symm, inner_trivialLift _ z]
   simp [map_classSum, hα, theta_eq_inner_kernelForm, division_def, ← mul_classSum, ← classSum_mul,
     α.degree_eq_sum, sum_prod_type, eq_div_of_mul_eq (by simp [N]) (E _)]
@@ -239,12 +239,12 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
 Each ratio of Hecke values repays one direction. -/
 lemma heightLe_inv_heckeValueProd_div {θ} (hf : D.IsFitFamily θ) j :
   HeightLe (10 * D.m * D.x ^ 999 + D.k * (6 * D.B₀ - D.dirCost)) fun ι ↦ (heckeValueProd j
-  ((θ ι).powTwist j) / heckeValueProd j 1)⁻¹ := hf.heightLe_of_eq_zpow_mul (((HeightLe.prod (s :=
+  ((θ ι).powTwist j) / heckeValueProd j 1)⁻¹ := hf.heightLe_of_eq_zpow_mul (((HeightLe.heightLe_prod (s :=
   Ioc (7 * (D.m / 2)) D.heckeCount) fun z _ ↦ heightLe_inv_ratio hf j ((linePair j none).lowerPoint
   z) (by simp [IsRankOne, HasLiftRank, Pair.lowerPoint, linePair]; grind [heckeCount, le_m])).mul
-  (.prod (s := univ.sigma (Ioc 0 <| Option.elim · (7 * (D.m / 2)) D.eSign)) fun x _ ↦
+  (.heightLe_prod (s := univ.sigma (Ioc 0 <| Option.elim · (7 * (D.m / 2)) D.eSign)) fun x _ ↦
   hf.3 j ((linePair j x.1).lowerPoint x.2) (x.1.getD 1)
-  (by cases x.1 <;> exact omega_zpow_ne_one _ (by simp [Int.natAbs_mul]; grind)))).pow
+  (by cases x.1 <;> exact omega_zpow_ne_one _ (by simp [Int.natAbs_mul]; grind)))).heightLe_pow
   2) (by simp [eSign, heckeCount, Even.two_dvd, m_even, k_even]; grind) fun ι n ↦
   ⟨-∑ i, (linePair j i).z ^ 2, by
   simp [heckeValueProd,
@@ -374,7 +374,7 @@ lemma heightLe_liftVolume_ratio {θ} (O : D.IsFitFamily θ) (j : D.LiftIndex) :
   refine O.heightLe_of_eq_zpow_mul (.mul (y := fun ι ↦ u ((θ ι).powTwist j) / u 1) ⟨_, _,
     (_ : ℕ) * (D.r * β), T 1, d _ ▸ norm_det_compressedGramOp_arch_le (sep 1)
     (fun | ⟨_, y, rfl⟩ => tst 1 y) rfl S, fun ι ↦ ?_, .of_forall
-    fun _ ↦ by simp [← mul_sum]; grw [g]; simp⟩ ((heightLe_inv_heckeValueProd_div O j).pow _))
+    fun _ ↦ by simp [← mul_sum]; grw [g]; simp⟩ ((heightLe_inv_heckeValueProd_div O j).heightLe_pow _))
     (by rw [← mul_add, ← mul_add]; gcongr; simpa [mul_sub, add_sub] using D.le_of_hasLogBound) fun ι
     n ↦ ⟨0, by
     have := div_ne_zero_iff.1 n; simp [← (H _).2, field, div_pow, V 1, *]
@@ -420,14 +420,14 @@ lemma exists_baseLevel {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data P} {r n
   have hρ u := (show (ρ u).1 = _ by simp [ρ, AuxPair.chosenGLRep, levelRep]; rfl :)
   let j (y : O.FormV) : levelSpace π _ O.levelChar := ⟨y.toSmoothForm, fun k ↦
     congr(⟨$(levelSpace_levelOf_apply y.2 ⟨_, Gf.componentOn_mem_Kf (levelOf_le_Kf k.2)⟩ _ (funext
-    fun j ↦ (Kf.reduceAt _).div_mem_ker_iff.1 (Kf.reduceAt_eq_one_of_atPlace (by simp)))), _⟩)⟩
+    fun j ↦ (Kf.kf_reduceAt _).div_mem_ker_iff.1 (Kf.reduceAt_eq_one_of_atPlace (by simp)))), _⟩)⟩
   have hj y : (ρ (j y)).1 = (tupleProj O c y).toSmoothForm := by
     simp [hρ, tupleProj, AuxPair.groupAlgAction, hπ (liftResidue_mem_supportedOn _)]; rfl
   ⟨_, (⟨_, (ρ.eqLocus 1).map (Submodule.subtype _), fun T hT _ ⟨u, e, a⟩ ↦
     a ▸ ⟨⟨_, map_mem_levelSpace_of_commute u.2 (hT ⟨_, levelOf_le_Kf ·.2⟩)⟩, Subtype.ext (by
     simpa [hρ, π, ← Module.End.mul_apply, (hT _).eq, -Set.coe_toFinset, -Set.toFinset_range] using
       congr(T $e)), rfl⟩, ⟨_, _, isOpen_levelOf, Submodule.map_subtype_le ..⟩,
-    D.card_classAut_dvd_chosenGroupOrder h.card_le le_rfl⟩ : BaseLevel ..), fun y m ↦ ⟨⟨j y,
+    D.card_classAut_dvd_chosenGroupOrder h.isApt_card_le le_rfl⟩ : BaseLevel ..), fun y m ↦ ⟨⟨j y,
     Subtype.ext ((hj y).trans congr($(IsApt.tupleProj_eq_self_of_mem_range m).toSmoothForm)), rfl⟩,
     fun k ↦ .trans congr(⟨$(y.algFormRep_eq_self_of_mem
     (inf_trivialOn_le_levelOf ⟨Gf.componentOn_mem_Kf (levelOf_le_Kf k.2), by simp_all⟩)), _⟩)
@@ -492,7 +492,7 @@ lemma exists_eventually_no_eigenvalue_one {T : AbsGal D → Matrix n n (PadicAlg
   (4 * card n + 2), ‖y ^ j - 1‖ = 1) : ∃ i, ∀ᶠ φ in nhds (δ i), 1 ≤ ‖(T φ).charpoly.eval 1‖ := by
   by_contra! a
   simp_rw [eval_charpoly, ← mem_ball_zero_iff] at a
-  have (i : Fin (card n + 1)) H := a i ((isClosed_ball ..).preimage_of_continuous.compl_mem_nhds
+  have (i : Fin (card n + 1)) H := a i ((isClosed_ball ..).isClosed_preimage_of_continuous.compl_mem_nhds
     (by simpa [h] using! ((congrArg valuation (det_aeval_neg_eq_prod_roots (-A)
     (1 - y ^ i.1 • .X))).trans (map_multiset_prod ..)).trans_ge (Multiset.one_le_prod H)))
   choose z μ m H using by simpa using this
@@ -618,7 +618,7 @@ lemma exists_isLaw {r} e (hr : 0 < r) (hf : 4 ≤ Fintype.card (InfinitePlace E)
     h⟩ ↦ by
     obtain ⟨⟨w, hw, rfl⟩, e⟩ := hA.exists_above (L := E), o g; split at e; exact ⟨w, a, A, hw,
       (e ▸ h :)⟩
-    cases StablyUnram.exists_isUnit_sub_star.elim fun y u ↦ w.1.notMem_of_isUnit u ((hw _).1 (by
+    cases StablyUnram.stablyUnram_exists_isUnit_sub_star.elim fun y u ↦ w.1.notMem_of_isUnit u ((hw _).1 (by
       simpa [← (by simpa [res, c₀] using congr($e (algebraMap E Ω y)) :)] using
         h.2 _ (A.valuation_le_one ⟨_, algebraMap_ringOfIntegers_mem A (star y)⟩)))
   let κ := MonoidHom.mk' (cycChar Ω ℓ ∘ p) (by cases μ · · <;> simp [*])
@@ -776,7 +776,7 @@ lemma exists_row_for_all_twists {c} (hO : IsApt O c 1) b J R (h :
   (J σ).map (· - ((card r - O.rankDiff) / 2 - cmSign σ * O.weight (.mk σ)))) : ∃ T, HasRow O b T :=
   have ⟨N', a, ha⟩ : 2 ∣ card n ∧ 2 ∣ (card r - O.rankDiff : ℤ) := by grind [IsApt]
   ⟨_, ⟨_, (h.twist_avatar O.hasWeight.inv 0 a (by grind [IsApt]) hO (hO.tame_part_eq.rec
-    (by aesop))).isRow hO (by simpa [HasWeight.toAlgebraic, IsHeckeOfType.toAlgebraic, cmSign,
+    (by aesop))).isRow hO (by simpa [HasWeight.toAlgebraic, IsHeckeOfType.isHeckeOfType_toAlgebraic, cmSign,
     apply_ite, ha, sub_eq_add_neg] using hJ)⟩, @fun ϑ V _ _ S h₃ hy f U σ ↦ by
   simp [trace_eq_neg_charpoly_nextCoeff (S _).1, nextCoeff, O.rank_lt.ne_zero, TameChar.invAvatar]
   apply tendsto_nhds_unique (.congr' (mem_inf_of_left _)
@@ -1117,7 +1117,7 @@ theorem denominatorLe_rowBudget {P} {D : Data P} {ℓ} [ThePrime ℓ] (ι : Padi
       k y (hz' ⟨y, h⟩)]) ok.2.2.1 ⟨z, t, e, u⟩ (by simp [O.rank_lt]))
   simpa [nsmul_eq_mul, ← PadicComplex.norm_extends ℓ D.chosenGroupOrder, inner_smul_right_eq_smul,
     field] using (Ξ a).norm_inner_le_one (D.chosenGroupOrder • D.chosenGroupOrder • w) ⟨(algebraMap
-    ..).comp ιℓ.toRingHom⟩ (D.card_classAut_dvd_chosenGroupOrder hc.card_le levelOf_le_Kf) (hl a _)
+    ..).comp ιℓ.toRingHom⟩ (D.card_classAut_dvd_chosenGroupOrder hc.isApt_card_le levelOf_le_Kf) (hl a _)
     (weylGauge_le_one_of_integralAbove (ι := _) _ (by simpa using! this · ·))
 end
 
@@ -1161,7 +1161,7 @@ lemma exists_mFoldTwist_selmerLengthLe {P} (D : Data P) ℓ [ThePrime ℓ] (ι :
   use ⟨⟨τ, by simpa using N 1 ⟨.refl, D.nat_le_of_hasLogBound⟩⟩, N⟩,
     fun ⟨n, hn⟩ ↦ have s@⟨s₁, s₂, _⟩ := j n hn
     ⟨s, fun i ↦ have ⟨⟨v, o, z⟩, y, e', _, hs⟩ := (hρ i).4
-      ⟨γ i, ⟨_, norm_le_one y⟩, (c n hn i).mono ?_⟩, fun p s hp ↦ le_exp_of_log_le (by
+      ⟨γ i, ⟨_, coeffRing_norm_le_one y⟩, (c n hn i).mono ?_⟩, fun p s hp ↦ le_exp_of_log_le (by
       simpa using! neg_le_neg (le_log_of_rpow_le (by simp [NeZero.pos]) (ellVal_le_iff.1
         (f (⟨p, hp⟩, s) ⟨τ.pow n, N n hn⟩ s₁ (9 * _) ((a n hn _).trans_eq (by simp; ring))))))⟩
   rintro O' ⟨hO, ψ', k, s₇⟩; let e := (inclusion hO).1
@@ -1222,7 +1222,7 @@ lemma exists_isFitFamily {P} (D : Data P) : ∃ θ, D.IsFitFamily θ := by
     have L {a} : ∑ l ∈ T, padicValNat l a * log l ≤ log⁺ a := by grw [log_of_nat_eq_posLog,
       log_nat_eq_sum_factorization, Finsupp.sum_of_support_subset _ subset_union_right,
       ← T.subset_union_left] <;> simp_all [Nat.factorization_def]
-    push_cast [rowBudget, _root_.loss, lambdaLoss, crudeUnit, add_mul, @mul_assoc ℝ,
+    push_cast [rowBudget, _root_.determinantBound_loss, lambdaLoss, crudeUnit, add_mul, @mul_assoc ℝ,
       sum_add_distrib, ← mul_sum]
     grw [L, sum_le_sum fun _ _ ↦ by grw [mul_comm, log_le_self (by simp)], sum_le_hasSum _ (by simp)
       (hasSum_coe_mul_geometric_of_norm_lt_one (by bound)), L, (exists_length_shaOdd_le
@@ -1267,13 +1267,13 @@ lemma Data.heightLe_volume_ratio_sq {θ} (o : D.IsFitFamily θ) : HeightLe (2 * 
   choose c const _ vol using D.volume_iota_eq_prod_liftVolume
   -- each of the `m` lifts has height `D k (log b B₀ - 𝖴)`; `m k B₀ = budget` and `m k 𝖴 = h_main`
   have lifts : HeightLe (D.rowDim * (D.logB * D.budget - D.mainHeight))
-      (∏ j ∈ Icc 1 D.m, fun ι ↦ D.liftVolume 1 j / D.liftVolume (θ ι) j) := (HeightLe.prod
+      (∏ j ∈ Icc 1 D.m, fun ι ↦ D.liftVolume 1 j / D.liftVolume (θ ι) j) := (HeightLe.heightLe_prod
     fun j h ↦ by exact heightLe_liftVolume_ratio o ⟨j, mem_Icc.1 h⟩).mono
     (by simp [mainHeight]; field_simp [(HasLogBound.pos D).ne']; rfl) fun _ ↦ le_rfl
   -- the constants have height `2 m² t x ^ 999`
   have consts : HeightLe (2 * (D.logB * D.budget)) fun ι ↦ (‖c (θ ι) / c 1‖ ^ 2 :)⁻¹ :=
     (const θ o).mono (by simpa using D.le_of_hasLogBound) fun _ ↦ le_rfl
-  exact ((lifts.pow 2).mul (consts.pow D.rowDim)).mono (by grind) fun ι ↦
+  exact ((lifts.heightLe_pow 2).mul (consts.heightLe_pow D.rowDim)).mono (by grind) fun ι ↦
     (congrArg (‖ι.2 ·‖) (by simp [vol, mul_pow, div_pow, ← pow_mul]; ring)).le
 
 include i hn I hV
@@ -1310,7 +1310,7 @@ lemma Data.integral_forms_long : D.rowDim * (D.mainHeight - 3 * (D.logB * D.budg
   -- one twist `θ ι` for each `ι`, with the congruence bounds; the volumes do not vanish
   obtain ⟨⟨θ, o⟩, _, -, Z⟩ := exists_isFitFamily D, D.volume_iota_eq_prod_liftVolume
   -- `(𝔷 θ / 𝔷 1)² (𝔷 1² / 𝔷 θ²) = 1`, heights add, and the height of `1` is `≥ 0`
-  have formula : 0 ≤ 2 * (V + _ + _) + _ := ((((heightLe_volume_rows i hn I hV o).pow 2).mul
+  have formula : 0 ≤ 2 * (V + _ + _) + _ := ((((heightLe_volume_rows i hn I hV o).heightLe_pow 2).mul
     (heightLe_volume_ratio_sq o)).mono le_rfl (by simp [field]; simp [(Z _).1])).nonneg
   linarith [(by gcongr; exact D.le_of_hasLogBound : D.rowDim * D.b ≤
     D.rowDim * (D.logB * D.budget))]

@@ -64,7 +64,7 @@ def IsPrimitiveLabel r (c : k[X]) := IsLabel r c ∧ Irreducible c ∧
 /-- Let a ∈ k^× with a^M = 1, M ≥ 1 and M² dividing |k| − 1. If c is primitive for r
 (irreducible, with a root of order |k|^r − 1), so is the polynomial whose roots are a times
 those of c. -/
-lemma IsPrimitiveLabel.scaleRoots {M} (ha : a.1 ^ M = 1) (hM : M ^ 2 ∣ .card k - 1) :
+lemma IsPrimitiveLabel.isPrimitiveLabel_scaleRoots {M} (ha : a.1 ^ M = 1) (hM : M ^ 2 ∣ .card k - 1) :
   IsPrimitiveLabel r c → IsPrimitiveLabel r (c.scaleRoots a) := fun ⟨L@⟨_, _, rfl, z⟩, I, ξ, w, h⟩ ↦
   ⟨L.scaleRoots a, I.map
   (scaleRootsEquiv a), _, scaleRoots_aeval_eq_zero w, h.eq_orderOf ▸ .iff_orderOf.2 ((Commute.all
@@ -109,7 +109,7 @@ lemma exists_labelIdem_eq_off_irreducible {k n a} [Field k] [Finite k] [Fintype 
     aesop (add simp [IsLabel, aeval_def])).not_gt (by
     erw [IsCyclic.card_powMonoidHom_ker, Nat.card_units, gcd_eq_right (by lia)]; simp) :
     ∃ x ∈ rootsOfUnity 3 k, c.scaleRoots x ∉ _)
-  ⟨_, (⟨·.scaleRoots _ congr($m) hq, hx⟩), fun g _ ↦ .symm (by_contra fun z ↦ by
+  ⟨_, (⟨·.isPrimitiveLabel_scaleRoots _ congr($m) hq, hx⟩), fun g _ ↦ .symm (by_contra fun z ↦ by
   simp_all [MulEquiv.map_eq_one_iff, ← map_pow, ← labelChar_mul_det hc, mul_right_eq_self₀,
     labelIdem, IsLabel.scaleRoots, hc.1]
   choose P j i p using isCuspidal_greenTau.exists_charpoly_eq_pow z.1.2

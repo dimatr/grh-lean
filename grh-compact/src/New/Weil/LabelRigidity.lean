@@ -46,7 +46,7 @@ Y₀ → Y_m of the triangle. -/
 lemma inner_iotaAtLevel x y : let u := weightedChain (D.triangleOrder false) (D.triLift _) ϑ 0 D.m;
     inner ℂ (D.iotaAtLevel ϑ x) (D.iotaAtLevel ϑ y) = stdLevelIndex (levelOf _ (D.lastResLevel ϑ)) *
     card (WeylIndex (D.Y D.m) D.columnsY) * inner ℂ (u x.1) (u y.1) := by
-  rw [LevelForm.inner_eq_petersson (D.spaceY _) D.isHCParam_Y]
+  rw [LevelForm.levelForm_inner_eq_petersson (D.spaceY _) D.isHCParam_Y]
   congr <;> simpa [weightedChain, triangleOrder, triangleModulus,
     LevelPlaces.card_GL_levelModulus] using! (D.spaceY _).ofAlgForm_toAlgForm D.isHCParam_Y _
 
@@ -94,7 +94,7 @@ lemma Data.occurringLabels_subsingleton {v : _ ↪ n} {S J χ' κ ν} {L : _ →
     ⟨(exists_ringEquiv_extend mk_complex_eq_mk_padicAlgCl (Rat.castHom _) (algebraMap ..)).choose⟩,
     (exists_isTameExponent T (D.chosen x).isPlaceOver_placeOver _).1
   have k {c} (J : c ∈ D.occurringLabels V p x) := J.2.elim fun y a ↦
-    have z := J.1.scaleRoots _ (charName_pow_eq_one hψ) (D.dvd_card_resField_sub_one x).2.1
+    have z := J.1.isPrimitiveLabel_scaleRoots _ (charName_pow_eq_one hψ) (D.dvd_card_resField_sub_one x).2.1
     have H := (hk y).hasProductLabel ((AlgForm ..).subtype.domRestrict _ ∘ₗ L) (fun _ _ h ↦
       hL congr(⟨⟨$h, _⟩, _⟩)) a.2 hχ fun _ ↦
       z.2.1.not_isRoot_of_natDegree_ne_one (z.1.2.2.1 ▸ D.nat_lt_of_hasLogBound.ne')

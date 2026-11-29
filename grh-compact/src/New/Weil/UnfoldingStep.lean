@@ -215,7 +215,7 @@ lemma tsum_constTerm_agreesWithT (hS : d ≤ Y'.gradeOf ⊔ 0) : ∑' x : {x : _
     j * ite (0 ⊔ Y'.gradeOf b < Y.gradeOf a) (r x.out b
     a) 0) ?_ (Y.hasSum_constTerm hd).1.summable; swap; simp [← ext_iff]; grind [map_eq_zero]
   apply ((Y.hasSum_constTerm hd).1.div_const _).tsum_eq.symm.trans; congr! 2
-  rw [constTerm, ϱ_swap]; simp_rw [homBicharacter_eq, Space.smul_apply, quotMean_const_mul,
+  rw [constTerm, ϱ_swap]; simp_rw [homBicharacter_eq, Space.space_smul_apply, quotMean_const_mul,
     ← constTerm.eq_1]
   rw [Y.constTerm_eq_homBicharacter_mul hd 0, sq, ← Circle.coe_mul, ← AddChar.map_add_eq_mul,
     ← add_mul, ← map_add, add_halves, formAdjoint_formAdjoint, mul_div_right_comm, ← Circle.coe_div,
@@ -241,7 +241,7 @@ lemma constTerm_mul (o : γ ∈ Y.ratBessel ∧ δ ∈ V'.ratParabolic d ∨ γ 
         Y.hasDegreeGe_zero_of_mem_besselGroup p.2])
     simpa [D.zeroTerm_apply, ← k, pairWeil_of_mem_Gamma _ _ _ _ p.1 q.1] using
       quotMean_comp _ (toLin' _).toAddMonoidHom (D.isContPeriodic_along_k f 0)
-      (map_mulVec_mem_ratVectors _) (mulVec_surjective_iff_isUnit.2 k.isUnit)
+      (map_mulVec_mem_ratVectors _) (mulVec_surjective_iff_isUnit.2 k.actsOnFrame_isUnit)
   have U : HasDegreeGe (Y.mapDegree d) (Y.mapDegree d) 1 ((V.hom V').ratCoordMatrix (.onHom (γ,
     δ)) - 1) := by have := Y.mem_unipotent.1 (inv_mem p); simp_all [HasDegreeGe]; grind
   simp [pairWeil_apply, det_eq_one_of_hasDegreeGe_one q, det_eq_one_of_hasDegreeGe_one

@@ -67,20 +67,20 @@ lemma sub_mem_ofSize : α ∈ S.ofSize i → β ∈ S.ofSize i → α - β ∈ S
 lemma HasMatSize.mono (h : S.HasMatSize i X) (e : i ≤ j := by lia) : S.HasMatSize j X :=
   (S.mem_ofSize_mono <| h · ·)
 
-lemma HasMatSize.one : S.HasMatSize i (1 : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A) := by simp
+lemma HasMatSize.hasMatSize_one : S.HasMatSize i (1 : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A) := by simp
 
-lemma HasMatSize.sub : S.HasMatSize i X → S.HasMatSize i Z →
+lemma HasMatSize.hasMatSize_sub : S.HasMatSize i X → S.HasMatSize i Z →
   S.HasMatSize (i + 1) (X - Z) := by simp_all [sub_mem_ofSize]
 
 lemma dotProduct_mem_ofSize (h : ∀ a, v a ≠ 0 → w a ∈ S.ofSize i) (k : v ∈ S.vecsOfSize j) :
   w ⬝ᵥ v ∈ S.ofSize (i + j + 1) :=
   S.sum_mem_ofSize le_self_add (by grind [mul_mem_ofSize, zero_one_mem_ofSize, vecsOfSize])
 
-lemma HasMatSize.mulVec : S.HasMatSize i X → v ∈ S.vecsOfSize j →
+lemma HasMatSize.hasMatSize_mulVec : S.HasMatSize i X → v ∈ S.vecsOfSize j →
   X *ᵥ v ∈ S.vecsOfSize (i + j + 1) := fun h k _ ↦ dotProduct_mem_ofSize (by tauto) k
 
 lemma HasMatSize.mul {Y : Matrix 𝔰.BesselIndex n A} : S.HasMatSize i X → S.HasMatSize j Y →
-  S.HasMatSize (i + j + 1) (X * Y) := fun h k _ b ↦ h.mulVec (k · b) _
+  S.HasMatSize (i + j + 1) (X * Y) := fun h k _ b ↦ h.hasMatSize_mulVec (k · b) _
 
 lemma det_mem_ofSize : ∀ Z : Matrix (Fin j) _ A, j ≤ 𝔰.ϱ → S.HasMatSize 7 Z →
   Z.det ∈ S.ofSize (8 * j) := j.rec (by simp) fun _ k Z _ h ↦
@@ -93,7 +93,7 @@ lemma adjoint_apply_mem_ofSize [IsHermUnit T.splitGram]
     {X Y} (e : T.splitGram * X = Yᴴ * T.splitGram) a b (h : ∀ n,
   T.splitGram n b ≠ 0 → Y n ∈ S.vecsOfSize i) : X a b ∈ S.ofSize (i + 4) :=
   nonsing_inv_mul_cancel_left _ X (‹IsHermUnit _›.2.map detMonoidHom) ▸ e ▸ mem_ofSize_mono
-  (HasMatSize.mulVec S.gram_mem_ofSize.2 (fun m ↦
+  (HasMatSize.hasMatSize_mulVec S.gram_mem_ofSize.2 (fun m ↦
   dotProduct_mem_ofSize (by simpa using h · · m) (S.gram_mem_ofSize.1 · b)) a)
 
 lemma HasMatSize.inv [IsHermUnit T.splitGram]
@@ -107,7 +107,7 @@ lemma row_mem_ofSize_of_dual_frame m (h : ∀ a, a.1 < j → ∃ w,
   ih k ·) fun _ ↦ (h ⟨floorOf k, by grind⟩ (by lia)).rec fun w ⟨_, hw, e⟩ ↦ mem_ofSize_mono
   (by simpa [entrywise] using sub_mem_ofSize (mem_ofSize_mono (e m)) (dotProduct_mem_ofSize
   (fun k l ↦ ih k (by grind [level_le_or_exists_dual, Matrix.one_apply, -Sum])) fun l ↦
-  sub_mem_ofSize (hw l) (HasMatSize.one l k)))
+  sub_mem_ofSize (hw l) (HasMatSize.hasMatSize_one l k)))
 
 /-- Back substitution. Let u ∈ 𝒩_{<j} and r = r̄ be a unit of size 1. If for each a ≤ min(j, ϱ)
 some w ∈ e*_a + ⟨e₁, …, e_a⟩^⊥ has w and (w − uw)/r of size c, then (1 − u⁻¹)/r has size c +
@@ -169,6 +169,6 @@ lemma hasMatSize_of_isHead [IsHermUnit T.splitGram]
     (hp : S.IsHead j p) (hν : s ∈ unipotentBelow j) :
   S.HasMatSize (60 * 𝔰.n ^ 2) g.1.1 ∧ S.HasMatSize (99 * 𝔰.n ^ 2) ((weylElem j p)⁻¹ * g).1.1 :=
   (fun a ↦ ⟨a, .mono (.mul (i := 10 * 𝔰.n) (by simp_all [head_entries_mem_ofSize o _ h' h])
-  a)⟩) (.mono (by simpa using (HasMatSize.one.sub (hasMatSize_one_sub_inv (r := 1) hν (by simp)
+  a)⟩) (.mono (by simpa using (HasMatSize.hasMatSize_one.hasMatSize_sub (hasMatSize_one_sub_inv (r := 1) hν (by simp)
   fun a e ↦ ⟨Pi.single (eStar a) 1, by simpa [-Sum.forall, vecsOfSize] using (sub_mem_ofSize
   (by simp) <| (head_entries_mem_ofSize o hj h' h hp e).2.2 ·)⟩)).mul (o h.2)) (by nlinarith))

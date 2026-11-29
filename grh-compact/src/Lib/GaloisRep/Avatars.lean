@@ -31,7 +31,7 @@ lemma index_pow_local_le (v : FinPlace K) : let i :=
     2 * (v.1 ^ multiplicity v.1 (.span {↑n})).absNorm := let := (Ω.fieldEmb K).toAlgebra
   (v.isPlaceOver_placeOver.exists_isCompletionEmb Gal(Ω/K)).rec fun _ ⟨_, _, _, ⟨F⟩⟩ ↦ by
              rw [map_pow, ← FinPlace.q, ← F.residueCard_eq,
-               ← (F.isUniformiser_iff.2 (v_uniformizer _)).card_quot F.2 _, sq, mul_right_comm]
+               ← (F.isPadicAt_isUniformiser_iff.2 (v_uniformizer _)).card_quot F.2 _, sq, mul_right_comm]
              exact (index_range_pow_eq (mod_cast cokerKerIndex_local_units F.2 _ 0)).imp_right
                (·.trans_le (mul_right_mono (card_rootsOfUnity ..)))
              erw [← map_pow, ← map_pow,
@@ -184,10 +184,10 @@ lemma exists_comp_artinMap [IsTotallyComplex K] [T1Space C] (θ : _ →* C) (h :
   let U := ker χ
   obtain ⟨_, _, x, y, p, ⟨⟩⟩ := isTotallyComplex_of_algebra K (fixedFieldOf U),
     U.quotient_finite_of_isOpen out, (char_artinMap_eq_one_iff χ a).1 (by aesop)
-  let ρ := comap ⟨_, (continuous_adeleNorm K (fixedFieldOf U)).units_map _⟩ ψ
+  let ρ := qZChar_comap ⟨_, (continuous_adeleNorm K (fixedFieldOf U)).units_map _⟩ ψ
   simpa [ψ.2.2, h] using! ((ker ρ).comap_map_eq_self (ih _ (e ▸ relIndex_mul_index (K := U) f.1 ▸
     lt_mul_of_one_lt_right card_pos (one_lt_index_of_ne_top (f.2 <| ·.ge ⟨⟩))) U · · ρ (by simp [ρ,
-    QZChar.comap, map_adeleNorm_principalIdele, h]) (by tauto) rfl)).le (mem_comap.2
+    QZChar.qZChar_comap, map_adeleNorm_principalIdele, h]) (by tauto) rfl)).le (mem_comap.2
     ((artinMap U y).out_eq ▸ ((((ker ρ).map _).comap (mk' _)).mem_map_iff_mem U.subtype_injective).1
     (closure_minimal ((Normal.quotient_commutative_iff_commutator_le.1
     (((expUnit.comp (kerLift _)).rangeRestrict.comp

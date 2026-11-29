@@ -434,7 +434,7 @@ lemma Parameters.smul_vacuumDatum_mem_standardData {N q l : ℕ} [Fact l.Prime] 
   ((N ^ (2 * numInfPlaces (P.E s) * Fintype.card (n' × n)) : ℕ) : ℂ) • P.vacuumScale s ^
   Fintype.card (n' × n) • (vacuumDatum (stdSpace ..) (stdSpace ..) 𝔪 Ψ).1 ∈ standardData _ N := by
   simpa [intVacuum, comp_def, vacuumDatum] using (isAdmissibleComb_name (g := N) (u :=
-    intVacuum _) _ _ (by grind [mul_comm]) (hΨ <| vecToMat ·) le_ciSup rfl).smul_mem (M :=
+    intVacuum _) _ _ (by grind [mul_comm]) (hΨ <| vecToMat ·) le_ciSup rfl).isAdmissibleComb_smul_mem (M :=
     standardData ..) hl fun y x ↦ Submodule.subset_span ⟨y, by simpa [integralAfter] using
     (x · · ∘ IsPrime.notMem_of_isCoprime_of_mem hl.cast), by simp [intVacuum]⟩
 

@@ -61,7 +61,7 @@ lemma weightedNorm_integral_le : weightedNorm N (integral ν F) ≤ ∫⁻ t, we
   by_cases hF : Integrable F ν <;> simp_all [weightedNorm, ← modelInner_heisOp_vacElem,
     integral_undef, -ofReal_norm]
   grw [enorm_integral_le_lintegral_enorm, lintegral_lintegral_swap]; simp
-  refine' .mul _ (Continuous.comp_aestronglyMeasurable₂ (g := (modelInner <| heisOp · vacElem)) _ _
+  refine' .mul _ (Continuous.comp_aestronglyMeasurable₂ (g := (modelInner <| heisOp · isVacuum_vacElem)) _ _
     hF.1.comp_fst).enorm <;> fun_prop
 
 lemma isRapidDatum_integral (hF : AEStronglyMeasurable F ν) (h : ∀ N, ∫⁻ y, weightedNorm N

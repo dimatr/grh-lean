@@ -85,7 +85,7 @@ def excessWeight := (ite (x = T.rootVar a a' x.2) (T.P ^ (1 + (x.2 - 1 - i).val)
 
 /-- The submodule of vectors F with (ρ(g)F)_β in the ideal I for all β in B and all g in the
 Levi subgroup of τ, ρ acting in degree n. -/
-def translatesIn τ (I : Ideal R) (B : Set _) := (⟨⟨⟨{F | ∀ g ∈ @levi k W _ τ, ∀ β ∈ B,
+def translatesIn τ (I : Ideal R) (B : Set _) := (⟨⟨⟨{F | ∀ g ∈ @extendColumns_levi k W _ τ, ∀ β ∈ B,
   (T.letterRep n g *ᵥ F) β ∈ I}, by aesop⟩, by simp⟩, by simp_all [mul_mem_left]⟩ : Submodule R _)
 
 /-- Columns F such that (ρ(g)F)_β lies in I whenever g is block diagonal with blocks a', k−a'
@@ -104,7 +104,7 @@ attribute [local grind!] TwistingData le_self_pow NeZero
 omit [NeZero N] in
 lemma one_lt_P : (1 : ℝ) < T.P := mod_cast by lia
 
-lemma one_lt_q : (1 : ℝ) < T.q := mod_cast by grind
+lemma twistingData_one_lt_q : (1 : ℝ) < T.q := mod_cast by grind
 
 omit [NeZero N] in
 lemma frobenius_pow_congr x : ↑T.p ∣ T.ι (s + n) x - T.ι s x ^ T.P ^ n := have := T.frobenius_congr
@@ -331,10 +331,10 @@ Levi conjugates of forms killing the monomials with row weight outside P.
 An approximate projector from averages over generic matrices. -/
 lemma ClassMean.exists_mean {p : ℕ} (pp : p.Prime) (hp : ¬IsUnit (p : O)) f (hD : D < p ^ f)
     (hW : D + k < .card (ResidueField W)) (x : _ → ℝ) (P : ℝ → _) : ∃ κ : Dual O _,
-  (∀ a ∈ levi W τ, ∀ g, κ (conjSubst ι a g) = κ g) ∧ (∀ α, weight (x ·.1) α ≠ weight (x ·.2) α
+  (∀ a ∈ extendColumns_levi W τ, ∀ g, κ (conjSubst ι a g) = κ g) ∧ (∀ α, weight (x ·.1) α ≠ weight (x ·.2) α
   → κ (monomial α 1) = 0) ∧ (∀ α, P (weight (x ·.1) α) → κ (monomial α 1) = if degree α ≤ D then p ^
   (k ^ 2 * f) • eval (vec 1) (monomial α 1) else 0) ∧ κ ∈ span O {l ∘ₗ (conjSubst ι u).toLinearMap |
-  (u ∈ levi W τ) (l : Dual O _) (_ : ∀ α, ¬P (weight (x ·.1) α) → l (monomial α 1) = 0)} := by
+  (u ∈ extendColumns_levi W τ) (l : Dual O _) (_ : ∀ α, ¬P (weight (x ·.1) α) → l (monomial α 1) = 0)} := by
   simp_rw [le_iff_lt_add_one]
   refine Fin.val_last (D + 1) ▸ (Fin.last _).induction ⟨0, by simp⟩ fun d ⟨κ, _, _, u, w⟩ ↦ ?_
   let Y := of fun i j ↦ C (@ite W (τ i = τ j) _ 1 0) * X (j, i)
@@ -347,14 +347,14 @@ lemma ClassMean.exists_mean {p : ℕ} (pp : p.Prime) (hp : ¬IsUnit (p : O)) f (
     ← congr(l $(sum_monomials_eq_of_isHomogeneous (by simpa [weight_eq_sum] using H m t · 1)))]
   have hv b : _ = kroneckerPi fun _ ↦ (Y.map (eval b)).map ι :=
     (E (aeval (ι ∘ b)).toLinearMap).trans (ext (by simp [g, kroneckerPi]))
-  have L (a : levi W τ) : Y.map (eval (vec a.1)) = a.1 :=
+  have L (a : extendColumns_levi W τ) : Y.map (eval (vec a.1)) = a.1 :=
     ext (by simp_all [Y, apply_ite, ite_apply, a.2 _])
   choose ev he using (mem_range.2 ⟨_, L · ▸ hv _⟩)
   have sp p (hp' : ∀ {c} a, S c = S (ev a) → c ∈ p) := eq_top_of_eval_monomial ι d (Y.det_apply' ▸
     IsHomogeneous.sum _ _ _ fun _ _ ↦ .C_mul
       (.prod _ _ 1 (by solve_by_elim [isHomogeneous_C_mul_X]))
     _) (by simp; lia) (by simpa using L 1 ▸ isUnits_det_units 1) (by simpa using! fun b h ↦ (hp' _
-    ((hv b).trans (he ⟨.mk'' _ h, by clear * -; simp_all [Y, levi]⟩).symm)))
+    ((hv b).trans (he ⟨.mk'' _ h, by clear * -; simp_all [Y, extendColumns_levi]⟩).symm)))
   let N := ⨆ t, (toLin'.1.flip (Pi.single t (ite (P (∑ l, x (t l))) 1 0)) ∘ₗ S).range
   obtain ⟨m, _, q, _, hq'⟩ := iSup_le_iff.1 (le_refl N), @free_of_flat_of_isLocalRing O N _ _ _ _ _
     (Flat.flat_iff_torsion_eq_bot_of_isBezout.2 (isTorsionFree_iff_torsion_eq_bot.1 inferInstance)),
@@ -475,7 +475,7 @@ as in `TwistingData.excessWeight`. If all terms of all τ-Levi translates of f h
 c-weight ≥ l + c·α and w^{l+1} ∤ f_α, then α has excess ≤ 0 at letter i.
 
 A term least in all frames obeys Frobenius inequalities. -/
-lemma TwistingData.root_lemma i (ha : a ≠ a') τ c {f α} (l : ℕ) (h : ∀ g ∈ levi W τ,
+lemma TwistingData.root_lemma i (ha : a ≠ a') τ c {f α} (l : ℕ) (h : ∀ g ∈ extendColumns_levi W τ,
   T.polyAction g⁻¹ f ∈ gaussFiltration (adicFiltration T.w)
   c (l + weight c α)) (h0 : ¬T.w ^ (l + 1) ∣ f.coeff α) (hτ : τ a = τ a') (hc : ∀ s, c (T.rootVar a
   a' s) - c (T.rootVar a' a s) ∈ Set.Icc 0.4 1.6) : weight (T.excessWeight i a a') α ≤ 0 := by
@@ -484,8 +484,8 @@ lemma TwistingData.root_lemma i (ha : a ≠ a') τ c {f α} (l : ℕ) (h : ∀ g
     induction β using induction_linear <;> simp [mapDomain_add] <;> grind
   let g r := .swap W a a' * transvectionGL ha (ite (T.isEven i) (-r) r)
   let σ z := Equiv.swap (x z.2) (y z.2) z
-  obtain ⟨_, f1, _, hs, ω, _⟩ := T.one_lt_q, h 1, hc i, T.five_mul_P_pow_le_q,
-    mul_left_surjective₀ (one_pos.trans T.one_lt_q).ne' (c (y i) - c (x i))
+  obtain ⟨_, f1, _, hs, ω, _⟩ := T.twistingData_one_lt_q, h 1, hc i, T.five_mul_P_pow_le_q,
+    mul_left_surjective₀ (one_pos.trans T.twistingData_one_lt_q).ne' (c (y i) - c (x i))
   simp at *; have : 0 < ω := by nlinarith
   have _ s t : y s ≠ x t ∧ x s ≠ y t := by grind [rootVar]
   let ε z := ite (z = y z.2) (ite (T.isEven z.2 = T.isEven i) (-1) 1) 0
@@ -514,7 +514,7 @@ lemma TwistingData.root_lemma i (ha : a ≠ a') τ c {f α} (l : ℕ) (h : ∀ g
   let u := uniqueAlgEquiv R Unit
   have S {r} := aeval_sub_mem_of_gaussFiltration ((mapAlgHom ((u.arrowCongr u).symm
     (Polynomial.taylorAlgHom (T.ι i r)))).comp (.comp (aeval (χ - η)) (T.polyAction (g r)))) _
-    (h (g r) (by apply mul_mem <;> simp [levi, swap, transvection] <;> grind)) fun z ↦
+    (h (g r) (by apply mul_mem <;> simp [extendColumns_levi, swap, transvection] <;> grind)) fun z ↦
     Eq.subst ?_ (sub_mem (?_ : (χ - η) (σ z) ∈ _) (sub_mem (antitone ?_ (l2 (σ z) (|ε z| * r)
     (N + (z.2 - i).val))) (zsmul_mem (antitone ?_ (l2 z r (z.2 - i).val)) (ε z))))
   any_goals simp [*]

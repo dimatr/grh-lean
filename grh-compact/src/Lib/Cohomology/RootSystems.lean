@@ -36,7 +36,7 @@ lemma IsDerivedComplete.exists_eq_of_approx (hD : IsDerivedComplete π X) (hF :
   IsDerivedComplete π E) (f : E →ₗ[W] X) (g : F → X) (h : ∀ x, ∃ n y, g x = f n +
   π • g y) x : ∃ n, f n = g x := mem_range_of_approx (s := ⟨hF.2⟩) (i := ⟨hD.1⟩) f (by simp) g h x
 
-lemma IsDerivedComplete.pi {ι} (h : IsDerivedComplete π X) : IsDerivedComplete π (ι → X) :=
+lemma IsDerivedComplete.isDerivedComplete_pi {ι} (h : IsDerivedComplete π X) : IsDerivedComplete π (ι → X) :=
   (swap_bijective.comp h.comp_left).comp swap_bijective
 
 attribute [local simp] shiftDiff smul_eq_push smul_sub funext_iff
@@ -56,7 +56,7 @@ lemma IsDerivedComplete.congr (e : E ≃ₗ[W] X) (h : IsDerivedComplete π E) :
 /-- Let W be a discrete valuation ring with uniformiser π, S a W-algebra, a the image of π. If W and
 the W-module X are π-complete, S is a-complete and linearly independent subsets of X are finite,
 then S ⊗_W X is a-complete (`IsDerivedComplete`). -/
-lemma IsDerivedComplete.baseChange [IsDomain W] [IsDiscreteValuationRing W] (h :
+lemma IsDerivedComplete.isDerivedComplete_baseChange [IsDomain W] [IsDiscreteValuationRing W] (h :
   Irreducible π) (hD : IsDerivedComplete π X) (hW : IsDerivedComplete π W) (hS :
   IsDerivedComplete (algebraMap W S π) S) (hf : Module.rank W X < .aleph0) : IsDerivedComplete
   (algebraMap W S π) (S ⊗[W] X) := have ⟨s, hs, hs'⟩ := exists_maximal_linearIndepOn W id
@@ -70,9 +70,9 @@ lemma IsDerivedComplete.baseChange [IsDomain W] [IsDiscreteValuationRing W] (h :
     obtain ⟨n, c, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible o h
     use hy n (t n) (u n.succ) (by simpa [τ, ← congrFun hu, mul_smul, ← (by
       induction · <;> simp [t, ← congrFun hu, *]; module : ∀ j, u 0 = t j + π ^ j • u j)] using ha)
-  .of_retract (hS.pi.congr (piScalarRight ..).symm) (m + m) (τ.baseChange S) (.baseChange _
+  .of_retract (hS.isDerivedComplete_pi.congr (piScalarRight ..).symm) (m + m) (τ.baseChange S) (.baseChange _
     (.codRestrictOfInjective (π ^ (m + m) • 1) τ hs.fintypeLinearCombination_injective (id
-    (hD.exists_eq_of_approx hW.pi τ _
+    (hD.exists_eq_of_approx hW.isDerivedComplete_pi τ _
     fun y ↦ by choose z u e using H; use u y - u 0, z 0 - z y; simp [e]; module
     )))) (by induction · <;> simp_all [← map_pow])
 
@@ -82,7 +82,7 @@ lemma IsDerivedComplete.cohomology (h : ∀ A, IsDerivedComplete a (Φ A)) N n :
   IsDerivedComplete a (_root_.H N (moduleCoeff Φ) n) := (Comparison.bijective_iff_of_comm_sq (by
   simp [← push_comp]; use (fun _ ↦ congr($((pushHom ..).map_sub ..) ·).symm))
   (pi_bijective ..) (pi_bijective ..)).1 (push_bijective_of_isIso
-  (isoOfAppBijective (piAbFunctor.lift (_ - _)) (h · |>.congr moduleEquiv.symm)).isIso_hom _)
+  (isoOfAppBijective (piAbFunctor.piAbFunctor_lift (_ - _)) (h · |>.congr moduleEquiv.symm)).isIso_hom _)
 
 /-- The sequence 0 → Φ → Φ → G → 0 of coefficient functors, formed by multiplication by a and by
 q, is short exact. -/
@@ -184,7 +184,7 @@ lemma FP.isBijective_of_isReductionMod {Θ : C ⥤ CommAlg W} (hN : FP N) (hW : 
   use .of_mod (q := coeffMap (j ≫ q)) (q' := coeffMap q) (modShortExact_of_isReductionMod fun A ↦
     ⟨fun _ _ e ↦ (hΘ A).isSMulRegular_natCast.lTensor S (mod_cast e), hj A _ E⟩)
     (modShortExact_of_isReductionMod (⟨hX · |>.1, E⟩)) rfl (.congr (.ofBijective _ (hN ..)) <| by
-    simpa using IsDerivedComplete.baseChange h (.cohomology (hΘ · |>.isDerivedComplete) ..)
+    simpa using IsDerivedComplete.isDerivedComplete_baseChange h (.cohomology (hΘ · |>.isDerivedComplete) ..)
       hW.isDerivedComplete (mod_cast hS.isDerivedComplete) <| hf · ·)
     (.cohomology (hX · |>.isDerivedComplete) _) (IsCohomEquiv.of_isIso _).bij
 
@@ -192,7 +192,7 @@ variable (S p)
 
 /-- The natural transformation from the identity functor on commutative S-algebras to the p-adic
 completion functor, given by the canonical map from B to its completion. -/
-def algCompletion.of : 𝟭 _ ⟶ algCompletion S p :=
+def algCompletion.algCompletion_of : 𝟭 _ ⟶ algCompletion S p :=
   ⟨fun _ ↦ CommAlgCat.ofHom (toAlgHom ..), by delta algCompletion; aesop⟩
 
 /-- The functor sending an S-module to its p-adic completion. -/
@@ -204,7 +204,7 @@ instance : (moduleCompletion S p).Additive := ⟨hom_ext (map_ext'' _ rfl)⟩
 /-- For commutative S-algebras B, the p-adic completion of the S-module B is naturally
 isomorphic to the S-module underlying the p-adic completion of the algebra B. -/
 def moduleCompletionIso : asModules (𝟭 _) ⋙ moduleCompletion S p ≅ asModules (algCompletion S p) :=
-  isoOfAppBijective (whiskerRight (whiskerRight (algCompletion.of ..) _) _)
+  isoOfAppBijective (whiskerRight (whiskerRight (algCompletion.algCompletion_of ..) _) _)
   (isBijOnCompletion_completion (B := ·)) ≪≫ .symm (NatIso.ofComponents fun _ ↦
   (@ofLinearEquiv _ _ _ _ _ _ (isAdicComplete_over_base _root_.isAdicComplete)).toModuleIso)
 

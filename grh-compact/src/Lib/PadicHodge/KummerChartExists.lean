@@ -24,8 +24,8 @@ include h
 lemma IsWeilPair.mul : IsWeilPair (j t) m' → IsWeilPair (j (s * t)) (m + m') :=
   (by simpa [IsWeilPair, p.pow_add', ·.mul_iff])
 
-lemma IsWeilPair.pow n :
-  IsWeilPair (j (s ^ n)) (n * m) := by simpa [← pow_mul'] using! IsFrob.pow h n
+lemma IsWeilPair.isWeilPair_pow n :
+  IsWeilPair (j (s ^ n)) (n * m) := by simpa [← pow_mul'] using! IsFrob.isFrob_pow h n
 
 /-- If (s, m) is a Weil pair and s⁻¹ acts as x ↦ x^q modulo the maximal ideal of the valuation
 ring of Q̄_p, then q = p^m; in particular m = 0 if q = 1. -/
@@ -71,7 +71,7 @@ A_inf, the pair (n, g) acts as φ^n j(g). -/
 def FrobGroup (Γ : GroupOverGp p) := Multiplicative ℤ × Γ deriving Group
 
 /-- The projection homomorphism from ℤ × Γ (`Lift.FrobGroup`) onto its second factor Γ. -/
-def FrobGroup.snd : FrobGroup Γ →* Γ := .snd ..
+def FrobGroup.frobGroup_snd : FrobGroup Γ →* Γ := .snd ..
 
 /-- The element (1, identity) of the group ℤ × Γ (`Lift.FrobGroup`), the one that acts as the
 Frobenius φ. -/
@@ -162,7 +162,7 @@ variable {Γ} [k : Lift.KummerChart Γ]
 def Lift.KummerChart.differentExp := if k.e = 1 then 0 else padicValNat p k.e + 1
 
 /-- The Kummer chart is unramified: E = z + p, the index e is 1, and d = 0. -/
-def Lift.KummerChart.IsUnramified := k.E = k.z + p ∧ k.e = 1 ∧ differentExp = 0
+def Lift.KummerChart.IsUnramified := k.chart_E = k.z + p ∧ k.e = 1 ∧ differentExp = 0
 
 lemma Lift.KummerChart.chart_isChartOf : k.chart.IsChartOf Γ.overGp.toGp :=
   (k.isChartOf · · |>.elim (⟨·, ·⟩))
@@ -184,7 +184,7 @@ lemma Lift.exists_kummer_chart Γ [Group Γ] [𝒥 : OverGp Γ p] : ∃ k : Kumm
   apply this _ ((irreducible_mul_units v).2 hπ) 1 <;> simp [of_not_imp v₁, ← hv]
   have hf (g : 𝒥.toGp.range) := (@fixes_roots_iff_fixesLambda p _ f g).1 fun ζ e ↦
     (D hφ).induction_on g
-    (isClosed_setOf_smul _ (· = _)) fun n ↦ (apply_eq_pow_of_isFrob ((hφ.pow _).mul_iff.2 n.2.2)
+    (isClosed_setOf_smul _ (· = _)) fun n ↦ (apply_eq_pow_of_isFrob ((hφ.isFrob_pow _).mul_iff.2 n.2.2)
     not_dvd_pow_sub_one e).trans (by simp [pow_eq_pow_of_modEq ((Nat.modEq_sub one_le).pow _) e])
   let κ := ((algebraMap ..).comp (localFieldOf Γ).val.1).restrict
     (valRingBelow _ (intQpBar p)) 𝓞_ℂ_[p] (by simp [← coe_nnnorm])
@@ -207,5 +207,5 @@ lemma Lift.exists_kummer_chart Γ [Group Γ] [𝒥 : OverGp Γ p] : ∃ k : Kumm
     cast ?_ (exists_smul_teichmuller_eq 𝒥.toGp.range (L.exists_inertia_smul_eq_of_pow_eq (π :=
     .mk0 π.1 (mod_cast hπ.ne_zero)) (isUniformiser_iff_irreducible.2 ⟨_, hπ⟩) · · · |>.imp' (↑) ?_)
     c.varpiFlat (epsTilt ^ l * c.varpiFlat) 1 ?_ ?_)⟩, ?_, ?_, ?_, φ, φ.2, hφ⟩ <;> simp +contextual
-    [*, a.eq, c.z_eq_teichmuller, κ, Chart.E, ← coe_eq, mem_localFieldOf.1, Subtype.ext_iff,
+    [*, a.eq, c.z_eq_teichmuller, κ, Chart.chart_E, ← coe_eq, mem_localFieldOf.1, Subtype.ext_iff,
     KummerChart.IsUnramified, KummerChart.differentExp, Chart.FixesThetaZ, FixesLambda, hf ⟨_, _⟩]

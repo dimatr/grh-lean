@@ -112,7 +112,7 @@ lemma integratedRep_eq_zero_of_notMem_rootCone {ν} (hv : l.IsKHighest ρ ν v) 
       haarK ε)
     (k := (conj <| weightMinors ν ·)) integrable_of_compactSpace
     (hg.integrable_norm_pow_smul l.dsGenerator 0) (F := (B w <| π ·⁻¹ (ι v)))
-    (.of ⟨_, fun g ↦ by grw [← e, norm_inner_le_norm, u]⟩)).elim (·.symm.trans)
+    (.isBoundedMeasurable_of ⟨_, fun g ↦ by grw [← e, norm_inner_le_norm, u]⟩)).elim (·.symm.trans)
   simp_all [↓dsCoeff_inv, hu.form_apply_eq_form_inv_apply, ← real_smul]
 
 include hv in lemma re_integratedRep_dsKernel_pos (hp : ∀ z, z.1.1.PosDef →

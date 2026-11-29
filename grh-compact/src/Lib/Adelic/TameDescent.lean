@@ -53,13 +53,13 @@ lemma isProfiniteRing_intAdeles {E} [Field E] [NumberField E] : IsProfiniteRing 
     HasBasis _ (· ≠ 0) fun N ↦ (N • ·) '' Ô E).tendsto_right_iff]
   simp [dvd_def, Subtype.ext_iff, eq_comm]
 
-lemma IsProfiniteRing.of_retract (o : IsProfiniteRing R) (i : B →+ R) (r : _ →+ B) (e : ∀ x, r (i
+lemma IsProfiniteRing.isProfiniteRing_of_retract (o : IsProfiniteRing R) (i : B →+ R) (r : _ →+ B) (e : ∀ x, r (i
   x) = x) : IsProfiniteRing B := fun x ↦ (o (i ∘ x)).imp' r fun L ⟨a, u⟩ ↦ ⟨(a · · |>.mono fun N ↦
   .imp' r (by simp +contextual [← nsmul_eq_mul, ← map_nsmul, eq_comm, e])), fun y k ↦ u (i y)
   (k · · |>.mono (by simp +contextual [dvd_def, ← map_sub, ← nsmul_eq_mul])) ▸ (e y).symm⟩
 
 lemma IsProfiniteRing.of_addEquiv_pi (o : IsProfiniteRing R) (b : B ≃+ (n → R)) :
-  IsProfiniteRing B := of_retract (R := n → R) (fun x ↦ by
+  IsProfiniteRing B := isProfiniteRing_of_retract (R := n → R) (fun x ↦ by
   choose L _ using forall_existsUnique_iff.1 (o <| swap x ·)
   simp_all [pi_dvd_iff, @forall_comm _ n, ← funext_iff]) b b.symm b.1.3
 
@@ -67,7 +67,7 @@ lemma IsProfiniteRing.of_addEquiv_pi (o : IsProfiniteRing R) (b : B ≃+ (n → 
 subring fixed by σ is profinite. -/
 lemma IsProfiniteRing.eqLocus (o : IsProfiniteRing R) : IsTameAtLevel σ p 0 →
   IsProfiniteRing (σ.eqLocus 1) := fun ⟨_, ⟨e, _⟩, h, _⟩ ↦
-  o.of_retract (.mk' (↑) (by simp)) (.mk' (fun x ↦ ⟨_, fixed_sum σ (σ^[·] (e * x)) congr($h _)⟩)
+  o.isProfiniteRing_of_retract (.mk' (↑) (by simp)) (.mk' (fun x ↦ ⟨_, fixed_sum σ (σ^[·] (e * x)) congr($h _)⟩)
   (by simp [mul_add])) (by simp_all [iterate_fixed ·.2, ← sum_mul])
 
 namespace IsTameAtLevel

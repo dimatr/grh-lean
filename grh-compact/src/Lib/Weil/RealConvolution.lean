@@ -50,12 +50,12 @@ lemma IsRapid.bounded : V.IsRapid F → ∃ C, ∀ g, ‖F g‖ ≤ C := (by sim
 lemma IsRapid.mul : V.IsRapid F → V.IsModerate M → V.IsRapid (M * F) | h, ⟨C, _, b⟩, _ => ⟨_, (by simp; grw
           [b ·, le_abs_self C, mul_mul_mul_comm, ← pow_add, mul_assoc, (h _).choose_spec] <;> simp)⟩
 
-lemma IsRapid.comp_mul_right (h : V.IsRapid F) {x} : V.IsRapid (F <| · * x) | B => ⟨_, (by
+lemma IsRapid.isRapid_comp_mul_right (h : V.IsRapid F) {x} : V.IsRapid (F <| · * x) | B => ⟨_, (by
   grw [(exists_height_le_mul isCompact_singleton).choose_spec.2 1 _ ·, mul_pow, mul_left_comm,
     le_abs_self (_ ^ B), (h B).choose_spec] <;> aesop)⟩
 
-lemma IsRapid.integrable : V.IsRapid F → Continuous F → MeasureTheory.Integrable F V.quotMeasure :=
-  (IsBoundedMeasurable.of ·.bounded · |>.memLp_top.integrable le_top)
+lemma IsRapid.isRapid_integrable : V.IsRapid F → Continuous F → MeasureTheory.Integrable F V.quotMeasure :=
+  (IsBoundedMeasurable.isBoundedMeasurable_of ·.bounded · |>.memLp_top.integrable le_top)
 
 /-- The automorphic functions of rapid decay for the space V, as a subrepresentation of the
 complex functions on G under right translation by G_f. -/
@@ -63,7 +63,7 @@ noncomputable def rapidFunctions : Subrepresentation (finRightRep E s) := ⟨.of
   V.IsAutomorphic y ∧ V.IsRapid y} ⟨0, isAutomorphic_const .., (⟨·, by simp⟩)⟩ fun _ ⟨a, c⟩ _ ⟨b,
   d⟩ u v ↦ ⟨a.map₂ b
   (u * · + v * ·), fun _ ↦ ⟨_, (by simp; grw [norm_add_le, add_mul] <;> simp; grw [(c _).choose_spec
-  ·, (d _).choose_spec])⟩⟩, fun _ _ ↦ .imp (·.comp_mul_right _) (·.comp_mul_right)⟩
+  ·, (d _).choose_spec])⟩⟩, fun _ _ ↦ .imp (·.comp_mul_right _) (·.isRapid_comp_mul_right)⟩
 
 end Space
 
@@ -216,7 +216,7 @@ subgroup of G_f, and α is integrable on G_∞, then R(α)F is automorphic (cont
 Γ-invariant, with a level) and bounded. -/
 lemma Space.isAutomorphic_realConv : V.IsAutomorphic (realConv α F) ∧
   IsBoundedMeasurable (realConv α F) := b.2.elim fun C _ ↦ by
-  refine (fun c ↦ ⟨⟨c, ?_, K, ?_⟩, .of ⟨_, fun g ↦ norm_integral_le_of_norm_le
+  refine (fun c ↦ ⟨⟨c, ?_, K, ?_⟩, .isBoundedMeasurable_of ⟨_, fun g ↦ norm_integral_le_of_norm_le
     (o.norm.mul_const C) ?_⟩ c⟩) (.of_at fun g ↦ tendsto_sub_nhds_zero_iff.1 (map_mul_left_nhds_one
     g ▸ (IsLittleO.of_bound fun _ p ↦ (eventually_norm_realConv_sub_le K o p).mono fun _ h ↦
     h C b l g (by tauto)).tendsto_zero_of_tendsto tendsto_const_nhds)) <;> simp_all [mul_le_mul]

@@ -64,7 +64,7 @@ lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZaris
   IsCohomEquiv F (tensorPoint (tateGen g) S') := by
   have D {c} (t : tateModule g c) : ℓ • t.1.comp (.mulRight ℓ⁻¹) = t.1 := by
     ext; simp [← map_nsmul, mul_left_comm]
-  refine LocalIso.isCohomEquiv ⟨fun c (s : S' c) e ↦ hF fun d f m M ↦ ?_,
+  refine LocalIso.localIso_isCohomEquiv ⟨fun c (s : S' c) e ↦ hF fun d f m M ↦ ?_,
     fun c t ↦ t.inductionOn (fun s t ↦ hF fun d f m M ↦ ?_) fun _ _ ↦ add_mem⟩
   all_goals
     let ε := tateGen g c (.of ⟨⟩)
@@ -99,7 +99,7 @@ variable {C'} [Category C'] (K : TorsionCoeff g) (φ : C' ⥤ C) (M' : TorsionCo
 
 lemma TorsionCoeff.tateGen_comp_tateAction y : pullbackAlong (tensorPoint (tateGen g) S') (.comp
   (.map _ y) K.tateAction.toTotalH) = y := by erw [← TotalH.comp_assoc_of_sq (y.naturality _),
-  y.map_id, homClass_comp_of, Function.surjInv_eq (f := H.map ..), y.comp_id]
+  y.totalH_map_id, homClass_comp_of, Function.surjInv_eq (f := H.map ..), y.comp_id]
 
 /-- For coefficients K along g and M' along g∘φ, every class T in total Ext(K∘φ, M') commutes
 with the actions `TorsionCoeff.tateAction` of the Tate module: T∘μ_K = μ_{M'}∘(T⊗1). -/
@@ -132,7 +132,7 @@ lemma Theory.mulClass_congr_of_eq_on_zeros {S S' : AbFunctor C} [HasFlatValues S
   pullbackAlong (abTensor.map a' _) (Θ.mulClass ξ.toTotalH y) :=
   have r {N} [HasFlatValues N] ξ : ∃ w, ∀ S [HasFlatValues S] z, (z.map (abTensor.flip N)).comp w =
     Θ.mulClass (S := S) (.of _ 2 ξ) z := (exists_tensor_class ξ).imp' _ fun _ k S _ z ↦ by
-    erw [comp_assoc_of_sq ((k C (𝟭 C) S).1 ..), (k ..).2.1, TotalH.map_id]; rfl
+    erw [comp_assoc_of_sq ((k C (𝟭 C) S).1 ..), (k ..).2.1, TotalH.totalH_map_id]; rfl
   have ⟨w, r⟩ := (isCohomEquiv_quotient_of_acyclic ((kerComplex_shortExact fun _ ↦
     Quot.mk_surjective).map_of_exact (abTensor.flip _)) (cohomology_eq_zero_of_locallyZero fun c t ↦
     t.induction_on (by simp) (fun s p ↦ (Θ.zariski_descent (Θ.isLocallyEverything_ker_toZerosCoeff
@@ -275,7 +275,7 @@ lemma comp_etaClass_eq_zero_of_isUnit (b : Y ⟶ projLineAlong g) (h : ∀ c x,
 0, such that q^*η + q'^*η (η = `etaClass`) comes from H² relative to the locus where
 J is the unit ideal. -/
 lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : ∃ J : IdealFamily
-  (ringOf g), (∀ c, J.I c = ⊥ → q.1 c = q'.1 c) ∧ ∃ ξ, pullbackAlong (relFreeAb.π J.topLocus)
+  (ringOf g), (∀ c, J.I c = ⊥ → q.1 c = q'.1 c) ∧ ∃ ξ, pullbackAlong (relFreeAb.relFreeAb_π J.topLocus)
   (.of _ 2 ξ) = pullbackAlong (freeAbSectionMap q + freeAbSectionMap q') (etaClass g).toTotalH :=
   let D c :=
     (· - ·).uncurry (projLine.unimodularRow (q.1 c) * (projLine.unimodularRow (q'.1 c)).swap)
@@ -300,7 +300,7 @@ lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : �
 lemma TorsionCoeff.comp_etaAt b y : TotalH.comp y (M.etaAt b).toTotalH = pullbackAlong
   (tensorPoint b S') (TotalH.comp (etaHomClass g S').toTotalH (mapThenComp (abTensor.flip _)
   M.tateAction.toTotalH y)) := by erw [etaAt, ← TotalH.comp_assoc_of_sq ((etaTensor.2 ..).1 ..),
-  ← TotalH.comp_assoc_of_sq (y.naturality _), y.map_id, comp_of, homClass_comp_of]; rfl
+  ← TotalH.comp_assoc_of_sq (y.naturality _), y.totalH_map_id, comp_of, homClass_comp_of]; rfl
 
 lemma TorsionCoeff.etaAt_naturality (M' : TorsionCoeff (φ ⋙ g)) (T : TotalH (φ ⋙ M.F) M'.F) b :
     mapThenComp (restrictAlong φ) T (M.etaAt b).toTotalH =
@@ -325,7 +325,7 @@ lemma TorsionCoeff.comp_etaAt_basePt y :
 
 /-- On the category of points of P¹ along g, the class in Ext²(M, M) of multiplication by η =
 `etaClass` at the tautological point. -/
-abbrev TorsionCoeff.cupClass := M.onElements.etaAt (freeAb.map (tautSection (X := projLineAlong g)))
+abbrev TorsionCoeff.cupClass := M.torsionCoeff_onElements.etaAt (freeAb.map (tautSection (X := projLineAlong g)))
 
 /-- The two self-Ext classes of M pulled back to the category of points of P¹: the identity in
 degree 0 and the operator η of the tautological section in degree 2. -/
@@ -337,5 +337,5 @@ total Ext(S, M) to total Ext of the pull-backs to P¹ is bijective. -/
 def TorsionCoeff.HasLineFormula := ∀ S, IsLerayHirschBasis M.lineBasis S
 
 lemma TorsionCoeff.map_etaAt_onElements X b : TotalH.map (restrictAlong (elementsProj X))
-  (M.etaAt b).toTotalH = (M.onElements.etaAt ((elementsProj X).whiskerLeft b)).toTotalH :=
-  (comp_id.congr id_comp).1 (etaAt_naturality _ _ (.onElements _) ..)
+  (M.etaAt b).toTotalH = (M.torsionCoeff_onElements.etaAt ((elementsProj X).whiskerLeft b)).toTotalH :=
+  (comp_id.congr id_comp).1 (etaAt_naturality _ _ (.torsionCoeff_onElements _) ..)

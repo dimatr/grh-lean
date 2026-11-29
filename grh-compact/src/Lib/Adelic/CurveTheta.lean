@@ -109,7 +109,7 @@ abbrev CMLattice.sections := (m • C.hermitianForm).thetaSpace (C.multiplier ^ 
 
 /-- The function z ↦ (U_tσ)(z)/(U_tσ)(0): the twisted translate of the sigma function by the
 2-torsion point t, normalised to 1 at 0. -/
-def CMLattice.θ := C.twistedTranslate 1 C.t C.σ z / C.twistedTranslate 1 C.t C.σ 0
+def CMLattice.cMLattice_θ := C.twistedTranslate 1 C.t C.σ z / C.twistedTranslate 1 C.t C.σ 0
 
 /-- The function z ↦ ℘(z+t)−℘(t) for the lattice Λ and its 2-torsion point t. -/
 def CMLattice.translatedWp := ℘[C.1] (z + C.t) - ℘[C.1] C.t
@@ -118,7 +118,7 @@ def CMLattice.translatedWp := ℘[C.1] (z + C.t) - ℘[C.1] C.t
 def CMLattice.translatedWpDeriv := (℘'[C.1] (z + C.t) - C.a₁ * C.translatedWp z) / 2
 
 /-- The entire function G = σ·(σ′θ − σθ′ − ½a₁σθ), which equals φθ³ off t + Λ. -/
-def CMLattice.phiThetaCube := C.σ * (deriv C.σ * C.θ - C.σ * (deriv C.θ + (C.a₁ / 2) • C.θ))
+def CMLattice.phiThetaCube := C.σ * (deriv C.σ * C.cMLattice_θ - C.σ * (deriv C.cMLattice_θ + (C.a₁ / 2) • C.cMLattice_θ))
 
 omit hz
 
@@ -195,7 +195,7 @@ attribute [-simp] map_zero
 
 /-- For d a prime ≡ 7 mod 8, every nonzero fractional ideal 𝔠 of K has a multiple u𝔠, u ∈ ℂ^×,
 that is the lattice of a CM datum. -/
-lemma QuadField.exists_latticeModule_eq_scaledIdeal 𝔠 : ∃ C u, CMLattice.latticeModule C =
+lemma QuadField.quadField_exists_latticeModule_eq_scaledIdeal 𝔠 : ∃ C u, CMLattice.latticeModule C =
   scaledIdeal d (u, 𝔠) := by
   have b := finBasisOfFinrankEq ℤ 𝔠 (by rw [fractionalIdeal_rank, RingOfIntegers.rank, finrank_K])
   let L (c : ℂˣ) := PeriodPair.mk (c * b 0) (c * b 1) (by
@@ -235,7 +235,7 @@ lemma CMLattice.exists_latticeModule_eq_scaledIdeal C : ∃ x, latticeModule C =
 
 lemma CMLattice.exists_latticeModule_eq_scaledIdeal_mul 𝔠 C : ∃ D u, latticeModule D = scaledIdeal d
   (u, 𝔠) * latticeModule C := have ⟨(v, 𝔞), e⟩ := C.exists_latticeModule_eq_scaledIdeal
-  (QuadField.exists_latticeModule_eq_scaledIdeal (𝔠 * 𝔞)).imp fun _ ↦
+  (QuadField.quadField_exists_latticeModule_eq_scaledIdeal (𝔠 * 𝔞)).imp fun _ ↦
     .imp' (· / v) (by simp [e, ← map_mul])
 
 /-- If the lattice Λ of C is u𝔞, x = (u, 𝔞), the additive isomorphism 𝔞 ≅ Λ given by
@@ -263,19 +263,19 @@ instance isAppellHumbert_multiplier : IsAppellHumbert C'.hermitianForm C'.multip
 
 /-- The function θ of a CM lattice is a section of degree one: a theta function for Λ with
 hermitian form H and multiplier χ. -/
-lemma θ_mem : C'.θ ∈ C'.sections 1 := ⟨by fun_prop [θ], by
-  simp_all [θ, twistedTranslate, (thetaShift_mem sigma_mem_thetaSpace _).2, multiplier, field]⟩
+lemma θ_mem : C'.cMLattice_θ ∈ C'.sections 1 := ⟨by fun_prop [cMLattice_θ], by
+  simp_all [cMLattice_θ, twistedTranslate, (thetaShift_mem sigma_mem_thetaSpace _).2, multiplier, field]⟩
 
-@[fun_prop] lemma differentiable_θ : Differentiable ℂ C'.θ := C'.θ_mem.1
+@[fun_prop] lemma differentiable_θ : Differentiable ℂ C'.cMLattice_θ := C'.θ_mem.1
 
-attribute [local simp] thetaShift_apply CMLattice.t_notMem CMLattice.two_t_mem CMLattice.θ exp_add
+attribute [local simp] thetaShift_apply CMLattice.t_notMem CMLattice.two_t_mem CMLattice.cMLattice_θ exp_add
   exp_neg exp_sub canonicalMultiplier deriv_comp_add_const fieldEq riemannForm_def sigmaSign
 
-@[simp] lemma θ_zero : C'.θ 0 = 1 := by simp
+@[simp] lemma θ_zero : C'.cMLattice_θ 0 = 1 := by simp
 
 /-- The theta function θ of C vanishes at z if and only if z − t lies in Λ, with t the point of
 order two of C. -/
-@[simp] lemma θ_eq_zero_iff : C'.θ z = 0 ↔ z + C'.t ∈ C'.Λ := by simp
+@[simp] lemma θ_eq_zero_iff : C'.cMLattice_θ z = 0 ↔ z + C'.t ∈ C'.Λ := by simp
 
 variable {d : ℕ} (C : CMLattice d) {z : ℂ} (z' : ℂ)
 
@@ -285,12 +285,12 @@ lemma multiplier_eq_neg_sigmaSign : z ∈ C.Λ → C.multiplier z = -sigmaSign C
   simp_all [↓isAppellHumbert_hermitianForm.3, multiplier, -fieldEq]; grind
 
 /-- The theta function θ of a CM lattice is even: θ(−z) = θ(z) for all complex z. -/
-@[simp] lemma θ_neg : C.θ (-z') = C.θ z' := by simp [-hermitianForm_apply, ← sigma_neg,
+@[simp] lemma θ_neg : C.cMLattice_θ (-z') = C.cMLattice_θ z' := by simp [-hermitianForm_apply, ← sigma_neg,
   sub_add_add_cancel z' .. ▸ sigma_mem_thetaSpace.2 _ C.two_t_mem _, neg_add_eq_sub]
 
 /-- For z outside the lattice Λ, θ(z)² = (℘(z) − ℘(t))·σ(z)², with t the point of order two of
 C. -/
-lemma θ_sq : z ∉ C.Λ → C.θ z ^ 2 = (℘[C.1] z - ℘[C.1] C.t) * C.σ z ^ 2 := by
+lemma θ_sq : z ∉ C.Λ → C.cMLattice_θ z ^ 2 = (℘[C.1] z - ℘[C.1] C.t) * C.σ z ^ 2 := by
   nth_rw 1 [sq, ← θ_neg]; simp; grind [→ sigma_add_mul_sigma_sub, CMLattice]
 
 lemma g₃_eq : C.g₃ = 4 * ℘[C.1] C.t ^ 3 - C.g₂ * ℘[C.1] C.t := by
@@ -301,8 +301,8 @@ attribute [local grind! .] CMLattice.a₁_sq CMLattice.g₃_eq CMLattice.quadGen
 
 /-- Duplication formula for the sigma function of a CM lattice: σ(2z)² = σ(z)²θ(z)²(4θ(z)⁴ +
 a₁²θ(z)²σ(z)² + 4σ(z)⁴) for all complex z. -/
-lemma σ_two_mul_sq : ∀ z, C.σ (2 * z) ^ 2 = (C.σ z * C.θ z) ^ 2 * (4 * (C.θ z ^ 4 + C.σ z ^ 4) +
-    (C.a₁ * C.θ z * C.σ z) ^ 2) := C.eq_of_eq_off_lattice 0 (by grind [sigma_two_mul, θ_sq])
+lemma σ_two_mul_sq : ∀ z, C.σ (2 * z) ^ 2 = (C.σ z * C.cMLattice_θ z) ^ 2 * (4 * (C.cMLattice_θ z ^ 4 + C.σ z ^ 4) +
+    (C.a₁ * C.cMLattice_θ z * C.σ z) ^ 2) := C.eq_of_eq_off_lattice 0 (by grind [sigma_two_mul, θ_sq])
 
 /-- The discriminant g₂³ − 27g₃² of a CM lattice equals a₁⁴ − 64. -/
 lemma disc_eq : C.g₂ ^ 3 - 27 * C.g₃ ^ 2 = C.a₁ ^ 4 - 64 := by grind
@@ -320,8 +320,8 @@ lemma weierstrass_equation (hz : z + C.t ∉ C.Λ) :
     C.translatedWpDeriv z ^ 2 + C.a₁ * C.translatedWp z * C.translatedWpDeriv z =
   C.translatedWp z ^ 3 + C.translatedWp z := by grind [translatedWpDeriv]
 
-lemma theta_add_mul_theta_sub (hz : z + C.t ∉ C.Λ) : ∀ w, C.θ (z + w) * C.θ (z - w) =
-  C.θ z ^ 2 * (C.θ w ^ 2 - C.translatedWp z * C.σ w ^ 2) := C.eq_of_eq_off_lattice 0
+lemma theta_add_mul_theta_sub (hz : z + C.t ∉ C.Λ) : ∀ w, C.cMLattice_θ (z + w) * C.cMLattice_θ (z - w) =
+  C.cMLattice_θ z ^ 2 * (C.cMLattice_θ w ^ 2 - C.translatedWp z * C.σ w ^ 2) := C.eq_of_eq_off_lattice 0
   (by simp +contextual [↓θ_sq, -hermitianForm_apply]; grind [→ sigma_add_mul_sigma_sub])
 
 @[fun_prop] lemma analyticAt_translatedWp_zero :
@@ -330,7 +330,7 @@ lemma theta_add_mul_theta_sub (hz : z + C.t ∉ C.Λ) : ∀ w, C.θ (z + w) * C.
 @[fun_prop] lemma analyticAt_translatedWpDeriv_zero :
   AnalyticAt ℂ C.translatedWpDeriv 0 := by fun_prop (disch := simp) [translatedWpDeriv]
 
-attribute [-simp] CMLattice.θ hermitianForm_apply map_mul
+attribute [-simp] CMLattice.cMLattice_θ hermitianForm_apply map_mul
 
 /-- For a CM datum, the function φ(z) = ½(℘′(z + t) − a₁ξ(z)), with ξ(z) = ℘(z + t) − ℘(t), has
 derivative 1 at 0. -/
@@ -339,9 +339,9 @@ derivative 1 at 0. -/
 
 /-- At every z outside t + Λ one has σ² = ξθ² and G = φθ³, where G = `CMLattice.phiThetaCube` and φ
 = `CMLattice.translatedWpDeriv`. -/
-lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedWp z * C.θ z ^ 2 ∧
-  C.phiThetaCube z = C.translatedWpDeriv z * C.θ z ^ 3 := by
-  have x := by simpa [θ.eq_1 _ (_ + _), add_assoc, sigma_mem_thetaSpace.2,
+lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedWp z * C.cMLattice_θ z ^ 2 ∧
+  C.phiThetaCube z = C.translatedWpDeriv z * C.cMLattice_θ z ^ 3 := by
+  have x := by simpa [cMLattice_θ.eq_1 _ (_ + _), add_assoc, sigma_mem_thetaSpace.2,
     C.θ_eq_zero_iff.2] using (@C.theta_add_mul_theta_sub _ · · (-C.t))
   have e := by simpa +contextual (disch := (try unfold translatedWp); fun_prop) [EqOn] using
     (EqOn.deriv · C.isClosed_lattice.1.preimage_of_continuous) x
@@ -351,13 +351,13 @@ lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedW
 
 /-- For a CM datum, G² + a₁σ²θG = σ⁶ + σ²θ⁴ on ℂ, where G is `CMLattice.phiThetaCube`: the cubic φ²
 + a₁ξφ = ξ³ + ξ multiplied by θ⁶, with G in the role of φθ³. -/
-lemma phiThetaCube_sq_add : ∀ z, C.phiThetaCube z ^ 2 + C.a₁ * C.σ z ^ 2 * C.θ z * C.phiThetaCube
-  z = C.σ z ^ 6 + C.σ z ^ 2 * C.θ z ^ 4 := C.eq_of_eq_off_lattice C.t
+lemma phiThetaCube_sq_add : ∀ z, C.phiThetaCube z ^ 2 + C.a₁ * C.σ z ^ 2 * C.cMLattice_θ z * C.phiThetaCube
+  z = C.σ z ^ 6 + C.σ z ^ 2 * C.cMLattice_θ z ^ 4 := C.eq_of_eq_off_lattice C.t
   (by grind [weierstrass_equation, phiThetaCube_spec]) (by fun_prop [phiThetaCube])
 
 /-- Duplication formula for the theta function of a CM lattice: θ(2z) = θ(z)⁴ − σ(z)⁴ for all
 complex z. -/
-@[simp] lemma θ_two_mul : ∀ z, C.θ (2 * z) = C.θ z ^ 4 - C.σ z ^ 4 := C.eq_of_eq_off_lattice C.t (by
+@[simp] lemma θ_two_mul : ∀ z, C.cMLattice_θ (2 * z) = C.cMLattice_θ z ^ 4 - C.σ z ^ 4 := C.eq_of_eq_off_lattice C.t (by
   grind [phiThetaCube_spec, theta_add_mul_theta_sub, θ_zero, two_mul])
 
 lemma multiplier_quadGen_mul [PrimeSevenModEight d] {a} (h : a = quadGen d ∨ a = conj (quadGen d))

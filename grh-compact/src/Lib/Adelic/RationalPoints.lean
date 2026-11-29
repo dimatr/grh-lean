@@ -56,7 +56,7 @@ variable {f C} [Fintype n] [IsTopologicalAddGroup B] [SecondCountableTopology B]
   [T2Space B] [LocallyCompactSpace B] [(@volume B _).IsAddHaarMeasure] [IsTotallyComplex E]
 
 omit [T2Space B] in
-lemma HasFundDomain.pi : HasFundDomain f C → HasFundDomain (f.compLeft n) (.pi .univ fun _ ↦ C)
+lemma HasFundDomain.hasFundDomain_pi : HasFundDomain f C → HasFundDomain (f.compLeft n) (.pi .univ fun _ ↦ C)
   | ⟨_, _, _, m, _, h⟩ => ⟨isCompact_univ_pi (by tauto), _, by gcongr, .univ_pi fun _ ↦ m,
     by simp_all [volume], (.imp (by simp; grind) <| skolem.1 <| h ∘' ·)⟩
 
@@ -109,11 +109,11 @@ instance isCovolOneLattice_ratAdeles : IsCovolOneLattice (ratAdeles E) :=
   exists_hasFundDomain_toAdele.choose_spec.2.isCovolOneLattice
 
 instance isCovolOneLattice_ratVectors : IsCovolOneLattice (ratVectors E n) :=
-  exists_hasFundDomain_toAdele.choose_spec.2.pi.isCovolOneLattice
+  exists_hasFundDomain_toAdele.choose_spec.2.hasFundDomain_pi.isCovolOneLattice
 
 variable {m} [Fintype m] in
 instance instLatMatrix𝔸RatM : IsCovolOneLattice (ratMatrices E m n) :=
-  exists_hasFundDomain_toAdele.choose_spec.2.pi.pi.isCovolOneLattice
+  exists_hasFundDomain_toAdele.choose_spec.2.hasFundDomain_pi.hasFundDomain_pi.isCovolOneLattice
 
 omit [SecondCountableTopology B] [LocallyCompactSpace B] [(@volume B _).IsAddHaarMeasure] in
 lemma IsCovolOneLattice.finite_preimage (k : IsCompact C) (h : IsCovolOneLattice f.range) (i :
@@ -143,7 +143,7 @@ lemma norm_maximalRealSubfield_eq_mul_star (x : E) : norm (maximalRealSubfield E
 /-- If the CM field E satisfies `StablyUnram`, the relative different of E over its maximal real
 subfield E⁺ is the unit ideal. -/
 @[simp] lemma differentIdeal_eq_top [StablyUnram E] : differentIdeal (𝓞 (maximalRealSubfield E)) (𝓞
-  E) = ⊤ := StablyUnram.exists_isUnit_sub_star.elim fun y ↦ Ideal.eq_top_of_isUnit_mem _
+  E) = ⊤ := StablyUnram.stablyUnram_exists_isUnit_sub_star.elim fun y ↦ Ideal.eq_top_of_isUnit_mem _
   (RingOfIntegers.coe_injective.mem_set_image.1 ((coeSubmodule_differentIdeal _ (maximalRealSubfield
   E) _).ge fun x k ↦ (skolem.1 (k _ <| Submodule.algebraMap_mem ·)).elim fun t h ↦ ⟨t y • 1 -
   t 1 • 1 * star y,

@@ -305,7 +305,7 @@ open SmoothMat IsHermInvolution ContinuousLinearMap
 
 @[simp] lemma expU_zero : expU 0 = (1 : U J) := by aesop
 
-@[fun_prop] lemma U.continuous_mat : Continuous (·.1.1 : U J → _) := by fun_prop
+@[fun_prop] lemma U.u_continuous_mat : Continuous (·.1.1 : U J → _) := by fun_prop
 
 @[fun_prop] lemma continuous_expU [IsHermInvolution J] : Continuous (expU (J := J)) :=
   continuous_U_iff_matrix.2 ((@exp_continuous _ _ (.restrictScalars ℚ ℂ _) _).comp (by fun_prop))
@@ -319,7 +319,7 @@ variable (ε X E)
 /-- The space of smooth E-valued functions on U(J) for J=diag(ε), ε a vector of signs. -/
 abbrev SmoothU := (.funLeft ℂ E (·.1.1 : USign ε → _) ∘ₗ (SmoothMat ..).subtype).range
 
-attribute [local simp] mul_add add_mul det_ne_zero mul_sub sub_mul mul_assoc
+attribute [local simp] mul_add add_mul isHermInvolution_det_ne_zero mul_sub sub_mul mul_assoc
 attribute [local instance] LieRing.ofAssociativeRing
 
 /-- For a linear map ι whose kernel is stable under ρ, a gl_n(ℂ)-module structure on the range
@@ -358,7 +358,7 @@ def rightDeriv : GlModule n (SmoothU ε E) := ((rightDerivMat ε E).onRange _ fu
 variable {ε X E}
 
 @[fun_prop] lemma SmoothU.continuous : ∀ f : SmoothU ε E, Continuous f.1
-  | ⟨_, F, rfl⟩ => (SmoothMat.differentiable F).continuous.comp continuous_mat
+  | ⟨_, F, rfl⟩ => (SmoothMat.differentiable F).continuous.comp u_continuous_mat
 
 /-- Chain rule along a curve γ in U(J): if γ'(t) = γ(t)X, then for smooth f the derivative of f
 ∘ γ at t is the right derivative of f along X at γ(t). -/

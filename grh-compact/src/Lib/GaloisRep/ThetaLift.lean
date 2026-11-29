@@ -63,7 +63,7 @@ lemma IsExponent.eq_zero_of_eq_zero_on_spherical {F} [Field F] [Valued F _] [Com
     simp [*, -swap_self] at *
     simpa [(by grind [NeZero.ne (q ^ _), Nat.cast_eq_one, Finite.one_lt_card,
       sum_Ioi_add_eq_sum_Ici] : θ j ϖ = q * θ m ϖ), q, Finite.one_lt_card.not_ge] using
-      @hs m j (by grind)) (.last N) _ (by grind [_root_.apply_compactMean]) (by simp))) ⊤ x
+      @hs m j (by grind)) (.last N) _ (by grind [_root_.compactMean_apply_compactMean]) (by simp))) ⊤ x
 
 /-- P(dX) equals (X − 1)(X − q)⋯(X − q^{t−1}) times a divisor of the polynomial e. -/
 def HasRootString (P e : ℂ[X]) q d t := ∃ S, P.comp (C d * X) =

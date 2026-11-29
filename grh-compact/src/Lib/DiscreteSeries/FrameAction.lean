@@ -137,7 +137,7 @@ hermitian J, left invertible X, Y with XᴴJX = YᴴJY satisfy g X = Y for some 
 
 Known result: Witt's extension theorem for hermitian forms; unimodular lattices; Iwasawa
 decomposition. -/
-lemma witt : ∃ g : U J, g.1.1 * X =
+lemma frameAction_witt : ∃ g : U J, g.1.1 * X =
   Y := by simpa using witt_of_quasiReflection_mem hz hJ hJ' hX hY h ⊤
 
 end

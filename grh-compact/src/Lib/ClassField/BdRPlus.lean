@@ -63,7 +63,7 @@ C_p is ξB^+. -/
   ⟨by simpa using @y.dvd_of_thetaBPlus_frobEnd_eq_zero p _ xi 0, by simp_all [dvd_def]⟩
 
 /-- Let a be in A_inf. Then an element of B^+ divisible by (ξ − pa)^n for every n is zero. -/
-lemma BPlus.eq_zero_of_forall_pow_dvd a (h : ∀ n, algebraMap _ _ (xi - p * a) ^ n ∣ y) : y = 0 := by
+lemma BPlus.bPlus_eq_zero_of_forall_pow_dvd a (h : ∀ n, algebraMap _ _ (xi - p * a) ^ n ∣ y) : y = 0 := by
   by_contra
   obtain ⟨⟨n, b, hb⟩, F, H⟩ := y.exists_p_pow_mul_eq_amax, Amax.exists_reduction_mod_p
   obtain ⟨k, c, rfl, hc⟩ := exists_eq_pow_mul_of_not_forall_dvd ↑p b
@@ -107,7 +107,7 @@ lemma BdRPlus.exists_xi_pow_dvd_sub x n : ∃ y : BPlus, (xi : BdRPlus) ^ n ∣ 
 
 /-- For every x in B_dR^+ and every natural number n there are a natural number m and r in A_inf
 such that ξ^n divides p^m x − r in B_dR^+. -/
-lemma BdRPlus.exists_Ainf_approx x n : ∃ m, ∃ r : Ainf, (xi : BdRPlus) ^ n ∣ p ^ m * x - r
+lemma BdRPlus.bdRPlus_exists_Ainf_approx x n : ∃ m, ∃ r : Ainf, (xi : BdRPlus) ^ n ∣ p ^ m * x - r
   := (x.exists_xi_pow_dvd_sub n).rec fun z ⟨c, h⟩ ↦
   (z.exists_Ainf_approx 0 n).imp fun m ⟨a, v, _, e⟩ ↦ ⟨a, by
   replace e := congr(($e : BdRPlus))
@@ -127,17 +127,17 @@ lemma BdRPlus.exists_associated_xi_pow (h : x ≠ 0) : ∃ n, Associated (xi ^ n
   ↑xi x (h <| _root_.eq_zero_of_forall_pow_dvd ·)).imp (by simp_all [associated_mul_unit_right])
 
 instance [FaithfulSMul R BPlus] : FaithfulSMul R BdRPlus := .of_injective (toAlgHom _ BPlus _)
-  (.of_ker _ fun _ ↦ BPlus.eq_zero_of_forall_pow_dvd 0 ∘ by simp_all [← xi_pow_dvd_iff])
+  (.of_ker _ fun _ ↦ BPlus.bPlus_eq_zero_of_forall_pow_dvd 0 ∘ by simp_all [← xi_pow_dvd_iff])
 
 /-- The image of ξ in B_dR^+ is a prime element. -/
-lemma BdRPlus.prime_xi : Prime (xi : BdRPlus) := by simp [Prime, Ainf.prime_xi.1]
+lemma BdRPlus.bdRPlus_prime_xi : Prime (xi : BdRPlus) := by simp [Prime, Ainf.prime_xi.1]
 
-instance : IsDomain BdRPlus := @NoZeroDivisors.to_isDomain _ _ ⟨_, _, prime_xi.1⟩ ⟨by
+instance : IsDomain BdRPlus := @NoZeroDivisors.to_isDomain _ _ ⟨_, _, bdRPlus_prime_xi.1⟩ ⟨by
   by_contra! ⟨_, _, e, h, k⟩; simpa [e, ← map_pow, ← map_mul, Ainf.prime_xi.1] using
     (exists_associated_xi_pow h).choose_spec.mul_mul (exists_associated_xi_pow k).choose_spec⟩
 
 instance : IsDiscreteValuationRing BdRPlus :=
-  .ofHasUnitMulPowIrreducibleFactorization ⟨_, prime_xi.irreducible, exists_associated_xi_pow⟩
+  .ofHasUnitMulPowIrreducibleFactorization ⟨_, bdRPlus_prime_xi.irreducible, exists_associated_xi_pow⟩
 
 instance : IsDomain BPlus := .of_faithfulSMul _ BdRPlus
 

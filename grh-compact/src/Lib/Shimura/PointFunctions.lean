@@ -110,7 +110,7 @@ namespace IsRegularOn
 lemma exists_ofSection : ∃ s, ∀ A t, LandsIn t U → @ofSection X U s A t = f A t := by
   simpa using exists_ofSection_glue (𝟙 X) .one (fun _ ↦ f) (by simpa [IsRegularOn])
 
-lemma pull : (f.pull p).IsRegularOn (p ⁻¹ᵁ U) := by aesop_cat
+lemma isRegularOn_pull : (f.pointFn_pull p).IsRegularOn (p ⁻¹ᵁ U) := by aesop_cat
 
 lemma mono {V} : V ≤ U → f.IsRegularOn V := by aesop_cat
 

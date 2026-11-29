@@ -28,7 +28,7 @@ lemma IsAppellHumbert.exists_apply_ne_zero {L : Submodule ℤ V} [IsFullRankLatt
 add_left_surjective z).comp ((MulAction.surjective₀ (by norm_cast : -(n + 1 : ℝ) ≠ 0)).comp
 (add_left_surjective (-z)))).injective_comp_right (eq_zero_of_entire_mul_eq_zero k.1 (by fun_prop)
     (funext fun a ↦ by simpa [thetaShift_apply] using
-    (h ((mul (thetaShift_mem (pow k n.succ) (-z + a)) (thetaShift_mem k _)).imp_right (by
+    (h ((mul (thetaShift_mem (thetaSpace_pow k n.succ) (-z + a)) (thetaShift_mem k _)).imp_right (by
     simp [exp_neg, field, succ_nsmul, mul_add, add_mul, exp_add, pow_succ]))).symm) hs))
 
 lemma PeriodPair.eq_of_eq_off_lattice t (h : ∀ z, z + t ∉ L.lattice → f z = g z) (k : Differentiable
@@ -124,7 +124,7 @@ lemma IsAppellHumbert.thetaSpace_two_eq_span [h : IsAppellHumbert L.hermitianFor
     (hf.1.contDiff.analyticOnNhd.eq_of_frequently_eq analyticOnNhd_const
     (((tendsto_cobounded_of_meromorphicOrderAt_neg ((L.order_weierstrassP 0 (by simp)).trans_lt (by
     decide))).eventually_ne_cobounded c).frequently.mono (by simp_all; grind)))
-    ).span_eq_top_of_card_eq_finrank (b := ![⟨_, pow hf 2⟩, ⟨Q, this, Subtype.forall'.2 fun l
+    ).span_eq_top_of_card_eq_finrank (b := ![⟨_, thetaSpace_pow hf 2⟩, ⟨Q, this, Subtype.forall'.2 fun l
     ↦ L.eq_of_eq_off_lattice 0 (by simp [Q, add_mem_cancel_right, hf.2, ← exp_nsmul]; grind)⟩])
     (by simp [finrank_thetaSpace_nsmul])).map (thetaSpace ..).subtype)
   simp_all [Submodule.map_span, image_pair, SetLike.ext_iff, Submodule.mem_span_pair, ← forall_and]

@@ -20,7 +20,7 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
   (∀ i g, HasJumps (L i).ρ (coeffEmb O g) (i.elim (J (complexEmbOf e g)) fun c : Fin t ↦ {↑c})) →
   finrank O (L none) = r → ∀ c, let x := ite (c = none) 1 D.t; InClass F K U (L c) →
     O.normLength (relLength (crysCocycles (L c).tateDual.ρ) (cupOrthogonal (InClass F K U) _)) ≤
-    𝒥.toGp.range.index * ↑(finrank O (L c) * (loss D ℓ / x)) := by
+    𝒥.toGp.range.index * ↑(finrank O (L c) * (determinantBound_loss D ℓ / x)) := by
   obtain ⟨⟨k, -, he, un, y, A, hy⟩, N, ⟨i, a, m⟩⟩ := exists_kummer_chart Γ,
     D.nat_le_of_hasLogBound (B := D.k * D.t).trans' ∘
     le_of_dvd one_le ∘ hp.out.dvd_of_dvd_pow ∘ (dvd_trans · P.N₁_mul_d_dvd_M_omega), hJ.low_or_high,
@@ -41,7 +41,7 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
     refine normLength_defect_le hD.isPotCrys ?_ (tame_types_exponent (Γ :=
       ⟨Γ⟩) hj.1 G hD Y (hj.complexEmbOf_eq_iff.2
       (G (_ / 1)) ▸ W ·) (by grw [sub_le, a]; split <;> use D.nat_lt_of_hasLogBound))
-    grw [finrank_linearMap_self, loss, ← one_le_padicValNat_of_dvd out, ← le_self_add, X]
+    grw [finrank_linearMap_self, determinantBound_loss, ← one_le_padicValNat_of_dvd out, ← le_self_add, X]
     gcongr; rify; use D.le_of_hasLogBound
     clear * -; revert n; simp [gProd]
   let F := (coeffEmb O · ζ)
@@ -59,7 +59,7 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
     D.nat_le_of_hasLogBound D.lt_of_hasLogBound (by grw [sub_le, a]; use D.nat_lt_of_hasLogBound)
     D.nat_le_of_hasLogBound (W · |>.1) (fun g _ h ↦ (W g).2 _
     (filter_subset (jump (L c).tateDual.ρ g · ≠ 0) _ h)) (hD.imp_right (by simp +contextual)) ?_ (by
-    simp [loss, finrank_linearMap]; grw [cast_div_le, cast_div_le, ← X]; field
+    simp [determinantBound_loss, finrank_linearMap]; grw [cast_div_le, cast_div_le, ← X]; field
     norm_cast; clear * -
     lia) k ⟨ζ, by erw [card_units, card_flatFq, z.1]⟩ (∃ g, .mk (complexEmbOf e g) ∈ D.thick ∧
     F g = ·) (cmSign ∘ complexEmbOf e ∘ epsilon ∘ w) hj.1 he (by

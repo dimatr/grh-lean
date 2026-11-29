@@ -35,7 +35,7 @@ omit [IsCMField E] [Fintype n₁] in
 @[simp] lemma stdForm_mul_stdForm_mul (a : Matrix n n₁ (𝔸 E)) : stdForm E s * (stdForm E s * a) =
   a := by simp [← Matrix.mul_assoc]
 
-lemma G.mat_inv : g⁻¹.mat = stdForm E s * g.matᴴ * stdForm E s := U.coe_inv (by simp) g.toUnitary
+lemma G.mat_inv : g⁻¹.mat = stdForm E s * g.matᴴ * stdForm E s := U.u_coe_inv (by simp) g.toUnitary
 
 end
 
@@ -163,7 +163,7 @@ gk = kc in adelic coordinates. -/
 lemma lCoord_mul_mat {a : GL p _} (hk : D.ActsOnFrame g a.1) : D.lCoord * g.mat =
   a⁻¹.1ᴴ * D.lCoord := by simpa [*] using! congr(($g.mat_preserves_stdForm * D.kAdelic * a⁻¹.1)ᴴ)
 
-lemma ActsOnFrame.isUnit (hk : D.ActsOnFrame g a) : IsUnit a :=
+lemma ActsOnFrame.actsOnFrame_isUnit (hk : D.ActsOnFrame g a) : IsUnit a :=
   .of_mul_eq_one_right (D.kCoord * g.mat⁻¹ * D.kAdelic) (by simp [← hk, mat])
 
 end
@@ -239,7 +239,7 @@ lemma radicalElt_zero_mul b' : D.radicalElt 0 b * D.radicalElt c b' =
 `Space.Splitting.radicalElt` times an element of the Levi subgroup `Space.Splitting.levi`. -/
 lemma exists_eq_radicalElt_mul_levi (hk : D.ActsOnFrame g a) : ∃ c b t g₀,
     g = D.radicalElt c b * D.levi (t, g₀) ∧ t.1 = a ∧ g₀.mat = D.iCoord * (g.mat * D.iAdelic) := by
-  obtain ⟨⟨a, ⟨⟩⟩, e, k, l⟩ := hk.isUnit, congr($D.sum_frame_mul_coord_eq_one * g.mat).symm,
+  obtain ⟨⟨a, ⟨⟩⟩, e, k, l⟩ := hk.actsOnFrame_isUnit, congr($D.sum_frame_mul_coord_eq_one * g.mat).symm,
     congr($g.mat_preserves_stdForm * D.iAdelic), congr($g.mat_preserves_stdForm *
     D.lAdelic); simp [D.lCoord_mul_mat hk] at e
   generalize D.kCoord * g.mat = X, D.iCoord * g.mat = Y at e; simp [e, ← eq_sub_iff_add_eq'] at k l
@@ -284,7 +284,7 @@ lemma exists_isAdapted_and_frame_eq : ∃ g, D.IsAdapted g t ∧ ∃ e : _ ≃ n
     simp [signMatrix, diagonal]))).elim fun τ _ ↦ let f := e.symm.trans τ
     let g := ofMat (m.reindex 1 f) (congr(($h).reindex f f).trans (by simp [stdForm]; grind))
     have h := by aesop
-    ⟨g, .of_eq_submatrix_mul .one f (isOrthoIntegral_hypSpace.2.block_diag .one)
+    ⟨g, .of_eq_submatrix_mul .isOrthoIntegral_one f (isOrthoIntegral_hypSpace.2.block_diag .isOrthoIntegral_one)
       (g.toUnitary.1.inv_mul ▸ .trans (by simp [frameAt]) congr(g⁻¹.mat * $(h.2) * _)), f, h⟩
 
 attribute [local simp] kAdelic lAdelic iAdelic kCoord iCoord lCoord mem_Γ_iff_range
@@ -306,7 +306,7 @@ lemma radicalElt_mem_Gamma (c : Matrix n₀ p E) {b} : b ∈ ratMatrices E p p �
 
 omit [WeilData E] in
 lemma kAdelic_mulVec_mem_ratVectors {b} : b ∈ _root_.ratVectors E p →
-  D.kAdelic *ᵥ b ∈ V.ratVectors := .imp' D.k.mulVec (by aesop)
+  D.kAdelic *ᵥ b ∈ V.space_ratVectors := .imp' D.k.mulVec (by aesop)
 
 end Space.Splitting
 
@@ -368,7 +368,7 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw a f : T (t.1⁻¹ᴴ *ᵥ realVec a
     realVac y := by simp [realVac, star_mulVec_dotProduct, r]
   have k := (measurePreserving_equiv (realHeis 1) (realHeis 1) (φ :=
     {toLin'OfInv r (by simp +arith [D.card_eq, r, mul_eq_one_comm_of_card_eq]) with}) o).comp
-    (realCoordSum (realSigns_comp_split (@signs_comp_refl _ (1 ⊕ᵥ s₀)))).measurePreserving_equiv
+    (realCoordSum (realSigns_comp_split (@signs_comp_refl _ (1 ⊕ᵥ s₀)))).orthogonalSum_measurePreserving_equiv
   have γ y := And.intro ((integral_add_right_eq_self _ y).trans (integral_gauss (A := scalar _ 2⁻¹)
     (by simp [IsAccretive, add_pos]) (y + y))) ((adelicSum E (n := p) 1).2 (y, 0) ⟨·, 0⟩)
   simp [realHeis, signMatrix, adelicHeis] at γ
@@ -377,7 +377,7 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw a f : T (t.1⁻¹ᴴ *ᵥ realVec a
     (realVac a ^ 2 * 2 ^ .card (InfinitePlace E × p)) • M (V₀.projReal (N a f)) ∂realMeasure _ := by
     erw [← integral_add_left_eq_self _ x, ← integral_smul, map_integrated_eq_integral _ (M ∘L _),
       ← (k.fubini ?i).2, ← ((realCoordSum (realSigns_comp_split (@signs_comp_refl _
-      (hypSigns p)))).measurePreserving_equiv.fubini (k.fubini ?i).1.integral_prod_left).2]
+      (hypSigns p)))).orthogonalSum_measurePreserving_equiv.fubini (k.fubini ?i).1.integral_prod_left).2]
     congr! with a; simp [o, toLin'OfInv, OrthogonalSum.vac_equiv]; simp [*, N,
       realVec_realMatrix_mulVec, frameAt, ← g.mat.mul_assoc, adelicHeis,
       ← G.mat_mul, star_mulVec_dotProduct, ← conjTranspose_mul, mul_add]
@@ -394,7 +394,7 @@ Fock spaces of V and V₀ has T(0)ω(g)(v ⊗ f) = Lv ⊗ T(0)ω(g)P^∞f for al
 vacuum projection. -/
 lemma IsAdapted.exists_real_zeroTerm : ∃ L : _ →L[ℂ] _, ∀ v f,
     T 0 (V.ω g (V.integrated v f)) = V₀.integrated (L v) (T 0 (V.ω g (V.projReal f))) := by
-  apply (exists_lift ..).imp fun _ H v f ↦
+  apply (isVacuum_exists_lift ..).imp fun _ H v f ↦
     .symm (H (V₀.integrated.flip _) (_ ∘L _ ∘L V.integrated.flip f) (by
       have := h.omega_projReal_of_isMixedLaw hT <| realMatrix (t.1ᴴ * D.lCoord * g.mat) *ᵥ ·
       simp_all [realVec_realMatrix_mulVec, integrated_realHeisOp, smul_smul, ← Matrix.mul_assoc,
@@ -508,7 +508,7 @@ lemma IsAdapted.omega_name_of_isMixedLaw (hS : S.IsConjDisjoint) (hΨ : IsSchwar
   rw [show D.sliceDatum S g t _ x = ∑ y ∈ _, c y • D.sliceDatum S g t _ x by
     simpa [mul_left_comm (psi₀ E _), finFrameVector, add_comm (_ *ᵥ x), add_assoc] using fun _ ↦
       integral_finsetSum _ fun y _ ↦ (IsSchwartzBruhat.comp ((t⁻¹.1 * D.kCoord * g.mat).map snd)
-      (by simp [← coe_snd]) _).integrableOn (by fun_prop)]
+      (by simp [← coe_snd]) _).isSchwartzBruhat_integrableOn (by fun_prop)]
   simp [*]; congr!; obtain ⟨a, w, b, rfl⟩ := D.exists_eq_finFrameVector g t ‹_›
   simp_rw [smul_finFrameVector, hT.apply_omega_rho_finFrameVector, h.omega_projOn_of_isMixedLaw hT
     (x + _), map_smul, ← name_schrodingerAct_boxIndicator hS, smul_name]
@@ -538,7 +538,7 @@ lemma exists_zeroTerm : ∃ L : 𝒮 V →L[ℂ] 𝒮 V₀,
   have H := strongIntegral_apply _ (fun _ ↦ _ ∘L _ ∘L V.ω g) fun _ ↦
     (D.isContPeriodic_along_k _ 0).integrable_out
   have k := (by simpa [submatrix_mulVec_equiv, frameAt] using congr($h *ᵥ Sum.elim 0 ·))
-  apply (exists_lift ..).imp' (· ∘L V.ω g⁻¹) fun _ hT f y ↦ (hT (_ ∘L _) _ (fun _ ↦
+  apply (isVacuum_exists_lift ..).imp' (· ∘L V.ω g⁻¹) fun _ hT f y ↦ (hT (_ ∘L _) _ (fun _ ↦
     (map_smul ..).trans (congr($(V₀.isThetaFunctional_rawTheta.exists_eq_apply_smul.choose_spec
     (_ ∘L boxProd hs (V₂ := V₀) (ϱ (hypSpace
     ..) 0 _)) (by rintro _ ⟨_, ⟨⟩⟩ v; erw [H, H, boxProd_rho]; congr! 2; simpa [← k,

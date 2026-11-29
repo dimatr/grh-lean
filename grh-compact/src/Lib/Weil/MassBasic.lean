@@ -180,7 +180,7 @@ lemma mem_stdRatPoints_iff {g} : g ∈ (stdSpace E' n).Γf ↔ ∀ i j,
   (Matrix.ext (h · · |>.choose_spec))).imp fun | γ, ⟨_, rfl⟩ => Subtype.ext (stdSpace_embFin γ)⟩
 
 lemma classSum_stdRatPoints_eq_mass κ [Fintype κ] : classSum stdRatPoints (Kf E₁ κ) 1 =
-  mass E₁ (card κ) := by apply classSum_card_orbit (Gf ..) (Gf ..) () (U.reindex
+  mass E₁ (card κ) := by apply classSum_card_orbit (Gf ..) (Gf ..) () (U.u_reindex
   (equivFin κ).symm).toMonoidHom ⊤ <;> simp [mem_Kf, ↓mem_stdRatPoints_iff, SetLike.ext_iff,
   Injective, reindex_equiv (equivFin κ)] <;> tauto
 
@@ -200,7 +200,7 @@ lemma classSum_card_norm_one_eq_mass [StablyUnram E₁] j :
     ?_ (mod_cast fun g ↦ (algebraMap E₁ _).injective.comp_left.injOn.ncard_image) fun g y ↦ ⟨?_, ?_⟩
   iterate 2 simp [↓mem_stdRatPoints_iff, mem_Kf, U.sum, SetLike.ext_iff]
   rintro ⟨y, ⟨_, h'⟩, e⟩
-  have ⟨γ, hγ⟩ := witt exists_isUnit_sub_star (by simp) isUnit_one ⟨_,
+  have ⟨γ, hγ⟩ := frameAction_witt exists_isUnit_sub_star (by simp) isUnit_one ⟨_,
     C 1⟩ (.of_ne_zero (x := y) (by aesop)) ((C 1).trans (by aesop))
   cases congr($((mul_one _).trans (stdSpace_embFin (γ * 1 :))).1ᵀ _).trans (congr(_ ∘ $hγᵀ ()).trans
     e)

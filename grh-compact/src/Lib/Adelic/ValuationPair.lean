@@ -58,7 +58,7 @@ lemma IsOpen.preimage_of_continuous (h : IsOpen s) (c : Continuous f := by fun_p
 
 /-- The preimage of a closed set under a continuous map is closed; continuity is found by
 automation unless supplied. -/
-lemma IsClosed.preimage_of_continuous (h : IsClosed s) (c : Continuous f := by fun_prop) :
+lemma IsClosed.isClosed_preimage_of_continuous (h : IsClosed s) (c : Continuous f := by fun_prop) :
   IsClosed (f ⁻¹' s) := h.preimage c
 
 variable {E} [NormedAddCommGroup E] [MeasurableSpace X] [OpensMeasurableSpace X] {ν : Measure X}
@@ -155,7 +155,7 @@ def intGL.map (f : O →+* S) : intGL n O →* GL n S := (GeneralLinearGroup.map
 
 variable {f : O →+* S} {k : intGL n O}
 
-@[simp] lemma intGL.map_apply i j : map f k i j = f ⟨_, (mem_intGL.1 k.2).1 i j⟩ := rfl
+@[simp] lemma intGL.intGL_map_apply i j : map f k i j = f ⟨_, (mem_intGL.1 k.2).1 i j⟩ := rfl
 
 lemma intGL.map_eq_one : map f k = 1 ↔ ∀ i j, f (⟨_, (mem_intGL.1 k.2).1 i j⟩ - ⟨_, (mem_intGL.1
   (one_mem _)).1 i j⟩) = 0 := by simp [GeneralLinearGroup.ext_iff, ← (map f).map_one, -map_one]
@@ -202,7 +202,7 @@ namespace U
 
 lemma form_mul_inv_eq : J * g⁻¹ = g.1.1ᴴ * J := (mul_inv_eq_iff_eq_mul _).2 g.2.symm
 
-lemma coe_inv (hJ : J * J = 1) (g : U J) : g⁻¹ = J * g.1.1ᴴ * J := by grind [form_mul_inv_eq]
+lemma u_coe_inv (hJ : J * J = 1) (g : U J) : g⁻¹ = J * g.1.1ᴴ * J := by grind [form_mul_inv_eq]
 
 /-- For g in the unitary group of the identity matrix over a commutative ring R with involution,
 the matrix of g⁻¹ is the conjugate transpose gᴴ. -/
@@ -232,14 +232,14 @@ lemma mem_range_map (inj : Injective f) (hJ : IsUnit J) {J'} (h : J.map f = J') 
   (map_injective inj (by grind [map_conjTranspose_mul_mul, mem_U])), rfl, Subtype.ext (ext e)⟩
 
 /-- For x in GL_n(R) with xᴴJx = J', the isomorphism U(J') ≅ U(J), g ↦ x g x⁻¹. -/
-@[simps! apply_coe symm_apply_coe] def conj (x : GL n R) {J J'} (h : x.1ᴴ * J * x = J') :
+@[simps! apply_coe symm_apply_coe] def u_conj (x : GL n R) {J J'} (h : x.1ᴴ * J * x = J') :
   U J' ≃* U J := by use! fun g ↦ ⟨_, gram_mul_of_gram_eq (gram_mul_of_gram_eq h g.2)
   (gram_inv_of_gram_eq h)⟩, fun g ↦ ⟨_, gram_mul_of_gram_eq
   (gram_mul_of_gram_eq (gram_inv_of_gram_eq h) g.2) h⟩ <;> intro <;> simp [mul_assoc]
 
 /-- For J with unit determinant, the determinant as a homomorphism from U(J) to the group of
 elements u of R with uū = 1. -/
-def det (hJ : IsUnit J.det) : U J →* unitary R := .mk' (fun g ↦ ⟨_, by
+def u_det (hJ : IsUnit J.det) : U J →* unitary R := .mk' (fun g ↦ ⟨_, by
   simpa [unitary, mul_comm, mul_assoc, hJ.mul_eq_left] using congr($(g.2).det)⟩) (by simp)
 
 lemma continuous_map [TopologicalSpace R] [TopologicalSpace S] (hf : Continuous f := by fun_prop)
@@ -265,7 +265,7 @@ lemma isClosed_of_entries_eq_one {S : Subgroup (U J)} {p : _ → _ → Prop} (h 
 
 /-- For invertible J over a Hausdorff topological commutative ring with continuous involution,
 the map sending an element of U(J) to its matrix is a closed embedding. -/
-lemma U.isClosedEmbedding_mat (hJ : IsUnit J) : IsClosedEmbedding (·.1.1 : U J → _) :=
+lemma U.u_isClosedEmbedding_mat (hJ : IsUnit J) : IsClosedEmbedding (·.1.1 : U J → _) :=
   .of_comp (isEmbedding_graph (f := (op <| J⁻¹ * ·ᴴ * J)) (by fun_prop)) (by
     simpa [← isUnit_iff_isUnit_det, *, ↓comp_def, ← form_mul_inv_eq, mul_assoc] using
       isClosedEmbedding_embedProduct.comp (isClosed_U _).isClosedEmbedding_subtypeVal)
@@ -275,7 +275,7 @@ lemma U_one_mem_unitaryGroup (h : U 1) :
 
 instance : CompactSpace (U (1 : Matrix n n ℂ)) := ⟨(eq_univ_of_forall (by simp [mem_matrix,
   entry_norm_bound_of_unitary, U_one_mem_unitaryGroup])).subst
-  ((U.isClosedEmbedding_mat isUnit_one).isCompact_preimage (isCompact_closedBall 0 1).matrix)⟩
+  ((U.u_isClosedEmbedding_mat isUnit_one).isCompact_preimage (isCompact_closedBall 0 1).matrix)⟩
 
 instance : CompactSpace (U (@signMatrix n 1)) := signMatrix_one.substr inferInstance
 

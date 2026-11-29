@@ -61,7 +61,7 @@ def IsWeilPair (s : Gp p) m := IsFrob (intQpBar p) (p ^ m) s⁻¹
 
 /-- For s in G_p, (s, 0) is a Weil pair if and only if s lies in the inertia group of the
 valuation ring of Q̄_p. -/
-lemma isWeilPair_zero_iff {s} : IsWeilPair s 0 ↔ s ∈ inertiaGroup _ (intQpBar p) :=
+lemma defs_isWeilPair_zero_iff {s} : IsWeilPair s 0 ↔ s ∈ inertiaGroup _ (intQpBar p) :=
   (inertiaGroup ..).inv_mem_iff
 
 /-- The p-adic cyclotomic character of Γ: the cyclotomic character of G_p composed with j. -/

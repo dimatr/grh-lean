@@ -58,7 +58,7 @@ omit [μ.IsAddHaarMeasure]
 
 @[simp] lemma smul_apply c : (c • v) x = c * v x := rfl
 
-@[simp] lemma zero_apply : (0 : Model H) x = 0 := rfl
+@[simp] lemma isVacuum_zero_apply : (0 : Model H) x = 0 := rfl
 
 @[ext] lemma ext {v w : Model H} : (∀ x, v x = w x) → v = w := Subtype.ext ∘ funext
 
@@ -67,7 +67,7 @@ lemma norm_eq : ‖v‖ = ∫ x, ‖v x‖ ∂μ := L1.norm_of_fun_eq_integral_n
 end
 
 omit [μ.IsAddHaarMeasure] in
-@[local simp] lemma norm_apply_le : ‖v x‖ ≤ ‖v‖ :=
+@[local simp] lemma isVacuum_norm_apply_le : ‖v x‖ ≤ ‖v‖ :=
   v.2.2 x ▸ by simp [norm_eq, v.2.1, he.norm_le_one]
 
 section
@@ -100,7 +100,7 @@ the function z ↦ β(x,z) v(z−x). -/
 abbrev heisOp : Model H →L[ℂ] Model H := heisRep.ρ x
 
 /-- The function e itself, viewed as an element of the reproducing space it defines. -/
-def vacElem : Model H := ⟨e, he.6, by simpa [he.2] using he.5 0⟩
+def isVacuum_vacElem : Model H := ⟨e, he.6, by simpa [he.2] using he.5 0⟩
 
 def modelEval : Model H →L[ℂ] ℂ := mkContinuous (by use! (· x) <;> simp) 1 (by simp [coe])
 
@@ -118,11 +118,11 @@ def kernelIntegral (σ : ℂ →+* ℂ) [RingHomIsometric σ] (K : W → X →L[
 /-- The bounded sesquilinear form on the reproducing space sending (v, w) to ∫ conj(v) w dμ,
 conjugate-linear in the first argument. -/
 def modelInner : Model H →L⋆[ℂ] Model H →L[ℂ] ℂ :=
-  kernelIntegral _ modelEval continuous norm_apply_le
+  kernelIntegral _ modelEval continuous isVacuum_norm_apply_le
 
 @[simp] lemma valueAt_apply : modelEval x v = v x := rfl
 
-@[simp] lemma vacElem_apply : he.vacElem x = e x := rfl
+@[simp] lemma vacElem_apply : he.isVacuum_vacElem x = e x := rfl
 
 end
 
@@ -146,7 +146,7 @@ lemma modelInner_heisOp : modelInner (heisOp x v) (heisOp x w) = modelInner v w 
 
 /-- Reproducing property: for v in the reproducing space of a vacuum e and x in W, the inner
 product ⟨ρ(x)vac, v⟩ equals v(x). -/
-@[simp] lemma modelInner_heisOp_vacElem : modelInner (heisOp x vacElem) v = v x :=
+@[simp] lemma modelInner_heisOp_vacElem : modelInner (heisOp x isVacuum_vacElem) v = v x :=
   v.2.2 x ▸ by simp [he.4, ← he.3 (_ - x), mul_comm]
 
 omit [μ.IsAddHaarMeasure] in
@@ -173,52 +173,52 @@ variable {H} [CompleteSpace X] (R : H.Rep X) (T : X →L[ℂ] Y) (x : W)
 
 /-- For a Heisenberg representation R on a Banach space X, the bounded bilinear map (v, f) ↦ ∫
 v(y) R(y)f dμ(y), v in the reproducing space, f in X. -/
-def Rep.integrated := he.kernelIntegral (.id _) R.ρ (by fun_prop) (by simp)
+def Rep.rep_integrated := he.kernelIntegral (.id _) R.ρ (by fun_prop) (by simp)
 
 omit [μ.IsAddHaarMeasure] [CompleteSpace X] in
-lemma Rep.integrated_apply : R.integrated v f = ∫ y, v y • R.ρ y f ∂μ := rfl
+lemma Rep.integrated_apply : R.rep_integrated v f = ∫ y, v y • R.ρ y f ∂μ := rfl
 
 omit [μ.IsAddHaarMeasure] in
-lemma Rep.map_integrated_eq_integral : T (R.integrated v f) = ∫ y, v y • T (R.ρ y f) ∂μ := by
+lemma Rep.map_integrated_eq_integral : T (R.rep_integrated v f) = ∫ y, v y • T (R.ρ y f) ∂μ := by
   erw [← T.integral_comp_comm (v.2.1.smul_bdd ‖f‖ (by fun_prop) _)] <;> simp
 
-@[simp] lemma Rep.integrated_heisOp : R.integrated (he.heisOp x v) f = R.ρ x (R.integrated v f) :=
+@[simp] lemma Rep.integrated_heisOp : R.rep_integrated (he.heisOp x v) f = R.ρ x (R.rep_integrated v f) :=
   (integral_add_left_eq_self _ x).symm.trans (by simp [map_integrated_eq_integral, mul_comm])
 
 omit [μ.IsAddHaarMeasure] in
-lemma Rep.map_integrated {R' : H.Rep Y} (hT : ∀ y f, T (R.ρ y f) = R'.ρ y (T f)) : T (R.integrated v
-  f) = R'.integrated v (T f) := by grind [map_integrated_eq_integral, integrated_apply]
+lemma Rep.map_integrated {R' : H.Rep Y} (hT : ∀ y f, T (R.ρ y f) = R'.ρ y (T f)) : T (R.rep_integrated v
+  f) = R'.rep_integrated v (T f) := by grind [map_integrated_eq_integral, integrated_apply]
 
 namespace IsVacuum
 
 omit [μ.IsAddHaarMeasure] in
-lemma integrated_apply_eq_integral (R : H.Rep (Model H)) : R.integrated v w x = ∫ y,
+lemma integrated_apply_eq_integral (R : H.Rep (Model H)) : R.rep_integrated v w x = ∫ y,
   v y * R.ρ y w x ∂μ := R.map_integrated_eq_integral (modelEval x) ..
 
-lemma integrated_vacElem : he.heisRep.integrated v vacElem = v :=
+lemma integrated_vacElem : he.heisRep.rep_integrated v isVacuum_vacElem = v :=
   ext (by simp [integrated_apply_eq_integral, v.2.2])
 
 /-- For a bounded linear map T from the reproducing space to a complex Banach space and any v in
 that space, Tv = ∫ v(y) T(ρ(y)vac) dμ(y). -/
 lemma map_eq_integral (T : Model H →L[ℂ] Y) : T v = ∫ y, v y •
-  T (heisOp y vacElem) ∂μ := by rw [← Rep.map_integrated_eq_integral, integrated_vacElem]
+  T (heisOp y isVacuum_vacElem) ∂μ := by rw [← Rep.map_integrated_eq_integral, integrated_vacElem]
 
 /-- Two bounded linear maps from the reproducing space to a complex Banach space that agree on
 all translates ρ(y)vac, y in W, are equal. -/
-lemma hom_ext {L L' : Model H →L[ℂ] Y} (h : ∀ y, L (heisOp y vacElem) = L' (heisOp y vacElem)) : L =
+lemma isVacuum_hom_ext {L L' : Model H →L[ℂ] Y} (h : ∀ y, L (heisOp y isVacuum_vacElem) = L' (heisOp y isVacuum_vacElem)) : L =
   L' := by grind +extAll [map_eq_integral]
 
 /-- For v, w in the reproducing space of a vacuum e, with its Heisenberg representation ϱ, one
 has v ⊗ w = ∫ v(y) ϱ(y)w dμ(y) = w(0)·v. -/
-@[simp] lemma integrated_eq_smul : he.heisRep.integrated v w =
-  w 0 • v := congr($(hom_ext (L' := .smulRightL ℂ _ _ (modelEval 0)) fun _ ↦ hom_ext fun _ ↦
+@[simp] lemma integrated_eq_smul : he.heisRep.rep_integrated v w =
+  w 0 • v := congr($(isVacuum_hom_ext (L' := .smulRightL ℂ _ _ (modelEval 0)) fun _ ↦ isVacuum_hom_ext fun _ ↦
   ext (by simp [integrated_apply_eq_integral, he.3, he.5, -add_left, field])) v w)
 
 /-- A bounded continuous K: W → X, X Banach, yields a bounded linear L from the reproducing
 space to X with M∘L = N whenever bounded linear M, N into the Banach space Y satisfy M(K(y))
 = N(ρ(y)vac) for all y. -/
-lemma exists_lift {K} (hK : Continuous K) {C} (hC : ∀ y, ‖K y‖ ≤ C) :
-    ∃ L : Model H →L[ℂ] X, ∀ M N : _ →L[ℂ] Y, (∀ y, M (K y) = N (heisOp y vacElem)) → ∀ v, M (L v) =
+lemma isVacuum_exists_lift {K} (hK : Continuous K) {C} (hC : ∀ y, ‖K y‖ ≤ C) :
+    ∃ L : Model H →L[ℂ] X, ∀ M N : _ →L[ℂ] Y, (∀ y, M (K y) = N (heisOp y isVacuum_vacElem)) → ∀ v, M (L v) =
   N v := have i (v : Model H) := v.2.1.smul_bdd _ (by fun_prop) (.of_forall hC)
   ⟨strongIntegral μ fun y ↦ (modelEval y).smulRight (K y), fun M _ _ _ ↦ by
     rw [strongIntegral_apply, ← M.integral_comp_comm, map_eq_integral] <;> aesop⟩
@@ -229,11 +229,11 @@ space, z ↦ B_z(v,w) is integrable and ∫B_z dν is invariant under all ρ(x),
 lemma integral_form_eq_mul_modelInner [LocallyCompactSpace W] {Z m} {ν : @Measure Z m} (B : Z →
   Model H →L⋆[ℂ] _ →L[ℂ] ℂ) (hi : ∀ v w, Integrable (B · v w) ν) (hB : ∀ x f g, ∫ z,
   B z (heisOp x f) (heisOp x g) ∂ν = ∫ z, B z f g ∂ν) v w : ∫ z, B z v w ∂ν = (∫ z,
-  B z vacElem vacElem ∂ν) * modelInner v w := have k v := strongIntegral_apply _ _ (hi v)
+  B z isVacuum_vacElem isVacuum_vacElem ∂ν) * modelInner v w := have k v := strongIntegral_apply _ _ (hi v)
   have h x f := by simpa using hB x (heisOp (-x) f)
   have t u := strongIntegral_apply _ (fun z ↦
     innerSLFlip ℂ 1 ∘SL (B z).flip u) (hi · _ |>.inner_const _)
-  k .. ▸ congr($(hom_ext (L' := (_ : ℂ) • _) fun y ↦ star_injective (by
+  k .. ▸ congr($(isVacuum_hom_ext (L' := (_ : ℂ) • _) fun y ↦ star_injective (by
     rw [k, h, ← k, map_eq_integral, ← integral_neg_eq_self]
     simpa [*, he.3, he.4, conj_modelInner, mul_comm, ← integral_conj] using
-      (heisRep.map_integrated_eq_integral _ vacElem (heisOp (-y) v)).symm.trans (t ..))) w)
+      (heisRep.map_integrated_eq_integral _ isVacuum_vacElem (heisOp (-y) v)).symm.trans (t ..))) w)

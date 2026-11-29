@@ -37,7 +37,7 @@ lemma equivariant_iff_basisValues {μ g A μ'} (hA : IsUnit A) (H :
     ← vecMul_vecMul, (vecMul_injective_of_isUnit (hA.map (toRingHom ..).mapMatrix)).eq_iff]
   simpa [funext_iff, repMatrix, toMatrixAlgEquiv_apply, ← smul_def', ← commutes,
     ← map_smul_of_tower, ← map_sum, -LinearMap.map_smulₛₗ] using ⟨by tauto, fun h t ↦ by
-    simpa [inv_smul_eq_iff] using apply_eq_of_mem_fracSpan (conjForm μ' g) μ (funext (by simp [h]))
+    simpa [inv_smul_eq_iff] using apply_eq_of_mem_fracSpan (jumpLattice_conjForm μ' g) μ (funext (by simp [h]))
       (le_saturateBy (mk_one_mem_ainfLattice t))⟩
 
 lemma kisinAinf_le_fracSpan : L.kisinAinf ≤ L.fracSpan := fun _ ⟨⟨_, ⟨_, rfl⟩, h⟩, _⟩ ↦
@@ -54,10 +54,10 @@ Known result: Kisin lattice (Breuil–Kisin module) of a crystalline lattice. -/
 lemma frame_theorem : ((∀ (f : _ →ₗ[k.S] k.S) {ι : Type} [Fintype ι] (v : ι → _) (c : ι → Ainf),
   (∀ i, v i ∈ L.valueFieldPoints fracSpan) → ∑ i, c i • v i = 0 → ∑ i, f (c i) • v i = 0) ∧ (∀ l A
   δ, 3 * k.e ≤ p ^ l → k.e * A ≤ p ^ l * δ → ∀ x ∈ L.valueFieldPoints (frobKisinAinf l), p ^ (4 * δ)
-  • x ∈ span k.S {y ∈ L.valueFieldPoints (frobKisinAinf l) | ∀ μ ∈ forms, ∀ g : Γ', toGp g.1 • μ y -
+  • x ∈ span k.S {y ∈ L.valueFieldPoints (frobKisinAinf l) | ∀ μ ∈ jumpLattice_forms, ∀ g : Γ', toGp g.1 • μ y -
   μ y ∈ hodgeFil A}) ∧ L.kisinAinf = span _ L.kisinModule ∧ (∀ μ ∈ crysForms, ∀ y ∈ L.kisinModule,
-  ∃ s ∈ k.bicommutant, k.E.1 ^ L.jumpBound • μ y = algebraMap _ _ s) ∧ ∀ d, (∀ {m r}, ainfToBPlus
-  d ∣ ainfToBPlus (k.E.1 ^ m * r) → d ∣ r) → ∀ x ∈ kisinAinf, (∀ μ ∈ L.crysForms, k.E.1 ^
+  ∃ s ∈ k.bicommutant, k.chart_E.1 ^ L.jumpBound • μ y = algebraMap _ _ s) ∧ ∀ d, (∀ {m r}, ainfToBPlus
+  d ∣ ainfToBPlus (k.chart_E.1 ^ m * r) → d ∣ r) → ∀ x ∈ kisinAinf, (∀ μ ∈ L.crysForms, k.chart_E.1 ^
   (2 * L.jumpBound) • μ x ∈ BPlus ∙ algebraMap _ _ d) → x ∈ d • kisinAinf) ∧ (∀ x ∈ kisinAinf, tau ^
   L.jumpBound • x ∈ L.ainfLattice) ∧ (∀ x ∈ ainfLattice, tau ^ L.jumpBound • x ∈ L.kisinAinf) ∧
   ∀ x ∈ L.kisinModule, k.frobEUnit 0 ^ L.jumpBound • FrobGroup.φ • x ∈ kisinModule := by
@@ -76,7 +76,7 @@ lemma frame_theorem : ((∀ (f : _ →ₗ[k.S] k.S) {ι : Type} [Fintype ι] (v 
     simp [s, smul_sum]
   have hν₀ := by simpa [ν] using hν 0
   let ψ m := (algebraMap _ BdR).comp (toRingHom FrobGal Bcris (.ofAdd m, 1))
-  have I m {μ} : μ ∈ L.forms ↔ _ := forall_comm.trans (forall_congr' fun g ↦
+  have I m {μ} : μ ∈ L.jumpLattice_forms ↔ _ := forall_comm.trans (forall_congr' fun g ↦
     (equivariant_iff_basisValues (M.isUnit.map
     (ψ m).mapMatrix) (by simpa [ψ, smul_smul, ↓map_mul,
     @MulAction.compHom_smul_def _ _ Bcris] using! congr((ψ m).mapMatrix $(hM g)))).trans funext_iff)
@@ -179,18 +179,18 @@ variable {p} [ThePrime p] [Γ : GroupOverGp p] {k : Lift.KummerChart Γ} {O} {L 
 namespace Lift.KummerChart.JumpLattice
 
 lemma pow_smul_gal_sub_mem_span_of_dvd {g : Gp p} {d m x} (o : ∀ {y}, y ∈ k.bicommutant →
-  d ∣ g • y - y) : (∃ s ∈ k.bicommutant, k.E.1 ^ m • x = algebraMap _ BdR s) → k.E.1 ^ (2 * m) •
+  d ∣ g • y - y) : (∃ s ∈ k.bicommutant, k.chart_E.1 ^ m • x = algebraMap _ BdR s) → k.chart_E.1 ^ (2 * m) •
   (g • x - x) ∈ BPlus ∙ algebraMap _ _ d := fun ⟨s, f, e⟩ ↦ Submodule.mem_span_singleton.2 (by
   obtain ⟨_, ⟨v, _⟩, ⟨r, _⟩, t, _⟩ := congr(g • $e), pow_dvd_pow_of_dvd (k.associated_smul_E g).dvd'
-    m, o (k.ainfToBPlus_mem_bicommutant (k.E ^ m)), o f
+    m, o (k.ainfToBPlus_mem_bicommutant (k.chart_E ^ m)), o f
   apply_fun algebraMap _ BdR at *
-  use v • (k.E.1 ^ m • t - r * s)
+  use v • (k.chart_E.1 ^ m • t - r * s)
   simp [Algebra.smul_def, ← IsScalarTower.algebraMap_apply, pow_mul'] at *
   grind)
 
 include hg
 
-lemma conjForm_mem_forms (h : μ ∈ L.forms) : conjForm μ g ∈ L.forms := fun t s ↦ by
+lemma conjForm_mem_forms (h : μ ∈ L.jumpLattice_forms) : jumpLattice_conjForm μ g ∈ L.jumpLattice_forms := fun t s ↦ by
   simpa [mul_smul, inv_smul_eq_iff] using h (L.ρ g t) ⟨_, hg _ s.2⟩
 
 /-- If g in Γ satisfies gΓ'g⁻¹ ⊂ Γ', then g maps the module `Lift.KummerChart.JumpLattice.kisinAinf`
@@ -240,7 +240,7 @@ lemma Lift.KummerChart.exists_depth_step (hn : n ≠ 0) : ∃ g : galMonoid, ∃
   obtain ⟨⟨g, hg⟩, ⟨F, ⟨G, hG⟩, T⟩, ⟨t, ht⟩, u, he⟩ := exists_smul_z (p ^ a),
     exists_derivative_dvd_p_pow,
     exists_add_pow_prime_eq P.out (theta tau) 1, k.associated_E_mul_tau_mu
-  obtain ⟨⟨ω, h₀⟩, D⟩ := k.associated_smul_E (toGp g.1), zTau_mul_E_dvd_smul_sub ⟨_, g, rfl⟩ k.E
+  obtain ⟨⟨ω, h₀⟩, D⟩ := k.associated_smul_E (toGp g.1), zTau_mul_E_dvd_smul_sub ⟨_, g, rfl⟩ k.chart_E
   erw [← h₀, ← mul_sub_one, mul_comm, mul_dvd_mul_iff_left k.E_ne_zero] at D
   have A : Associated (ω.1 ^ n.natAbs - 1) ((ω ^ n).1 - 1) :=
     n.rec (by simp) (⟨-ω⁻¹ ^ ·.succ, by simp [sub_mul, ← mul_pow]⟩)
@@ -260,7 +260,7 @@ lemma Lift.KummerChart.exists_depth_step (hn : n ≠ 0) : ∃ g : galMonoid, ∃
     use -t; simp [tau, (map_pow _ epsRoot p).symm.trans untilt_epsTilt]; ring) (by omega)]
   erw [add_sub_cancel, eval_map_algebraMap, aeval_algHom_apply (AlgHom.mk (toRingHom ..) (fixes
     g).1), hg, ← sub_one_mul, ← mul_geom_sum, ← mu, ← he, toRingHom_apply] at hr
-  simp [hG, ← h₀, k.E_ne_zero, mul_assoc, mul_left_comm _ k.E.1, ← mul_add, sq] at hr
+  simp [hG, ← h₀, k.E_ne_zero, mul_assoc, mul_left_comm _ k.chart_E.1, ← mul_add, sq] at hr
   apply_fun theta at hr
   simp [k.theta_E, k.smul_theta_of_fixesThetaZ (fixes g), ← sub_eq_iff_eq_add', ← sub_one_mul] at hr
   grw [map_sub, map_one, Dvd.intro _ hr, T, u.coe_dvd (a := 1), cost, padicValInt]
@@ -368,7 +368,7 @@ lemma frobEUnit_zpow_mem_withExponents b m (hx : x ∈ withExponents i c) (H : �
 lemma kisinLocAinf_le_fracSpan : L.kisinLocAinf ≤ L.fracSpan := fun _ ↦
   (saturateBy_induction · kisinAinf_le_fracSpan fun _ _ ↦ mem_saturateBy_of_smul dvd_rfl (by simp))
 
-lemma valueAt_smul_sub (hx : x ∈ kisinLocAinf) (e : μ ∈ L.forms) : valueAt a μ (g • x - x) = g •
+lemma valueAt_smul_sub (hx : x ∈ kisinLocAinf) (e : μ ∈ L.jumpLattice_forms) : valueAt a μ (g • x - x) = g •
   valueAt a μ x - valueAt a μ x := form_gal_smul g e (smul_mem_fracSpan _ (kisinLocAinf_le_fracSpan
   hx)) ▸ (map_sub ..).trans congr(μ $(by simp [inv_smul_eq_iff, ← smul_phi_pow_comm]) - _)
 
@@ -405,7 +405,7 @@ lemma span_kisinLoc : span _ ↑L.kisinLoc = L.kisinLocAinf := span_eq_of_le _ (
   (by simpa [← frobEUnit_smul] using
   mapsTo_span (f := k.frobEUnit a ^ (-1) • .id) (fun _ ↦ frobEUnit_zpow_smul_mem_kisinLoc.2) ·))
 
-lemma valueAt_mem_valueField (hμ : μ ∈ forms) (hx : x ∈ kisinLoc) : valueAt a μ x ∈ valueField a :=
+lemma valueAt_mem_valueField (hμ : μ ∈ jumpLattice_forms) (hx : x ∈ kisinLoc) : valueAt a μ x ∈ valueField a :=
   have ⟨r, hr, e⟩ := smul_mem_fracSpan («φ» ^ a)⁻¹ (kisinLocAinf_le_fracSpan hx.1)
   have ⟨_, t, v, E⟩ := mem_span_set'.1 (span_kisinLoc.ge (le_saturateBy (frame_theorem.2.2.1 _ e)))
   (not_forall.1 · |>.elim fun i m ↦ mem_of_eq_of_mem ((eq_inv_mul_iff_mul_eq₀ (by simpa)).2 (by

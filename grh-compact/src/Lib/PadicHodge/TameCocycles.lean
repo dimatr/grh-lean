@@ -128,7 +128,7 @@ abbrev SplitPlaces.FrobeniiDetectRoots := ∀ y, m • y ∈ fixedSUnits N U →
 lemma mem_sUnits_of_nsmul_mem {r} {y : fixedSUnits N U} (e : m • r = ↑y) : r ∈ sUnits N :=
   (by simpa [← e, ne] using y.2.1 · ·)
 
-lemma SplitPlaces.decompGroup_le {i} (h : IsPlaceOver B (s.v i)) : decompGroup G B ≤ U :=
+lemma SplitPlaces.splitPlaces_decompGroup_le {i} (h : IsPlaceOver B (s.v i)) : decompGroup G B ≤ U :=
   h.decompGroup_le (((s.isPlaceOver i).exists_smul G h).choose_spec ▸ (s.isFrob i).1.conj _) U.1.2
   (s.inertiaGroup_le (s.level_notMem i) h) (U.2.1 _ (s.isFrob i).2 _)
 
@@ -141,7 +141,7 @@ def SplitPlaces.liftToSubgroup (B : OpenSubgroup G) (Q : OpenNormalSubgroup B.1)
   choose w W k using (o · |>.exists_above (L := fixedFieldOf B.1))
   refine ⟨c, s.dvd_level, w, fun ⟨_, a⟩ θ q ↦ ?_, (s.level_notMem ·.1 ∘ by simp [← k]), _, W,
     fun _ ↦ ⟨_, r (U.2.1 _ (s.isFrob _).2 _)⟩, fun θ ↦ ⟨(((o _).ramification_in_tower _ (W θ)).1
-    ((s.decompGroup_le (o θ)).trans r)).1 ▸ (s.isFrob _).1.conj _, u (U.2.1 _ (s.isFrob _).2 _)⟩,
+    ((s.splitPlaces_decompGroup_le (o θ)).trans r)).1 ▸ (s.isFrob _).1.conj _, u (U.2.1 _ (s.isFrob _).2 _)⟩,
     (s.mem_inertia_iff · |>.trans ⟨fun ⟨v, a, b, C, c, d⟩ ↦ c.exists_above.imp fun
     _ ⟨e, rfl⟩ ↦ ⟨a ∘ by simp, fun ⟨θ, q⟩ ↦ b (by simp [← q, k]), C, e, d⟩, fun ⟨v, a, b, C, c⟩ ↦
     ⟨_, by simpa, fun ⟨i, q⟩ ↦ (c.1.isPlaceOver_below.exists_smul G (q ▸ s.isPlaceOver _)).rec fun g
@@ -151,7 +151,7 @@ def SplitPlaces.liftToSubgroup (B : OpenSubgroup G) (Q : OpenNormalSubgroup B.1)
     (F.restrictScalars K) i fun _ a ⟨g, k⟩ ↦ e a ⟨⟨g, r k⟩, u k⟩⟩
   obtain ⟨rfl, t, k⟩ := s.v_injective (k _ ▸ q ▸ k _), (q ▸ W _).exists_smul B.1 (W _)
   exact congrArg _ (e a ▸ e θ.2 ▸ QuotientGroup.eq.2
-    ((mul_mem_cancel_left t.2).1 (r (s.decompGroup_le (o θ) (by simpa [mul_smul])))))
+    ((mul_mem_cancel_left t.2).1 (r (s.splitPlaces_decompGroup_le (o θ) (by simpa [mul_smul])))))
 
 include s
 
@@ -301,7 +301,7 @@ lemma SplitPlaces.power_residue_reciprocity (γ : ι → G) (hγ : ∀ i, IsTame
   let S := s.liftToSubgroup _ ⟨⊤, normal_top⟩ le_rfl le_top (fun g _ ↦ s.cyc_eq_one _ g.2) _ out_eq'
   obtain ⟨⟨κ, C, Ξ⟩, c, j, A', d, hd, R⟩ := exists_kummer_chars (S.cyc_eq_one · ⟨⟩),
     (S.cyc_eq_one · ⟨⟩), (rootPowHom Ω m).2.1, @FinPlace.isPlaceOver_placeOver (fixedFieldOf Q),
-    (s.decompGroup_le (s.isPlaceOver _) <| hγ · |>.1.1), s.principal_sup_idelesUnitOff _ le_rfl,
+    (s.splitPlaces_decompGroup_le (s.isPlaceOver _) <| hγ · |>.1.1), s.principal_sup_idelesUnitOff _ le_rfl,
     (exists_nsmul (Ω := Ω) · (ne m) |>.choose_spec)
   have Z x q h := (map_eq_zero_iff _ j).1 (C x _ (R _) q ▸ sub_eq_zero.2 h)
   have J {B v} (h : IsPlaceOver (K := fixedFieldOf Q) B v) b x a {q} i :=
@@ -311,7 +311,7 @@ lemma SplitPlaces.power_residue_reciprocity (γ : ι → G) (hγ : ∀ i, IsTame
     cycCharMod Ω m θ.2.out⁻¹ * ↑(-((S.v θ).valuation (fixedFieldOf Q) x.1).log) := by
     have O : IsPlaceOver (S.valRing θ) _ := (s.isPlaceOver _).smul _
     obtain ⟨n, a, π, y, hπ, hy, l⟩ :=
-      (O.ramification_in_tower Q (S.isPlaceOver θ)).1 (s.decompGroup_le O), hγ θ.1
+      (O.ramification_in_tower Q (S.isPlaceOver θ)).1 (s.splitPlaces_decompGroup_le O), hγ θ.1
     exact .trans (sub_eq_zero.1 (κ.map_sub .. ▸ J (S.isPlaceOver θ) (S.level_notMem _) _
       (O.ordRat_eq_zero_iff.1 (by simp [*, Q, O.ordRat_ofBase, (s.isPlaceOver
       _).isUniformiser_iff.1, n.2 ▸ (S.isPlaceOver θ).ordRat_ofBase x])) (a.conj _))) ((fun c : ℤ ↦
@@ -436,7 +436,7 @@ lemma SplitPlaces.card_trivialised_of_isHigmanProjective {G K R ι} [Group G] [T
     (by simp [H, Subtype.mk.inj P.2]))⟩, fun _ ↦ by ext ⟨⟩; rfl, by rintro ⟨⟨⟨⟨⟩⟩⟩, ⟨⟩⟩; rfl⟩)]
   simp_rw [index_ker, j.range_eq_top.2 hj, p.range_eq_top.2 fun ⟨_, m, rfl⟩ ↦ ⟨⟨⟨⟨fun _ ↦ m, _⟩,
     (V.coboundary m).2.1, by simp +contextual [t _ (s.mem_and_conj_mem ..).1]⟩, by ext <;> simp [r,
-    t, s.decompGroup_le (s.isPlaceOver _) (hγ _).1.1]⟩, rfl⟩, card_top]
+    t, s.splitPlaces_decompGroup_le (s.isPlaceOver _) (hγ _).1.1]⟩, rfl⟩, card_top]
   use ⟨mul_pos (mul_pos (@card_pos _ ⟨0, by simp⟩ _) card_pos) card_pos,
     by grw [r.range.card_le_card_addGroup, Finite.card_subtype_le]⟩, fun c _ ↦ ?_
   erw [r.range_eq_top.2, card_top, card_congr (.subtypeUnivEquiv fun x y h ↦ i _ ?_)]
@@ -741,7 +741,7 @@ a locally constant cocycle, γ inertial. If c kills the tame generator, c(γ) = 
 affine action γ commutes with Frobenii of exponent ≡ 1 mod q. -/
 lemma tame_affineAction (hl : IsLocallyConstant c) : (c hA.tameGenerator = 0 → c γ = 0) ∧ ∀ ⦃k⦄,
   k ≡ 1 [MOD m * ℓ ^ M] → ∀ φ, IsFrob A k φ → Commute (affineAction hc φ) (affineAction hc γ) :=
-  (fun K ↦ (hA.tame_inertia (affineAction hc) ((hl.eventually_eq 1).mp
+  (fun K ↦ (hA.isPlaceOver_tame_inertia (affineAction hc) ((hl.eventually_eq 1).mp
   (ho.mono (by simp_all [← (affineAction hc).map_one, affineAction]))) hq K γ).imp
   (fun ⟨a, H⟩ z ↦ by simpa [affineAction, z, Function.iterate_fixed] using congr($H 0)) fun F k
   e ↦ by simpa [pow_eq_pow_of_modEq e, K, mul_inv_eq_iff_eq_mul, commute_iff_eq] using F k)

@@ -73,7 +73,7 @@ lemma continuous_convolve : Continuous (convolve F x) := (by fun_prop : Continuo
   ..).smul hF.memLp_top.coeFn_toLp), ← integral_mul_left_eq_self _ y]; simp
 
 lemma convolve_right : IsBoundedMeasurable (convolve F x) :=
-  .of (hF.2.imp' _ fun C h _ ↦ norm_integral_le_of_norm_le
+  .isBoundedMeasurable_of (hF.2.imp' _ fun C h _ ↦ norm_integral_le_of_norm_le
   (hx.comp_inv.norm.mul_const C) (by simp [*, mul_le_mul])) (hF.continuous_convolve hx)
 
 omit [(@volume G _).IsMulRightInvariant] [LocallyCompactSpace G] [PolishSpace G]

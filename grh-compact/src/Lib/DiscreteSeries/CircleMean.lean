@@ -27,7 +27,7 @@ attribute [fun_prop] IsBoundedMeasurable.stronglyMeasurable
 
 instance : Fact (1 ≠ ∞) := ⟨nofun⟩
 
-lemma IsBoundedMeasurable.of [TopologicalSpace Z] [BorelSpace Z] [SecondCountableTopology Z] (h :
+lemma IsBoundedMeasurable.isBoundedMeasurable_of [TopologicalSpace Z] [BorelSpace Z] [SecondCountableTopology Z] (h :
   ∃ C, ∀ y, ‖F y‖
   ≤ C) (c : Continuous F := by fun_prop) : IsBoundedMeasurable F := ⟨c.stronglyMeasurable, h⟩
 
@@ -109,7 +109,7 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
   (hN : ∀ r, (r, 1) ∈ D → ∀ g, f (r * g) = f g) x : ∫ g, e g * f (x * g) = 0 := by
   have he := k.2
   choose hi hd using fun {k} (hk : Integrable k) (f : G →ᵇ ℂ) x ↦
-    And.intro ((IsBoundedMeasurable.of ⟨_, f.norm_coe_le_norm⟩).integrable_mul_comp hk (x * ·)) (by
+    And.intro ((IsBoundedMeasurable.isBoundedMeasurable_of ⟨_, f.norm_coe_le_norm⟩).integrable_mul_comp hk (x * ·)) (by
     grw [L1.norm_of_fun_eq_integral_norm, ← integral_mul_const, norm_integral_le_of_norm_le]
     fun_prop; simp : ‖∫ g, k g * f (x * g)‖ ≤ ‖hk.toL1‖ * ‖f‖)
   let T := (⟨⟨fun f ↦ ofNormedAddCommGroup _ (continuous_of_dominated (by fun_prop) (by simp)
@@ -123,7 +123,7 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
     fun_prop) 1 (by simp)
   let p := T.eqLocus 1 ⊓ ⨅ r ∈ D.comap (.inl ..), (compContinuousCLM _ _ (.mulLeft r)).eqLocus 1
   have V f : T (T f) = T f := by simpa [k.convolution_self, T] using fun x ↦
-    (_root_.integral_conv id he he (.of ⟨_, (f.norm_coe_le_norm <| x * ·)⟩)).2
+    (_root_.integral_conv id he he (.isBoundedMeasurable_of ⟨_, (f.norm_coe_le_norm <| x * ·)⟩)).2
   let U : p →L[ℂ] p := (compContinuousCLM _ _ (.mulLeft (b 1))).restrict fun f k ↦ by
     simp_all +zetaDelta [← mul_assoc]
     intros; convert k.2 _ (by simpa using mul_mem (mul_mem ha ‹_›) (inv_mem ha)) _ using 2; simp

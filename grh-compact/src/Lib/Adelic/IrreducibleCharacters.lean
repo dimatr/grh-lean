@@ -58,14 +58,14 @@ lemma IsChar.isIntegral g : IsIntegral ℤ (χ g) :=
   (h.exists_sum_addChar_zpowers g).choose_spec g (by simp) ▸ .sum _
   fun l _ ↦ .nsmul (.of_pow (orderOf_pos l) (by simp [← pow_apply, isIntegral_one])) _
 
-lemma IsChar.star : IsChar (conj <| χ ·) :=
+lemma IsChar.isChar_star : IsChar (conj <| χ ·) :=
   h.imp' (.of <| .dual ·.ρ) (by aesop (add simp apply_inv))
 
 include v
 
 lemma IsChar.exists_classInner_eq : ∃ m, classInner χ f =
   algebraMap S ℂ m := let ⟨_, a, ψ, e⟩ := mem_span_set'.1 v
-  (skolem.1 (ψ · |>.2.mul h.star |>.exists_finMean_eq_natCast)).elim fun m u ↦ ⟨a ⬝ᵥ (m ·), by
+  (skolem.1 (ψ · |>.2.mul h.isChar_star |>.exists_finMean_eq_natCast)).elim fun m u ↦ ⟨a ⬝ᵥ (m ·), by
                          simp [classInner, dotProduct, ← e, ← u, mul_sum, finMean_sum,
                            ← finMean_const_mul, Algebra.smul_def, mul_rotate']⟩
 
@@ -129,7 +129,7 @@ lemma one_sub : IsCentralProj e → IsCentralProj (1 - e) := .imp .one_sub (by s
 
 lemma map (h : IsCentralProj e) σ : IsCentralProj (mapRingHom H σ e) := h.imp (·.map _) (by aesop)
 
-lemma piTensorElem (h : ∀ i, IsCentralProj (x i)) :
+lemma isCentralProj_piTensorElem (h : ∀ i, IsCentralProj (x i)) :
     IsCentralProj (_root_.piTensorElem x) := ⟨.map (funext (h · |>.1) :) _, by simp [(h _).2]⟩
 end IsCentralProj
 end
@@ -198,5 +198,5 @@ lemma IsChar.groupAlgElem_eq_zero {χ} (h : IsChar χ) (i : G →* H) s (z :
 
 lemma IsChar.groupAlgElem_eq_zero_iff (h : IsChar χ) : ρ.asAlgebraHom (groupAlgElem (conj ∘ χ)) =
   0 ↔ classInner χ ρ.character = 0 := ⟨(by simpa [classInner] using congrArg (trace ℂ V) ·),
-  (by simpa using h.star.groupAlgElem_eq_zero (.id _) 1 ·)⟩
+  (by simpa using h.isChar_star.groupAlgElem_eq_zero (.id _) 1 ·)⟩
 end

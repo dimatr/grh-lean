@@ -15,7 +15,7 @@ variable {E : Type*} [Field E] [CMType E] [WeilData E] {n}
   [Fintype n] {s} (V : Space E n s) {S : Set (FinPlace E)} {Y} [NormedAddCommGroup Y]
   [NormedSpace ℂ Y] [CompleteSpace Y] (g x y v w f f') (L : 𝒮 V →L[ℂ] Y)
 
-@[simp] lemma heisRep_left_rho : (V.heisRep.left (adelicSum E s)).ρ y =
+@[simp] lemma heisRep_left_rho : (V.space_heisRep.left (adelicSum E s)).ρ y =
   V.ϱ (realVec y) := by simp [left]
 
 attribute [local simp] IsOpen.measurableSet isOpen_stdLattice fst_sum snd_sum Measure.real
@@ -23,7 +23,7 @@ attribute [local simp] IsOpen.measurableSet isOpen_stdLattice fst_sum snd_sum Me
   realVec rep_apply_apply stdForm finMultiplier_ne_zero finMultiplier_inv weilMultiplier
   realMultiplier stdAddChar ω_ϱ finHeisOp
 
-lemma heisRep_right_rho : (V.heisRep.right (adelicSum E s)).ρ y =
+lemma heisRep_right_rho : (V.space_heisRep.right (adelicSum E s)).ρ y =
   V.ϱ (finVec y) := congr(V.ϱ ($(mul_zero _), _ * y ·))
 
 lemma rho_finVec : V.ϱ (finVec x) (V.ϱ (finVec y) f) = psi₀ E (half * star y ⬝ᵥ x) • V.ϱ

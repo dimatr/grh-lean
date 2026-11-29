@@ -62,7 +62,7 @@ variable (L : LineBundle X ι) (M : LineBundle X κ) (R) [CommRing R] [X.Over (S
 
 /-- For p: Y → X and a function f on ring-valued points of X, the function t ↦ f(p∘t) on
 ring-valued points of Y. -/
-@[simp] noncomputable def PointFn.pull (f : PointFn X) : PointFn Y := (f · <| · ≫ p)
+@[simp] noncomputable def PointFn.pointFn_pull (f : PointFn X) : PointFn Y := (f · <| · ≫ p)
 
 noncomputable instance :
     Algebra R (PointFn X) := toAlgebra (.pi fun _ ↦ .pi (· ≫ X ↘ Spec ⟨R⟩ |> preimage |>.hom))
@@ -70,7 +70,7 @@ noncomputable instance :
 /-- The pull-back of the line bundle (U_i, g_ij) along p: Y → X, with cover p⁻¹U_i and
 transition functions p*g_ij. -/
 @[simps] noncomputable def LineBundle.pull :=
-  mk _ (L.transition · · |>.pull p) (p.iSup_preimage_eq_top L.3)
+  mk _ (L.transition · · |>.pointFn_pull p) (p.iSup_preimage_eq_top L.3)
 
 /-- The trivial line bundle on X: the single open set X and the transition function 1. -/
 @[simps] def LineBundle.one : LineBundle X Unit where opens _ := ⊤; transition _ _ := 1

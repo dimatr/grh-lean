@@ -20,7 +20,7 @@ variable {E r n N m a l} [Field E] [CMType E] [Fintype r] [Fintype n] [Fintype N
 
 /-- The exponent ∑_τ (|a|·∑_{h<|N|} k⁺(τ, h) + |m|·∑_{h<|m|} k⁻(τ, h)), for the index sets a, N,
 m of the splitting and the weights k⁺, k⁻ of O. -/
-noncomputable def loss := ∑ τ, (#(univ.map V.dividedEmb) * (range (card N)).sum (O.colsPlus τ) +
+noncomputable def dividedSplitting_loss := ∑ τ, (#(univ.map V.dividedEmb) * (range (card N)).sum (O.colsPlus τ) +
   card m * (range (card m)).sum (O.colsMinus τ ·))
 
 include hM
@@ -59,8 +59,8 @@ gauge of y·η at (h₁, h₂)γ is at most |M|_p^(−loss) times the gauges of 
 h₂, the latter for the conjugate embedding. -/
 lemma weylGauge_cartanProduct_le {s L} (H : V.IsGlued s L) h y η :
   weylGauge O.κ O.detExp (U.block V.ε h * L.γ) (cartanProduct V.ε 1 y η) ≤ ‖(M : ℂ_[p])‖⁻¹ ^
-  V.loss * (weylGauge _ 0 h.1 y * weylGauge (ι := ⟨ιₚ.comp conj⟩) _ 0 h.2 (star η)) := by
-  unfold loss weylGauge; grw (transparency := default) [sum_add_distrib, pow_add, mul_mul_mul_comm,
+  V.dividedSplitting_loss * (weylGauge _ 0 h.1 y * weylGauge (ι := ⟨ιₚ.comp conj⟩) _ 0 h.2 (star η)) := by
+  unfold dividedSplitting_loss weylGauge; grw (transparency := default) [sum_add_distrib, pow_add, mul_mul_mul_comm,
     map_cartanProduct, (by aesop : ιₚ ∘ η = ιₚ.comp conj ∘ star η), weylRep_cartanProduct,
     @norm_mulVec_le, one_mul]
   apply norm_mul_le_of_le <;> apply (pi_norm_comp_le (_ *ᵥ _) _).trans
@@ -142,7 +142,7 @@ set_option backward.isDefEq.respectTransparency false in
 `DividedSplitting.loss`) at
 (h, c). -/
 @[simps -isSimp] def comparisonForm : Tables j →ₗ[ℂ] (D.auxPair ϑ j).FormV where
-  toFun ζ := (D.gProd ^ (splittingV j ϑ).loss : ℂ) • ∑ b, stdClassSum (rowFixingLevel _ ((splittingV
+  toFun ζ := (D.gProd ^ (splittingV j ϑ).dividedSplitting_loss : ℂ) • ∑ b, stdClassSum (rowFixingLevel _ ((splittingV
     j ϑ).stackOverGenScalar b.1.1) (splittingV j ϑ).fixedEmb) fun h ↦ (splittingV j ϑ).productForm
     (glueLattice j ϑ b.1) (h, b.2.out) (star ((lineScale j).1 • lineMultiplier ϑ j b.1 h)) (ζ b)
   map_add' := by simp [↓classAut_rowFixingLevel_eq_bot]
@@ -156,7 +156,7 @@ lemma inner_adjoint_comparisonForm {κ} (e : ∀ i g, D.fNatural j i g =
   κ * cosetKernelSum _ (bigChar ϑ j) ((splittingV j ϑ).stackOverGenScalar i.1)
   (.trans inl inl) (lineMultiplier ϑ j i) g) F ζ : conj κ * inner ℂ F ((D.goodLift ϑ j).adjoint
   (comparisonForm j ϑ ζ)) = Nat.card (splittingV j 1).congruenceGroup * D.gProd ^
-  (splittingV j 1).loss * conj (lineScale j).1 * ∑ i, conj (glueLattice j 1 i).1.weilScalar *
+  (splittingV j 1).dividedSplitting_loss * conj (lineScale j).1 * ∑ i, conj (glueLattice j 1 i).1.weilScalar *
   ∫ g, conj (F.1.1 g * D.fNatural j i g) * tableTheta j (ζ ⟨i, ·⟩) g ∂(D.spaceW j).quotMeasure := by
   obtain _ := rank_bounds_card_bigIndex j, D.card_V, D.m_eq_two_mul_varrho_add_two
   let V := splittingV j 1
@@ -168,11 +168,11 @@ lemma inner_adjoint_comparisonForm {κ} (e : ∀ i g, D.fNatural j i g =
     funext (V.reduceAt_liftMod_congruenceGroup Y)⟩)
   have R (x : (_ × _) × V.congruenceGroup) := (k x.1.1 x.1.2.out
     (letterPoly (D.signsW j) (untwistedAuxPair j).ord (-1) _ (star (ζ x.1)))).1.elim fun A r ↦
-    (Space.integral_comp_mul_right (liftMod x.2.1) A.2 A.1).imp_right (·.2 (r.integrable A.1))
+    (Space.integral_comp_mul_right (liftMod x.2.1) A.2 A.1).imp_right (·.2 (r.isRapid_integrable A.1))
   erw [adjoint_inner_right, inner_auxLift, ← integral_const_mul]
   refine (congrArg _ (funext fun g ↦ ?_)).trans ((integral_finsetSum univ fun x _ ↦
     (R x).2.const_mul
-    (D.gProd ^ V.loss * conj ((glueLattice j 1 x.1.1).1.weilScalar * lineScale j))).trans ?_)
+    (D.gProd ^ V.dividedSplitting_loss * conj ((glueLattice j 1 x.1.1).1.weilScalar * lineScale j))).trans ?_)
   erw [comparisonForm_apply, map_smul, map_sum, Pi.smul_apply, Finset.sum_apply,
     funext fun _ ↦ DividedSplitting.theta_stdClassSum_productForm _ (glueLattice j ϑ _).2 ..]
   simp [*, mul_assoc, mul_sum, ← sum_prod_type', mul_left_comm (conj (F.1.1 _)),
@@ -224,7 +224,7 @@ lemma normSqAt_comparisonForm_le ζ σ : smallHookNumber j * (comparisonForm j 1
   grw [c (principalLevel_le_levelOf (Sum.rec (Ideal.pow_mem_of_mem _ ·.2.2.1 2 two_pos) nofun)),
     c le_rfl,
     c le_rfl, Modulus.card_resRing_le (levelModulus_ideal_le norm_mul_gProd_pow_mem_modulus),
-    DividedSplitting.loss, (card_detIndex j _).elim (·.ge.trans), hm, hookNumber_le (sum_le_sum
+    DividedSplitting.dividedSplitting_loss, (card_detIndex j _).elim (·.ge.trans), hm, hookNumber_le (sum_le_sum
     fun _ _ ↦ sum_le_sum fun _ e ↦ mul_le_mul' (mem_range_le e) (hm ..)), ← le_exp_of_log_le]
   simp (disch := positivity) [log_mul, this, twist_one_spec, add_assoc]
   grw +useKAbstract [@log_le_self (_ + _), @log_le_self (_ * _), ← sq, Nat.sub_sub, Nat.sub_sub,

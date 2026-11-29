@@ -90,7 +90,7 @@ noncomputable abbrev maxOpNorm {E n : Type} [Field E] [NumberField E] [Fintype n
     (u : GInf E s) := ‖(u · |>.1.1)‖
 
 lemma star_mem_rapidOfLevel (h : F ∈ rapidOfLevel V a) :
-    star F ∈ rapidOfLevel V a := h.imp (.imp .conj (by simp [IsRapid])) (congr(star $(· ·)))
+    star F ∈ rapidOfLevel V a := h.imp (.imp .isAutomorphic_conj (by simp [IsRapid])) (congr(star $(· ·)))
 
 lemma mul_sum_mem_rapidOfLevel (h : ∀ i, F * f i ∈ rapidOfLevel V a) :
   F * (∑ i, c i * f i ·) ∈ rapidOfLevel V a := by
@@ -99,7 +99,7 @@ lemma mul_sum_mem_rapidOfLevel (h : ∀ i, F * f i ∈ rapidOfLevel V a) :
 lemma integral_mul_sum_const_mul (h : ∀ i, F * f i ∈ rapidOfLevel V a) : ∫ x, F x * ∑ i,
   c i * f i x ∂V.quotMeasure = ∑ i, c i * ∫ x, F x * f i x ∂V.quotMeasure := by
   simpa [mul_sum, mul_left_comm, ← integral_const_mul] using
-              integral_finsetSum _ fun i _ ↦ ((h i).1.2.integrable (h i).1.1.1).const_mul _
+              integral_finsetSum _ fun i _ ↦ ((h i).1.2.isRapid_integrable (h i).1.1.1).const_mul _
 
 section
 
@@ -117,7 +117,7 @@ lemma residueDatum_congr (h : ∀ i p, Valued.v ((y - x) p (w i)) < 1) : residue
   congr! 7; exact residue_eq_iff_valuation_sub_lt_one.2 (h ..)
 
 @[simp] lemma reductionK₀_map_modulusResidue 𝔪 {w} h (k : Kf E n) : (reductionK₀ 𝔪 k).1.map
-  (modulusResidue _ h) = (Kf.reduceAt w k).1 := by ext; apply_rules [modulusResidue_reduction]
+  (modulusResidue _ h) = (Kf.kf_reduceAt w k).1 := by ext; apply_rules [modulusResidue_reduction]
 
 lemma liftFn_eq_residueDatum (hS : places 𝔪 = Set.range w) f :
   𝔪.liftFn ((f fun i ↦ .map · (modulusResidue _ (hS.ge ⟨i, rfl⟩))) ∘ @vecToMat n n' _) =

@@ -131,24 +131,24 @@ lemma IntegralPlace.exists_isLatticeLevel {N} [IsHermUnit (latMiddleGram 𝔰 N)
       (mem_unitriGroup_of_mem_floorGroup (k / x).2) _).1 (inv_mem b))) (k / x).2 (by
       simpa [div_eq_mul_inv] using div_mem f c)⟩⟩ hg.2 ⟨intVectors_open_compact_vol.1, by simp,
     intVectors_open_compact_vol.2.1.closure⟩ ⟨unitaryLevel_open_compact.2,
-    unitaryLevel_open_compact.1.mul_left.measurableSet⟩, ⟨⟨u.splitGram, hE, hg⟩, ⟨.trans (by
+    unitaryLevel_open_compact.1.mul_left.measurableSet⟩, ⟨⟨u.isUnimodular_splitGram, hE, hg⟩, ⟨.trans (by
     simp [intVectors_open_compact_vol, -intVectors]) ((measure_mono (s := (intUnits ×ˢ intVectors R
     _) ×ˢ {b | b.1 ∈ R}) ?_).trans (le_map_apply M.aemeasurable _)), by tauto⟩, x, hx⟩, rfl⟩
   · dsimp; erw [star_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec, F.gram_floorBasis,
       form_flatChart] <;> simp +zetaDelta [k]
   rintro ⟨⟨_, w⟩, b⟩ ⟨⟨⟨d, v, r, rfl⟩, y⟩, a⟩
-  refine (fun c : ∀ i, φ ((v, w), b) i ∈ R ↦ u.splitGram.mem_unitaryLevel ?_ ?_) (IsIntMatrix.mulVec
+  refine (fun c : ∀ i, φ ((v, w), b) i ∈ R ↦ u.isUnimodular_splitGram.mem_unitaryLevel ?_ ?_) (IsIntMatrix.mulVec
     ?_ ?_) <;> simp (maxDischargeDepth := 19) [-sum_sum_type, entrywise, vecMulVec_apply, add_mem,
-    vecMul, x, u.splitGram.isIntMatrix _, F, hE _, J, y _, a.out, *]
+    vecMul, x, u.isUnimodular_splitGram.isUnimodular_isIntMatrix _, F, hE _, J, y _, a.out, *]
 
 namespace IntegralPlace.IsStdLevel
 
 /-- The gauge of depth α, for a self-conjugate unit α of A lying in R: x has size j if α^j x ∈
 R, and Λ = 2/md(α). -/
-@[simp] noncomputable def gauge (α : Aˣ := 1) (hα : α.1 ∈ R := by simp)
+@[simp] noncomputable def isStdLevel_gauge (α : Aˣ := 1) (hα : α.1 ∈ R := by simp)
     (sα : star α.1 = α := by simp [*] <;> ring) : Gauge F := by
   have l := by simpa using ENNReal.div_le_div_left (md_le_one α hα) 2
-  obtain ⟨J, c, _, G, o⟩ := h.integral_data.1.isIntMatrix, le_two_of_pow_le_ofReal h.zeta_rank.1,
+  obtain ⟨J, c, _, G, o⟩ := h.integral_data.1.isUnimodular_isIntMatrix, le_two_of_pow_le_ofReal h.zeta_rank.1,
     h.zeta_rank, h.integral_data.2, one_le_two.trans l
   have L j : (md (α ^ j).1)⁻¹ ≤ (2 / P.md α) ^ j := by grw [← one_le_two]; simp [ENNReal.inv_pow]
   have Z {j n k} (e : j * n + 1 ≤ k) := (mul_le_mul' (c.trans l) (pow_le_pow_left' (L j) n)).trans
@@ -208,12 +208,12 @@ lemma heisenbergMeasure_eq_floorModulus (hg : g.1 ∈ R ∧ star g.1 = g) (a : F
   obtain ⟨w, e⟩ := MulAction.surjective g (inclMatrix A Subtype.val *ᵥ p.1)
   rw [Set.mem_prod, show p.1 ∈ _ ↔
     g⁻¹.1 • g • w ∈ intVectors R _ by simp [e, inclMatrix_val_mulVec, dite_mem, -inclMatrix]]
-  refine ⟨fun ⟨u, b, k⟩ ↦ (h.gauge.mem_vecsOfSize_of_heisenbergElem (i := 0) ⟨u, hS b,
+  refine ⟨fun ⟨u, b, k⟩ ↦ (h.isStdLevel_gauge.mem_vecsOfSize_of_heisenbergElem (i := 0) ⟨u, hS b,
     (by simpa using! k.2 · _)⟩).elim ?_,
     (⟨1, S.one_mem, h.integral_data.1.mem_unitaryLevel hg.1 <| ·.elim ?_⟩)⟩ <;> simp +contextual
     (maxDischargeDepth := 19) [-Sum.forall, -sum_sum_type, TraceOne.heisenbergElem, eichlerMap,
     vecMulVec, Units.smul_def, ← mul_assoc, ↓← e, hg, mul_right_comm _ _ g.1, sub_eq_add_neg,
-    add_mem_cancel_right, vecMul, mulVec, dotProduct, add_assoc, h.integral_data.1.isIntMatrix _]
+    add_mem_cancel_right, vecMul, mulVec, dotProduct, add_assoc, h.integral_data.1.isUnimodular_isIntMatrix _]
 
 lemma ascConv_unitaryLevel (hg : g.1 ∈ R ∧ star g.1 = g) j : j ≤ 𝔰.ϱ →
   ascConv heisenbergMeasure j (SetLike.coe (unitaryLevel R g T.splitGram)) = ∏ l ∈ .range j,
@@ -230,7 +230,7 @@ M(K) at most 1 + 2^(−(ϱ+1)). -/
 lemma groupMeasure_boxSet_le : F.groupMeasure F.boxSet ≤ .ofReal (1 + 2⁻¹ ^ 𝔰.n) :=
   h.zeta_rank.1.trans' (.trans (by simpa [h.box_eq, floorModulus, IsNear, stackMeasure_zero_eq]
   using (h.unfold_besselU (g := 1) (c := 1) (by simp)).le) (F.upperMeasure_isNear_le
-  (h.gauge.floorMassLe_one · (Gauge.hasFibreBound_floorQuadric_of_le
+  (h.isStdLevel_gauge.floorMassLe_one · (Gauge.hasFibreBound_floorQuadric_of_le
   (quadricMeasure_cone_le (le_two_of_pow_le_ofReal h.zeta_rank.1) (by simp) (1 ^ _))) ·
   |>.trans_eq (by simp [volume_O])) 0 1))
 

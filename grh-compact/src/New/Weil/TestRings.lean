@@ -123,7 +123,7 @@ lemma isTest_of_preValuationRing [IsDomain A] [PreValuationRing A] [IsAIC A] : I
   ⟨‹_›, by simp [IsComparableRing, dvd_total], inferInstance⟩
 
 /-- A product of any family of test rings (`IsTest`) is a test ring. -/
-lemma IsTest.pi {ι} {K : ι → _} [∀ i, CommRing (K i)] (h : ∀ i, IsTest (K i) := by
+lemma IsTest.isTest_pi {ι} {K : ι → _} [∀ i, CommRing (K i)] (h : ∀ i, IsTest (K i) := by
     exact fun _ ↦ isTest_of_preValuationRing) : IsTest (∀ i, K i) := have := (h · |>.3)
   ⟨⟨fun P m d ↦ by simpa [P.eval₂_eq_sum_range, Polynomial.eval, funext_iff, skolem] using
     (h · |>.exists_eval₂_eq_zero (Pi.evalRingHom ..) m d)⟩, fun _ _ ↦ by simpa [IsIdempotentElem,

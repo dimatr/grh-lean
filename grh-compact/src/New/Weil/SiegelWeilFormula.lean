@@ -35,7 +35,7 @@ variable {K e e'}
 /-- Complex conjugation F ↦ conj(F), as a conjugate-linear map from forms of type e to forms of
 type e', when e' is the conjugate of e. -/
 def conjForm (h : e' = star e) : S.Form e →ₗ⋆[ℂ] S.Form e' :=
-  (starLinearEquiv _).1.restrict fun _ ↦ h ▸ .conj
+  (starLinearEquiv _).1.restrict fun _ ↦ h ▸ .isForm_conj
 
 @[simp] lemma coe_conjForm h (y : S.Form e) : (conjForm h y : S.Form e') = (conj <| y ·) := rfl
 
@@ -48,9 +48,9 @@ lemma IsEdge.isArrow [WeilData E] {γ γ' Φ ψ ψ' f} (h : IsEdge (realPairWeil
   AutChar E) [a.HasWeight γ ψ] [b.HasWeight γ' ψ'] (hf : f ∈ (S.hom T).finitePart) :
   IsArrow (pairThetaKer S T a b) e e' (integrated _ Φ f) ∧ IsArrow (pairThetaKer S T a b).swap
   (star e') (star e) (integrated _ Φ f) := (exists_level_pairWeil a b hf).elim fun K ⟨L,
-  _⟩ ↦ by use fun y ↦ ⟨y.2.mem_rapidFunctions h.isCuspKernel_source,
+  _⟩ ↦ by use fun y ↦ ⟨y.2.isForm_mem_rapidFunctions h.isCuspKernel_source,
   ((h.lift_isForm_and_eq_realConv _ ⟨0, rfl⟩).choose_spec _ ?_ y.2).1 L ?_⟩, fun y ↦
-  ⟨y.2.mem_rapidFunctions h.2.1, ((h.2.3 _ ⟨0, rfl⟩).choose_spec _ ?_ y.2).1 K ?_⟩ <;>
+  ⟨y.2.isForm_mem_rapidFunctions h.2.1, ((h.2.3 _ ⟨0, rfl⟩).choose_spec _ ?_ y.2).1 K ?_⟩ <;>
   simp_all [lift_mul_right, ← Prod.mk_one_one, pairWeil_integrated]
 
 namespace IsArrow
@@ -236,8 +236,8 @@ bounded above for g in U(S)(𝔸). -/
 lemma eq_zero_of_le_tsum_zeroTerm {E n m p} [Field E] [CMType E] {s t} [WeilData E] [Fintype n]
   [Fintype m] {S : Space E n s} {T : Space E m t} [Fintype p] [Nonempty n] (D : CompleteSplitting S
   p) (hm : 2 * card p < card m) {ℓ : _ →L[ℂ] ℂ} (hℓ : ∀ h f, ℓ (splitWeil S T (1, h) f) = ℓ f) (hs :
-  ∀ f, Summable (‖Lagrangian.zeroTerm (S := S) T · f‖)) (hB : ∀ f,
-  BddAbove (.range fun g ↦ ‖ℓ (splitWeil S T (g, 1) f)‖ - ∑' L, ‖Lagrangian.zeroTerm T L (splitWeil
+  ∀ f, Summable (‖Lagrangian.lagrangian_zeroTerm (S := S) T · f‖)) (hB : ∀ f,
+  BddAbove (.range fun g ↦ ‖ℓ (splitWeil S T (g, 1) f)‖ - ∑' L, ‖Lagrangian.lagrangian_zeroTerm T L (splitWeil
   S T (g, 1) (vacElem _))‖)) {f} : ℓ f = 0 := ext_integrated _ (projOn_empty ..) fun P z _ ↦ by
   obtain ⟨⟨k, k0, hk⟩, hs, w, hw, hf⟩ := lt_iff_exists_add.1 hm, (hs · |>.hasSum.mul_left),
     ((frequently_prime_q.mono fun _ ↦ isSplit_of_q_prime).and_eventually (.all fun i ↦
@@ -258,7 +258,7 @@ lemma eq_zero_of_le_tsum_zeroTerm {E n m p} [Field E] [CMType E] {s t} [WeilData
     ite_eq_left] <;> simp [mem_integralBox, idem_mul_mem_Ô, star_eq_iff_star_eq]; simpa
       using! hf) hℓ
     g).trans_le (norm_sum_le_of_le _ fun _ _ ↦ norm_mul_le ..)) (hasSum_le (fun L ↦ (K (by simp)
-    (by simp [Lagrangian.zeroTerm, mixedValue_splitWeil]) g).trans_ge ?_) (hasSum_sum fun _ _ ↦
+    (by simp [Lagrangian.lagrangian_zeroTerm, mixedValue_splitWeil]) g).trans_ge ?_) (hasSum_sum fun _ _ ↦
     hs ..) (hs ..)))) _))
   · have h : 1 < √w.q := by simp [lt_sqrt]
     have := q_binomial_submodule n (ResField w) ⊤ (-√w.q ^ k)
@@ -280,7 +280,7 @@ lemma eq_zero_of_le_tsum_zeroTerm {E n m p} [Field E] [CMType E] {s t} [WeilData
     isMixedLaw_mixedTerm _ _ _ ((IsSchwartzBruhat.comp_mulVec _).comp_mulVec _),
     (name ..).pi_apply_eq_sum_univ, sum_unique, sliceDatum,
     eq_coe_norm_of_nonneg (MeasureTheory.integral_nonneg _)]) <;> simp [*, ite_nonneg, Pi.le_def] :
-    L.zeroTerm T (splitWeil S T (g * (1, atSplit hw u), 1) (vacElem _)) = _), ← coe_singleton,
+    L.lagrangian_zeroTerm T (splitWeil S T (g * (1, atSplit hw u), 1) (vacElem _)) = _), ← coe_singleton,
     detOn_eq_prod, (charUnramifiedAt_upsilon _).apply_locFullIdele, (basicCosetRep_spec _).1.2,
     mul_pow, mul_assoc, ← mul_sum, atUnif, finPart, div_pow, det_kronecker', _root_.zpow_mul]
   field_simp; simp [← sum_mul, mul_div_right_comm]; norm_cast
@@ -350,7 +350,7 @@ lemma exists_siegel_set : ∃ Ω, IsCompact Ω ∧ ∀ g, ∃ γ, ∃ x : p → 
 uniformly in x, the operator norm of the zero term ev_L composed with the operator `normalisedTorus`
 T P x. -/
 lemma exists_summable_zeroTerm_bound (hm : 2 * card p < card m) :
-    ∃ c, Summable c ∧ ∀ x L, ‖Lagrangian.zeroTerm T L ∘L normalisedTorus T P x‖ ≤ c L := by
+    ∃ c, Summable c ∧ ∀ x L, ‖Lagrangian.lagrangian_zeroTerm T L ∘L normalisedTorus T P x‖ ≤ c L := by
   obtain ⟨⟨Ω, hΩ, h⟩, N, hN, H⟩ := exists_compact_parabolic_normal_form P,
     IsCovolOneLattice.exists_compact_cover (ratMatrices E p p)
   choose γ hγ using fun L : Lagrangian S ↦
@@ -421,22 +421,22 @@ are summable over the Lagrangians L of S, and for every f, h ↦ θ(ω(1,h)f) is
 Known result: Siegel–Weil formula in the convergent range. -/
 lemma siegel_weil {E n m p} [Field E] [CMType E]
     [WeilData E] [Fintype n] [Fintype m] [Fintype p] {s t} {S : Space E n s} (T : Space E m t) (P :
-  CompleteSplitting S p) (hm : 2 * card p < card m) : Summable (‖Lagrangian.zeroTerm (S :=
+  CompleteSplitting S p) (hm : 2 * card p < card m) : Summable (‖Lagrangian.lagrangian_zeroTerm (S :=
   S) T ·‖) ∧ ∀ f, Integrable (θ _ <| splitWeil S T ⟨1, ·⟩ f) T.quotMeasure ∧ ∫ h, θ _ (splitWeil S T
-  (1, h) f) ∂T.quotMeasure = T.quotMeasure.real univ * tsum (Lagrangian.zeroTerm T · f) := by
+  (1, h) f) ∂T.quotMeasure = T.quotMeasure.real univ * tsum (Lagrangian.lagrangian_zeroTerm T · f) := by
   induction' h : card n using Nat.strongRec with _ IH generalizing n p
   obtain ⟨⟨N, mN, hN, B⟩, ⟨Ω, hΩ, H⟩, b, u, hB⟩ := theta_normalisedTorus_le T P hm,
     exists_siegel_set P, exists_summable_zeroTerm_bound T P hm
   have hs := u.of_nonneg_of_le (by simp) (normalisedTorus_zero T P ▸ hB 0)
   have i f : Integrable _ T.quotMeasure := ⟨by fun_prop, (lintegral_mono
     (normalisedTorus_zero T P ▸ B · 0 f)).trans_lt (lintegral_mul_const _ mN ▸ by finiteness)⟩
-  have sm f : Summable (‖Lagrangian.zeroTerm T · f‖) := (hs.of_norm.mapL (.apply ℂ _ f)).norm
+  have sm f : Summable (‖Lagrangian.lagrangian_zeroTerm T · f‖) := (hs.of_norm.mapL (.apply ℂ _ f)).norm
   refine let ℓ : _ →L[ℂ] ℂ := T.quotMeasure.real univ • _ - strongIntegral ..
     have hℓ f : ℓ f = _ - integral .. := congrArg₂ (_ * · - ·) (ContinuousLinearMap.map_tsum
       (.apply ℂ _ f) hs.of_norm) (strongIntegral_apply _ (θ _ ∘L splitWeil S T ⟨1, ·⟩) i f)
     ⟨hs, (⟨i ·, ?_⟩)⟩
   cases isEmpty_or_nonempty n
-  simp [Lagrangian.zeroTerm, mixedValue, Splitting.zeroTerm_apply, pairWeil, eq_one (G.onHom _),
+  simp [Lagrangian.lagrangian_zeroTerm, mixedValue, Splitting.zeroTerm_apply, pairWeil, eq_one (G.onHom _),
     eq_zero (_ + _), sum_subsingleton _ P.lagrangian]
   have key {C} (c : IsCompact C) ι : (atTop.comap (·.1 ι)).Tendsto (fun z : _ × C ↦ ℓ
     (normalisedTorus T P z.1 z.2.1)) (nhds 0) := by
@@ -458,7 +458,7 @@ lemma siegel_weil {E n m p} [Field E] [CMType E]
       (mem_nhds_zero_finAdele_iff.1 ((tendsto_lintegral_filter_of_dominated_convergence (F :=
       fun a h ↦ N h * w (.swap a, h)) _ (.of_forall (by fun_prop)) (.of_forall fun _ ↦
       .of_forall fun _ ↦ mul_right_mono (sSup_le (forall_mem_image.2 fun _ y ↦ by grw
-      [← ofReal_norm, norm_sub_le, (heisRep _).3, hR _ y.2]))) (by
+      [← ofReal_norm, norm_sub_le, (space_heisRep _).3, hR _ y.2]))) (by
       rw [lintegral_mul_const] <;> finiteness) ((ae_lt_top mN hN).mono fun _ _ ↦ Continuous.tendsto
       (by fun_prop (disch := order)) 0)).eventually_lt_const (by simpa [w, sSup_image])).curry_nhds
       ).elim fun M ⟨hM, k⟩ ↦ .mono (tendsto_comap ((summable_geometric_two.smul_const ↑M
@@ -492,7 +492,7 @@ lemma siegel_weil {E n m p} [Field E] [CMType E]
     apply ((tendsto_pow_atTop hm.ne_bot).comp ((tendsto_pow_atTop_atTop_of_one_lt
       (mod_cast by simp)).comp tendsto_comap)).const_div_atTop
   refine (sub_eq_zero.1 (hℓ _ ▸ eq_zero_of_le_tsum_zeroTerm P hm ?_ sm fun f ↦ ?_)).symm
-  intros; simpa [hℓ, Lagrangian.zeroTerm, mixedValue_splitWeil] using! thetaIntegral_pairWeil _ 1
+  intros; simpa [hℓ, Lagrangian.lagrangian_zeroTerm, mixedValue_splitWeil] using! thetaIntegral_pairWeil _ 1
   have c : Continuous (splitWeil S T ⟨·, 1⟩ f) := by fun_prop
   apply ((((Finite.pi' fun ι ↦ Nat.cofinite_eq_atTop.le (eventually_comap.1 (key (hΩ.image (.smul
     (.inv₀ (by fun_prop) (norm_zeroTerm_vacElem_pos T P · |>.ne')) c)) ι (closedBall_mem_nhds 0

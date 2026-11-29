@@ -126,17 +126,17 @@ def TensorChain.liftInPairs i : S (2 * i) ⊗[ℂ] S (2 * i + 1) →ₗ[ℂ] M (
 
 /-- For x in M_0, the linear map S_{j−1} ⊗ ⋯ ⊗ S_0 → M_j sending s_{j−1} ⊗ ⋯ ⊗ s_0 to
 b_{j−1}(s_{j−1}) ⋯ b_0(s_0) x; it is c ↦ cx for j = 0. -/
-def TensorChain.lift (x : M 0) : ∀ j, TensorChain S j →ₗ[ℂ] M j
-  | 0 => .toSpanSingleton _ _ x | j + 1 => TensorProduct.lift ((b j).compl₂ (lift x j))
+def TensorChain.tensorChain_lift (x : M 0) : ∀ j, TensorChain S j →ₗ[ℂ] M j
+  | 0 => .toSpanSingleton _ _ x | j + 1 => TensorProduct.lift ((b j).compl₂ (tensorChain_lift x j))
 
 /-- For bilinear maps b_i : S_i × M_i → M_{i+1}, f_i in S_i and x in M_0, the map `TensorChain.lift`
 b x j takes the pure tensor f_{j−1} ⊗ ⋯ ⊗ f_0 to (b_{j−1}(f_{j−1}) ∘ ⋯ ∘ b_0(f_0))(x). -/
 @[simp] lemma TensorChain.lift_pure x j :
-    lift b x j (pure f j) = compUpTo (b · (f _)) j x := j.rec (one_smul ..) fun _ ↦ congrArg _
+    tensorChain_lift b x j (pure f j) = compUpTo (b · (f _)) j x := j.rec (one_smul ..) fun _ ↦ congrArg _
 
 /-- For endomorphisms t i of S i, the endomorphism t (j−1) ⊗ ⋯ ⊗ t 0 of S (j−1) ⊗ ⋯ ⊗ S 0; the
 identity of ℂ for j = 0. -/
-def TensorChain.map := lift (M := (TensorChain S ·)) (TensorProduct.mk .. ∘ₗ t ·) (1 : ℂ)
+def TensorChain.map := tensorChain_lift (M := (TensorChain S ·)) (TensorProduct.mk .. ∘ₗ t ·) (1 : ℂ)
 
 @[simp] lemma TensorChain.map_pure j : map t j (pure f j) = pure (t · (f _)) j := lift_pure ..
 

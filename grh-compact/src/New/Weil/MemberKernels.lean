@@ -170,8 +170,8 @@ attribute [-simp] Sum.elim_inl Sum.elim_inr
 
 include hY in
 lemma exists_reduceAt_mul_incl_eq : ∃ k, ↑k ∈ Gf.supportedOn n O.places ∧
-  (∀ i, (Kf.reduceAt _ k).1 * inclMatrix _ O.incl = Y i) ∧ ∀ i,
-  (Kf.reduceAt (O.placeAt (.inr i)) k).1ᵀ * inclMatrix _ e = inclMatrix _ O.incl := by
+  (∀ i, (Kf.kf_reduceAt _ k).1 * inclMatrix _ O.incl = Y i) ∧ ∀ i,
+  (Kf.kf_reduceAt (O.placeAt (.inr i)) k).1ᵀ * inclMatrix _ e = inclMatrix _ O.incl := by
   choose A a using (exists_GL_mul_inclMatrix O.incl <| hY ·)
   choose B b using (exists_GL_mul_inclMatrix e <| inclMatrix_mulVecLin_injective O.incl <|
     ResField <| O.twistPlace ·)

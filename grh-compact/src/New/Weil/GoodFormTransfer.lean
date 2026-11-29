@@ -26,12 +26,12 @@ attribute [local instance high] Finite.linearMap Finite.map
 `Data.heckeAlgebra` has B = a⟨z, py⟩ and B' = a'⟨z, py⟩. -/
 lemma exists_common_hecke_rallis ϑ j {a a'} {B B' : _ → _ → ℂ} (h : ∀ z y,
   HasSum (a * D.rallisTerm ϑ j V z y ·) (B z y))
-  (h' : ∀ z y, HasSum (a' * D.rallisTerm ϑ j _ z y ·) (B' z y)) : ∃ p : D.heckeAlgebra,
+  (h' : ∀ z y, HasSum (a' * D.rallisTerm ϑ j _ z y ·) (B' z y)) : ∃ p : D.data_heckeAlgebra,
   (∀ z y, B z y = a * inner ℂ z (p.1 V y)) ∧ ∀ z y, B' z y = a' * inner ℂ z (p.1 V' y) := by
   let Φ {s} V : End ℂ (@D.principalForms _ s V) →ₗ[ℂ] _ := .pi fun z ↦ .pi (innerₛₗ ℂ z ∘ₗ applyₗ ·)
   simp_rw [← Pi.hasSum] at *
   refine ((h.prodMk h').tsum_eq ▸ tsum_mem (((proj V ∘ₗ proj s).prod (proj V' ∘ₗ proj s') ∘ₗ
-    D.heckeAlgebra.val.toLinearMap).range.map ((a • Φ V).prodMap
+    D.data_heckeAlgebra.val.toLinearMap).range.map ((a • Φ V).prodMap
     (a' • Φ V'))).closed_of_finiteDimensional fun i ↦ ?_).elim (by rintro _ ⟨⟨p, ⟨⟩⟩, ⟨⟩⟩; tauto)
   have f {s V} (y : @D.principalForms _ s V) := by simpa using (y.2 ·)
   let r := cosetRep i

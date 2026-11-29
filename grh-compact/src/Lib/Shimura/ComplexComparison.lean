@@ -24,7 +24,7 @@ def ThetaObject.IsRigid (x : ThetaObject X (AlgebraicGeometry.Spec ⟨R⟩)) := 
 lemma ThetaObject.obj_isThetaStructure (x : ThetaObject X (AlgebraicGeometry.Spec ⟨R⟩))
   [IsLocalRing R] : IsThetaStructure (D.lagrangian.addSubgroupOf _)
   (.comp x.levelPoints (AddSubgroup.inclusion D.T_le_levelTorsion)) x.isProjEmbedding.1
-  (X.theta_law _ x.isGroupBaseChange).choose := Exists.choose_spec _
+  (X.theta_law _ x.thetaObject_isGroupBaseChange).choose := Exists.choose_spec _
 
 open Nat AddSubgroup AlgebraicGeometry CategoryTheory FractionalIdeal LinearMap NumberField
   Submodule MonoidalCategory Complex Finset LineBundle
@@ -95,26 +95,26 @@ namespace HasThetaCoords
 
 include h
 
-lemma pull {S' L' e' f} F (he : ∀ z, e (F z) = e' z ≫ f) (hF : ∀ l ∈ L', F l ∈ L := by aesop) :
+lemma hasThetaCoords_pull {S' L' e' f} F (he : ∀ z, e (F z) = e' z ≫ f) (hF : ∀ l ∈ L', F l ∈ L := by aesop) :
     @HasThetaCoords S' _ V' _ L' e' (N.pull f) (B.pullForm F) (χ ∘ F) (θ ∘ F) :=
-  ⟨h.1.pull f, h.rec (by simp_all [isAppellHumbert_iff, riemannForm]),
+  ⟨h.1.isLinearSystem_pull f, h.rec (by simp_all [isAppellHumbert_iff, riemannForm]),
   (h.3 · |>.imp (by fun_prop) (by aesop)), (he · ▸ h.4 _ :)⟩
 
 /-- If θ gives theta coordinates of type (B, χ) for N along e, then the monomials of degree m in
 θ give theta coordinates of type (mB, χ^m) for the m-th power of N. -/
-lemma pow m : HasThetaCoords L e (N.pow m) (m • B) (χ ^ m) fun z i ↦ ∏ a, θ z (i a) := by
+lemma hasThetaCoords_pow m : HasThetaCoords L e (N.lineBundle_pow m) (m • B) (χ ^ m) fun z i ↦ ∏ a, θ z (i a) := by
   obtain ⟨⟨⟩, ⟨⟩⟩ := forall_and.1 h.3, h
-  constructor <;> simp_all [IsLinearSystem.pi, IsAppellHumbert.nsmul, thetaSpace, mul_pow,
-    landsIn_iInf, LineBundle.pow, prod_eq_zero_iff, ← exp_nsmul, mul_div]; fun_prop
+  constructor <;> simp_all [IsLinearSystem.isLinearSystem_pi, IsAppellHumbert.nsmul, thetaSpace, mul_pow,
+    landsIn_iInf, LineBundle.lineBundle_pow, prod_eq_zero_iff, ← exp_nsmul, mul_div]; fun_prop
 
 lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords L e (N.pull f) B
-  (fun l ↦ χ l * B.riemannPhase l a) fun z i ↦ B.thetaShift a (θ · i) z := ⟨h.1.pull f,
-  h.2.shift a, by simp [↓h.2.thetaShift_mem, h.3], (he · ▸ h.4 _ |>.smul (by simp))⟩
+  (fun l ↦ χ l * B.riemannPhase l a) fun z i ↦ B.thetaShift a (θ · i) z := ⟨h.1.isLinearSystem_pull f,
+  h.2.shift a, by simp [↓h.2.thetaShift_mem, h.3], (he · ▸ h.4 _ |>.isHomogCoords_smul (by simp))⟩
 
 include h'
 
 lemma mul : HasThetaCoords L e (N.mul M) (B + B') (χ * χ') fun z p ↦ θ z p.1 * θ' z p.2 := ⟨h.1.mul
-  h'.1, h.2.add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).mul (h'.4 _)⟩
+  h'.1, h.2.isAppellHumbert_add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).mul (h'.4 _)⟩
 
 /-- Let e be holomorphic, and let θ, θ' be theta coordinates along e of N, M, of types (B, χ),
 (B', χ') for L. A section w of N ⊗ M⁻¹, L-periodic along e, pulls back to Gθ'_a/θ_i where
@@ -138,7 +138,7 @@ lemma riemannForm_eq_of_isFrame [IsFullRankLattice L] {w} (r : (N.mul M.inv).IsF
   e (z + l) = e z := by grind [atGeneric]) : B.riemannForm = B'.riemannForm ∧ (∀ l ∈ L, χ l =
   χ' l) ∧ ∃ c, ∀ i a z, θ z i ≠ 0 → θ' z a ≠ 0 → w (i, a) _ (e z) = c * exp ((B z z - B' z z) / 2) *
   θ' z a / θ z i := (h.exists_theta_of_isSection h' r.1 o).elim fun G H ↦ .imp_right
-  (.imp_right (⟨G 0, ·⟩)) (by grind [by simpa using ((h.2.add h'.2.neg).eq_exp_of_ne_zero H.1 fun z
+  (.imp_right (⟨G 0, ·⟩)) (by grind [by simpa using ((h.2.isAppellHumbert_add h'.2.neg).eq_exp_of_ne_zero H.1 fun z
   ↦ by grind [(N.mul M.inv).exists_landsIn (e z), HasThetaCoords, landsIn_inf, mul_opens, inv_opens,
   isUnit_iff_ne_zero])])
 end HasThetaCoords
@@ -182,7 +182,7 @@ lemma exists_theta_evaluation {Λ s B} (h : HasThetaCoords Λ (atGeneric s) L B 
   _ →ₗ[O] _, (∀ r g, T r = g ↔ ∀ i z, θ z i ≠ 0 → r.1 i _ (atGeneric s z) = g z / θ z i) ∧ (∀ i, T
   (coordSection h.1 i) = (θ · i)) ∧ ∀ u : Uniformisation A V, Λ = u.L → s = u.expMap → Injective T ∧
   ∀ a Φ, IsTranslationLift L (s a) Φ → ∃ c : ℂ, ∀ r, T (Φ r) = c • B.thetaShift a (T r) := by
-  choose p n using (h.4 · |>.ne_zero)
+  choose p n using (h.4 · |>.isHomogCoords_ne_zero)
   have := (h.4 · ·)
   let T : L.H0 O →ₗ[O] _ := .pi fun z ↦ θ z (p z) • ⟨⟨(·.1 (p z) _ (atGeneric s z)), by simp⟩,
     by simp [H0_smul, atGeneric, ValuativeArc.genericPt_eq, Algebra.smul_def]⟩
@@ -198,15 +198,15 @@ include h
 /-- Weil pairing: let L have theta coordinates for B, and let Φ, Ψ lift to L^m the translations
 by the images of a, b. Then ΦΨ = c·ΨΦ on all coordinates if and only if c = exp(2πi m
 E(a,b)), E the Riemann form of B. -/
-lemma lift_commutator_iff_weil_pairing {m a b c Φ Ψ} (p : IsTranslationLift (L.pow m) (u.expMap a)
+lemma lift_commutator_iff_weil_pairing {m a b c Φ Ψ} (p : IsTranslationLift (L.lineBundle_pow m) (u.expMap a)
   Φ) (q : IsTranslationLift _ (u.expMap b) Ψ) : (∀ l i, Φ (Ψ (coordSection
   l i)) = c • Ψ (Φ (coordSection l i))) ↔ algebraMap O ℂ c = (m • B).riemannPhase a b := by
-  have ⟨T, _, G, K⟩ := exists_theta_evaluation (h.pow m)
+  have ⟨T, _, G, K⟩ := exists_theta_evaluation (h.hasThetaCoords_pow m)
   choose I _ e using K u rfl rfl
   suffices ∀ s, T (Φ (Ψ s)) = _ • T _ from ⟨fun E ↦ smul_left_injective ℂ (((I.comp (q.mul
-    p).injective).ne_iff' (by simp)).2 (ne_zero_of_map ((G _).trans_ne (ne_iff.2 ⟨0, ((h.pow m).4
-    0).ne_zero.choose_spec⟩)))) (.trans (by aesop) (this _)), (by simp [← I.eq_iff, this, ← ·])⟩
-  simp [e a, e b, *, (h.pow m).2.thetaShift_comm a, funext_iff, field]
+    p).injective).ne_iff' (by simp)).2 (ne_zero_of_map ((G _).trans_ne (ne_iff.2 ⟨0, ((h.hasThetaCoords_pow m).4
+    0).isHomogCoords_ne_zero.choose_spec⟩)))) (.trans (by aesop) (this _)), (by simp [← I.eq_iff, this, ← ·])⟩
+  simp [e a, e b, *, (h.hasThetaCoords_pow m).2.thetaShift_comm a, funext_iff, field]
 
 /-- Let N, an O-module of sections containing the coordinates, be stable under lifts of
 translations by Λ^∨; nΛ^∨ ⊂ Λ, n a unit, B positive. Finitely many theta functions f_j, not

@@ -65,7 +65,7 @@ lemma isAdmissible_extensionRep [Module ℤ_[p] C] [IsScalarTower ℤ_[p] R C]
 /-- Let T be finite over R and free over Z_p, and a: C → Z_f(T) be R-linear. For u ≠ 0, the
 multiplicity of the jump u at γ in the extension `extensionRep` a is at most that in T. -/
 lemma jump_extension_le [Module.Finite R T] {γ u} (hu : u ≠ 0) : jump (extensionRep a) γ u ≤ jump ρ
-  γ u := finrank_le_finrank_of_injective (.of_ker (hodgeTateMaps.pull (inl ..) (by simp)) fun f
+  γ u := finrank_le_finrank_of_injective (.of_ker (hodgeTateMaps.hodgeTateMaps_pull (inl ..) (by simp)) fun f
   e ↦ by ext; apply
   tate_eq_zero_of_chi_twist (neg_ne_zero.2 hu) (nhds_one_le_map_nearOne Γ ((f.2 _).mono fun _
   ↦ (·.symm.trans (by simpa [← sub_mem_ker_iff, Prod.sub_def] using! congr($e.1 _))))))
@@ -181,14 +181,14 @@ and θ(z).
 Known result: Kisin lattice (Breuil–Kisin module) of a crystalline lattice. -/
 lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q L Z Z' :
   Matrix d d _) (B : Matrix d d c.S), Q * L = tau ^ h • 1 ∧ (∀ i j, Z i j ∈ c.bicommutant) ∧ U * Z =
-  c.E.1 ^ h • Q.map ainfToBPlus ∧ Z' * Z = c.E.1 ^ h • 1 ∧ Q.map frobEnd = v • (Q * B.map (↑)) ∧
+  c.chart_E.1 ^ h • Q.map ainfToBPlus ∧ Z' * Z = c.chart_E.1 ^ h • 1 ∧ Q.map frobEnd = v • (Q * B.map (↑)) ∧
   ∀ g, c.FixesThetaZ g → ∃ G, g • Z = Z * .map G ainfToBPlus := by
   obtain ⟨⟨Q, Z, h₀, hZ, e, hN, hA⟩, ⟨⟨U', _⟩, ⟨F, -, _, -, eF⟩⟩, ⟨u, hu, eu⟩,
-    ⟨t, ht⟩, q, _, eq⟩ := hU.exists_basis, id hU, c.exists_bicommutant_mul_phi_E_eq_one,
+    ⟨t, ht⟩, q, _, eq⟩ := hU.isPeriodMatrix_exists_basis, id hU, c.exists_bicommutant_mul_phi_E_eq_one,
     c.associated_E_mul_tau_mu.dvd, c.exists_bicommutant_mul_p_eq_one
   have act (m : FrobGal) (ρ : Matrix d d _) F w r (h₁ : .map ρ ainfToBPlus * m • U = U * F) (h₂ :
-    w * ainfToBPlus (m • c.E.1) = ainfToBPlus (c.E.1 * r)) : U * w ^ h • (F * m • Z) =
-    c.E.1 ^ h • (r ^ h • ρ * m • Q).map ainfToBPlus := by
+    w * ainfToBPlus (m • c.chart_E.1) = ainfToBPlus (c.chart_E.1 * r)) : U * w ^ h • (F * m • Z) =
+    c.chart_E.1 ^ h • (r ^ h • ρ * m • Q).map ainfToBPlus := by
     erw [mul_smul_comm, ← mul_assoc, ← h₁, mul_assoc, ← map_mul (toRingHom _ _ m).mapMatrix]
     ext; simp [@smul_def _ BPlus, mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *]
   choose b o using (hN _ _ (fun i ↦ mul_mem (pow_mem (mul_mem (ainfToBPlus_mem_bicommutant _) hu) h)
@@ -238,7 +238,7 @@ lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q
            congr(coeff (M + n) ($ha _)))).choose_spec.choose_spec]
          simp [CharP.cast_eq_zero, frobE_dvd_iff.1 dvd_rfl])) ((e ν).subst (by simp [*])))]
       using! map_dvd (coeff (M + n)) hC
-  have hQ {X Y} (eY : U * Y = c.E.1 ^ h • .map X ainfToBPlus) : ∃ L, Q * L = X := by
+  have hQ {X Y} (eY : U * Y = c.chart_E.1 ^ h • .map X ainfToBPlus) : ∃ L, Q * L = X := by
     choose a e using fun i ↦ (hA _ _ congr(col $eY ·) _ _ _ h₁ congr($Q.adjugate_mul i))
     use of a
     simp [← smul_right_inj h₀, ← mul_smul_comm, mul_adjugate, ← (ext e : _ * X = Q.det • of a)]
@@ -249,12 +249,12 @@ lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q
     U * ainfToBPlus p ^ n • (1 - t ^ h • U' * U.map
     w) := by ext i j; simp [*, ← pow_sub_mul_pow _ (hn (i, j))]; clear * - ea ht; grind [smul_def]
   obtain ⟨Y, rfl⟩ : Q.map ainfToBPlus ∣ U := (hQ (by rw [hX, ← mul_smul_comm])).imp' (q ^ n • ·.map
-    ainfToBPlus + (t * c.E) ^ h • L.map ainfToBPlus * U.map w) (by simp +contextual [mul_add,
+    ainfToBPlus + (t * c.chart_E) ^ h • L.map ainfToBPlus * U.map w) (by simp +contextual [mul_add,
     ← Matrix.map_mul, *, -map_pow])
   use Q, L, Z, Y, bᵀ, hL, hZ, e, (isRegular_of_isLeftRegular_det (mul_right_injective₀
     (mt (ainfToBPlus.map_det Q).trans (by simpa)))).1 (by simpa), by simp [o]; rfl, fun g H ↦
     (hQ (A g H)).imp fun L hL ↦
-    isLeftRegular_iff_mulVec_injective.2 hU.mulVec_injective (by simpa [← hL, e] using! A g H)
+    isLeftRegular_iff_mulVec_injective.2 hU.isPeriodMatrix_mulVec_injective (by simpa [← hL, e] using! A g H)
 end Lift.Chart
 end
 
@@ -290,8 +290,8 @@ b]. There are an invertible M over B with invariant columns and a unit v of A_in
 with U = (Eτ)^aM a period matrix over B^+ for (a + b, v^a). -/
 lemma Lift.Chart.IsChartOf.exists_isPeriodMatrix (h : IsCrystalline ρ) e (hab : ∀ k,
   jump ρ (ofId ..) k ≠ 0 → -a ≤ k ∧ k ≤ b) : ∃ M : GL ι Bcris, ∃ U v,
-  (∀ g, (repMatrix ρ e g).map (algebraMap _ _) * M.1.map (toGp g • ·) = M.1) ∧ c.E * tau * v.1 =
-  mu ∧ c.IsPeriodMatrix U (a + b) (v ^ a) ∧ U.map (algebraMap ..) = (c.E * tau) ^
+  (∀ g, (repMatrix ρ e g).map (algebraMap _ _) * M.1.map (toGp g • ·) = M.1) ∧ c.chart_E * tau * v.1 =
+  mu ∧ c.IsPeriodMatrix U (a + b) (v ^ a) ∧ U.map (algebraMap ..) = (c.chart_E * tau) ^
   a • M.1 := let A m := mapMatrix (MulSemiringAction.toRingHom FrobGal Bcris m)
   let P := {N : _ˣ // ∀ g, (repMatrix ρ e g).map (↑) * A (1, toGp g) N = N.1}
   let F := (ofId ..).mapMatrix
@@ -322,7 +322,7 @@ lemma Lift.Chart.IsChartOf.exists_isPeriodMatrix (h : IsCrystalline ρ) e (hab :
   have G m : F (m • V) = (_ * m • tau) ^ a • A m _ := ext (by
     simpa [F, smul_def] using! congr(m • $H · ·))
   refine ⟨_, V, v, M.2, o, ⟨⟨Z, I (by simp [*]; module)⟩,
-    ⟨Chart.ainfToBPlus (c.φ c.E) ^ a • of (R M (N 1)), w ^ a • of (R (N 1) M), by simp [*, mul_mem,
+    ⟨Chart.ainfToBPlus (c.φ c.chart_E) ^ a • of (R M (N 1)), w ^ a • of (R (N 1) M), by simp [*, mul_mem,
     pow_mem], I (by simp [↓smul_mul_smul, *, ← mul_pow]), I ((G _).trans
     (by simp [Units.smul_def, H, eX, N, ← o, «φ», -smul_of, FrobGal.smul_def]; module))⟩, fun g h ↦
     (hc g h).choose_spec ▸ ((c.associated_smul_E _).symm.mul_mul associated_smul_tau).rec fun r h ↦
@@ -368,7 +368,7 @@ attribute [-simp] isUnit_map_iff smul_of algebraMap_smul RingHom.coe_pow map_smu
 attribute [local simp] C_eq_algebraMap Subalgebra.algebraMap_def pow_mem extendToBPlus_mul
   extendedCoord_oneIndex_eq_self ite_mem sub_mul Associated.dvd associated_E_xi
 
-lemma tau_mul_z_pow_dvd {n h a} (H : ainfToBPlus (tau * c.z ^ n) ∣ ainfToBPlus (c.E ^ h * a)) :
+lemma tau_mul_z_pow_dvd {n h a} (H : ainfToBPlus (tau * c.z ^ n) ∣ ainfToBPlus (c.chart_E ^ h * a)) :
   tau * c.z ^ n ∣ a := by
   obtain ⟨a, rfl⟩ := @tau_dvd_of_theta_frobEnd _ _ a fun j ↦ by
     grw [c.associated_E_xi.dvd] at H
@@ -389,7 +389,7 @@ lemma tau_mul_z_dvd_smul_sub {y} (hy : y ∈ c.bicommutant) : ainfToBPlus (tau *
   (c.z_dvd_sub hΛ.1 hy).rec fun b
   h ↦ by grw [h, map_mul, mul_comm, ← dvd_of_thetaBPlus_frobEnd_eq_zero b tau_dvd_of_theta_frobEnd
   fun i ↦ (frobEnd^[i + 1] y).exists_p_pow_mul_eq_amax.rec fun k ⟨a, e⟩ ↦
-  (c.exists_pow_mul_extendedCoord_eq_add c.E ⟨0, by simp⟩ a 1).rec fun s ⟨v, _, f⟩ ↦ by
+  (c.exists_pow_mul_extendedCoord_eq_add c.chart_E ⟨0, by simp⟩ a 1).rec fun s ⟨v, _, f⟩ ↦ by
     simpa [← e, Iterate.rec (· ∈ _) hy @c.frobEnd_mem_bicommutant, c.smul_theta_of_fixesThetaZ hΛ,
       mul_add, z_eq_teichmuller, ne, theta_E,
     eq_add_of_sub_eq h, c.z_eq_teichmuller ▸ c.theta_z_ne_zero, -theta_teichmuller, -iterate_succ,
@@ -401,11 +401,11 @@ S^d with Vy ∈ ℕ^d + E^A(B^+)^d span p^{4δ}S^d at least.
 
 Known result: Dwork's trick: integral crystalline comparison with a uniform denominator. -/
 lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matrix d d BPlus} {h}
-  (hZ : ∀ i j, Z i j ∈ c.bicommutant) (e : Z' * Z = c.E ^ h • 1) {G} (hG : t • Z =
+  (hZ : ∀ i j, Z i j ∈ c.bicommutant) (e : Z' * Z = c.chart_E ^ h • 1) {G} (hG : t • Z =
   Z * Matrix.map G ainfToBPlus) {l} (hl : 3 * c.e ≤ p ^ l) b : ∃ (V : (Matrix d d Amax)ˣ) (C :
   Matrix d d _), (∀ g : Gp p, FixesLambda c.f g → g • C = C) ∧ Z.map frobEnd^[l] =
   (c.frobE l).1 ^ b • (C * V.1.map (algebraMap ..)) ∧ ∀ A δ, c.e * A ≤ p ^ l * δ → ∀ x : d
-  → c.S, p ^ (4 * δ) • x ∈ Submodule.span c.S {y | ∃ r : d → ℕ, ∀ i, ainfToBPlus c.E ^ A ∣ (V.1.map
+  → c.S, p ^ (4 * δ) • x ∈ Submodule.span c.S {y | ∃ r : d → ℕ, ∀ i, ainfToBPlus c.chart_E ^ A ∣ (V.1.map
   (algebraMap _ BPlus) *ᵥ fun i ↦ ainfToBPlus (y i)) i - r i} := by
   have P {n N} (h : c.e * n ≤ N) : ∃ y, ainfToBPlus c.z ^ N = p ^ n * ofId _ _ y :=
     ((pow_dvd_pow_of_dvd (by
@@ -446,9 +446,9 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
       p ^ v.succ * W j - ainfToBPlus c.z * W' from ((univ.dvd_sum fun l _ ↦
       (map_dvd ainfToBPlus (hG l j)).mul_left (W l)).sub ((tau_mul_z_dvd_smul_sub hΛ
       (e j).1).mul_left (ainfToBPlus (mu + 1) ^ n.succ))).rec fun D hD ↦
-      have hV : ainfToBPlus (c.E ^ 0 * (α * (∑ l, A l * G l j - t • A j))) = ainfToBPlus (tau *
+      have hV : ainfToBPlus (c.chart_E ^ 0 * (α * (∑ l, A l * G l j - t • A j))) = ainfToBPlus (tau *
         c.z ^ n.succ) * (p ^ v.succ • W j - ainfToBPlus c.z * (ainfToBPlus α * D + -ainfToBPlus (p ^
-        v • r + β * c.E) * W j)) := by linear_combination (norm :=
+        v • r + β * c.chart_E) * W j)) := by linear_combination (norm :=
         (simp [← smul_algebraMap_eq_algebraMap_smul t (A _), smul_sub, e, ht, mu, mul_sub,
         mul_assoc, mul_apply, ← mul_sum]; ring)) -ainfToBPlus c.z ^ n.succ * (ainfToBPlus α * hD
         + W j * congr(ainfToBPlus ($f - p ^ v • tau * $hr))) - ainfToBPlus α * congr(q • $hY i j)
@@ -480,8 +480,8 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
     (p ^ l * D)), .mk _, by rw [G'.eq_X_mul_shift_add_const] at e
                             linear_combination (norm := (simp [pow_mul, hX]; ring)) p ^ 2 * e⟩
   choose a _ k using fun G ↦
-    c.exists_pow_mul_extendedCoord_eq_add c.E ⟨0, by simp⟩ (y * ev₀ (G' δ G)) A
-  let f := ((Ideal.Quotient.mk (span {ainfToBPlus c.E ^ A})).comp ev.1).mapMatrix (m := d)
+    c.exists_pow_mul_extendedCoord_eq_add c.chart_E ⟨0, by simp⟩ (y * ev₀ (G' δ G)) A
+  let f := ((Ideal.Quotient.mk (span {ainfToBPlus c.chart_E ^ A})).comp ev.1).mapMatrix (m := d)
   let g := f.comp C.mapMatrix
   choose N H using fun F ↦ show ∃ N, g N = p ^ (2 * δ) • f F from ⟨F.map (s δ + a), ext fun i j ↦
     Ideal.Quotient.eq.2 (have k := k (F i j)
@@ -515,7 +515,7 @@ lemma Lift.uniform_period_bound {p} [ThePrime p] Γ [Group Γ] [OverGp Γ p] h :
   U := let ⟨k, hf, _⟩ := exists_kummer_chart Γ
   let m := (.ofAdd (p.clog (3 * k.e)), 1)
   let α := (algebraMap ..).comp (toRingHom FrobGal _ m)
-  ⟨α (k.E * tau) ^ h, by simpa using! (isUnit_smul_of_dvd_mu m k.associated_E_mul_tau_mu.dvd).pow h,
+  ⟨α (k.chart_E * tau) ^ h, by simpa using! (isUnit_smul_of_dvd_mu m k.associated_E_mul_tau_mu.dvd).pow h,
     fun e ρ ⟨c, J⟩ ↦ (iff_and_self.2 fun H t ↦ let b := e.baseChange _
     let ⟨y, M, eV, H⟩ := (reindex_equiv (toLinAlgEquiv b).symm).2.1.1 H
     Eq.subst (by simpa [toLinAlgEquiv_apply, smul_tmul'] using
@@ -527,7 +527,7 @@ lemma Lift.uniform_period_bound {p} [ThePrime p] Γ [Group Γ] [OverGp Γ p] h :
     (k.exists_smul_z 1).choose_spec) hZ e' (hG _ (hf _)) (p.le_pow_clog Fact.out _) 0
   exact let s m := (toRingHom _ _ m).mapMatrix
     let i := RingHom.mapMatrix _
-    let q := (k.E.1 ^ h • Q).map α
+    let q := (k.chart_E.1 ^ h • Q).map α
     have E : i q = s m (U * Z) := Matrix.ext (by
       simp [*, i, s, q, @Algebra.smul_def _ BPlus]
       tauto)
@@ -577,7 +577,7 @@ lemma exists_finite_groupRing_quotient [Finite κ] {τ : κ → PadicRep G p} (h
   have I t (h : ∀ s, f s t = 0) : t = 0 := by ext s i l; simpa [f] using! congrFun (h ⟨s, l⟩) i
   refine ⟨.of .., _, u, inferInstance, ‹_›, Φ.rangeRestrict_surjective, ?_, ?_, fun C ↦
     ⟨.of_jointly_injective le_top (C ·.1 |>.1) _ ?_ I, fun γ _ h ↦ (exists_jump_of_linearIndependent
-    (fun _ ↦ (C _).1.isPotCrys) _ (asSemilinear f) ?_ (linearIndependent_emb_coords f (finBasis ..)
+    (fun _ ↦ (C _).1.isCrystalline_isPotCrys) _ (asSemilinear f) ?_ (linearIndependent_emb_coords f (finBasis ..)
     I) (ext_id _ γ _ ▸ h)).elim (C ·.1.1 |>.2 _ _)⟩⟩ <;> simp [f, u, Φ,
     asSemilinear, -mulVec_single, Subtype.ext_iff, funext_iff]
 

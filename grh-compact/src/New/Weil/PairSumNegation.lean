@@ -112,8 +112,8 @@ variable {E : Type} [Field E] [CMType E] [WeilData E] {n n₁ n₂ : Type _} [Fi
 /-- Let φ be a vacuum-preserving change of coordinates with twist σ, and let g send every x with
 φx rational for V₁ to a rational vector of V. Then some c of modulus one has θ_V(c ω(g) f^φ)
 = σ(θ_{V₁}(f)) for all f. -/
-lemma Std.exists_theta_omega_map [RingHomInvPair σ σ] V g (hΓ : ∀ x, D.φ x ∈ Space.ratVectors V₁ →
-  g • x ∈ Space.ratVectors V) : ∃ c, ‖c‖ = 1 ∧ ∀ f, V₁.θ f = c * σ (V.θ (V.ω g (D.map f))) := by
+lemma Std.exists_theta_omega_map [RingHomInvPair σ σ] V g (hΓ : ∀ x, D.φ x ∈ Space.space_ratVectors V₁ →
+  g • x ∈ Space.space_ratVectors V) : ∃ c, ‖c‖ = 1 ∧ ∀ f, V₁.θ f = c * σ (V.θ (V.ω g (D.map f))) := by
   obtain ⟨h, k⟩ := V.isThetaFunctional_rawTheta.comp _ (_ ∘SL _) (D.φ.symm.trans (.mk' (.smul g) _))
     (by aesop) (by simp_intro ..; erw [← Space.ω_ϱ, ← D.map_ϱ]; aesop)
     (D.map_vacElem ▸ (Space.dataInner_omega ..).trans
@@ -126,15 +126,15 @@ attribute [local simp] Function.comp_def blockEmb diagonal Space.vecAtPoint dotP
 
 /-- For two spaces V, W with the same signs, some element g of the adelic unitary group G
 carries the rational vectors of V (in standard adelic coordinates) into those of W. -/
-lemma Space.exists_mapsTo_ratVectors : ∃ g : G E s, ∀ γ ∈ V.ratVectors, g • γ ∈ W.ratVectors :=
+lemma Space.exists_mapsTo_ratVectors : ∃ g : G E s, ∀ γ ∈ V.space_ratVectors, g • γ ∈ W.space_ratVectors :=
   (W.exists_eq_move V).elim
   (.imp fun | _, e, _, ⟨y, rfl⟩ => ⟨· *ᵥ y, by simp [e.2, mat, RingHom.map_mulVec]⟩)
 
 /-- If g carries the rational points of the sum of lines with signs s into those of V, then
 θ_V(ω(g)ϱ(x)vac) = ∏_i θ_i(ϱ(x_i)vac) for all adelic x, θ_i the chosen theta functional of
 the line of sign s_i. -/
-lemma Space.theta_vacElem_eq_prod_lineTheta {g} (h : ∀ γ ∈ (signedSpace E s).ratVectors, g • γ ∈
-  V.ratVectors) x : V.θ (V.ω g (V.ϱ x V.vacElem)) = ∏ i, lineTheta (s i) (x i) := (V.mem_Γ_iff_range
+lemma Space.theta_vacElem_eq_prod_lineTheta {g} (h : ∀ γ ∈ (signedSpace E s).space_ratVectors, g • γ ∈
+  V.space_ratVectors) x : V.θ (V.ω g (V.ϱ x V.vacElem)) = ∏ i, lineTheta (s i) (x i) := (V.mem_Γ_iff_range
   (g := g * _).2 (Function.swap (by simpa [-Pi.single_apply, Pi.apply_single fun _ ↦ @toAdele E ..]
   using! (V.mem_ratVectors_iff.1 <| h _ <| exists_mapsTo_ratVectors.choose_spec _ ⟨Pi.single · 1,
   rfl⟩)))).elim fun γ ↦ by erw [← theta_omega_ratEmbed γ⁻¹, theta_eq_rawTheta, rawTheta,
@@ -143,7 +143,7 @@ lemma Space.theta_vacElem_eq_prod_lineTheta {g} (h : ∀ γ ∈ (signedSpace E s
 
 lemma Space.vacElem_apply_eq_prod_lineTheta (h : ∀ y, V.vecAtPoint y =
   (signedSpace E s).vecAtPoint y) x : V.vacElem x = ∏ i,
-  lineTheta (s i) (x i) := by simp_all [← V.theta_vacElem_eq_prod_lineTheta (g := 1), ratVectors]
+  lineTheta (s i) (x i) := by simp_all [← V.theta_vacElem_eq_prod_lineTheta (g := 1), space_ratVectors]
 
 /-- Suppose the coordinates of V split into two parts with signs s₁, s₂ and the point of V is
 block diagonal with blocks the points of V₁, V₂. Then θ of the product of f₁ and f₂ is
@@ -169,7 +169,7 @@ variable {E : Type} [Field E] [CMType E] [WeilData E]
   {g₁ : G E s₁} {g₂ : G E s₂}
 
 omit [WeilData E] in
-lemma Space.mem_ratVectors_hom {x} : x ∈ (S.hom T).ratVectors ↔
+lemma Space.mem_ratVectors_hom {x} : x ∈ (S.hom T).space_ratVectors ↔
   T.x.1 * vecToMat x * S.x⁻¹.1 ∈ ratMatrices .. := by simp [mem_ratVectors_iff, hom,
   kronecker_mulVec_eq_matToVec, mem_ratVectors, mem_ratMatrices, matToVec]
 

@@ -27,7 +27,7 @@ lemma v_N_eq_exp_neg_one (h : ↑D.N ∈ w.1) : Valued.v (D.N : LocField w) = .e
   simp [← Parameters.intValuation_p h (Parameters.not_dvd_N₁_mul_d_of_modEq_one D.N_modEq_one),
     ← v_algebraMap_eq_intValuation]
 
-lemma intValuation_pi (h : D.π ∈ w.1) : w.intValuation D.π = .exp (-1) :=
+lemma intValuation_pi (h : D.data_π ∈ w.1) : w.intValuation D.data_π = .exp (-1) :=
   Parameters.intValuation_eq_of_mul_star D.N_modEq_one
   (D.π_mul_star ▸ w.1.mul_mem_right _ h) ⟨1, by simp [π_mul_star]⟩ h
 
@@ -83,7 +83,7 @@ lemma IsChosen.not_star : D.IsChosen w →
 
 /-- For an integer n with 0 < |n| ≤ 8m and a finite place w of E, the residue character ω_w^n is
 non-trivial if and only if w is a chosen place (`Data.IsChosen`). -/
-lemma omega_zpow_ne_one (n : ℤ) (h : n ≠ 0 ∧ n.natAbs ≤ 8 * D.m := by omega) w : (D.ω ^ n) w ≠ 1 ↔
+lemma omega_zpow_ne_one (n : ℤ) (h : n ≠ 0 ∧ n.natAbs ≤ 8 * D.m := by omega) w : (D.data_ω ^ n) w ≠ 1 ↔
   D.IsChosen w := by
   by_cases D.IsChosen w <;> simp [*, ← orderOf_dvd_iff_zpow_eq_one, orderOf_ω, Int.natCast_dvd]
   use Nat.not_dvd_of_pos_of_lt (by lia) (h.2.trans_lt D.nat_lt_of_hasLogBound) ∘

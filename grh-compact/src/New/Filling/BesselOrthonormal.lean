@@ -219,7 +219,7 @@ lemma exists_eq_mul_gramSection_mul {γ} (y : realFrameGram γ = Z) :
     Z⁻¹ 0) (by rw [@A s z]; simp [h.1]; rw [det_of_isUpperTriangular] <;> simp [BlockTriangular,
     conj_mul', ← conjTranspose_nonsing_inv] <;> norm_cast <;> grind [cornerDefect_pos h,
     cornerDefect, invCorner]))
-  obtain ⟨g, e⟩ := witt ⟨I, by simp⟩ isHermitian isUnit (B y) (B (realFrameGram_gramSection h)) (A
+  obtain ⟨g, e⟩ := frameAction_witt ⟨I, by simp⟩ isHermitian isUnit (B y) (B (realFrameGram_gramSection h)) (A
     (realFrameGram_gramSection h) ▸ A y)
   simp [fromCols_ext_iff, ← mul_inclMatrix, -inclMatrix, -ext_iff] at e
   obtain ⟨⟨q, k, a⟩, p, l, b⟩ := exists_embedH_eq_of_fix_frameCols e.1,

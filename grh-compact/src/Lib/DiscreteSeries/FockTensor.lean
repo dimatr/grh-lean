@@ -151,7 +151,7 @@ abbrev realWeil : USign ε →* fockSpace ε →L[ℂ] fockSpace ε := weilRep (
 abbrev realHeisOp (x : ι → ℂ) : fockSpace ε →L[ℂ] fockSpace ε := heisOp x
 
 /-- The Gaussian exp(−|x|²/2) regarded as an element of the space 𝓕. -/
-abbrev vacVector : fockSpace ε := vacElem
+abbrev vacVector : fockSpace ε := isVacuum_vacElem
 
 /-- The bounded sesquilinear form on 𝓕, conjugate-linear in the first variable, (c, c′) ↦ ∫ c̄
 c′. -/

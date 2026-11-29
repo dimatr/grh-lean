@@ -50,7 +50,7 @@ lemma evalAt_conjAtSplit_of_ne {u} : u ≠ w.1 → star u ≠ w → (conjAtSplit
 lemma conj_conjAtSplit {g} : g ∈ GU E n → ∀ m, g * conjAtSplit w m * g⁻¹ =
   conjAtSplit w (dualComponent w g * m * (dualComponent w g)⁻¹) := fun ⟨c, l, _, e⟩ m ↦ by
   apply congrArg (·.1) (Gf.eq_of_supportedOn (S := {w.1}) (k := ⟨conjAtSplit w _, (entryConj _).2⟩)
-      (g := U.conj g rfl ⟨_, by simp [U, by simpa [l.ne', map_smul'] using congr((c⁻¹ : E) • $e)]⟩)
+      (g := U.u_conj g rfl ⟨_, by simp [U, by simpa [l.ne', map_smul'] using congr((c⁻¹ : E) • $e)]⟩)
     ..) <;> simp_all [Gf.atPlace, dualComponent, evalAt_conjAtSplit_of_ne]
 
 /-- A unitary similitude g (an element of `GU`) whose component at the split place w

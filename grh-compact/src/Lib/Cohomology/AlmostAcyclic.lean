@@ -49,7 +49,7 @@ lemma exists_cell_over {B} [CommRing.{0} B] {m} (_ : IsPrime m) (h : IsSMulRegul
   have := (isDomain_iff_noZeroDivisors_and_nontrivial _).2 ⟨⟨or_iff_not_imp_right.2 ∘ fun e h ↦
     eq_zero_of_forall_pow_dvd fun n ↦ (dvd_total ..).resolve_right fun ⟨_, d⟩ ↦ h (r.pow n
     (by simp_all [mul_right_comm]))⟩, _ ^ 1, π 1, (N p hp <| by simpa using pow_dvd_iff.1 ·.dvd)⟩
-  ⟨_, _, @.mk _ _ _ _ ⟨⟩ isAdicComplete (((IsTest.pi).of_surjective Q).of_surjective S)
+  ⟨_, _, @.mk _ _ _ _ ⟨⟩ isAdicComplete (((IsTest.isTest_pi).of_surjective Q).of_surjective S)
     (r.ne one_ne_zero ∘ by simp), π.comp (γ.comp
     (.pi fun _ ↦ .comp (.codRestrict _ _ g) _)), (N · · <| S.isLocalHom.1 _ · |>.dvd)⟩
 
@@ -63,7 +63,7 @@ instance exists_padicTest_cover : HasCoveringPoints algFunctor := .mk fun B c z 
       by refine @.mk _ _ _ h.1.isDomain ((@iff_dvd_total _ _ (_)).2 ⟨?_⟩) {
         haus' := ?_, prec' f e := by simpa [IsSolution, ← h.map_dvd_iff] using h.2 1 (·.casesOn p f)
                                        (by simpa [IsSolution] using hV.prec' _ (by simp_all
-          [← h.map_dvd_iff]))} (h.isTest isTest_of_preValuationRing).1 ?_ <;>
+          [← h.map_dvd_iff]))} (h.isSolutionClosed_isTest isTest_of_preValuationRing).1 ?_ <;>
         simp_all [← h.1.eq_iff, ← h.map_dvd_iff, dvd_total, hV.haus, hV.5]⟩
   exact ⟨_, (@cellPoint _ _ _ _ ⟨i c z.1.1.1 c.nonempty.some⟩ _ _ (·.2) fun _ ↦ algebraMap ..).2,
     fun d
@@ -74,7 +74,7 @@ instance : algFunctor.Full := ⟨by tauto⟩
 
 /-- Flat base change (`FP`) defines a closed class of functors from C to abelian
 groups: it holds 0 and, for M' ⊂ M with M' in it, holds M exactly if it holds M/M'. -/
-lemma FP.isClosedClass : @IsClosedClass C _ FP := by simp_all [IsClosedClass, FP, AllBijective,
+lemma FP.fP_isClosedClass : @IsClosedClass C _ FP := by simp_all [IsClosedClass, FP, AllBijective,
   devissage.isClosedClass.1, devissage.isClosedClass.2]
 
 omit [ι.Full] in
@@ -118,7 +118,7 @@ lemma IsAffinelyCovered.hasFlatBaseChange (k : IsAffinelyCovered ι Y) :
   FP (freeAb (ι ⋙ Y)) := by simp_all [FP, devissage_bijective devissage freeAb_reprBy]
 
 lemma hasFlatBaseChange_of_iso_reprBy {B Y} (e : algFunctor ⋙ reprBy B ≅ Y) : FP (freeAb Y) :=
-  (FP.isClosedClass.iff_of_isIso (freeAb.map e.1)).1 (isAffinelyCovered_reprBy B).hasFlatBaseChange
+  (FP.fP_isClosedClass.iff_of_isIso (freeAb.map e.1)).1 (isAffinelyCovered_reprBy B).hasFlatBaseChange
 end
 
 -- part: Lib.PadicComparison.Descent.VDescent
@@ -315,7 +315,7 @@ lemma faithfullyFlat_descent [PerfectRing S p] [Algebra S V] (ρ : V →ₐ[S] a
       γ n x = 0 := by erw [e, ← pull_id_eq_push, pull_whiskerRight, z]; simp [pull, H.map]
     (F.one_tmul_eq_zero_iff ..).1 (one_tmul_eq_zero_of_tensorPush i x (y (coeffMap (⟨fun D ↦ ↟(r D),
       fun _ _ _ ↦ hom_ext (by ext; rfl : r _ ∘ₗ _ = _ ∘ₗ r _)⟩ : E ⋙ perfectAlmostCoeff N ⋙
-      tensorWith V V ⟶ perfectAlmostCoeff N ⋙ tensorWith V a.1)) (relFreeAb.hom_ext fun _ _ ↦
+      tensorWith V V ⟶ perfectAlmostCoeff N ⋙ tensorWith V a.1)) (relFreeAb.relFreeAb_hom_ext fun _ _ ↦
       relFreeAb.mk_eq_zero ⟨⟨k ≫ ⟨ofHom TensorProduct.includeLeft⟩⟩, congr(⟨⟨$(by ext)⟩⟩)⟩)
       (by ext D ⟨x⟩; exact congrArg _ (LinearMap.congr_fun (show rTensor _ _
       (Algebra.linearMap ..) = r D ∘ₗ lTensor _ _ (rTensor _ _ (mk _ _ _ 1)) by ext; simp [r]) x))))

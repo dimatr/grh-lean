@@ -185,7 +185,7 @@ lemma splitGram_mul {T'} : T * T' = 1 → T.splitGram * T'.splitGram = 1 := by a
 
 lemma unitaryLevel_one : unitaryLevel R 1 J = (intGL n R).subgroupOf _ := by aesop
 
-lemma IsUnimodular.isIntMatrix : IsUnimodular R J → IsIntMatrix R J := by aesop
+lemma IsUnimodular.isUnimodular_isIntMatrix : IsUnimodular R J → IsIntMatrix R J := by aesop
 
 lemma IsUnimodular.isUnit_det_and_isIntMatrix_inv : IsUnimodular R J → IsUnit J.det ∧
   IsIntMatrix R J⁻¹ := by aesop
@@ -195,13 +195,13 @@ isometry x of J with u⁻¹(x − 1) integral lies in the principal congruence s
 u. -/
 lemma IsUnimodular.mem_unitaryLevel [IsStarStable R] (H : IsUnimodular R J) (hu : u.1 ∈ R) (h :
   IsIntMatrix R (u⁻¹ • (x.1.1 - 1))) :
-  x ∈ unitaryLevel R u J := have i := by simpa [← u.smul_def] using (h.smul hu).add .one
+  x ∈ unitaryLevel R u J := have i := by simpa [← u.smul_def] using (h.isIntMatrix_smul hu).add .one
   ⟨by simpa [i, ← U.form_mul_inv_eq, H.isUnit_det_and_isIntMatrix_inv] using
-    H.isUnit_det_and_isIntMatrix_inv.2.mul (.mul (.isInt_conjTranspose i) H.isIntMatrix), h⟩
+    H.isUnit_det_and_isIntMatrix_inv.2.mul (.mul (.isInt_conjTranspose i) H.isUnimodular_isIntMatrix), h⟩
 
 /-- If the Gram matrix T on V_ϱ is hermitian and invertible over the subring R, then so is the
 Gram matrix of the whole space obtained by adding ϱ hyperbolic planes. -/
-lemma IsUnimodular.splitGram : IsUnimodular R T → IsUnimodular R T.splitGram :=
+lemma IsUnimodular.isUnimodular_splitGram : IsUnimodular R T → IsUnimodular R T.splitGram :=
   .imp (by simp) fun ⟨u, _⟩ ↦ ⟨⟨_, _, splitGram_mul u.3, splitGram_mul u.4⟩, by aesop⟩
 
 end

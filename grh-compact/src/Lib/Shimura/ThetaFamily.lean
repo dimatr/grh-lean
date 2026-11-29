@@ -141,7 +141,7 @@ structure ThetaFamily S (τ : S ⟶ Spec ⟨𝓞 E⟩) where
   η : D.levelTorsion →ₗ[𝓞 E] 𝟙_ _ ⟶ A
   theta_law {B} [CommRing B] [IsLocalRing B] (t : Spec ⟨B⟩ ⟶ S) {T} [AddObj T] [ModuleObj _ T] {q}
     (h : IsGroupBaseChange t (B := T) q) : ∃ c, IsThetaStructure (D.lagrangian.addSubgroupOf _)
-      (.comp (h.pullSection ∘ₗ η) (AddSubgroup.inclusion D.T_le_levelTorsion)) (embeds.1.pull
+      (.comp (h.pullSection ∘ₗ η) (AddSubgroup.inclusion D.T_le_levelTorsion)) (embeds.1.isLinearSystem_pull
     q.left) c
   class_laws : D.HasClassLaws N.picClass
   signature (b : ℤ) {B} (t : Spec B ⟶ S) [IsLocalRing B] : ∃ V z m, IsLieChart A (ι := Fin
@@ -169,7 +169,7 @@ def groupScheme := X.A.pullback x deriving AddObj, ModuleObj (𝓞 E), IsAbelian
 over the base of X. -/
 def toFamily : map x x.groupScheme ⟶ X.A := (mapPullbackAdj _).counit _
 
-lemma isGroupBaseChange : IsGroupBaseChange _ x.toFamily := isGroupBaseChange_counit _
+lemma thetaObject_isGroupBaseChange : IsGroupBaseChange _ x.toFamily := isGroupBaseChange_counit _
 
 instance smoothOfRelativeDimension : SmoothOfRelativeDimension (abelianDim E D.Index)
   x.groupScheme.hom := by simp [groupScheme]; infer_instance
@@ -181,18 +181,18 @@ the bundle N of the family along the projection. -/
 def lineBundle := @pull _ x.groupScheme.left _ X.N x.toFamily.left
 
 lemma isProjEmbedding : x.lineBundle.IsProjEmbedding x.groupScheme.hom :=
-  X.embeds.of_isPullback x.isGroupBaseChange.1
+  X.embeds.of_isPullback x.thetaObject_isGroupBaseChange.1
 
 /-- The level points of an object: the O_E-linear map from the 𝔑-torsion of (𝔸_f / Ô)ⁿ to
 sections of its abelian scheme, pulled back from those of the family. -/
-def levelPoints := x.isGroupBaseChange.pullSection ∘ₗ X.η
+def levelPoints := x.thetaObject_isGroupBaseChange.pullSection ∘ₗ X.η
 
 lemma levelPoints_comp_toFamily l : (x.levelPoints l).left ≫ x.toFamily.left = x ≫ (X.η l).left :=
-  x.isGroupBaseChange.pullSection_comp _
+  x.thetaObject_isGroupBaseChange.pullSection_comp _
 
 lemma hasClassLaws :
   D.HasClassLaws x.lineBundle.picClass := by apply X.class_laws.imp <;> simp [ParallelogramLaw,
-  pairing, lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] <;> solve_by_elim
+  pairing, lineBundle, x.thetaObject_isGroupBaseChange.atPoint_picClass_pull] <;> solve_by_elim
 
 /-- For an object x, an integer b, a natural number k and scheme-valued points y, z of its abelian
 scheme, ⟨(β − b)^k y, z⟩ = ⟨y, (β̄ − b)^k z⟩ for the pairing of [N]. -/
@@ -218,27 +218,27 @@ variable {b x x'} (h : IsPullbackAlong b x' x)
 /-- For x' the pull-back of x along b, the S-morphism from the abelian scheme of x' to that of x
 that commutes with the projections to the family. -/
 def schemeMap : map b x'.groupScheme ⟶ x.groupScheme :=
-  x.isGroupBaseChange.pointEquiv.symm (homMk x'.toFamily.left (by simp [h]))
+  x.thetaObject_isGroupBaseChange.pointEquiv.symm (homMk x'.toFamily.left (by simp [h]))
 
 lemma comp_toFamily : h.schemeMap.left ≫ x.toFamily.left = x'.toFamily.left :=
-  x.isGroupBaseChange.1.lift_fst ..
+  x.thetaObject_isGroupBaseChange.1.lift_fst ..
 
 /-- If x' is the pull-back of x along b : S' → S, then `ThetaObject.IsPullbackAlong.schemeMap` makes
 the abelian scheme of x' the base change along b of that of x, O_E-linearly on points. -/
 lemma isGroupBaseChange : IsGroupBaseChange b h.schemeMap := by
-  obtain ⟨P, rfl⟩ := x'.isGroupBaseChange, id h
-  use .of_right (h.comp_toFamily ▸ P.1) h.schemeMap.w x.isGroupBaseChange.1, fun {T} ↦ ?_
-  convert (P.pointEquiv ≪≫ₗ x.isGroupBaseChange.pointEquiv (T := T.map b).symm).isLinear
-  apply x.isGroupBaseChange.pointEquiv.eq_symm_apply.2 (ext (_ ≫= h.comp_toFamily))
+  obtain ⟨P, rfl⟩ := x'.thetaObject_isGroupBaseChange, id h
+  use .of_right (h.comp_toFamily ▸ P.1) h.schemeMap.w x.thetaObject_isGroupBaseChange.1, fun {T} ↦ ?_
+  convert (P.pointEquiv ≪≫ₗ x.thetaObject_isGroupBaseChange.pointEquiv (T := T.map b).symm).isLinear
+  apply x.thetaObject_isGroupBaseChange.pointEquiv.eq_symm_apply.2 (ext (_ ≫= h.comp_toFamily))
 
 lemma lineBundle_eq_pull : x'.lineBundle = x.lineBundle.pull h.schemeMap.left :=
   congrArg _ h.comp_toFamily.symm
 
-lemma lineBundle_pow_eq_pull m : x'.lineBundle.pow m = (x.lineBundle.pow m).pull h.schemeMap.left :=
+lemma lineBundle_pow_eq_pull m : x'.lineBundle.lineBundle_pow m = (x.lineBundle.lineBundle_pow m).pull h.schemeMap.left :=
   h.lineBundle_eq_pull ▸ (pull_pi _).symm
 
 lemma levelPoints_eq_pullSection l : x'.levelPoints l = h.isGroupBaseChange.pullSection
-  (x.levelPoints l) := ext (x'.isGroupBaseChange.1.hom_ext (by simp [↓levelPoints_comp_toFamily,
+  (x.levelPoints l) := ext (x'.thetaObject_isGroupBaseChange.1.hom_ext (by simp [↓levelPoints_comp_toFamily,
   ← h, ← h.comp_toFamily, h.isGroupBaseChange.pullSection_comp_assoc]) (by simp))
 
 end IsPullbackAlong
@@ -258,7 +258,7 @@ structure FullStructure where
   eta_eq l : y.levelPoints l = torsionPoint l
   weil_pairing (ι : R →+* ℂ) : ∃ ε : (Ô ℚ)ˣ, ∀ (m : ℕ) x z, m • torsionClass x = 0 →
     m • torsionClass z = 0 → ∃ c, ι c = ψf E (finAdeleIncl ℚ E ε * (m * xiForm D.ξ x z)) ∧ ∀ Φ Ψ,
-    IsTranslationLift (y.lineBundle.pow m) (torsionPoint (torsionClass x)) Φ → IsTranslationLift _
+    IsTranslationLift (y.lineBundle.lineBundle_pow m) (torsionPoint (torsionClass x)) Φ → IsTranslationLift _
     (torsionPoint (torsionClass z)) Ψ → ∀ h i, Φ (Ψ (coordSection h i)) =
     c • Ψ (Φ (coordSection h i))
 
@@ -277,20 +277,20 @@ lemma exists_tangent_log {b : ℤ} (hb : y.baseHom (D.β - b) = 0) : ∃ ω : �
   (ω x = 0 → (star D.β - b) • x = 0) ∧ (∀ ⦃x'⦄, IsInfinitesimal ψ x' → ω (x + x') =
   ω x + ω x') ∧ ψ (ω x) = 0 ∧ ∀ ⦃D χ t'⦄ (a : .mk (t' : Spec D ⟶ _) ⟶ Over.mk t), a.left = Spec.map
   χ → ω (a ≫ x) = χ (ω x) := let ⟨V, z, m, ⟨J, M⟩, Y, ξ, k, E⟩ := X.signature b y
-  ⟨fun _ _ x ↦ tangentCoords z ((star D.β - b) • y.isGroupBaseChange.pointEquiv x) k,
+  ⟨fun _ _ x ↦ tangentCoords z ((star D.β - b) • y.thetaObject_isGroupBaseChange.pointEquiv x) k,
     fun _ _ ψ _ t x h ↦ by
-  have T {x} : IsInfinitesimal .. → IsInfinitesimal ψ (y.isGroupBaseChange.pointEquiv (T :=
-    .mk t) x) := y.isGroupBaseChange.pointEquiv.map_eq_zero_iff.2
-  obtain ⟨⟨i, M⟩, N⟩ := M (map_preimage t =≫ _), (T h).smul _
+  have T {x} : IsInfinitesimal .. → IsInfinitesimal ψ (y.thetaObject_isGroupBaseChange.pointEquiv (T :=
+    .mk t) x) := y.thetaObject_isGroupBaseChange.pointEquiv.map_eq_zero_iff.2
+  obtain ⟨⟨i, M⟩, N⟩ := M (map_preimage t =≫ _), (T h).isInfinitesimal_smul _
   exact ⟨(by simp_all [smul_comm _ ·, M N, M (T h), baseHom, ← Matrix.map_mul, mul_vecMulVec,
-    map_smul']), fun _ ↦ y.isGroupBaseChange.pointEquiv.injective
+    map_smul']), fun _ ↦ y.thetaObject_isGroupBaseChange.pointEquiv.injective
     (by simp_all [J.eq_zero_of_tangentCoords i N, M (T h), baseHom,
     (E.1.map _).mul_right_eq_zero, funext_iff, mulVec_apply_eq_sum, mul_assoc, vecMulVec,
-    ← Finset.mul_sum]), fun _ h ↦ by simp [M N, (T h).smul], J.map_tangentCoords_eq_zero i N k,
+    ← Finset.mul_sum]), fun _ h ↦ by simp [M N, (T h).isInfinitesimal_smul], J.map_tangentCoords_eq_zero i N k,
     fun _ _ _ a e ↦ by simpa using! congrFun (J.tangentCoords_comp i N ((map y).2 a) e) k⟩⟩
 
 lemma FullStructure.exists_isTranslationLift (e : y.FullStructure) {m l} (a : m • l = 0) : ∃ Φ,
-  IsTranslationLift (y.lineBundle.pow m) (e.torsionPoint l) Φ := by
+  IsTranslationLift (y.lineBundle.lineBundle_pow m) (e.torsionPoint l) Φ := by
   simp [exists_isTranslationLift_iff, y.hasClassLaws.1.nsmul_class_pairing, ← comp_nsmul,
     ← map_nsmul, a, pairing.eq_1]
 
@@ -304,9 +304,9 @@ lemma FullStructure.exists_pullback [IsLocalHom φ] (e : y.FullStructure) : ∃ 
     (by simp_all [← map_nsmul]) (h.isGroupBaseChange.pointEquiv.symm.map_eq_zero_iff.1 k)]), by
   simp [h.levelPoints_eq_pullSection, e.eta_eq], fun ι ↦ by
   peel e.weil_pairing (ι.comp φ) with _ m x z a b H
-  obtain ⟨⟨_, c'⟩, ⟨_, d'⟩, P, L : IsLinearSystem (pow _ m), _, g, H⟩ :=
+  obtain ⟨⟨_, c'⟩, ⟨_, d'⟩, P, L : IsLinearSystem (lineBundle_pow _ m), _, g, H⟩ :=
     e.exists_isTranslationLift a, e.exists_isTranslationLift b, isSectionLift_pullSections _
-    h.schemeMap.w (h.lineBundle_pow_eq_pull m), .pi fun _ ↦ y.isProjEmbedding.1, H
+    h.schemeMap.w (h.lineBundle_pow_eq_pull m), .isLinearSystem_pi fun _ ↦ y.isProjEmbedding.1, H
   refine ⟨_, g, fun Φ Ψ c d l i ↦ ?_⟩
   have U {z Φ Ψ} c c' := (h.isGroupBaseChange.translation_comp z ▸ IsSectionLift.comp (Θ :=
     Φ) c P).exists_eq_smul (hasConstFunctions_of_isPullback .of_id_fst) (P.comp (Φ := Ψ) c')

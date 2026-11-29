@@ -107,7 +107,7 @@ structure IsSharp S₀ (F : 𝒮 (S.hom T)) J c where
   mass_eq : dataInner _ F F / stdLevelIndex J = c
   clean v : IsClean (integrated _ v F)
 
-lemma zeroTerm_graphSplitting δ f f' : (graphSplitting S δ).lagrangian.zeroTerm T
+lemma zeroTerm_graphSplitting δ f f' : (graphSplitting S δ).lagrangian.lagrangian_zeroTerm T
   (doubleDatum f' f) = weilMatrixCoeff b f f' (S.ratEmbed δ⁻¹) := by
   rw [weilMatrixCoeff, dataInner_eq_quotMean, ← quotMean_comp (_root_.ratVectors E (m × n))
     ((S.hom T).x⁻¹.1 * (T.J⁻¹ ⊗ₖ S.Jᵀ).map toAdele).toLin'
@@ -128,7 +128,7 @@ attribute [-simp] conjTranspose_map_toAdele
 /-- Let f be clean (`IsClean`). If the zero term along a Lagrangian L of S ⊕ S⁻ is nonzero on
 ω(g, 1)f ⊠ conj f′, then L is a graph {(u, −δu)} for a rational isometry δ of S. -/
 lemma exists_graph_eq_of_zeroTerm_ne_zero {a b f g f'} (hf : IsClean f) L (h :
-  Lagrangian.zeroTerm T L (doubleDatum f' (pairWeil S T a b (g, 1) f)) ≠ 0) :
+  Lagrangian.lagrangian_zeroTerm T L (doubleDatum f' (pairWeil S T a b (g, 1) f)) ≠ 0) :
   ∃ δ, (graphSplitting S δ⁻¹).lagrangian = L := by
   obtain ⟨⟨_, D⟩, rfl⟩ := L.completeSplitting
   have e := D.k.fromRows_toRows.symm; generalize toRows₁ _ = K, toRows₂ _ = K' at e
@@ -140,7 +140,7 @@ lemma exists_graph_eq_of_zeroTerm_ne_zero {a b f g f'} (hf : IsClean f) L (h :
     exacts [ext_col fun j ↦ eq_zero_of_isotropic_of_definite hs _ (by
       simpa [i, ← cᴴ.mul_assoc, ← conjTranspose_mul] using! congr((cᴴ * $k * c) j j)), by_contra
       fun o ↦ let F := doubleDatum f' ∘L pairWeil S T a b (g, 1); h <| name_eq_zero_of_invariant hA
-        _ (S.coordMatrix g _) (ℓ := Lagrangian.zeroTerm T _ ∘L F) (fun z f ↦ by
+        _ (S.coordMatrix g _) (ℓ := Lagrangian.lagrangian_zeroTerm T _ ∘L F) (fun z f ↦ by
         simpa [F, homSource_kAdelic, pairWeil, ω_ϱ,
           zeroTerm_lagrangian_eq_theta, show (c.map toAdele)ᴴ * D.lCoord = (fromCols
           ((S.coordMatrix 1 (K * c))ᴴ * stdForm E s) 0) by simp [lCoord, kAdelic, ← map_inv, *,
@@ -183,7 +183,7 @@ lemma inner_product_formula (h : 2 * card n < card m) a b {f} (hf : IsClean f) {
   let Φ := fun (x, g) ↦ weilMatrixCoeff b f f' g * (conj (y' x) * y (x * g))
   let ε g g' := Equiv.trans (β := S.Γ) (.ofInjective _ S.ratEmbed_injective) (.trans
     (.mulLeft ⟨_, hη g'⟩⁻¹) (.mulRight ⟨_, hη g⟩))
-  have e g g' δ : (graphSplitting S δ⁻¹).lagrangian.zeroTerm T (d g g') =
+  have e g g' δ : (graphSplitting S δ⁻¹).lagrangian.lagrangian_zeroTerm T (d g g') =
     Φ (g', g'⁻¹ * (ε g g' δ * g)) := by
     rw [zeroTerm_graphSplitting b, weilMatrixCoeff, ← dataInner_pairWeil _ _ 1 b ((η g' * g')⁻¹, 1)]
     simp [Φ, u, hy.1.2]; erw [Equiv.trans_apply]; simp; ring!
@@ -329,7 +329,7 @@ lemma Modulus.exists_modKernel_flip (c : (Ô E)ˣ) (hc : star c.1.1 * c = -1) V
     modKernel, modDatum, Pi.single_comp_equiv (.curry ..), smul_eq_mul, ← map_smul, ← map_smul,
     ← map_smul, H, ← isSchwartzBruhat_boxIndicator.schrodingerAct_idem,
     name_schrodingerAct_boxIndicator, ← pairWeil_integrated_fin, ← pairTheta, ← pairTheta_mul, ← hF,
-    projOn_vacElem, map_integrated, ← (apply_finVec (flipCoords ..) _).trans (congrArg _ ?_), map_ϱ,
+    projOn_vacElem, std_map_integrated, ← (apply_finVec (flipCoords ..) _).trans (congrArg _ ?_), map_ϱ,
     map_vacElem, ← projOn_vacElem, ← 𝔪.name_char_eq_translate_projOn _
     (-star c.1 • matToVec _ ∘ .swap), realMap_flipCoords_polyVector]; congr with x
   simp [dotProduct, sum_prod_type, mul_left_comm (x _), ← Finset.mul_sum]; rfl
@@ -349,7 +349,7 @@ lemma exists_conj_modKernel_eq_swap a b : ∃ c, ‖c‖ ^ 2 * card 𝔪.ResRing
     𝔪.exists_modKernel_flip T S _ star_normNegOne_mul_self S.neg rfl ..
   use c * C, by simp [*]
   intros; rw [K, H, mul_assoc]; congr 3 with <;> simp [field, -map_neg]
-  apply sum_equiv (MulAction.toPerm 𝔪.normNegOne⁻¹); simp [-map_neg]; tauto
+  apply sum_equiv (MulAction.toPerm 𝔪.modulus_normNegOne⁻¹); simp [-map_neg]; tauto
 
 /-- For a sign u, S of rank n, k finite, there are an additive character ψ of O_E/𝔪 and c, |c|²
 = N𝔪^(−n), with θ^{⟨−u⟩,S}_{1,b}[D,P](k,h) = c·θ^{S,⟨u⟩}_{a′,υ}[D̂,P′](h,k𝗎) for all P, D,
@@ -416,14 +416,14 @@ lemma isEdgeFamily_of_paramsCorrespond [Nonempty n] [Nonempty n'] {γ : ∀ n [F
   _} d [H : ∀ i n [Fintype n], (a i n).HasWeight (γ n) (ψ i)] (h : ParamsCorrespond (γ n) (γ n')
   (negIf d l) (negIf d l') s s') : IsEdgeFamily a (kernelPair l s) (kernelPair l' s') d
   (jointHarmonic (γ n) (γ n') (negIf d l) (negIf d l') s s') := ⟨isConjKernelPair_kernelPair
-  (by simpa using h · |>.swap.hasLargeGap.neg), isConjKernelPair_kernelPair (h · |>.hasLargeGap), _,
+  (by simpa using h · |>.isMatch_swap.hasLargeGap.neg), isConjKernelPair_kernelPair (h · |>.hasLargeGap), _,
   _, _, (H · _), (H · _), h.isEdge_jointHarmonic⟩
 
 variable {a k k' d} (h : IsEdgeFamily a k k' d P) {i}
 
 omit [WeilData E] in
 lemma IsConjKernelPair.form_mem_rapidFunctions (h : IsConjKernelPair k) (y : S.Form (k d)) :
-  ↑y ∈ S.rapidFunctions := y.2.mem_rapidFunctions (h _).1
+  ↑y ∈ S.rapidFunctions := y.2.isForm_mem_rapidFunctions (h _).1
 
 include h
 
@@ -481,7 +481,7 @@ lemma isSharp_modDatum b (hn : (∀ i j, s i = s j) ∨ Nonempty 𝔪.places) (L
     localInner, MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero] <;> simp_intro .. [k]
   by_contra! c
   have o w h : IsPrimitiveMatrix _ (g.atPlace w).1 :=
-    (q h c.1).mul_iff.1 (Matrix.map_mul.subst (q h c.2 :))
+    (q h c.1).isPrimitiveMatrix_mul_iff.1 (Matrix.map_mul.subst (q h c.2 :))
   grind [mem_Kf_iff, Gf.atPlace_star_mem_iff, mem_localLevel, isPrimitiveMatrix_iff_mem_intGL]
 
 /-- The sign −1 if w precedes w̄ in a fixed well-ordering, else 1: so 1 if w = w̄, and one of

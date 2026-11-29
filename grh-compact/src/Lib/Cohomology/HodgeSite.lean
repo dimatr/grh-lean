@@ -215,12 +215,12 @@ def HodgeTest.baseComparison [CommRing E] [Algebra E k] : Comparison (@hodgeCoef
 
 /-- Base change: for an E-algebra k, the additive map from the Hodge cohomology over E of N to
 that over k of N restricted to k-algebras. -/
-noncomputable def HodgeH.baseChange [CommRing E] [Algebra E k] {N : AbFunctor (CommAlg E)} :
+noncomputable def HodgeH.hodgeH_baseChange [CommRing E] [Algebra E k] {N : AbFunctor (CommAlg E)} :
   HodgeH N q →+ HodgeH (restrictAlg E k ⋙ N) q := HodgeTest.baseComparison.pull
   (Functor.whiskerRight (𝟙 (HodgeTest.sqZeroExt ⋙ restrictAlg E k)) N) q
 
 @[simp] lemma HodgeH.baseChange_map [Algebra k' k] {N N' : AbFunctor (CommAlg k')} (α : N' ⟶ N) (x :
-  HodgeH N q) : baseChange (k := k) (map α x) = map (Functor.whiskerLeft _ α) x.baseChange :=
+  HodgeH N q) : hodgeH_baseChange (k := k) (map α x) = map (Functor.whiskerLeft _ α) x.hodgeH_baseChange :=
   (Comparison.map_pull_eq_pull_map (by aesop) ..).symm
 
 /-- For a chart a over a field E, with ring R and q étale coordinates, some E-algebra section u of

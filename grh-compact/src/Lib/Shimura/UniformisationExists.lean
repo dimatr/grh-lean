@@ -75,9 +75,9 @@ include hp
 /-- Let A' be a base change to S of an abelian variety, and f : A → A₁ flat, surjective,
 quasi-compact over S. A class in Pic(A₁ × A') that is trivial on A × A' equals its pull-back along
 (x, a) ↦ (x, 0). -/
-lemma eq_pull_zero_section c (h : pull (f ▷ A').1 c = 0) : c = pull (A₁ ◁ 0).1 c := by
+lemma eq_pull_zero_section c (h : pic_pull (f ▷ A').1 c = 0) : c = pic_pull (A₁ ◁ 0).1 c := by
   obtain ⟨_, L⟩ := c; have ⟨u, hu⟩ := exists_isFrame_of_picClass_eq_zero h
-  have H {T b} (a : T ⟶ _) (e : a ≫ f ▷ A' = b) := congr(L.pull $e.1) ▸ hu.pull a.1
+  have H {T b} (a : T ⟶ _) (e : a ≫ f ▷ A' = b) := congr(L.pull $e.1) ▸ hu.isFrame_pull a.1
   have hw := hu.mul (H _ (whisker_exchange _ 0)).inv
   refine picClass_eq_iff.2 (@exists_isFrame_of_fpqc _ _ _ _ _ ?_ ?_ ?_ _ hw fun i B t t' E m ↦ ?_)
   iterate 3 apply_rules [MorphismProperty.overPullbackMap]
@@ -97,7 +97,7 @@ factoring through f and y of A', it holds for all x. -/
 lemma pairing_eq_of_fpqc_cover {c c'} a (b : _ ⟶ B) [IsAdditive b] a' (b' : A' ⟶ B') [IsAdditive b']
   (h : ∀ ⦃T⦄ (x : T ⟶ A) y, pairing c (x ≫ f ≫ a) (y ≫ b) =
   pairing c' (x ≫ f ≫ a') (y ≫ b')) ⦃T⦄ (x : T ⟶ A₁) y : c.pairing (x ≫ a) (y ≫ b) =
-  c'.pairing (x ≫ a') (y ≫ b') := by refine (.mp ?_ congr(pull (lift x y).1 $(eq_pull_zero_section
+  c'.pairing (x ≫ a') (y ≫ b') := by refine (.mp ?_ congr(pic_pull (lift x y).1 $(eq_pull_zero_section
   hp f (c.pairing (fst .. ≫ a) (snd .. ≫ b) - c'.pairing (fst .. ≫ a') (snd .. ≫
   b')) ?_))) <;> simp_all [pairing, Pic.atPoint, ← Pic.pull_comp, ← comp_left, -lift_left]
 
@@ -184,9 +184,9 @@ lemma LineBundle.IsProjEmbedding.compactSpace_complexPoint (hN : N.IsProjEmbeddi
     (.of_at fun c ↦ continuousAt_complexPoint_iff.2 (.of_isHomogCoords hN (continuousAt_pi.1
     (by fun_prop)) (.of_forall (k · ▸ h1 _)))) fun x ↦ ?_
   have p := hN.1.2 (exists_landsIn _ x.1).choose_spec
-  have := Function.ne_iff.2 p.ne_zero
+  have := Function.ne_iff.2 p.isHomogCoords_ne_zero
   have := isProjEmbedding_projSpace.eq_of_isHomogCoords (by simp [*])
-    (.smul (.pull_iff.1 p) (by simpa)) (h1 ⟨_, mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm ‹_›)⟩)
+    (.isHomogCoords_smul (.pull_iff.1 p) (by simpa)) (h1 ⟨_, mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm ‹_›)⟩)
   use ⟨_, (· ⟨⟩ ⟨_, congr($this default)⟩)⟩, by ext; exact (cancel_mono j).1 (k _ ▸ this.symm)
 
 /-- Uniformisation: an abelian variety A over ℂ, smooth of relative dimension d and embedded in
@@ -196,18 +196,18 @@ lemma LineBundle.IsProjEmbedding.nonempty_uniformisation [IsAbelianScheme A] (hN
   obtain ⟨⟨φ, ψ, h0, hs, H, hol, hc⟩, _, _ : IsTopologicalAddGroup (ComplexPoint A)⟩ :=
     exists_holomorphic_chart hd 0, hN.compactSpace_complexPoint, by
     refine' {..} <;> exact .of_at fun _ ↦ continuousAt_complexPoint_iff.2
-      (.comp_hom (by apply_rules [HasGermAt.lift, continuousAt_complexPoint_iff.1] <;> fun_prop) _)
+      (.hasGermAt_comp_hom (by apply_rules [HasGermAt.hasGermAt_lift, continuousAt_complexPoint_iff.1] <;> fun_prop) _)
   have ⟨e, _, L, a, D, i, hu⟩ := (Filter.eventually_and.1 hs).elim (exists_lie_exponential h0) H
     (continuousAt_complexPoint_iff.2 (.imp_right (·.continuousAt) ∘ @hol · · ·))
-    (hc (by simp [h0 ▸ hs.self_of_nhds]) (by exact .comp_hom (by apply_rules [HasGermAt.lift,
+    (hc (by simp [h0 ▸ hs.self_of_nhds]) (by exact .hasGermAt_comp_hom (by apply_rules [HasGermAt.hasGermAt_lift,
     (Eq.subst _ hol).comp, analyticAt_fst, analyticAt_snd]) _)).1
-  have K z := (neg_add_cancel z ▸ (((Eq.subst (by aesop) hol).comp a).exists_isHomogCoords
+  have K z := (neg_add_cancel z ▸ (((Eq.subst (by aesop) hol).comp a).hasGermAt_exists_isHomogCoords
     hN.1).elim fun _ ⟨a, c⟩ ↦ .of_isHomogCoords hN a (c.mp (L.mono (by lia))) :
     HolomorphicAt (e · |>.1) (-z + z)).comp (by fun_prop)
   use e, e.ker.toIntSubmodule, fun y ↦ (exists_point_over _ ((IsAbelianScheme.nsmul_surjective _
     i.1).1 _)).elim fun x h ↦ (OverMorphism.ext h : homMk x (y.w ▸ h ▸ by simp) ≫ _ = y) ▸ by
     simpa using e.range.nsmul_index_mem _, by tauto, fun z ↦ ⟨by simpa [← comp_left] using ((K
-    z).comp_hom (translation (e z)).1), fun v h ↦ (((hasFDerivAt_comp_add_left _).2 (neg_add_cancel
+    z).hasGermAt_comp_hom (translation (e z)).1), fun v h ↦ (((hasFDerivAt_comp_add_left _).2 (neg_add_cancel
     z ▸ D)).fderiv ▸ (hc (by simp) (K z)).2 v (by simpa [IsFirstOrderConst, ← comp_left, add_comm]
     using (h.comp_hom (translation (-e z)).1)) :)⟩, fun γ h ↦ hu γ (continuousAt_complexPoint_iff.2
     (.imp_right (·.continuousAt) ∘ @h · · ·)) (hc γ.map_zero h).1.differentiableAt

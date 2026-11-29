@@ -37,7 +37,7 @@ lemma heckeCoset_mem_parahoricEigenspace {ϖ : (LocField w)ˣ} (hϖ : v ϖ.1 =
   have : CompactSpace S := (isCompact_residuePreimage.inter_right
     (isClosed_of_isOpen _ (isOpen_of_mem_nhds _ (IsSmoothRep.eventually_fixed y)))).compactSpace
   have D k (hk : k ∈ blockParahoric _) : ρ k (compactMean _ S (ρ t y)) = compactMean _ proIwahori (ρ
-    t (ρ k y)) := .trans (compactMean_eq_self _ fun g ↦ by simpa using (apply_compactMean (H := S)
+    t (ρ k y)) := .trans (compactMean_eq_self _ fun g ↦ by simpa using (compactMean_apply_compactMean (H := S)
     ⟨(blockParahoric _).mul_mem (mul_mem (inv_mem hk) (proIwahori_le_blockParahoric (by omega) g.2))
     hk, show ρ _ y = y by simp; simp_all⟩ _)).symm <| map_compactMean_of_const (_ ∘ₗ _) fun g ⟨h,
     (_ : ρ g y = y)⟩ ↦ (exists_clear_first_row (mul_mem hk h)).elim

@@ -286,13 +286,13 @@ lemma Lift.rankPart_of_descendsTo {m} (l : HasCommonLift Z F F' (Fin m)) : Lift 
 
 lemma Lift.lift_constOne : Lift Z (@constOne k _) (@constOne k' _) := fun _ ↦ by aesop
 
-@[simp] lemma Lift.one : Lift (k := k) (k' := k') Z 1 1 := rankPart_of_descendsTo (lift_constOne 0)
+@[simp] lemma Lift.lift_one : Lift (k := k) (k' := k') Z 1 1 := rankPart_of_descendsTo (lift_constOne 0)
 
 lemma Lift.evalGL_mem_virtualChars [Finite k] (h : Lift Z F G) :
   F.evalGL ∈ virtualChars Z (GL n k) := have ⟨_, v, e⟩ := h.exists_descendsTo n
   DescendsTo.iff_comp_inl_eq_evalGL.1 e.1 ▸ comp_mem_virtualChars v _
 
-lemma Lift.sub (h : Lift R F F') (h' : Lift R G G') : Lift R (F - G) (F' - G') := fun n ↦
+lemma Lift.lift_sub (h : Lift R F F') (h' : Lift R G G') : Lift R (F - G) (F' - G') := fun n ↦
   (h' n).rec fun Ψ _ ↦ (h n).imp' (· - Ψ) (by simp_all [sub_eq_add_neg, add_mem]; grind)
 
 variable [Finite k']
@@ -318,9 +318,9 @@ lemma Lift.mul [Finite k]
   _ _ (by grind)) t γ p w] <;> simp +contextual [mul_simClassOf, -not_lt, -mul_ite, -Nat.not_lt,
     sum_comm, card_fin_lt_of_le ∘ mem_Iic.1, finrank_quotient, (finrank_le _).trans]
 
-lemma Lift.mulMu [Finite k]
+lemma Lift.lift_mulMu [Finite k]
     (h : Lift R F F') : Lift R F.mulMu F'.mulMu := fun m ↦ ((by induction m <;> grind
-  [isUnit_constOne, one, sub ‹_› (sub (lift_constOne.mul ‹_›) one)] : Lift R (moebius + (1 -
+  [isUnit_constOne, lift_one, lift_sub ‹_› (lift_sub (lift_constOne.mul ‹_›) lift_one)] : Lift R (moebius + (1 -
   constOne) ^ m.succ * -moebius) (moebius + (1 - constOne) ^ m.succ * -moebius)) m).rec fun Φ _ ↦
   (h m).imp' (· * Φ) (by simp_all [mul_mem,
   mul_apply_eq_zero_of_dim_lt (n := 0) (one_sub_constOne_pow_eq_zero _)]; grind)
@@ -328,9 +328,9 @@ lemma Lift.mulMu [Finite k]
 lemma Lift.rankPart_mulMu_mul_constOne [Finite k]
     {m} (h : Lift R F F') : Lift R ((-1 : ℂ) ^ m • rankPart m
   (F.mulMu * constOne)) ((-1 : ℂ) ^ m • rankPart m (F'.mulMu * constOne)) := by
-  obtain ⟨l, _ | _⟩ := rankPart_of_descendsTo (h.mulMu.mul lift_constOne m),
+  obtain ⟨l, _ | _⟩ := rankPart_of_descendsTo (h.lift_mulMu.mul lift_constOne m),
     m.even_or_odd <;> simp [*]
-  simpa using (l.sub l).sub l
+  simpa using (l.lift_sub l).lift_sub l
 
 seal Finset.univ Finset.sum Finset.prod in
 lemma exists_norm_char_semidirect {S} [Monoid S] [Finite S] α (ν : S →* ℂ) : ∃ ϑ, IsChar ϑ ∧
@@ -395,7 +395,7 @@ lemma exists_lift_brauerLift [IsAlgClosed K] : ∃ B : Hall k', Lift ℤ (brauer
   (·.casesOn ⟨0, by simp [greenCuspidal_eq_zero_of_dim_lt_one]⟩ fun _ ↦
   (exists_torus_induced_descendsTo _ _ θ (finrank_extension ..)
   ((AlgHom.liftEquiv ..).1 IsAlgClosed.lift)).imp fun _ ↦ .imp (·.mem_virtualChars)
-  (·.1))).choose_spec.sub ((h.mul .lift_constOne).sub h).mulMu) .lift_constOne,
+  (·.1))).choose_spec.lift_sub ((h.mul .lift_constOne).lift_sub h).lift_mulMu) .lift_constOne,
   add_mul (brauerLift k θ).mulMu .. ▸ mul_apply_eq_zero_of_dim_lt (n := 0) (by
   peel mul_apply_eq_zero_of_dim_lt e (one_sub_constOne_pow_eq_zero 1); simp_all [sub_eq_add_neg,
     add_mul, mul_add, mulMu]; grind) nofun⟩

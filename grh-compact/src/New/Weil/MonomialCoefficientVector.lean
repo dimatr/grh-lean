@@ -155,7 +155,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
     D.le_of_hasLogBound)
   set S := P.periodFactor _
   let μ i := fun (x, ()) ↦ ιₚ (S * conj (Φ x (w i)))
-  let Θ := ∏ i, (taylorVia ιₚ P.cmCurve.θ).subst (linearSeries (μ i)) ^ c i
+  let Θ := ∏ i, (taylorVia ιₚ P.cmCurve.cMLattice_θ).subst (linearSeries (μ i)) ^ c i
   choose e he hN' using exists_monomial_max_norm_coeff (P.cmCurve.multiPhiRing μ) rfl Θ
   let Φ α :=
     (∏ i, (taylorVia ιₚ P.cmCurve.translatedWpDeriv).subst (linearSeries (μ i)) ^ e α i) * Θ
@@ -272,9 +272,9 @@ omit [WeilData E]
 
 /-- If j ∈ K₀ is 1 modulo M², then γ⁻¹jγ lies in K₀ and reduces to 1 at every chosen place. -/
 lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀ j = 1) : ∃ h, ∀ i,
-  Kf.reduceAt (O.chosenPlace i) ⟨L.γ⁻¹ * j.1 * L.γ,
+  Kf.kf_reduceAt (O.chosenPlace i) ⟨L.γ⁻¹ * j.1 * L.γ,
   h⟩ = 1 := have F k (h : O.chosenModulusSq.reductionK₀ k = 1) c d :=
-    reduction_levelModulus_eq_zero_iff.1 ((Kf.map_eq_one n).1 h c d)
+    reduction_levelModulus_eq_zero_iff.1 ((Kf.kf_map_eq_one n).1 h c d)
   have H c d : star O.genIdele⁻¹.1 * (O.genIdele⁻¹ ^ 2 * (j.1.1.1 - 1) c d) ∈ _ :=
     mem_Ô.2 fun w ↦ by
     obtain _ := U.inv_val_eq_conjTranspose j.1,
@@ -288,7 +288,7 @@ lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀
       -Units.coe_star_inv] using sum_mem fun d _ ↦ sum_mem fun c _ ↦ mul_mem (mul_mem
       (L.integral a c) (H c d)) (star_mem_Ô (U.inv_val_eq_conjTranspose L.γ ▸ L.integral b d :))
   ⟨mem_Kf.2 (by simpa [sub_eq_add_neg, add_mem_cancel_right,
-    ite_mem] using mul_mem O.genIntAdele.2 <| G · ·), fun i ↦ (Kf.map_eq_one _).2 fun a b ↦ by
+    ite_mem] using mul_mem O.genIntAdele.2 <| G · ·), fun i ↦ (Kf.kf_map_eq_one _).2 fun a b ↦ by
     simp [← modulusResidue_reduction (O.levelModulus 1 _) (places_levelModulus_false.ge ⟨i, rfl⟩),
       reduction_levelModulus_eq_zero_iff.2, by simpa using G]⟩
 
@@ -329,7 +329,7 @@ noncomputable def DividedSplitting.congruenceGroup := MulAction.stabilizer
   (GL r O.chosenModulusSq.ResRing) (V.genResidue • 1 : Matrix r r O.chosenModulusSq.ResRing)
 
 omit [Fintype a] in
-lemma DividedSplitting.reduceAt_liftMod_congruenceGroup (Y : V.congruenceGroup) i : Kf.reduceAt
+lemma DividedSplitting.reduceAt_liftMod_congruenceGroup (Y : V.congruenceGroup) i : Kf.kf_reduceAt
   (O.placeAt (inl i)) (liftMod Y.1) = 1 := Units.ext ((reductionK₀_map_modulusResidue ..).symm.trans
   ((V.genResidue_smul_eq_iff ..).1 (by simpa using! show _ * _ = _ from Y.2) i))
 
@@ -407,7 +407,7 @@ omit [Fintype a] in
 K the kernel at h
 with polynomial P_v̄ and datum ∏_Q ψ(det S_e) where GS = ϖ·inc mod ϖ², else 0; G =
 `DividedLattice.reducedInverse`. -/
-lemma DividedSplitting.theta_pointForm e v g h :
+lemma DividedSplitting.dividedSplitting_theta_pointForm e v g h :
   O.θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
   (L.weilScalar * modKernelI O.W O.a O.b (O.levelModulus 2) (fun S ↦
   ite (L.reducedInverse * S.map reduceToR₀ = V.genResidue • inclMatrix _ O.incl) (∏ i, O.ψ _
@@ -448,7 +448,7 @@ lemma DividedSplitting.theta_productForm h h' y η g : O.θ (V.productForm L (h,
     V.fixedEmb) (letterPoly O.signs O.ord 1 _ (star y)) g h *
   modKernelI O.W O.a b' O.chosenModulusSq (Pi.single (inclMatrix _ z) 1)
     (letterPoly O.signs O.ord (-1) _ (star η)) g h') := by
-  erw [V.theta_pointForm]
+  erw [V.dividedSplitting_theta_pointForm]
   simp_rw [modKernel, ← modDatum_factor levelModulus_ideal_le, ← modKernel.eq_1, ← modKernelI_block
     V.ε, hb, modKernel_mul_Kf_left, ← modKernelBilin_apply, ← LinearMap.sum_apply, ← map_sum]
   congr; ext
@@ -493,7 +493,7 @@ variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.E n) (z)
 /-- The representation of the finite adelic group U(1) on the forms on V of the auxiliary pair
 `LValueData.auxPair`, with z acting by right translation by the central scalar `scalarFin` z. -/
 noncomputable def LValueData.centralRep : Representation ℂ (Gf D.E Unit) Y.auxPair.FormV :=
-  algFormCentralRep.comp (U.det (by simp))
+  algFormCentralRep.comp (U.u_det (by simp))
 
 /-- The operator on forms on V equal to `LValueData.centralRep` z multiplied by the value of the
 character `AuxPair.b` at det(1, z), for z in the finite adelic U(1). -/
@@ -509,8 +509,8 @@ lemma LValueData.inner_twistedCentralOp x y : inner ℂ x (Y.twistedCentralOp z 
 the kernel form `LValueData.kernelForm` at g to the kernel form at gz. -/
 lemma LValueData.twistedCentralOp_kernelForm g : Y.twistedCentralOp z⁻¹ (Y.kernelForm g) =
   Y.kernelForm (g * z) := Subtype.ext
-  (by ext k : 2; let ν := U.det (by simp) z⁻¹; simpa [kernelValue, ← mul_apply_eq_comp, ← map_mul,
-  eq_inv_smul_iff₀, show scalarFin _ ν = z⁻¹ by ext; simp [ν, Gf.atPlace, scalarFin, U.det]] using!
+  (by ext k : 2; let ν := U.u_det (by simp) z⁻¹; simpa [kernelValue, ← mul_apply_eq_comp, ← map_mul,
+  eq_inv_smul_iff₀, show scalarFin _ ν = z⁻¹ by ext; simp [ν, Gf.atPlace, scalarFin, U.u_det]] using!
   congr(Y.kernelValue 1 ($(pairWeilFinite_scalarFin Y.auxPair.a Y.auxPair.b ν ν) _).1 (g * z) k))
 
 lemma LValueData.twistedCentralOp_trivialLift : Y.twistedCentralOp z Y.trivialLift =
@@ -534,7 +534,7 @@ lemma DenominatorLe.rank_one_bound {l : PrimePadicIso} {β} (h :
     Y.twistedCentralOp (s i)⁻¹ Ξ'] (fun _ ↦ hΞ.1) fun 0 ↦ ⟨sum_mem fun _ _ _ ↦ by
     erw [weylGauge_smul, Y.b_hasWeight.norm_padic_det, one_mul, ← weylGauge_mul]; apply hΞ'.1
     all_goals simp_rw [mem_localLevel, mem_intGL, ← map_inv] at *
-              simp_all [scalarFin, U.det, Matrix.diagonal, apply_ite, Gf.atPlace, -map_inv], fun _
+              simp_all [scalarFin, U.u_det, Matrix.diagonal, apply_ite, Gf.atPlace, -map_inv], fun _
     hw hS _ ⟨⟨E, hH⟩, m⟩ ↦ by simp [inner_sum, inner_twistedCentralOp, ← sum_inner]; exact hΞ'.2 _
                                 hw hS _ ⟨sum_mem fun _ _ ↦ Submodule.smul_mem _ _
     ⟨AuxPair.range_groupAlgAction_mem_invtSubmodule _ (fun _ _ ↦ (map_smul ..).trans congr(_ •
@@ -566,7 +566,7 @@ open Nat Fint Fintype Function PolyRep Ideal LValueData Matrix MvPolynomial AuxP
 normalised value `Data.Pair.intAlgPart` at the trivial twist has modulus at most exp(x^34). -/
 lemma Data.Pair.norm_conj_intAlgPart_le {P} {D} {p : @Pair P D} {n} [Fintype n] (H :
   p.IsFlat n) (σ : ℂ ≃+* ℂ) : ‖σ (intAlgPart H.2 .one)‖ ≤ exp (D.x ^ 34) := by
-  let X := trivialLift H.2 .one
+  let X := pair_trivialLift H.2 .one
   have k σ : X.normSqAt σ ≤ _ :=
     classSum_le_card_mul_sq fun _ ↦ by grw (transparency := default) [trivialLift_apply,
     sqrt_weylNormSq_sum_le, (P.norm_jet_le_of_isAdmissibleComb (hb := b_hasWeight _)
