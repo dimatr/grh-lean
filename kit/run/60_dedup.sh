@@ -3,6 +3,7 @@
 #   ./kit/run/60_dedup.sh              dry run: plan + report (kit/dedup/report.json), no edits
 #   ./kit/run/60_dedup.sh --apply      apply, rebuild, check axioms, score, commit locally
 #   KINDS=theorem,lemma ./kit/run/60_dedup.sh [--apply]   theorems and lemmas only
+#   ALLOW_UNINDEXED=comp ./kit/run/60_dedup.sh   leaves whose unrecorded .leaf uses were checked (not ours)
 # Needs a successful build first (the .ilean files are its output). After --apply the tree
 # under grh-compact/src is the source of truth: 10_restructure / 25_fix_loop refuse to run.
 source "$(dirname "$0")/env.sh"
@@ -18,11 +19,11 @@ if [ -f "$KIT/dedup/APPLIED" ] && git -C "$REPO" ls-files --error-unmatch "$KIT/
   echo "previous pass archived in kit/dedup/pass$k"
 fi
 say "P4 plan (kinds: $KINDS)"
-"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --report "$KIT/dedup/report.json"
+"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" --report "$KIT/dedup/report.json"
 [ "${1:-}" = "--apply" ] || { echo; echo "Dry run only. Review kit/dedup/report.json, then: ./kit/run/60_dedup.sh --apply"; exit 0; }
 
 say "Apply renames"
-"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --report "$KIT/dedup/report.json" --apply
+"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" --report "$KIT/dedup/report.json" --apply
 date -u +%FT%TZ > "$KIT/dedup/APPLIED"
 "$PY" "$KIT/tools/verify_static.py" "$WORK"
 

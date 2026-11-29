@@ -30,6 +30,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("project", type=pathlib.Path)
 ap.add_argument("--apply", action="store_true")
 ap.add_argument("--report", type=pathlib.Path)
+ap.add_argument("--allow-unindexed", default="",
+                help="comma list of leaves (or 'all') whose unrecorded .leaf uses were checked by hand "
+                     "and do not block renaming (e.g. comp: Mathlib's RingHom.comp etc.)")
 ap.add_argument("--kinds", default="theorem,lemma",
                 help="declaration kinds whose duplicate leaves are renamed, e.g. theorem,lemma,def")
 ap.add_argument("--src-dir", default=None, help="defaults to srcDir in lakefile.toml, else '.'")
@@ -212,6 +215,7 @@ def unindexed_dot_uses(lf):
 GENERATING = re.compile(r"@\[[^\]]*\b(ext|simps!?|reassoc|elementwise|mk_iff|to_additive)\b")
 has_children = {n for n in decls if any(o.startswith(n + ".") for o in decls)}
 unindexed_cache = {}
+ALLOWED = set(filter(None, a.allow_unindexed.split(",")))
 
 # ---- plan --------------------------------------------------------------------------------------
 PROTECTED = {"Main", "Statements"}
@@ -239,6 +243,8 @@ def blocked(n, lf):
     if lf not in unindexed_cache:
         unindexed_cache[lf] = unindexed_dot_uses(lf)
     home = refs[n]["defmod"]
+    if a.allow_unindexed == "all" or lf in ALLOWED:
+        return None
     near = [(m_, k) for m_, k in unindexed_cache[lf] if home in closure_of(m_)]
     if near:   # only shorthand uses in modules that can see n's module can mean n
         return f"`.{lf}` used where .ilean has no record, e.g. {near[0][0]}:{near[0][1]}"
@@ -297,7 +303,20 @@ why_count = collections.Counter(w.split(" e.g.")[0].split(" at ")[0] if not w.st
                                 for _, w in skipped)
 for w, c in why_count.most_common():
     print(f"  skipped {c:4d}: {w}")
-for n, why in skipped[:15]:
+# which leaves the unrecorded-use rule blocks, and at how many distinct sites
+blk = collections.defaultdict(set)
+for n, why in skipped:
+    if why.startswith("`."):
+        lf_ = leaf(n)
+        for m_, k in unindexed_cache.get(lf_, []):
+            if refs[n]["defmod"] in closure_of(m_):
+                blk[lf_].add(f"{m_}:{k}")
+if blk:
+    print("  unrecorded-use blocks by leaf (renames blocked / distinct sites, first sites):")
+    for lf_, sites in sorted(blk.items(), key=lambda kv: -sum(1 for n, w in skipped if leaf(n) == kv[0])):
+        cnt = sum(1 for n, w in skipped if leaf(n) == lf_ and w.startswith("`."))
+        print(f"    {lf_:28} {cnt:3d} / {len(sites):3d}   {', '.join(sorted(sites)[:3])}")
+for n, why in skipped[:10]:
     print(f"  skip {n}: {why}")
 
 report = dict(dup_rate_before=before, dup_rate_after=after, renames={n: (n.rsplit('.', 1)[0] + '.' if '.' in n else '') + c for n, (c, _) in plan.items()},
