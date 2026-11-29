@@ -8,6 +8,14 @@
 source "$(dirname "$0")/env.sh"
 KINDS="${KINDS:-theorem,lemma,def}"   # def included: the .ilean count matches the published 4.22% only with defs
 mkdir -p "$KIT/dedup"
+# a previous pass is archived, so its undo list does not shadow this pass's renames
+if [ -f "$KIT/dedup/report.json" ] && [ -f "$KIT/dedup/APPLIED" ]; then
+  k=1; while [ -d "$KIT/dedup/pass$k" ]; do k=$((k+1)); done
+  mkdir -p "$KIT/dedup/pass$k"
+  git -C "$REPO" mv "$KIT/dedup/report.json" "$KIT/dedup/pass$k/report.json" 2>/dev/null || mv "$KIT/dedup/report.json" "$KIT/dedup/pass$k/"
+  [ -f "$KIT/dedup/reverted.txt" ] && { git -C "$REPO" mv "$KIT/dedup/reverted.txt" "$KIT/dedup/pass$k/reverted.txt" 2>/dev/null || mv "$KIT/dedup/reverted.txt" "$KIT/dedup/pass$k/"; }
+  echo "previous pass archived in kit/dedup/pass$k"
+fi
 say "P4 plan (kinds: $KINDS)"
 "$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --report "$KIT/dedup/report.json"
 [ "${1:-}" = "--apply" ] || { echo; echo "Dry run only. Review kit/dedup/report.json, then: ./kit/run/60_dedup.sh --apply"; exit 0; }
