@@ -225,8 +225,20 @@ plan, skipped = {}, []
 undone_before = set()
 for rv in sorted((P.parent / "kit" / "dedup").glob("pass*/reverted.txt")) + \
           [P.parent / "kit" / "dedup" / "reverted.txt"]:
-    if rv.exists():
-        undone_before |= {l.split("#")[0].strip() for l in rv.read_text().splitlines()} - {""}
+    if not rv.exists():
+        continue
+    for l in rv.read_text().splitlines():
+        old = l.split("#")[0].strip()
+        if not old:
+            continue
+        why = l.split(";", 1)[1] if ";" in l else ""
+        tok = re.search(r"`([^`]+)`", why)
+        if tok and "new name" not in why and "old name" not in why:
+            t = tok.group(1)
+            stems = {t, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", t)}
+            if not any(old == x or old.endswith("." + x) for x in stems):
+                continue   # undone only because another constant shared its last component: retry
+        undone_before.add(old)
 
 
 def blocked(n, lf):
