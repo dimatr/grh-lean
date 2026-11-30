@@ -28,6 +28,9 @@ Upstream does not accept contributions; nothing is sent to lsernau/grh-lean.
                                  --apply renames via the .ilean index, rebuilds, checks, commits
     ./kit/run/65_dedup_fix_loop.sh  if the build after --apply failed: undo the renames the errors
                                  point at (whole-identifier text undo), rebuild, repeat; commit
+    ./kit/run/75_dominance.sh    level-3 map: per declaration, the tokens that disappear if it is proved
+                                 differently (dominator tree of the .ilean use graph); Known results
+                                 ranked separately; kit/p1/dominance.md
     ./kit/run/30_check.sh        static guard + all 5 theorems use only propext/Classical.choice/Quot.sound
     ./kit/run/40_score.sh        local 5-pillar score, baseline vs grh-compact
     ./kit/run/50_package.sh      submission/proof/src/** + tarball; prints the submit command
