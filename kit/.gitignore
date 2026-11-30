@@ -3,3 +3,4 @@ logs/
 submission/
 submission-*.tar.gz
 __pycache__/
+pack/
