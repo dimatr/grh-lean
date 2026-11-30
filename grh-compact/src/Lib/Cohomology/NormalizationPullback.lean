@@ -59,7 +59,7 @@ Leray–Hirsch map at ℤ[h_c] for every test c killing 𝔪_A, and contains j i
 
 Known result: Künneth formula over a field for mod-ℓ étale cohomology (Leray–Hirsch form). -/
 lemma exists_lerayHirsch_basis (M : TorsionCoeff g) (hl : IsDetectedAtPoints g M.F) (d :
-  IsCohomDense M.F (IdealFamily.ofMaximalIdeal.botLocus.whisker g))
+  IsCohomDense M.F (IdealFamily.ofMaximalIdeal.botLocus.subfunctor_whisker g))
   (j : Σ n, H (restrictAlong g (locConstAlong (𝟭 _))) M.F n) : ∃ b : Set _, (pullbackAlong
   oneLocConst j.2.toTotalH ≠ 0 → j ∈ b) ∧ ∀ c, ⟨⟩ ∈ IdealFamily.ofMaximalIdeal.botLocus c →
   IsLerayHirschBasis (fun i : b ↦ i.1.2) (freeAb (reprBy c)) := by
@@ -260,13 +260,13 @@ lemma hasLineFormula_tiltTheory M [Algebra A ℂ_[ℓ]] ac : (tiltTheory A M ac)
       (fun c y ↦ F c (0, 0) - F _ (cond y.1.1 (· - 1, 1) (0, ·) (ρ c (y.2.1.hom (single 1 1)))))
       fun _ _ ↦ ?_) (projFirst ≫ freeAb.desc (fun _ t ↦ .comp (.mk' .up (by tauto))
       ((ρ _).toMonoidHom.comp (t.1.hom.1.1.comp (of ..))).toHomUnits.toAdditiveRight) fun _ _ _ _ ↦
-      AddMonoidHom.ext fun _ ↦ Gm.ext.2 (n ..).symm) (projFirst ≫ freeAb.map (toUnit _) ≫ tateGen _)
+      AddMonoidHom.ext fun _ ↦ Gm.gm_ext.2 (n ..).symm) (projFirst ≫ freeAb.map (toUnit _) ≫ tateGen _)
       _ _ ?_ ?_ ?_ (Category.comp_id _) <;>
       (try apply freeAb.hom_ext) <;> rintro c ⟨⟨⟨⟩⟩, y⟩ <;> simp [*, charTwist, ← neg_eq_iff_eq_neg,
       -coe_algebraMap, -Functor.comp_map, -Functor.comp_obj] <;> try rfl
     exacts [eq_sub_of_add_eq (Prod.ext_iff.2 (.imp ULift.ext_iff.2 ((zero_add _).trans ∘ congrArg
       FreeAbelianGroup.of) (smul_unimodularRow_inj (by erw [mul_smul, ← h, ← h]; simpa using ⟨rfl,
-      Units.mul_inv _⟩)))), sub_eq_of_eq_add (AddMonoidHom.ext fun _ ↦ Gm.ext.2 (congr(ρ c (y.1.hom
+      Units.mul_inv _⟩)))), sub_eq_of_eq_add (AddMonoidHom.ext fun _ ↦ Gm.gm_ext.2 (congr(ρ c (y.1.hom
       $(lift_of ..))).trans
       (by erw [map_mul, map_mul, AlgHom.commutes, G, hχ, freeAb.desc_of]; rfl)))]
   erw [H.map_id, ← etaClass] at t
@@ -499,7 +499,7 @@ lemma isGood_iff_of_locally_bijective (u : E ⟶ Y) (s : IsLocallyEverything (ri
   D.isGood_iff_of_isCohomEquiv (map u le_rfl) fun g z ↦
   LocalIso.localIso_isCohomEquiv ⟨fun c ↦ Quot.ind (mem_of_map_eq_zero u (relFreeAb_π _) _ (fun x y e ↦ (z (i.whisker
   g)).of_preimage_le (pointMap ⟨(_, _), e⟩) fun _ _ ↦ sub_eq_zero.2) (by simp_all [mk_eq_zero])),
-  fun c ↦ mem_of_mk_mem (U := .whisker ..) (.comap _ (locallyZero ..)) fun y ↦ (z
+  fun c ↦ mem_of_mk_mem (U := .subfunctor_whisker ..) (.comap _ (locallyZero ..)) fun y ↦ (z
   (s.whisker g)).of_preimage_le (pointMap y) fun _ _ ↦ (QuotientAddGroup.eq_zero_iff _).2 ∘ Or.rec
   (.imp' (relFreeAb.mk _) fun _ ↦ congrArg (relFreeAb.mk U)) (⟨0, mk_eq_zero · |>.symm⟩)⟩
 
@@ -514,17 +514,17 @@ def mulClassOp {N N' K P : AbFunctor (TestOver A)} [HasFlatValues N] (ξ :
 
 /-- Let V ⊂ Y and S ⊂ P¹ the complement of (0 : 1). If `ComparedTheory.IsGood` holds for the pair (Y
 × P¹, V × P¹ ∪ Y × S), it holds for the pair (Y, V). -/
-lemma isGood_of_prod_projLine : D.IsGood (relFreeAb (V.preimage (fst ..) ⊔ (affineChart.whisker
+lemma isGood_of_prod_projLine : D.IsGood (relFreeAb (V.preimage (fst ..) ⊔ (affineChart.subfunctor_whisker
   (ringOf (𝟭 _))).preimage (snd ..))) → D.IsGood (relFreeAb V) := (((TotalH.exact_triangle
-  (shortExact _).2 _).1 _).1 (comp_etaClass_eq_zero_of_isUnit (affineChart.whisker _).ι fun _ ↦
+  (shortExact _).2 _).1 _).1 (comp_etaClass_eq_zero_of_isUnit (affineChart.subfunctor_whisker _).ι fun _ ↦
   (·.2))).elim fun ξ e ↦ D.isGood_of_retract ![mulClassOp ξ (relFreeAb.relFreeAb_prod ..) _] ![.naturalOp_integrate
-  ⟨fun t ↦ pullbackAlong (map (U := .whisker (_ ⊔ _) _) (U' := .whisker ..)
+  ⟨fun t ↦ pullbackAlong (map (U := .subfunctor_whisker (_ ⊔ _) _) (U' := .subfunctor_whisker ..)
   (CartesianMonoidalCategory.lift (𝟙 _) (toUnit _ ≫ sectionMap (projLinePow.component t.points 0)))
   (by tauto)), by intros; apply mapThenComp_comp map_homClass⟩] fun t x ↦ (Fin.sum_univ_one _).trans
   (.trans (congrArg t.line_formula.integrate ((congrArg _ map_homClass_comp).trans (by
   conv_rhs => erw [map_zero, add_zero, ← TorsionCoeff.sliceEquiv_mulClass,
     ← map_restrictAlong_etaClass (g := 𝟭 _), ← e, map_homClass_comp, map_comp_assoc, map_homClass]
-  exact (comp_assoc_of_sq (by simpa [← homClass_comp] using congrArg _ (relFreeAb_hom_ext (U := .whisker ..)))
+  exact (comp_assoc_of_sq (by simpa [← homClass_comp] using congrArg _ (relFreeAb_hom_ext (U := .subfunctor_whisker ..)))
     _).trans (congrArg _ map_homClass_comp).symm))) (t.line_formula.integrate_mul_cupClass _ 0))
 
 variable (L : D.IsGood (relFreeAb IdealFamily.ofMaximalIdeal.topLocus)) [Algebra A R] (P :
@@ -564,7 +564,7 @@ lemma isGood_principal_open a :
     (·.2 ▸ map_multihomIdeal _ _ fun _ ↦ unimodularRow_map ..)⟩
   let Q := @IdealFamily.ofMaximalIdeal A _ _
   have γ := Theory.locallyConstant.onElements.isCohomDense_botLocus (I (maximalIdeal A)).pullToTests
-  have δ := γ.isCohomDense_mono (V := Q.botLocus.whisker (testOfPoint ..)) fun _ _ ↦ eq_bot_mono le_sup_right
+  have δ := γ.isCohomDense_mono (V := Q.botLocus.subfunctor_whisker (testOfPoint ..)) fun _ _ ↦ eq_bot_mono le_sup_right
   obtain ⟨ι, -, h⟩ :=
     exists_lerayHirsch_basis (Theory.onZeros ..) ((I _).isDetectedAtPoints_of_proper
     (isProperOver_projLinePow _) _ (IdealFamily.bijective_toZerosCoeff _ _) γ) δ ⟨0, 0⟩
@@ -587,7 +587,7 @@ lemma isGood_principal_open a :
   have h : _ ⊔ offClosedFibre _ ≤ (I _).pullToTests.topPoints := fun c q ↦ Or.rec (eq_top_mono
     (sup_le_sup_left (by simp) _) ∘ (multihomIdeal_eq_top_iff e).2) (eq_top_mono le_sup_right)
   refine (D.isGood_iff_of_isCohomEquiv (relFreeAb.map (𝟙 _) h) fun g z ↦
-    isCohomEquiv_of_le (U := .whisker ..) (U' := .whisker ..) (by tauto) (z fun c q m M ↦ ?_)).2
+    isCohomEquiv_of_le (U := .subfunctor_whisker ..) (U' := .subfunctor_whisker ..) (by tauto) (z fun c q m M ↦ ?_)).2
     (D.isGood_topPoints_of_surjective _ ((isClosedClass_lerayHirsch.2 _ (shortExact _).2 (t (homOfLe
     (le_sup_left.trans h)) (fun c k ↦ ⟨injective_of_mono _, (⟨⟨_, (multihomIdeal_eq_top_iff e).1 <|
     eq_top_mono (sup_le_sup_left (k.le.trans bot_le) _) ·.2⟩, rfl⟩)⟩)
@@ -701,7 +701,7 @@ lemma CutsOutLocus.IsNoetherNormalization.pullback_injective {p k ι F} [Field k
   choose u e using projSpace.mk_eq_mk_iff_exists_unit.1 (x.2 0 1)
   choose τ q using M (κ.comp _) (κ.comp _) _ (by simpa [funext_iff, u.smul_def] using congr(κ ∘ $e))
   obtain ⟨⟨g, n⟩, e⟩ := P fun l : G × ι ↦ congr($(q l.1) l.2).trans (map_mul ..).symm
-  use g, n, fun _ f h ↦ ⟨.mulLeft τ, fun ρ ↦ congr(⟨⟨($(IsUnimodCoords.ext ((funext fun l ↦
+  use g, n, fun _ f h ↦ ⟨.mulLeft τ, fun ρ ↦ congr(⟨⟨($(IsUnimodCoords.isUnimodCoords_ext ((funext fun l ↦
     h.mul_left_cancel (by simpa using! congr(genericOver.map f ($e (ρ, l))))).subst (((x.1 1).2.1
     ρ).comp _)) (((x.1 0).2.1 _).map_unit_smul _ (u.map _))), $(((cech ..).map f x).2 ..)), _⟩, _⟩)⟩
 end

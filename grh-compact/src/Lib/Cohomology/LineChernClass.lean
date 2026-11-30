@@ -56,7 +56,7 @@ variable (g) in
 def tateGen : freeAb (pointFunctor C) ⟶ tateModule g := freeAb.desc (fun c _ ↦
   ⟨.comp (.mk' .up (by tauto)) ((Units.map (algebraMap A (g c).1).1).comp _).toAdditiveRight,
   congrArg _ (congr(Units.map _ $(cyclotomicRootSystem.2.1)).trans
-  (map_one _))⟩) (by intros; congr; ext; exact Gm.ext.2 ((g.map _).1.hom.2 _).symm)
+  (map_one _))⟩) (by intros; congr; ext; exact Gm.gm_ext.2 ((g.map _).1.hom.2 _).symm)
 
 /-- Let ℓ be invertible in A. If ℓ kills S' and F satisfies Zariski descent along g, then the map
 S' → S'⊗T, x ↦ x⊗ε (T the Tate module, ε = `tateGen`), induces bijections on all Ext^n(−, F). -/
@@ -85,7 +85,7 @@ lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZaris
     congr($(x.sub_mem_ker_iff.2 ((x.map_zsmul ..).trans (Subtype.ext e)).symm).1.1) (map_one
     _).symm)).elim fun a k ↦ ⟨a, a.2, fun _ _ w ↦ (congrArg ((abCoker _).map _)
     (QuotientAddGroup.eq_iff_sub_mem.2 ⟨i • s, (by simp [tmul_sub]; rfl : _ = _ - s ⊗ₜ (t - i •
-    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (D _).symm : _ = ℓ • ⟨_, Gm.ext.2 (by
+    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (D _).symm : _ = ℓ • ⟨_, Gm.gm_ext.2 (by
     erw [((ringOf g).map_comp_apply ..).congr_left, ← w.mul_eq_left, ← map_mul, k,
       mul_one])⟩)).trans (by rw [← smul_tmul, hS, zero_tmul])))⟩
 
@@ -268,7 +268,7 @@ lemma map_etaClass_eq_zero_of_coboundary (b : freeAb Y ⟶ _) (u : ∀ _ _, _) (
 lemma comp_etaClass_eq_zero_of_isUnit (b : Y ⟶ projLineAlong g) (h : ∀ c x,
   IsUnit (projLine.unimodularRow (b c x)).1) :
   pullbackAlong (freeAb.map b) (etaClass g).toTotalH = 0 := by rw [homClass_comp_of,
-  map_etaClass_eq_zero_of_coboundary _ (⟨h · · |>.unit⟩) fun _ _ _ _ ↦ Gm.ext.2
+  map_etaClass_eq_zero_of_coboundary _ (⟨h · · |>.unit⟩) fun _ _ _ _ ↦ Gm.gm_ext.2
   (congr($(projLine.unimodularRow_map ..).1).trans (b.naturality_apply .. ▸ rfl)), map_zero]
 
 /-- For sections q, q' of P¹ along g there are compatible ideals J_c, with q = q' wherever J_c =
@@ -288,7 +288,7 @@ lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : �
     congr(⟨$(Quotient.out_equiv_out.1 (sub_eq_zero.1 (span_singleton_eq_bot.1 k)))⟩), .imp
     (by simp [homClass_comp_of]; tauto) (((LongExactSeq.contravariant (relFreeAb.shortExact _).2
     _).exact_f_g 2 _).1 ((H.map_comp ..).symm.trans (map_etaClass_eq_zero_of_coboundary _ (fun _ x ↦
-    ⟨(span_singleton_eq_top.1 x.2).unit⟩) (by simp [Gm.ext]; tauto))))⟩
+    ⟨(span_singleton_eq_top.1 x.2).unit⟩) (by simp [Gm.gm_ext]; tauto))))⟩
 
 /-- The homomorphism sending b: ℤ[pt] → ℤ[P¹] to the class in Ext²(M, M) given by M ⊗ b, then M
 ⊗ η, then the action `TorsionCoeff.tateAction` of the Tate module. -/

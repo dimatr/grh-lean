@@ -55,7 +55,7 @@ written additively. -/
 def Gm : AbFunctor CommRingCat :=
   liftCoeff (forget₂ .. ⋙ CommMonCat.units ⋙ CommGrpCat.toAddCommGrp)
 
-lemma Gm.ext {A} {u v : Gm A} : u = v ↔ u.1.1 = v.1.1 := ULift.ext_iff.trans Units.ext_iff
+lemma Gm.gm_ext {A} {u v : Gm A} : u = v ↔ u.1.1 = v.1.1 := ULift.ext_iff.trans Units.ext_iff
 
 /-- A 1-cocycle from F to G: homomorphisms D(f): F(c) → G(d) for f: c → d, with D(gf) = G(g)D(f)
 + D(g)F(f). -/

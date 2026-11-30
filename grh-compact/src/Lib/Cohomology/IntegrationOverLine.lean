@@ -28,7 +28,7 @@ def topPoints : Subfunctor X :=
 /-- The morphism ℤ[pt]/ℤ[O] → (ℤ[X]/ℤ[sp])∘g induced by the section q, where sp ⊂ X and O ⊂ pt
 are the loci where I and its pull-back along q are the unit ideal. -/
 def atSection : relFreeAb (I.idealFamily_whisker (sectionLift g q)).topLocus ⟶ g ⋙ relFreeAb I.topPoints :=
-  relFreeAb.map (U := I.topPoints.whisker g) (sectionMap q) le_rfl
+  relFreeAb.map (U := I.topPoints.subfunctor_whisker g) (sectionMap q) le_rfl
 
 /-- The isomorphism of total Ext groups into Θ given by pull-back along `IdealFamily.constToZeros`
 (constants mod ℓ to functions on the zeros of I), restricted along the section q. -/
@@ -68,8 +68,8 @@ lemma exists_move_kernel (K : TorsionCoeff g) (hQ : ∀ c m, m.IsMaximal → ∃
   refine ((relFreeAb.isCohomEquiv_of_le inf_le_left (K.zariski_descent E)).bijective_totalH.2
     ((K.mulClass ξ.toTotalH (pullbackAlong (relFreeAb.map (𝟙 _) inf_le_left) δ)).pullbackAlong
     (relFreeAb.map {app _ := ↾Function.diag} (by rintro _ _ ⟨_, ⟨⟩⟩ <;> tauto) ≫ relFreeAb.relFreeAb_prod
-    ..))).imp fun y hy C' _ φ Θ T w k ↦ (relFreeAb.isCohomEquiv_of_le (U' := (L _).topLocus.whisker
-    φ ⊓ .whisker (_ ⊔ _) φ) inf_le_left (Θ.zariski_descent (E.whisker φ))).bijective_totalH.1 ?_
+    ..))).imp fun y hy C' _ φ Θ T w k ↦ (relFreeAb.isCohomEquiv_of_le (U' := (L _).topLocus.subfunctor_whisker
+    φ ⊓ .subfunctor_whisker (_ ⊔ _) φ) inf_le_left (Θ.zariski_descent (E.whisker φ))).bijective_totalH.1 ?_
   obtain ⟨hy, e⟩ := congr(T.mapThenComp _ $hy), congr(($e).map (restrictAlong φ))
   simp only [map_homClass_comp, map_of, mapThenComp_comp map_homClass, ↓map_restrictAlong_etaClass,
     K.mulClass_naturality, foldr_succ] at *
@@ -254,7 +254,7 @@ lemma isGood_of_integrate_params (β : ι → _) (k : D.IsGood N) (σ : _ → _)
   induction' d with d ih
   · exact D.isGood_of_retract T (fun i ↦
       ⟨_, by intros; apply mapThenComp_comp (map_restrictAlong_restrictAlong ..)⟩) (fun t x ↦
-      (isBijective_relFreeAb_taut (I.topPoints.whisker t.g)).bijective_totalH.1 (((congrArg _
+      (isBijective_relFreeAb_taut (I.topPoints.subfunctor_whisker t.g)).bijective_totalH.1 (((congrArg _
       ((map_sum ..).trans congr(∑ i, $((mapThenComp_comp (map_restrictAlong_restrictAlong t.g _ (β
      i))).trans (congrArg _ ((T i).naturality _ _ (.onElements _) ..)))))).congr
       (congrArg _ (mapThenComp_comp map_homClass))).2
@@ -280,7 +280,7 @@ lemma isGood_topPoints_of_surjective {J d θ} (k : Surjective (@lerayHirsch _ _ 
   (restrictAlong (elementsProj _)) _ N (I.zerosCoeff (locConstAlong (elementsProj _))) J d θ
   (relFreeAb I.topPoints))) (a : D.IsGood N) :
   D.IsGood (relFreeAb I.topPoints) := let X := ringOf (𝟭 (TestOver A)) ⋙ projLinePow (Fin m)
-  (((isBijective_relFreeAb_taut (I.topPoints.whisker (elementsProj X))).bijective_totalH.2.comp
+  (((isBijective_relFreeAb_taut (I.topPoints.subfunctor_whisker (elementsProj X))).bijective_totalH.2.comp
     k).exists.1 (I.exists_move_kernel ((Theory.locallyConstant.onElements (X := X).onZeros
     I).torsionCoeff_onElements (X := _ ⋙ X)) (fun a m M ↦ (TestOver.exists_quotient _ m).elim fun _ ⟨π, k⟩ ↦
     ⟨.mk (obj := ⟨X.map π a.obj.val⟩) (X.map π a.val), ⟨⟨π, rfl⟩, rfl⟩, M.isPrime.radical ▸ k.1⟩)

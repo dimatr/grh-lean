@@ -192,14 +192,14 @@ variable [HasFlatValues M] [HasFlatValues G] (x : TotalH M F) (y : TotalH N G) [
 
 /-- For x in total Ext(M,F), y in total Ext(N,G), with M, G of flat values, the Yoneda composite
 of M ⊗ y and x ⊗ G in total Ext(M ⊗ N, F ⊗ G). -/
-def TotalH.cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
+def TotalH.totalH_cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
 
-lemma TotalH.cup_comp_homClass_left β : cup (comp x (homClass (F := F') β)) y =
-  comp (cup x y) (homClass (abTensor.map β G)) := by simp [cup, totalH_map_comp, comp_assoc_of_eq]
+lemma TotalH.cup_comp_homClass_left β : totalH_cup (comp x (homClass (F := F') β)) y =
+  comp (totalH_cup x y) (homClass (abTensor.map β G)) := by simp [totalH_cup, totalH_map_comp, comp_assoc_of_eq]
 
-lemma TotalH.cup_comp_homClass_right γ : cup x (comp y (homClass (F := G') γ)) =
-  comp (cup x y) (homClass ((abTensor F).map γ)) := by
-  erw [cup, map_comp_assoc, ← comp_assoc_of_eq rfl, naturality (abTensor.flip.map _)]; simp
+lemma TotalH.cup_comp_homClass_right γ : totalH_cup x (comp y (homClass (F := G') γ)) =
+  comp (totalH_cup x y) (homClass ((abTensor F).map γ)) := by
+  erw [totalH_cup, map_comp_assoc, ← comp_assoc_of_eq rfl, naturality (abTensor.flip.map _)]; simp
 
 variable {K} (μ : abTensor F G ⟶ K) (x : H M F a) (y : H N G b)
 
@@ -208,8 +208,8 @@ N, K): their external product pushed along μ: F ⊗ G → K. -/
 def cup {n} h :=
   push _ μ n ((y.mapExactFunctor (abTensor M)).comp (x.mapExactFunctor (abTensor.flip G)) h)
 
-lemma TotalH.cup_of h : comp (cup (.of _ a x) (.of _ b y)) (homClass μ) =
-  .of _ n (_root_.cup μ x y h) := by simp [cup, _root_.cup, h]
+lemma TotalH.cup_of h : comp (totalH_cup (.of _ a x) (.of _ b y)) (homClass μ) =
+  .of _ n (_root_.cup μ x y h) := by simp [totalH_cup, _root_.cup, h]
 
 /-- The external product is natural in both spaces: for α: M' → M, β: N' → N and γ = (α ⊗ β)∘γ',
 with M, M' flat, γ^*(x × y) = γ'^*(α^*x × β^*y). -/

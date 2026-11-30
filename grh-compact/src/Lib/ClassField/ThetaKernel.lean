@@ -164,7 +164,7 @@ attribute [local simp ←] theta_eq_zero_iff_xi_dvd xi_mul_tau mk_fontaineTheta
 @[simp] lemma not_p_dvd_xi : ¬↑p ∣ xi := constantCoeff_mu_ne_zero ∘ by aesop
 
 lemma OFlat.exists_dvd_pow {u} (h : ¬IsUnit u) (k : t ≠ 0) : ∃ n, t ∣ u ^ n := by
-  simp_all [OFlat, ← zero_dvd_iff, ← untilt_dvd_iff, OC.exists_dvd_pow, ← theta_teichmuller]
+  simp_all [OFlat, ← zero_dvd_iff, ← untilt_dvd_iff, OC.oC_exists_dvd_pow, ← theta_teichmuller]
 
 /-- If t in O^♭ is not a unit, then O^♭ is t-adically separated, and the map (x_j) ↦ (x_j − t
 x_{j+1}) on sequences in O^♭ is surjective. -/

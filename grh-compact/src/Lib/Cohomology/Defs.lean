@@ -142,7 +142,7 @@ def sigma.sigma_desc {ι X} (f : ∀ i : ι, X i ⟶ Y) : sigma X ⟶ Y :=
   ⟨fun A ↦ ↾(f _ A ·.2), by aesop (add simp sigma)⟩
 
 /-- For a subfunctor U of Y and φ: C' → C, the subfunctor U∘φ of Y∘φ. -/
-def CategoryTheory.Subfunctor.whisker : Subfunctor (φ ⋙ Y) := ⟨_, fun _ ↦ U.map _⟩
+def CategoryTheory.Subfunctor.subfunctor_whisker : Subfunctor (φ ⋙ Y) := ⟨_, fun _ ↦ U.map _⟩
 
 /-- The subfunctor U of Y is dense for F: for every point h_A → Y, the inclusion of the preimage
 of U in h_A is an equivalence for F. -/
@@ -170,7 +170,7 @@ of ι(X), some f ∉ m puts y into U along every X → X' inverting f. -/
 def HasZariskiDescent := ∀ ⦃Y U⦄, IsLocallyEverything ι U → @IsCohomDense C _ Y F U
 
 lemma IsLocallyEverything.whisker {ι U} (h : @IsLocallyEverything C _ Y ι U) :
-  IsLocallyEverything (φ ⋙ ι) (U.whisker φ) := fun _ ↦ forall₃_imp (by tauto) (h _)
+  IsLocallyEverything (φ ⋙ ι) (U.subfunctor_whisker φ) := fun _ ↦ forall₃_imp (by tauto) (h _)
 
 /-- The property of p: E → Y that E(A) → Y(A) is surjective for every object A. -/
 def IsPointwiseSurjective := ∀ A, Surjective (p A)

@@ -251,7 +251,7 @@ lemma hasUnivPoints_elements : HasUnivPoints (.restrict (elementsProj X) G) taut
     by simpa using! bijective_id⟩)
 
 lemma isBijective_relFreeAb_taut U : IsBijective (.restrict (elementsProj X) G) (N :=
-  _root_.relFreeAb U) (relFreeAb.map (U := U.whisker _) tautSection le_rfl) :=
+  _root_.relFreeAb U) (relFreeAb.map (U := U.subfunctor_whisker _) tautSection le_rfl) :=
   ((pull_hom_contravariant (relFreeAb.shortExact U).2 (relFreeAb.shortExact _).2 _ ⟨_, _, _,
   freeAb.hom_ext, rfl⟩).five_lemma (hasUnivPoints_elements.isBijective_subfunctor _)).1
   hasUnivPoints_elements.isBijective

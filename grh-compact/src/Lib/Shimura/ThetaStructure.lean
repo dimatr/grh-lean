@@ -35,7 +35,7 @@ lemma locallyQuasiFinite_of_pull_picClass [IsSeparated B.hom] {ι c m} {N : Line
   rw [← homOfVector_over s c] at *
   have := (IsClosedImmersion.iff_isProper_and_mono _).2 ⟨by grind [IsProper.of_comp],
     ⟨fun x y e ↦ w.hom_ext
-    (H.ext ((h.isLinearSystem_pull _).ext_of_transition_eq_mul (h.isLinearSystem_pull _) (by simp at *; grind [→ transition_self,
+    (H.isProjEmbedding_ext ((h.isLinearSystem_pull _).ext_of_transition_eq_mul (h.isLinearSystem_pull _) (by simp at *; grind [→ transition_self,
     =_ homOfVector_appTop_coord s c, PointFn.ofSection_appTop])) (by grind [w, w.w])) (e =≫ _)⟩⟩
   infer_instance
 
@@ -273,7 +273,7 @@ kernel K([N]). -/
 lemma IsThetaStructure.card_nsmul_eq_zero_of_lift (hE : N.IsProjEmbedding A.hom) {y Ψ} (P :
   IsTranslationLift N y Ψ) : Nat.card H • y = 0 := by
   choose U hU eU using by simpa using h.theta_law 1
-  simpa using y ≫= OverMorphism.ext (g := 𝟙 A) (hE.ext
+  simpa using y ≫= OverMorphism.ext (g := 𝟙 A) (hE.isProjEmbedding_ext
     (h.pull_eq_of_intertwines r h eU (P.isTranslationLift_pow _) fun s ↦ P.injective (((P.isTranslationLift_pow _).exists_eq_smul r.1
     (by simpa [← map_nsmul] using (P.isTranslationLift_mul (hU s)).isTranslationLift_pow (Nat.card H))).elim fun a e ↦ by
     simpa [eU, ← LinearMap.ext (g := a • _) e, pow_mul_comm', ← mul_assoc] using

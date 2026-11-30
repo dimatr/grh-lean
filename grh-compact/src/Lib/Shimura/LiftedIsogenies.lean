@@ -144,7 +144,7 @@ lemma ThetaObject.IsRigid.eq_of_hom (hx : x.IsRigid) {x₁ x₂ : ThetaObject X 
     (𝟙 _)).2.trans (by simpa [*] using! (x₂.hasClassLaws.2 0 j).2.symm))
   have := X.eq_of_list_eq _ _ (by simpa [baseHom, specMap] using congr(specMap $hρ)) (by simp_all
     [← levelPoints_comp_toFamily, ← hη, lineBundle])
-  use this, X.embeds.ext e (by aesop)
+  use this, X.embeds.isProjEmbedding_ext e (by aesop)
 
 open DualNumber
 

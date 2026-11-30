@@ -379,7 +379,7 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
     bijectiveUpTo_of_cech_pred (p' := mapOnTests (fromPreimage _ (placeSpaceMap z))) (v :=
       mapOnTests (ι _)) rfl d.isCohomEquiv (d.of_preimage_le (mapOnTests (ι _)) (by
                rintro _ ⟨⟩ ⟨_, ⟨⟩⟩; tauto)).isCohomEquiv ?_ fun m ↦ (bijectiveUpTo_congr (p := 𝟙 _)
-      ((whisker (zeroPoints ..) testIncl).lift_ι _ fun _ _ ⟨x, e⟩ ↦ e ▸ (x.1 0).2) (.of_isIso _)
+      ((subfunctor_whisker (zeroPoints ..) testIncl).lift_ι _ fun _ _ ⟨x, e⟩ ↦ e ▸ (x.1 0).2) (.of_isIso _)
       (.of_bijective fun _ ↦ (Equiv.mk _ fun x ↦ ⟨fun i ↦ ⟨_, (x.1.2 0 i ▸ x.2 : _ ∈ zeroPoints s _
       _)⟩, (congr(⟨$(x.1.2 · ·), _⟩))⟩).bijective)).1 (@ih _ (cech.proj (placeSpaceMap z) m 0 ≫ _ ≫
       s) (m.rec (isProperOver_placeSpace.isProperOver_of_isPullback isProperOver_placeSpace (.of_vert_isIso
@@ -406,7 +406,7 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
     ker _) fun a ↦ (hφ ⟨_, baseRingMap_mem_placeGraph a⟩).trans ∘ x.2.1 a))⟩, by
     intros; ext x; congrm ⟨?_⟩; ext ⟨_, h⟩; obtain ⟨v, rfl⟩ := x.2.2 h
     exact hφ ⟨(_, _), placeGraph_map (hφ v ▸ v.2)⟩⟩
-  let σ {J} B : ((placesFiniteOn ..).whisker testIncl).toFunctor ⟶ _ := mapOnTests (@ς J B)
+  let σ {J} B : ((placesFiniteOn ..).subfunctor_whisker testIncl).toFunctor ⟶ _ := mapOnTests (@ς J B)
   have G J [p : IsPrime J] B : IsAcyclicOver (@σ J B) _
   have a : Antitone (placesFiniteOn z J ·.1 : aicSubrings γ → _) := antitone_const.inf (by tauto)
   have hκ n {B B'} l x : (HV.antitoneFamily a ..).map l (locConstClass (σ B) n x) =
@@ -465,7 +465,7 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
   have T A x : x ∈ placesFiniteOn z ⊥ B.1 A := ⟨by simp [zeroPoints], fun _ ⟨a, e⟩ ↦
     ⟨⟨_, baseRingMap_mem_placeGraph a⟩, e⟩⟩
   exact (isCohomEquiv_iff_range (hg := mono_of_app_injective (by rintro _ ⟨⟨⟩⟩ ⟨⟩ ⟨⟩; rfl)) (U :=
-    (placesFiniteOn ..).whisker _) (by ext _ ⟨⟩; exact ⟨fun ⟨y, e⟩ ↦ ⟨e ▸ y.1.2, (T ..).2⟩, (⟨⟨⟨_,
+    (placesFiniteOn ..).subfunctor_whisker _) (by ext _ ⟨⟩; exact ⟨fun ⟨y, e⟩ ↦ ⟨e ▸ y.1.2, (T ..).2⟩, (⟨⟨⟨_,
     ·.1⟩, ‹_›⟩, rfl⟩)⟩)).2 (by simpa [← map_comp] using! (((G ⊥ B).isAcyclicOver_isCohomEquiv (isDomain (hI := by
     simp [isPrime_bot])) (isDomain (hI := map_isPrime_of_surjective S (le_maximalIdeal (ker_ne_top
     _)))) (homOfLe (by tauto)) (G _ B)).comp_iff.2 (IsCohomDense.isCohomEquiv .of_top_le))))).eqv

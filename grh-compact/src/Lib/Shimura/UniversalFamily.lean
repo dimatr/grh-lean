@@ -332,7 +332,7 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
         fun a z ↦ by simpa using congr($(he a) (ε z)), Prod.ext_iff, sub_mul, map_smul])) _
       (.map _ (by simpa [← assoc] using hβ.map (preimage
         (S.fromSpecStalk (s (closedPoint _)) ≫ π)).hom))⟩
-    eq_of_list_eq _ _ h b := hπ.ext (by simpa [← hσ'] using! congr(pi $(funext b))) (hd.1 _ _ h) },
+    eq_of_list_eq _ _ h b := hπ.isProjEmbedding_ext (by simpa [← hσ'] using! congr(pi $(funext b))) (hd.1 _ _ h) },
     fun i ↦ ⟨⟨ho i, _, _, _, (t i).1, fun c w ↦ by simpa [*, intAction] using! ((L i).map_smul
     c (e i ((x i).Q w))), (by simpa [t] using! congr(L i $(hσ · i))), (t i).2.2.1⟩, rfl⟩⟩
 end

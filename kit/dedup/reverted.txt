@@ -1,10 +1,16 @@
-Lift.DiagTensor.map  # Lift.DiagTensor.diagTensor_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map` (leaf)
-Comparison.pull  # Comparison.comparison_pull ; src/Lib/Cohomology/Functoriality.lean:99 used in the failing declaration
-Parameters.E  # Parameters.parameters_E ; src/Lib/ClassField/PeriodDefs.lean:138 new name in message/goal
-AuxPair.θ  # AuxPair.auxPair_θ ; src/New/Weil/AlgebraicPartDefs.lean:213 used in the failing declaration
-IsClosedClass.comap  # IsClosedClass.isClosedClass_comap ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
-cup  # cupProduct_cup ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
-HodgeTest.hom_ext  # HodgeTest.hodgeTest_hom_ext ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
-H.map_comp  # H.h_map_comp ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
-IsClosedClass.of_bijective  # IsClosedClass.isClosedClass_of_bijective ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
-IsLocallyEverything.whisker  # IsLocallyEverything.isLocallyEverything_whisker ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+Space.Splitting.comp  # Space.Splitting.splitting_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+LandsIn.comp  # LandsIn.landsIn_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsUnimodCoords.comp  # IsUnimodCoords.isUnimodCoords_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+ellAdicPull.comp  # ellAdicPull.ellAdicPull_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+HolomorphicAt.comp  # HolomorphicAt.holomorphicAt_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsBoundedMeasurable.comp  # IsBoundedMeasurable.isBoundedMeasurable_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsChar.comp  # IsChar.isChar_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsSectionLift.comp  # IsSectionLift.isSectionLift_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsPotCrys.comp  # IsPotCrys.isPotCrys_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsTraceNondeg.comp  # IsTraceNondeg.isTraceNondeg_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsRelAffine.comp  # IsRelAffine.isRelAffine_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+IsSchwartzBruhat.comp  # IsSchwartzBruhat.isSchwartzBruhat_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+LineBundle.IsProjEmbedding.comp  # LineBundle.IsProjEmbedding.isProjEmbedding_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+Space.IsThetaFunctional.comp  # Space.IsThetaFunctional.isThetaFunctional_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
+Data.E  # Data.data_E ; src/New/Weil/FillingTheorem.lean:348 used in the failing declaration
+Space.θ  # Space.space_θ ; src/New/Weil/FillingTheorem.lean:375 new name in message/goal

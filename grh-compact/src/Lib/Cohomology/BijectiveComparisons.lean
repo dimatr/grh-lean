@@ -215,11 +215,11 @@ lemma HasUnivPoints.isBijective (h : c.HasUnivPoints u) : c.IsBijective (freeAbM
 /-- If u: Y' → Y∘φ has universal points (`Comparison.HasUnivPoints`), then for every subfunctor U of
 Y the comparison is bijective in all degrees along the restricted map u⁻¹(U∘φ) → U∘φ. -/
 lemma HasUnivPoints.isBijective_subfunctor (h : c.HasUnivPoints u) U : c.IsBijective
-  (freeAbMap (Y := toFunctor U) ((U.whisker _).fromPreimage u)) := h.isBijective_of_isPullback _ U.ι
+  (freeAbMap (Y := toFunctor U) ((U.subfunctor_whisker _).fromPreimage u)) := h.isBijective_of_isPullback _ U.ι
   (isPullback_iff.2 (by aesop (add simp [ExistsUnique, toFunctor])))
 
 lemma HasUnivPoints.isCohomEquiv_incl_iff (h : c.HasUnivPoints u) U {S} (e : S =
-  (whisker U _).preimage u) : IsCohomEquiv F (freeAb.map U.ι) ↔ IsCohomEquiv F' (freeAb.map
+  (subfunctor_whisker U _).preimage u) : IsCohomEquiv F (freeAb.map U.ι) ↔ IsCohomEquiv F' (freeAb.map
   S.ι) := e ▸ forall_congr' (bijective_iff_of_comm_sq (map_pull_eq_pull_map (n := _))
   (h.isBijective _) ∘' h.isBijective_subfunctor U)
 

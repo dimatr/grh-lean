@@ -522,7 +522,7 @@ Known result: Descent of torsion étale cohomology along v-covers; excision, tra
 lemma IsRelAffine.hasCohomDenseImage_of_lifts {X Y p Λ} (hp : @IsRelAffine X Y p) (h :
   ∀ {K} [Field K] [IsAlgClosed K] (O : ValuationSubring K), Surjective (p ⟨O⟩)) : HasCohomDenseImage
   Λ p := fun A y ↦ let U := (range p).preimage (pointMap y); (hp _).elim fun ⟨_⟩ ⟨_, _, g⟩ ↦
-    ((Comparison.isBijective_congr (p' := fromPreimage (U.whisker _) _) rfl
+    ((Comparison.isBijective_congr (p' := fromPreimage (U.subfunctor_whisker _) _) rfl
     (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A))
     (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A · |>.restrictPreimage _))).1
     (Components.isCohomEquiv_of_connected (.of_atlas ((hp.isRelAffine_baseChange g).isRelAffine_baseChange
@@ -544,9 +544,9 @@ test rings is dense for Λ if every point of Y in a valuation ring of an algebra
 field lies in some V_i contained in U on test rings. -/
 lemma IsCohomDense.of_affine_cover {Y Λ U J} [Finite.{1} J] {V : J → _} (r : ∀ i,
   IsRelAffine (ι (V i))) (h : ∀ {K} [Field K] [IsAlgClosed K] (O : ValuationSubring K) y, ∃ i,
-  (V i).whisker _ ≤ U ∧ y ∈ V i ⟨O⟩) : IsCohomDense (Y := testIncl ⋙ Y) (locConstCoeff Λ) U :=
+  (V i).subfunctor_whisker _ ≤ U ∧ y ∈ V i ⟨O⟩) : IsCohomDense (Y := testIncl ⋙ Y) (locConstCoeff Λ) U :=
   fun A y ↦ let G i := isPullback_iff.1 ((r i).isPullback (pointMap y))
-  (IsRelAffine.hasCohomDenseImage_of_lifts (p := reprMap (ofHom (.pi fun i : {i // (V i).whisker _ ≤
+  (IsRelAffine.hasCohomDenseImage_of_lifts (p := reprMap (ofHom (.pi fun i : {i // (V i).subfunctor_whisker _ ≤
     U} ↦ ((r i).snd _).1.1))) (.map uliftCoyoneda _) fun _ f ↦ (h ..).elim fun i ⟨a, b⟩ ↦
     ((G i).2 _ f ⟨_, b⟩ rfl).imp' (⟨ofHom (evalRingHom _ ⟨i, a⟩) ≫ ·.1⟩) (by tauto)).isCohomDense_trans (U :=
     U.preimage (mapOnTests (pointMap y))) (hasPartitions_locConstCoeff.hasZariskiDescent (𝟙 _)

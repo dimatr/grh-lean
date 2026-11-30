@@ -235,7 +235,7 @@ variable {C} [Category C] {ℓ A} [CommRing A] [InvertsPrime A ℓ] {g : C ⥤ T
 lemma ComparedTheory.mem_of_isClosedClass_of_isCharting [PreValuationRing A] {P} (c : IsClosedClass
   P) (b : ∀ {X}, P (freeAb X) ↔ D.IsGood (relFreeAb (offClosedFibre X))) {k} [CommRing k] [Algebra k
   A] {X} (T : ∃ V, @IsCharting k _ X V) (h : P (freeAb (reprBy (.ofSelf A)))) : P (freeAb ((ι _ ⋙
-  restrictAlg k A) ⋙ X)) := T.elim fun V T ↦ b.2 ((D.isGood_iff_of_locally_bijective (V.whisker _).ι
+  restrictAlg k A) ⋙ X)) := T.elim fun V T ↦ b.2 ((D.isGood_iff_of_locally_bijective (V.subfunctor_whisker _).ι
   (T.1.whisker _ · · · · |>.imp (by simp; tauto))).1 (b.1 (T.2 _ (c.comap (restrictAlong _)) fun e
   _ ↦ ((c.comap (restrictAlong _)).of_bijective _ (pointMap_algBaseChange_unit_bijective _) (by
   choose a n d _ _ k using (exists_isStandardEtale_mvPolynomial (R := A) (p := @asIdeal (A ⊗[k] e.R)
@@ -259,7 +259,7 @@ variable {ℓ} [ThePrime ℓ] {R : CommRingCat} (A) [CommRing A] [Algebra R A] (
 change Y_A given by it and the structure map A → c. -/
 noncomputable def algToBaseChange : algPointsOf A R Y ⟶ forget₂ .. ⋙ geomPoints R A Y :=
   ⟨fun c ↦ ↾(⟨(⟨_⟩, ⟨ofHom _⟩), congr(⟨$(Spec.homEquiv.eq_symm_apply.1 ·.1.w)⟩)⟩), fun _ _ f ↦ by
-  ext; exact baseChangeOf.ext rfl (f.1.2 · |>.symm)⟩
+  ext; exact baseChangeOf.baseChangeOf_ext rfl (f.1.2 · |>.symm)⟩
 
 lemma isBijective_algToBaseChange F : (Comparison.restrict (TestOver.testOver_toTest A) F).IsBijective
   (freeAbMap (Y := testIncl ⋙ _) ((ι _).whiskerLeft (algToBaseChange A Y))) :=
@@ -395,7 +395,7 @@ lemma finite_and_primitive_comparison [IsAlgClosed Ω] (ac : IsAcyclicOnPerfect 
     simp_rw [map_homClass, ← homClass_comp]; rfl
   have k := D.mem_of_isClosedClass_of_isCharting D.isClosedClass_isGood (@fun Y ↦
     D.isClosedClass_isGood.2 _ (relFreeAb.shortExact _).2 ((D.isGood_iff_of_isCohomEquiv (freeAb.map
-    (Subfunctor.ι ⊥)) fun _ z ↦ (z (U := .whisker (Y := (offClosedFibre Y).toFunctor) ⊥ _) fun _ y
+    (Subfunctor.ι ⊥)) fun _ z ↦ (z (U := .subfunctor_whisker (Y := (offClosedFibre Y).toFunctor) ⊥ _) fun _ y
     _ ↦ (·.1.1.elim (eq_top_mono (by simp [IdealFamily.ofMaximalIdeal,
     IsLocalRing.maximalIdeal_eq_bot]) y.2))).isCohomEquiv).1 (D.isClosedClass_isGood.1 _
     (freeAb.hom_ext nofun)))) ‹IsCharted ..›.1 ⟨(i (hasFlatBaseChange_reprFunctor _)
@@ -540,7 +540,7 @@ lemma PadicTest.isLine_rootSystems {M} (ac : IsAcyclicOnPerfect (moduleCoeff (te
           (tiltMap g) untilt (.comp g ζ) (g.1.comp r) ((Pi.evalMonoidHom _ j).comp u) x (by simp [x,
           H]) (h.map g).ne_zero (fun _ ↦ (isPrimitiveRoot_untilt_epsPow ..).map_of_injective
           (.of_ker (g.comp c.structureMap) fun _ e ↦ by simpa [IsCell.p_ne_zero] using fun h ↦
-          (e ▸ map_dvd _ (OC.exists_dvd_pow (s := p) Fact.out h).choose_spec :))) congr($hu.1 j)
+          (e ▸ map_dvd _ (OC.oC_exists_dvd_pow (s := p) Fact.out h).choose_spec :))) congr($hu.1 j)
       let k {y} :=
         D.tiltPiEquiv.symm_apply_eq.2 (funext (congr($(a · |>.1) y).trans (tiltMap_comp ..)))
       use ⟨ofHom ⟨D.tiltPiEquiv.symm.toRingHom.comp (.pi ϕ), (k.trans <| (tilt.map f).1.2 ·)⟩⟩,
@@ -900,7 +900,7 @@ lemma exists_period_map [Flat S K] (h : IsPeriodRingPair p S K) : ∃ J : ∀ Y,
   · simpa [hT] using (map_pull_eq_pull_map ..).symm
   simp [hT, pull_trans, ← map_pull_eq_pull_map (Category.id_comp _)]
   refine (congrArg (pull _ · n x) (freeAb.hom_ext fun _ _ ↦ congrArg FreeAbelianGroup.of
-    (baseChangeOf.ext (congrArg ULift.up (Spec.map_comp_assoc (𝟙 _) ..)) fun x ↦ by
+    (baseChangeOf.baseChangeOf_ext (congrArg ULift.up (Spec.map_comp_assoc (𝟙 _) ..)) fun x ↦ by
     erw [eq_comm, structMap_twist, smul_coe_Cp,
       hj]; rfl))).trans congr(pull ⟨_, $(?_)⟩ _ n x); ext d ⟨y⟩
   exact .trans congr(⟨$(hb ..)⟩) (congr(β d ⟨$(hb ..)⟩).trans (hβ _ _ _ fun i ↦
@@ -961,7 +961,7 @@ lemma congruence_relation [IsProper W.hom] {g} (hg : IsFrob A (p ^ f) g) {I : Ty
     (by simpa [F, ← comp, ellAdicPull_frobEnd])))).trans (map_zero _))
   have hP i a := z.2 (a - σ i a ^ _) (by simpa [σ] using! (hg.isFrob_pow (e i)).2 (σ i a) (by simp))
   exact (@h _ _ (.of_eq_zero Fact.out (by simpa using z.2 p hp)) _ (congr($(z.1.2).1.1 ·).trans <|
-    z.2 _ ·)).mono fun i j h ↦ H (baseChangeOf.ext congr(⟨$h⟩) fun a ↦ by
+    z.2 _ ·)).mono fun i j h ↦ H (baseChangeOf.baseChangeOf_ext congr(⟨$h⟩) fun a ↦ by
     simpa [← pow_mul'] using! (hP i a).trans (hP j a).symm)
 
 /-- For Y proper and charted over R (`IsCharted`), Ω the algebraic closure of ℚ, A a
@@ -1018,7 +1018,7 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
     out]) (by simpa [← hk,
     val_comap_lt_one] using h), IsBezout.isPrincipal_of_FG _ (𝔭.fg_of_isNoetherianRing.map σ)
   obtain ⟨⟨V, hV⟩, x, rfl⟩ := sm.1, IsAIC.exists_pow_eq (M + 1) y
-  obtain ⟨⟨N, hN⟩, hy⟩ := OC.exists_dvd_pow (mt (.pow _) (map_comap_le (hy.ge (subset_span rfl))))
+  obtain ⟨⟨N, hN⟩, hy⟩ := OC.oC_exists_dvd_pow (mt (.pow _) (map_comap_le (hy.ge (subset_span rfl))))
     (NeZero.ne ↑p), (mem_span_singleton.1 <| hy ▸ mem_map_of_mem σ (x := ·) ·)
   obtain ⟨hP, _, hA, h0⟩ := exists_crysPeriodAlgebra hN
   obtain ⟨g, hg', G'⟩ := hP.existsUnique_witt_lift (cast_eq_zero ..) (Ideal.Quotient.lift 𝔭
@@ -1084,7 +1084,7 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
     (E n).injective (hC z ▸ key g pow_one z)
   refine (iff_self_and.2 fun c ↦ LinearMap.ext_on_range S fun z ↦ ?_).1
     (eq_top_mono (Submodule.span_mono (range_subset_iff.2 D)) S)
-  let T := ⨅ i, (V.whisker _).preimage (testPoints.map (u i))
+  let T := ⨅ i, (V.subfunctor_whisker _).preimage (testPoints.map (u i))
   refine (JY ..).1 (((InfClosed.iInf_mem (s := IsCohomDense _) (fun _ a _ ↦
     a.inf) .of_top_le fun _ ↦ U.preimage _ : T ∈ _).isCohomEquiv n).1 ?_)
   simp [linearFrob_apply c.isCrystalline_isPotCrys (hW _), D, Jn, H.h_map_map]

@@ -157,7 +157,7 @@ lemma IsOpenSub.isOpenSub_inf {W} (h : IsOpenSub V) (h' : IsOpenSub W) : IsOpenS
 lemma IsOpenSub.isOpenSub_preimage (h : IsOpenSub V) u : @IsOpenSub _ _ Y (V.preimage u) := by aesop_cat
 
 lemma IsOpenSub.whisker_restrictAlg {E} [CommRing E] [Algebra k E] (h : IsOpenSub V) :
-  IsOpenSub (V.whisker (restrictAlg k E)) := fun _ x ↦ (h _ x).imp fun _ H _ _ ↦ H _ _
+  IsOpenSub (V.subfunctor_whisker (restrictAlg k E)) := fun _ x ↦ (h _ x).imp fun _ H _ _ ↦ H _ _
 
 @[simp] lemma map_map_structureMap z : X.map φ (X.map structureMap z) = X.map structureMap z :=
   X.map_comp_apply .. ▸ by rcongr
@@ -179,7 +179,7 @@ lemma mem_offDiagonal_of_ne [IsSepFunctor X] (k : IsField A) {x y} (e : x ≠ y)
 O∘Θ ⊂ T. Then for y in X(Θc) and m maximal in Θc, some f ∉ m has y in T wherever f becomes a
 unit. -/
 lemma isLocallyEverything_of_open_cover {Θ : C ⥤ _} {T} (H : ∀ K, IsField K.1 → ∀ x, ∃ O,
-  @IsOpenSub _ _ X O ∧ x ∈ O K ∧ O.whisker Θ ≤ T) : IsLocallyEverything (Θ ⋙ forget₂ ..) T :=
+  @IsOpenSub _ _ X O ∧ x ∈ O K ∧ O.subfunctor_whisker Θ ≤ T) : IsLocallyEverything (Θ ⋙ forget₂ ..) T :=
   fun _ y m _ ↦ have := (Quotient.field m).toIsField
   (H _ this _).elim fun _ ⟨o, p, _⟩ ↦ (o.exists_basicOpen (ofHom (mkₐ ..)) y this p).imp (by aesop)
 

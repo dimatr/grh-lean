@@ -1,0 +1,393 @@
+{
+ "dup_rate_before": 1.5701136978884678,
+ "dup_rate_after": 0.8662696264212236,
+ "renames": {
+  "Parameters.E": "Parameters.parameters_E",
+  "IsRelAffine.baseChange": "IsRelAffine.isRelAffine_baseChange",
+  "IsClosedClass.comap": "IsClosedClass.isClosedClass_comap",
+  "schwartzBruhat.comp": "schwartzBruhat.schwartzBruhat_comp",
+  "IndexDvd.comp": "IndexDvd.indexDvd_comp",
+  "JumpsRelAt.congr": "JumpsRelAt.jumpsRelAt_congr",
+  "IsJet.congr": "IsJet.isJet_congr",
+  "IsHolOfWeight.continuous": "IsHolOfWeight.isHolOfWeight_continuous",
+  "IsLatticeIn.continuous": "IsLatticeIn.isLatticeIn_continuous",
+  "SmoothU.continuous": "SmoothU.smoothU_continuous",
+  "cup": "cupProduct_cup",
+  "HodgeTest.hom_ext": "HodgeTest.hodgeTest_hom_ext",
+  "Filling.termsOver.inv": "Filling.termsOver.termsOver_inv",
+  "IsNormalForm.inv": "IsNormalForm.isNormalForm_inv",
+  "Grading.IsAdaptedBasis.inv": "Grading.IsAdaptedBasis.isAdaptedBasis_inv",
+  "IsWeilPair.inv": "IsWeilPair.isWeilPair_inv",
+  "Filling.HasLevel.inv": "Filling.HasLevel.hasLevel_inv",
+  "IsTameFor.inv": "IsTameFor.isTameFor_inv",
+  "Size.HasMatSize.inv": "Size.HasMatSize.hasMatSize_inv",
+  "LineBundle.IsFrame.inv": "LineBundle.IsFrame.isFrame_inv",
+  "IsAcyclicOver.isCohomEquiv": "IsAcyclicOver.isAcyclicOver_isCohomEquiv",
+  "Lift.DiagTensor.map": "Lift.DiagTensor.diagTensor_map",
+  "H.map_comp": "H.h_map_comp",
+  "HV.map_comp": "HV.hV_map_comp",
+  "TotalH.map_comp": "TotalH.totalH_map_comp",
+  "HodgeH.map_comp": "HodgeH.hodgeH_map_comp",
+  "relFreeAb.map_comp": "relFreeAb.relFreeAb_map_comp",
+  "HasGaussianIntegral.measurePreserving": "HasGaussianIntegral.hasGaussianIntegral_measurePreserving",
+  "IsCohomDense.mono": "IsCohomDense.isCohomDense_mono",
+  "LandsIn.mono": "LandsIn.landsIn_mono",
+  "PointFn.IsRegularOn.mono": "PointFn.IsRegularOn.isRegularOn_mono",
+  "Size.HasMatSize.mono": "Size.HasMatSize.hasMatSize_mono",
+  "Level.IsPairingKernel.mono": "Level.IsPairingKernel.isPairingKernel_mono",
+  "AutChar.HasWeight.mul": "AutChar.HasWeight.hasWeight_mul",
+  "Lift.mul": "Lift.lift_mul",
+  "Size.HasMatSize.mul": "Size.HasMatSize.hasMatSize_mul",
+  "HeightLe.mul": "HeightLe.heightLe_mul",
+  "Data.CostsSquares.mul": "Data.CostsSquares.costsSquares_mul",
+  "HasDegreeGe.mul": "HasDegreeGe.hasDegreeGe_mul",
+  "IsTameFor.mul": "IsTameFor.isTameFor_mul",
+  "PointFn.IsRegularOn.mul": "PointFn.IsRegularOn.isRegularOn_mul",
+  "HasLargeSplit.mul": "HasLargeSplit.hasLargeSplit_mul",
+  "HasThetaCoords.mul": "HasThetaCoords.hasThetaCoords_mul",
+  "Space.IsRapid.mul": "Space.IsRapid.isRapid_mul",
+  "IsHolOfWeight.mul": "IsHolOfWeight.isHolOfWeight_mul",
+  "IsOrthoIntegral.mul": "IsOrthoIntegral.isOrthoIntegral_mul",
+  "IsRootQuotient.mul": "IsRootQuotient.isRootQuotient_mul",
+  "IsTranslationLift.mul": "IsTranslationLift.isTranslationLift_mul",
+  "LineBundle.IsLinearSystem.mul": "LineBundle.IsLinearSystem.isLinearSystem_mul",
+  "IsChar.mul": "IsChar.isChar_mul",
+  "LineBundle.IsIsomorphic.mul": "LineBundle.IsIsomorphic.isIsomorphic_mul",
+  "LineBundle.IsProjEmbedding.mul": "LineBundle.IsProjEmbedding.isProjEmbedding_mul",
+  "PolyRep.HasLeadingTerm.mul": "PolyRep.HasLeadingTerm.hasLeadingTerm_mul",
+  "IsCarriedBy.mul": "IsCarriedBy.isCarriedBy_mul",
+  "IsLowestTerm.mul": "IsLowestTerm.isLowestTerm_mul",
+  "IsMatchingPair.mul": "IsMatchingPair.isMatchingPair_mul",
+  "IsWeilPair.mul": "IsWeilPair.isWeilPair_mul",
+  "LineBundle.IsHomogCoords.mul": "LineBundle.IsHomogCoords.isHomogCoords_mul",
+  "LineBundle.IsFrame.mul": "LineBundle.IsFrame.isFrame_mul",
+  "IsClosedClass.of_bijective": "IsClosedClass.isClosedClass_of_bijective",
+  "IsProperOver.of_isPullback": "IsProperOver.isProperOver_of_isPullback",
+  "IsRelAffine.preimage": "IsRelAffine.isRelAffine_preimage",
+  "Comparison.pull": "Comparison.comparison_pull",
+  "IsLocallyEverything.whisker": "IsLocallyEverything.isLocallyEverything_whisker",
+  "AuxPair.θ": "AuxPair.auxPair_θ"
+ },
+ "skipped": [
+  [
+   "Filling.IsNear",
+   "has declarations in its namespace (field notation)"
+  ],
+  [
+   "Space.Splitting.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "LandsIn.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsUnimodCoords.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "ellAdicPull.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "HolomorphicAt.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsBoundedMeasurable.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.Adelic.ThetaDimension:133"
+  ],
+  [
+   "IsChar.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsSectionLift.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsPotCrys.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsTraceNondeg.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "IsRelAffine.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.Cohomology.AlmostAcyclic:355"
+  ],
+  [
+   "IsSchwartzBruhat.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.ClassField.SplittingCharOnU1:146"
+  ],
+  [
+   "LineBundle.IsProjEmbedding.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:1118"
+  ],
+  [
+   "Space.IsThetaFunctional.comp",
+   "`.comp` used where .ilean has no record, e.g. Lib.ClassField.SplittingCharOnU1:146"
+  ],
+  [
+   "IsDerivedComplete.congr",
+   "`.congr` used where .ilean has no record, e.g. Lib.Cohomology.RootSystems:186"
+  ],
+  [
+   "OFlat.exists_dvd_pow",
+   "`.exists_dvd_pow` used where .ilean has no record, e.g. Lib.Cohomology.ValuativeDensity:515"
+  ],
+  [
+   "Gm.ext",
+   "`.ext` used where .ilean has no record, e.g. Lib.Cohomology.NormalizationPullback:497"
+  ],
+  [
+   "Heisenberg.IsVacuum.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "baseChangeOf.ext",
+   "`.ext` used where .ilean has no record, e.g. Lib.Cohomology.NormalizationPullback:497"
+  ],
+  [
+   "Gf.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "IsUnimodCoords.ext",
+   "`.ext` used where .ilean has no record, e.g. Lib.Cohomology.NormalizationPullback:497"
+  ],
+  [
+   "LineBundle.IsProjEmbedding.ext",
+   "`.ext` used where .ilean has no record, e.g. Lib.Cohomology.NormalizationPullback:497"
+  ],
+  [
+   "Hall.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "Space.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "IsBorelMatrix.inv",
+   "`.inv` used where .ilean has no record, e.g. Lib.GaloisRep.TraceComparison:292"
+  ],
+  [
+   "TotalH.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.HomogeneousCoords:164"
+  ],
+  [
+   "U.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "relFreeAb.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.HomogeneousCoords:164"
+  ],
+  [
+   "specOver.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.HomogeneousCoords:164"
+  ],
+  [
+   "intGL.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "Std.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "Kf.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "TwistingData.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "DiscreteModule.trivialisedCocycles.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.ArtinMapAtPlace:61"
+  ],
+  [
+   "CutsOutLocus.IsHomogSolution.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.HomogeneousCoords:164"
+  ],
+  [
+   "IsAdmissibleComb.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "IndexDvd.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "IsFrob.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsLocalSymbol.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "PairH.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "fixedPeriods.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "TensorChain.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsLabel.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.LabelCharacters:315"
+  ],
+  [
+   "LineBundle.IsHomogCoords.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.HomogeneousCoords:164"
+  ],
+  [
+   "Place.IsDisintegration.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "decompGroup.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsCentralProj.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.LabelCharacters:315"
+  ],
+  [
+   "crysCocycles.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "projSpace.mk",
+   "`.mk` used where .ilean has no record, e.g. Lib.GaloisRep.AvatarCompatibility:504"
+  ],
+  [
+   "QZ.mk",
+   "`.mk` used where .ilean has no record, e.g. Lib.ClassField.FormalHeight:200"
+  ],
+  [
+   "tensorWith.mk",
+   "`.mk` used where .ilean has no record, e.g. Lib.Cohomology.AlmostAcyclic:256"
+  ],
+  [
+   "HeightLe.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "Cancels.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "HasLargeSplit.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "IsAdmissible.mono",
+   "`.mono` used where .ilean has no record, e.g. Lib.PadicHodge.ExponentTheorems:507"
+  ],
+  [
+   "LineBundle.mul",
+   "@[simps] generates names from it"
+  ],
+  [
+   "Filling.termsOver.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "IsBorelMatrix.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "thetaSpace.mul",
+   "`.mul` used where .ilean has no record, e.g. Lib.Adelic.LieExponential:107"
+  ],
+  [
+   "spanOn.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "IsSignedFrame.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "G.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "Space.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "IsAppellHumbert.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "IsIntMatrix.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "IsAcyclicOver.of_bijective",
+   "`.of_bijective` used where .ilean has no record, e.g. Lib.Cohomology.ProperSchemes:419"
+  ],
+  [
+   "HeightLe.of_le",
+   "`.of_le` used where .ilean has no record, e.g. Lib.PadicHodge.LongForms:1246"
+  ],
+  [
+   "IndexDvd.of_le",
+   "`.of_le` used where .ilean has no record, e.g. Lib.PadicHodge.LongForms:1246"
+  ],
+  [
+   "LineBundle.one",
+   "@[simps] generates names from it"
+  ],
+  [
+   "cech.proj",
+   "`.proj` used where .ilean has no record, e.g. Lib.PadicHodge.RibetElement:106"
+  ],
+  [
+   "CutsOutLocus.IsHomogSolution.refl",
+   "`.refl` used where .ilean has no record, e.g. Lib.Cohomology.CrystallineCohomology:403"
+  ],
+  [
+   "LineBundle.IsIsomorphic.refl",
+   "`.refl` used where .ilean has no record, e.g. Lib.Cohomology.CrystallineCohomology:403"
+  ],
+  [
+   "G.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "U.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "DiscreteModule.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "HasPrimeDensity.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "PolyRep.HasLeadingTerm.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "IsHolOfWeight.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "Lift.Chart.φ",
+   "range text '«φ»' (expected …φ) at Lib.PadicHodge.ChartScalars:66"
+  ]
+ ]
+}

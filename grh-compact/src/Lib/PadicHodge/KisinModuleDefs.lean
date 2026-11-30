@@ -41,7 +41,7 @@ instance : DistribMulAction (FrobGroup Γ) (DiagTensor ρ) :=
 instance : SMulCommClass (FrobGroup Γ) ℤ_[p] (DiagTensor ρ) := ⟨fun _ ↦ (TensorProduct.map ..).2⟩
 
 /-- For a Z_p-linear map f: T → T', the W(C^♭)-linear map 1 ⊗ f from W(C^♭) ⊗ T to W(C^♭) ⊗ T'. -/
-def map : DiagTensor ρ →ₗ[WittCFlat] DiagTensor ρ' := f.baseChange _
+def diagTensor_map : DiagTensor ρ →ₗ[WittCFlat] DiagTensor ρ' := f.baseChange _
 
 /-- For a Z_p-bilinear map b: T × T' → T'', its W(C^♭)-bilinear extension (W(C^♭) ⊗ T) × (W(C^♭)
 ⊗ T') → W(C^♭) ⊗ T''. -/
@@ -61,7 +61,7 @@ instance [SMul (FrobGroup Γ) R] [SMulDistribClass (FrobGroup Γ) R WittCFlat] :
   SMulDistribClass (FrobGroup Γ) R
   (DiagTensor ρ) := ⟨fun _ _ ↦ diagTensor_induction fun _ _ ↦ congr($(smul_distrib_smul ..) ⊗ₜ _)⟩
 
-@[simp] lemma map_mk a t : map f (no_index (mk a t)) = mk a (f t) := rfl
+@[simp] lemma map_mk a t : diagTensor_map f (no_index (mk a t)) = mk a (f t) := rfl
 
 @[simp] lemma pair_mk a a' t t' : pair b (no_index (mk a t)) (no_index (mk a' t')) =
   mk (a * a') (b t t') := rfl
@@ -205,7 +205,7 @@ abbrev Ambient := DiagTensor (.of (overZp L.ρ))
 /-- For an O-linear map F between the lattices underlying L and L', the W(C^♭)-linear map 1 ⊗ F
 from W(C^♭) ⊗ L to W(C^♭) ⊗ L'. -/
 abbrev wittMap (F : L.Carrier →ₗ[O] L'.Carrier) : L.Ambient →ₗ[WittCFlat] L'.Ambient :=
-  DiagTensor.map F
+  DiagTensor.diagTensor_map F
 
 /-- The A_inf-submodule of W(C^♭) ⊗ L spanned by the elements 1 ⊗ y, y in L. -/
 def ainfLattice := span Ainf (M := L.Ambient) (range (DiagTensor.mk 1))

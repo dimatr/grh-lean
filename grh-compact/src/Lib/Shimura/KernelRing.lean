@@ -15,7 +15,7 @@ variable {X Y S ι κ} {L : LineBundle X ι} {s : X ⟶ S} {Λ : Type} [Fintype 
 
 instance [h : HasProjEmbedding s] : IsProper s := h.rec (·.2.1)
 
-lemma LineBundle.IsProjEmbedding.ext (h : L.IsProjEmbedding s) {a b : Y ⟶ X} (e : L.pull a =
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_ext (h : L.IsProjEmbedding s) {a b : Y ⟶ X} (e : L.pull a =
   L.pull b) (o : a ≫ s = b ≫ s) : a = b := hom_ext_of_cover (L.pull a) fun i A t x ↦
   h.2.2 ⟨x, (e ▸ x :), (congr(($e).transition i · A t))⟩ (t ≫= o)
 
@@ -39,7 +39,7 @@ lemma LineBundle.IsProjEmbedding.exists_isClosedImmersion [Finite ι] (h : L.IsP
     ∃ j, IsClosedImmersion j ∧ j ≫ Limits.prod.snd = s ∧
   ((hyperplaneBundle ι).pull Limits.prod.fst).pull j = L := (h.1.exists_hom_projSpace s).imp fun j
   a ↦ ⟨(IsClosedImmersion.iff_isProper_and_mono _).2 ⟨@.of_comp _ _ _ _ _ (a.1 ▸ h.2.1)
-  isProjEmbedding_projSpace.2.1.1, ⟨by intros; apply h.ext <;> grind [=_ lineBundle_pull_comp]⟩⟩, a⟩
+  isProjEmbedding_projSpace.2.1.1, ⟨by intros; apply h.isProjEmbedding_ext <;> grind [=_ lineBundle_pull_comp]⟩⟩, a⟩
 
 /-- If L embeds X in projective space over Spec R, then each U_i is affine and the chart map
 R[X_j] → Γ(X, U_i), X_j ↦ g_ij (the transition function), is surjective. -/

@@ -205,7 +205,7 @@ lemma IsUnimodCoords.map_unit_smul (h : IsUnimodCoords L x v) (φ : A ⟶ B) (u 
 lemma IsUnimodCoords.comp (h : IsUnimodCoords L x v) (φ : A ⟶ B) :
   IsUnimodCoords L (x.map φ) (φ ∘ v) := by simpa using h.map_unit_smul φ 1
 
-lemma IsUnimodCoords.ext (h : IsUnimodCoords L x v) (H : IsUnimodCoords L x' v) : x =
+lemma IsUnimodCoords.isUnimodCoords_ext (h : IsUnimodCoords L x v) (H : IsUnimodCoords L x' v) : x =
   x' := congr(⟨$(OverMorphism.ext
   (hL.1.eq_of_isHomogCoords (by erw [w, w]) h.1 H.1 (by grind [LineBundle.IsHomogCoords])))⟩)
 
@@ -223,7 +223,7 @@ lemma IsUnimodCoords.exists_descend_of_injective (φ : A ⟶ _) (I : Injective �
     (.id _)).1 (.trans ((H.2 φ.1.1).2 ⟨_, isProjEmbedding_projSpace.eq_of_isHomogCoords
     (by erw [assoc, a, assoc, b, w, ((specAlg ..).map φ).1.w]) hξ.1
     (e ▸ (ht.map (isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) hv _).isHomogCoords_smul hi)⟩) (by aesop_cat)))
-  exact ⟨⟨homMk x⟩, by tauto, hξ.ext (e ▸ map_unit_smul (by tauto) _ hi.unit)⟩
+  exact ⟨⟨homMk x⟩, by tauto, hξ.isUnimodCoords_ext (e ▸ map_unit_smul (by tauto) _ hi.unit)⟩
 
 lemma IsUnimodCoords.exists_universal_chart (hv : IsHomogSolution k g v) (h : v i ≠ 0) : ∃ D y,
   ∃ (j : D ⟶ of k F) (G : D → MvPolynomial ι k), (Injective j ∧ ξ = .map j y) ∧ ∀ {C w},
@@ -251,12 +251,12 @@ lemma IsUnimodCoords.exists_function_const [IsAlgClosed k] (f : _ ⟶ affineSpac
       (.trans (mul_comm ..) (funext hw))
     simpa using! Subtype.prop _)).imp fun c e ↦ fun h@⟨_, _, u⟩ hv ↦ by
                           choose _ y j _ I φ _ H using hξ.exists_universal_chart hv u.ne_zero
-                          simp_all [h.ext (H ..)]
+                          simp_all [h.isUnimodCoords_ext (H ..)]
                           exact (I.1 ((j.1.2 c).trans e) ▸ (φ _ u).1.2 c :)
 
 lemma IsUnimodCoords.exists_mem_open_of_isUnit {V} (hV : IsOpenSub V) (hx : ξ ∈ V _) : ∃ b,
   aeval (R := k) g b ≠ 0 ∧ ∀ {C w}, IsHomogSolution k g w → IsUnit (aeval w b) → ∃ z ∈ V C,
   IsUnimodCoords L z w := hξ.2.elim fun i hi ↦ by
   choose _ z _ G _ _ _ H using hξ.exists_universal_chart .refl hi.ne_zero
-  have ⟨b, _, _⟩ := hV.exists_basicOpen _ z (Field.toIsField _) ((H .refl hi).ext hξ ▸ hx)
+  have ⟨b, _, _⟩ := hV.exists_basicOpen _ z (Field.toIsField _) ((H .refl hi).isUnimodCoords_ext hξ ▸ hx)
   use G b * X i; simp_all [← isUnit_iff_ne_zero]; grind [Associated.isUnit_iff]
