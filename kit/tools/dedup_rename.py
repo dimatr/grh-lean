@@ -178,7 +178,12 @@ for name, r in refs.items():
         if rg[0] == rg[2]:
             L = lines[m_][rg[0]]
             covered[(m_, rg[0])].append((cp_index(L, rg[1]), cp_index(L, rg[3])))
-IDC = r"[\w'!?]"
+# Lean identifier characters: letters (incl. Greek, letter-like symbols), digits, _ ' ! ? and the
+# subscripts Lean accepts; NOT modifier letters / superscripts such as ˣ ᵀ ᴴ ⁻ ¹ (those are notation:
+# `D.Eˣ` is Units of D.E). Python's \w would count ˣ as a letter.
+_SUB = "\u2080-\u209C\u1D62-\u1D6A\u2C7C"
+_NOT = "\u02B0-\u02FF\u1D2C-\u1D61\u1D6B-\u1DBF\u2070-\u207F\u00B2\u00B3\u00B9"
+IDC = rf"(?:[{_SUB}]|(?![{_NOT}])[\w'!?])"
 
 
 # import closure: a `.leaf` shorthand in module M can only mean a constant M can see

@@ -35,11 +35,17 @@ done = set()
 if a.reverted.exists():
     done = {l.split("#")[0].strip() for l in a.reverted.read_text().splitlines()} - {""}
 live = {o: n for o, n in renames.items() if o not in done}
+resweep = {o: n for o, n in renames.items() if o in done}
 leaf = lambda s: s.split(".")[-1]
 by_old_leaf = {}
 for o in live:
     by_old_leaf.setdefault(leaf(o), []).append(o)
-IDC = r"[\w'!?]"
+# Lean identifier characters: letters (incl. Greek, letter-like symbols), digits, _ ' ! ? and the
+# subscripts Lean accepts; NOT modifier letters / superscripts such as ˣ ᵀ ᴴ ⁻ ¹ (those are notation:
+# `D.Eˣ` is Units of D.E). Python's \w would count ˣ as a letter.
+_SUB = "\u2080-\u209C\u1D62-\u1D6A\u2C7C"
+_NOT = "\u02B0-\u02FF\u1D2C-\u1D61\u1D6B-\u1DBF\u2070-\u207F\u00B2\u00B3\u00B9"
+IDC = rf"(?:[{_SUB}]|(?![{_NOT}])[\w'!?])"
 
 # ---- error messages ----------------------------------------------------------------------------
 HEAD = re.compile(r"error:?\s*(?:\./)*([^:\s]+\.lean):(\d+):(\d+):(.*)$")
@@ -52,6 +58,29 @@ for l in a.log.read_text(errors="replace").splitlines():
         cur = None
     elif cur is not None:
         cur.append(l)
+# repair first: re-apply every earlier undo of this pass with the Lean identifier boundary
+# (a \w boundary once left `D.data_Eˣ` behind). Errors in files it changed are not used to
+# pick further undos this round: the rebuild decides whether they are gone.
+_m = re.search(r'^srcDir\s*=\s*"([^"]+)"', (a.project / "lakefile.toml").read_text(), re.M) \
+    if (a.project / "lakefile.toml").exists() else None
+src0 = a.project / (_m.group(1) if _m else ".")
+fixed_files = set()
+if resweep:
+    rx0 = [(re.compile(rf"(?<!{IDC}){re.escape(leaf(n))}(?!{IDC})"), leaf(o)) for o, n in resweep.items()]
+    for p in src0.rglob("*.lean"):
+        if ".lake" in p.relative_to(a.project).parts:
+            continue
+        t = p.read_text(); u = t
+        for rx, old in rx0:
+            u = rx.sub(old, u)
+        if u != t:
+            p.write_text(u); fixed_files.add(p.resolve())
+    if fixed_files:
+        print(f"re-applied earlier undos in {len(fixed_files)} files (leftovers next to notation like ˣ)")
+fixed = len(fixed_files)
+_in_fixed = lambda f: any(str(x).endswith("/" + f.split("/", 1)[-1]) or str(x).endswith(f) for x in fixed_files)
+msgs = [m for m in msgs if not _in_fixed(m[0])]
+
 RELEVANT = re.compile(r"Unknown constant|Unknown identifier|does not contain|Invalid field|overloaded")
 
 pick = {}
@@ -122,6 +151,8 @@ for o in a.revert:
         pick.setdefault(o, "explicit")
 
 if not pick:
+    if fixed:
+        sys.exit(0)
     print("nothing to undo from these errors"); sys.exit(1)
 
 # ---- undo: whole-identifier replacement new leaf -> old leaf ----------------------------------
