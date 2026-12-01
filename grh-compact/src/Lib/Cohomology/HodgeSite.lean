@@ -25,7 +25,7 @@ lemma TotalH.extClass_sign_comm {Ψ Ξ Φ : _ ⥤ AbFunctor C} [IsExactFunctor �
   (-1) ^ a • comp (h F).extClass.toTotalH (map Ψ x.toTotalH) := by
   induction' x with _ f T t
   simp [comp_of, (h _).extClass_naturality (h _) ⟨_, _, _, i.2 f, p.2 f⟩]
-  convert comp_assoc_of_eq ‹_› (-map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, map_comp,
+  convert comp_assoc_of_eq ‹_› (-map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, totalH_map_comp,
     pow_add, comp_assoc]
   rcases (h · |>.2), (h · |>.3), t.2, t.3
   have N {S A B} (h : ShortExact S) α [@Mono (AbFunctor C) _ A B α] a {b} w := have := h.3
@@ -55,7 +55,7 @@ written additively. -/
 def Gm : AbFunctor CommRingCat :=
   liftCoeff (forget₂ .. ⋙ CommMonCat.units ⋙ CommGrpCat.toAddCommGrp)
 
-lemma Gm.ext {A} {u v : Gm A} : u = v ↔ u.1.1 = v.1.1 := ULift.ext_iff.trans Units.ext_iff
+lemma Gm.gm_ext {A} {u v : Gm A} : u = v ↔ u.1.1 = v.1.1 := ULift.ext_iff.trans Units.ext_iff
 
 /-- A 1-cocycle from F to G: homomorphisms D(f): F(c) → G(d) for f: c → d, with D(gf) = G(g)D(f)
 + D(g)F(f). -/
@@ -215,12 +215,12 @@ def HodgeTest.baseComparison [CommRing E] [Algebra E k] : Comparison (@hodgeCoef
 
 /-- Base change: for an E-algebra k, the additive map from the Hodge cohomology over E of N to
 that over k of N restricted to k-algebras. -/
-noncomputable def HodgeH.baseChange [CommRing E] [Algebra E k] {N : AbFunctor (CommAlg E)} :
+noncomputable def HodgeH.hodgeH_baseChange [CommRing E] [Algebra E k] {N : AbFunctor (CommAlg E)} :
   HodgeH N q →+ HodgeH (restrictAlg E k ⋙ N) q := HodgeTest.baseComparison.pull
   (Functor.whiskerRight (𝟙 (HodgeTest.sqZeroExt ⋙ restrictAlg E k)) N) q
 
 @[simp] lemma HodgeH.baseChange_map [Algebra k' k] {N N' : AbFunctor (CommAlg k')} (α : N' ⟶ N) (x :
-  HodgeH N q) : baseChange (k := k) (map α x) = map (Functor.whiskerLeft _ α) x.baseChange :=
+  HodgeH N q) : hodgeH_baseChange (k := k) (map α x) = map (Functor.whiskerLeft _ α) x.hodgeH_baseChange :=
   (Comparison.map_pull_eq_pull_map (by aesop) ..).symm
 
 /-- For a chart a over a field E, with ring R and q étale coordinates, some E-algebra section u of

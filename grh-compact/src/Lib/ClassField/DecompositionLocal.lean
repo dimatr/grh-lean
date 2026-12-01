@@ -63,7 +63,7 @@ lemma nonempty_isCompletionEmb_of_isPadicAt (H : IsPadicAt v p A j) :
 lemma IsPadicAt.residueCard_eq (H : IsPadicAt v p A j) : _root_.residueCard (LocField v)
   (intQpBar p) = v.q := by rw! [_root_.residueCard, H.2]; apply card_ResField
 
-lemma IsPadicAt.isUniformiser_iff {π : LocField v} (H : IsPadicAt v p A j) :
+lemma IsPadicAt.isPadicAt_isUniformiser_iff {π : LocField v} (H : IsPadicAt v p A j) :
   IsUniformiser (intQpBar p) π ↔ Valued.v π = .exp (-1) :=
   isUniformiser_iff_of_isEquiv ((isEquiv_iff_valuationSubring ..).2 H.2) ⟨_, v_uniformizer _⟩
 

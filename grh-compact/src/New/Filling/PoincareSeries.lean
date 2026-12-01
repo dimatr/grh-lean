@@ -68,28 +68,28 @@ def realHomeo := Homeomorph.piCongrRight fun v ↦ frameEquiv.symm.toHomeomorph.
 lemma realHomeo_mul g' : X.realHomeo (g * g').1 =
   S.adelicToInf (X.adelicEquiv g) * X.realHomeo g'.1 := by
   ext : 2; show _ * (_ * _) = _ * (_ * (_ * _))
-  simp [adelicToInf, adelicEquiv, U.map, U.conj, Space.toRatCoords]; rfl
+  simp [adelicToInf, adelicEquiv, U.map, U.u_conj, Space.toRatCoords]; rfl
 
 /-- The isomorphism g ↦ η⁻¹(x_f g x_f⁻¹)η from the standard finite adelic unitary group onto
 that of S, written in the lattice basis; x_f is the finite point of V. -/
-def finiteEquiv : Gf E 𝔰.BesselIndex ≃* S.GFin := (U.conj _ (by simpa [X.J_eq_ratGram] using
+def finiteEquiv : Gf E 𝔰.BesselIndex ≃* S.GFin := (U.u_conj _ (by simpa [X.J_eq_ratGram] using
   V.gram_xFin)).trans (S.toLatBasis.trans (MulAut.conj (S.inclHFin η)⁻¹))
 
 lemma finiteEquiv_eq_adelicToFin : X.finiteEquiv g.2 =
   (S.inclHFin η)⁻¹ * S.adelicToFin (X.adelicEquiv g) * S.inclHFin η := by
   simp [finiteEquiv, adelicToFin]; ext : 2; use V.ratCoordMatrixFin_snd _
 
-lemma reduction_finiteEquiv_iff k s : (∃ h, S.reduction ⟨X.finiteEquiv k, h⟩ = s) ↔ ∃ h,
+lemma reduction_finiteEquiv_iff k s : (∃ h, S.filling_reduction ⟨X.finiteEquiv k, h⟩ = s) ↔ ∃ h,
   Kf.reduceFamily _ ⟨k, h⟩ = Sigma.uncurry s := by
   have ⟨l, a, u, e⟩ := X.point_eq
   have e : (X.finiteEquiv k).1 =
-    l * k * l⁻¹ := by simp [finiteEquiv, inclHFin, Filling.toLatBasis, U.conj, e, Units.ext_iff]
+    l * k * l⁻¹ := by simp [finiteEquiv, inclHFin, Filling.toLatBasis, U.u_conj, e, Units.ext_iff]
   simp_rw [funext_iff, Sigma.forall]; congr! 1; exact (e ▸ le_normalizer l.2 _).symm
   congr! 1; congr!
   exact congr(intGL.map _ $((Subtype.ext e : _ = l * ⟨_, _⟩ * _))).trans (by simp [a]; rfl)
 
 lemma mem_stdPrincipalLevel_iff {k} : k ∈ S.stdPrincipalLevel ↔ X.finiteEquiv k ∈
-  S.principalLevel := mem_levelOf.trans (by simp [principalLevel, reduction_finiteEquiv_iff])
+  S.filling_principalLevel := mem_levelOf.trans (by simp [filling_principalLevel, reduction_finiteEquiv_iff])
 
 /-- For a = (c, i), the function of adelic g equal to β_c(g_∞) W_i(g_∞) if f⁻¹(h_c⁻¹η) g_f lies
 in the level `Filling.stdPrincipalLevel`, and 0 otherwise; f = `Filling.Fits.finiteEquiv`. -/
@@ -98,7 +98,7 @@ def cutBessel := if X.finiteEquiv.symm ((S.h a.1)⁻¹ * S.inclHFin η) * g.2 �
 
 lemma cutBessel_ratEquiv_mul γ : X.cutBessel a
   (X.ratEquiv γ * g) = let y := S.ratToInf γ * X.realHomeo g.1; if (S.h a.1)⁻¹ * (S.ratToFin γ *
-    (S.inclHFin η * X.finiteEquiv g.2)) ∈ S.principalLevel then (S.classCutoff a.1 y).toReal •
+    (S.inclHFin η * X.finiteEquiv g.2)) ∈ S.filling_principalLevel then (S.classCutoff a.1 y).toReal •
     S.besselFn y a.2 else 0 := by simp [cutBessel, X.mem_stdPrincipalLevel_iff,
   finiteEquiv_eq_adelicToFin, ↓realHomeo_mul, adelicEquiv_ratEquiv, ratToFin, ratToInf]
 
@@ -115,10 +115,10 @@ variable {X} [S.IsAdmissible]
 equals W_i(y_∞) if h_c⁻¹ η f(y_f) ∈ K(g), and 0 otherwise; f = `Filling.Fits.finiteEquiv`. -/
 lemma tsum_cutBessel_classUnip [StablyUnram E] : ∑' u : S.classUnip a.1,
   X.cutBessel a (X.ratEquiv u * g) = if (S.h a.1)⁻¹ * (S.inclHFin η * X.finiteEquiv g.2)
-  ∈ S.principalLevel then S.besselFn (X.realHomeo g.1) a.2 else 0 := by
+  ∈ S.filling_principalLevel then S.besselFn (X.realHomeo g.1) a.2 else 0 := by
   convert tsum_toReal_smul_of_tsum_eq_one (S.tsum_classCutoff_eq_one _ (X.realHomeo g.1)) _ with u
   simp [cutBessel_ratEquiv_mul, besselFn_mul_of_mem_classUnip,
-    ← S.principalLevel.mul_mem_cancel_left u.2.2 (y := _ * (_ * X.finiteEquiv _))]
+    ← S.filling_principalLevel.mul_mem_cancel_left u.2.2 (y := _ * (_ * X.finiteEquiv _))]
 
 /-- The sum over γ ∈ Γ of |`cutBessel` a (γg)| is bounded uniformly in g.
 
@@ -128,7 +128,7 @@ lemma tsum_cutBessel_le [StablyUnram E] :
     ∃ M : NNReal, ∀ g, ∑' γ : V.Γ, ‖X.cutBessel a (γ * g)‖ₑ ≤ M :=
   ((amplitudeAbs_lt_top_and_cut_le .univ a.1 1).1 _).1.imp fun _ h g ↦ by
   choose! δ d using
-    @id (∃ γ, (S.h a.1)⁻¹ * (S.ratToFin γ * (S.inclHFin η * X.finiteEquiv g.2)) ∈ S.principalLevel)
+    @id (∃ γ, (S.h a.1)⁻¹ * (S.ratToFin γ * (S.inclHFin η * X.finiteEquiv g.2)) ∈ S.filling_principalLevel)
   grw [← h (S.ratToInf δ * X.realHomeo g.1), ← ((Equiv.divLeft δ).symm.trans X.ratEquiv.1).tsum_eq,
     ← tsum_subtype_eq_of_support_subset]; gcongr; all_goals simp [cutBessel_ratEquiv_mul, -map_mul,
     besselFn]
@@ -178,7 +178,7 @@ lemma petersson_poincare [StablyUnram E] {k s} (hs : Kf.reduceFamily _ k = Sigma
   inner ℂ (V.formRep _ k (X.poincareMap.1 (.single a' 1)).1) (X.poincareMap.1 (.single a 1)) =
   volume.real S.stdPrincipalLevel.carrier * S.amplitudeSum .univ a.1 s a'.1 (a.2, a'.2) :=
   ((X.poincareMap.2 _).symm ▸
-  (integral_poincare _ le_rfl ((X.poincareMap.1 _).1.2.comp_mul_right k).conj).2 :).trans (by
+  (integral_poincare _ le_rfl ((X.poincareMap.1 _).1.2.isForm_comp_mul_right k).isForm_conj).2 :).trans (by
   erw [tsum_integral_apply (by fun_prop)
     (by grw [enorm_toReal_smul_le]; use ((amplitudeAbs_lt_top_and_cut_le ..).1 _).2)]
   simp [X.poincareMap.2, ← ((Equiv.inv _).trans X.ratEquiv.1).tsum_eq, conj_tsum,
@@ -193,4 +193,4 @@ lemma petersson_poincare [StablyUnram E] {k s} (hs : Kf.reduceFamily _ k = Sigma
   obtain ⟨⟨m, _⟩, n, _⟩ := ‹_›, (X.reduction_finiteEquiv_iff ..).2 ⟨_, hs⟩
   rw [← tsum_subtype_eq_of_support_subset]; congr with γ
   rw [ite_eq_left (.imp' (·⁻¹ * m * ⟨_, n⟩) (by simp_all) γ.2.2)]; simp [besselKernel]; ring
-  simp; intros; refine .imp' (m * ⟨_, n⟩ * ·⁻¹) ?_ ‹_ ∈ S.principalLevel›; simp_all)
+  simp; intros; refine .imp' (m * ⟨_, n⟩ * ·⁻¹) ?_ ‹_ ∈ S.filling_principalLevel›; simp_all)

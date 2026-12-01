@@ -58,7 +58,7 @@ lemma exists_root_of_unity_eval_large [Fintype κ] (y : κ → ℝ) {r} (hy :
     have n : IsNonarchimedean (g t) := isNonarchimedean_gaussNorm _ isNonarchimedean_norm (by bound)
     have l b : g t (X - C b) = ‖b.1‖ ⊔ ρ t ∧ g t (C b) = ‖b.1‖ := ⟨eq_of_forall_ge_iff (by
       simp [U, ← Nat.and_forall_add_one, coeff_X]; bound [norm_nonneg b.1]), gaussNorm_C ..⟩
-    have z i := (norm_pow_sub_one_le_norm_sub_one (norm_le_one η) i).trans
+    have z i := (norm_pow_sub_one_le_norm_sub_one (coeffRing_norm_le_one η) i).trans
       ((lt_of_pow_lt_pow_left₀ _ (by bound) (by rwa [norm_zeta_sub_one_pow (by simpa),
       Nat.totient_prime_pow_succ p.out, pow_mul, rpow_inv_natCast_pow h0.le out])).le.trans (m ht))
     have V a b := congr(g t $s) ▸ n.add_eq_right_of_lt (map_neg_eq_map _)
@@ -339,9 +339,9 @@ lemma isTameType_of_roots {N r K M} (b : card M ≤ N) (k : ∀ y ∈ M, ∃ a �
 
 variable [PadicIso ℓ] {τ} {u : AbsGal D →* Matrix n n O}
 
-lemma IsColumn.eq_one_of_mem_inertiaAbove {t S R} (h : IsColumn (n := n) D t τ S R) :
+lemma IsColumn.isColumn_eq_one_of_mem_inertiaAbove {t S R} (h : IsColumn (n := n) D t τ S R) :
   ∀ g ∈ inertiaAbove (placesDividing _ ℓ ∪ placesAboveG D ∪ S)ᶜ, R g = 1 := by grind [IsColumn,
-  IsGoodAt, IsPlaceOver.valuation_natCast_eq_one_iff, placesDividing, inertiaAbove]
+  localEmbedding_IsGoodAt, IsPlaceOver.valuation_natCast_eq_one_iff, placesDividing, inertiaAbove]
 
 /-- Let u be a lattice in a column R ∈ 𝓡, and w ∣ ℓ. At w, u has jumps τ and is potentially
 crystalline, crystalline unless w ∣ g; if w ∣ g, inertial s is killed by each Q vanishing,
@@ -361,10 +361,10 @@ lemma inClass_of_isLatticeIn {R t S} w {𝓡 : _ → Prop} (h : IsColumn D t τ 
   suffices _ from ⟨this,
     .of_jointly_injective le_sup_left (by by_cases ↑w ∈ placesAboveG D <;> simp [*, (z _).2]) _
     (fun _ ↦ .of_forall hf) ?I, by simp [← count_ne_zero, ← this .., surjInv_eq], fun s Q k hs ↦
-    (k.2 R m).rec fun _ ⟨a, _⟩ ↦ .of_jointly_injective hs _ (by tauto) ?I le_top (fun _ ↦ ⟨c,
+    (k.2 R m).rec fun _ ⟨a, _⟩ ↦ .isKilledBy_of_jointly_injective hs _ (by tauto) ?I le_top (fun _ ↦ ⟨c,
     map_eq_zero_of_roots (eval₂RingHom' _ _ (commute_coefEnd_linearFrob c hs))
     ((((mapClusterPt_one_atTop_pow _).frequently (mem_comap'.1 c.eventually_linearFrob_eq_one)).mono
-    (by simpa [← linearFrob_pow c hs ·] using · (map_pow ..) (hs.pow _))).forall_exists_of_atTop 1)
+    (by simpa [← linearFrob_pow c hs ·] using · (map_pow ..) (hs.isWeilPair_pow _))).forall_exists_of_atTop 1)
     (a.2 hs).2 (by simpa [eval_map])⟩) rfl fun () _ _ ↦ L.map_smul ..⟩
   any_goals intro g _; rw [coeffEmb, ← jump_baseChange ⟨F.1, fun _ _ ↦ L.map_smul
     ..⟩ (basisFun ..) ((basisFun ..).map L) (fun _ ↦ congr(L $(by ext; simp [apply_ite])))
@@ -404,7 +404,7 @@ lemma relLength_obeyingCocycles_le {ℓ} [ThePrime ℓ] {X n R Γ G d : Type} [F
     s⟩ ↦ by
     choose k Y i hx using obeyingCocycles.exists_graph_subrepresentation _ _ hw
     have := i.moduleIsTorsionFree (R := R) _ (by simp)
-    use ⟨_, Y.toRepresentation.comp η⟩, .of_jointly_injective (hZ <| Prod.fst ·) (fun a ↦ ⟨⟨(·.1.1
+    use ⟨_, Y.toRepresentation.comp η⟩, .inClass_of_jointly_injective (hZ <| Prod.fst ·) (fun a ↦ ⟨⟨(·.1.1
       a.1 · a.2), by tauto⟩, by tauto⟩) (by tauto) fun _ h ↦ i (by ext; apply congrFun (h (_, _))),
       domRestrict (snd ..) _, by tauto, (⟨_, hx · 0⟩) ∘ η, of_smul (a := (ℓ ^ m) ^ k) out
       ((_root_.funext fun _ ↦ i (by ext; simp [mul_sub, Subrepresentation.toRepresentation,
@@ -447,10 +447,10 @@ lemma IsRow.eventually_isBalanced {t J R w} (r : IsRow D t J R) (hG : D.IsChosen
     1 := ⟨by simpa [e, Nat.ne_of_gt a] using isUnits_det_units (u.toHomUnits g), (by exact fun _ _ ↦
     ext_iff_trace_mul_left.2 ∘ DFunLike.ext_iff.1 : (traceLinearMap .. ∘ₗ mulRight O ·).Injective)
     (ext_on_range hs fun k ↦ by ext; simp [cycInv,
-    e, by simpa [↓← hu.trace_eq] using
+    e, by simpa [↓← hu.isLatticeIn_trace_eq] using
     And.intro (r.trace_conj (conjGal k * g⁻¹)) (r.trace_conj (conjGal k))]; ring)⟩
-  refine ⟨u, _, _, hu, ?_, (isOpen_discrete · |>.preimage ((hu.continuous r.continuous).matrix_map
-    continuous_quot_mk)), fun _ ↦ hu.eq_one ∘ r.eq_one_of_mem_inertiaAbove _ ∘ by simp, hs,
+  refine ⟨u, _, _, hu, ?_, (isOpen_discrete · |>.preimage ((hu.isLatticeIn_continuous r.continuous).matrix_map
+    continuous_quot_mk)), fun _ ↦ hu.eq_one ∘ r.isColumn_eq_one_of_mem_inertiaAbove _ ∘ by simp, hs,
     ⟨by simpa, _, ⟨by simp [C q, cycInv, cycChar_eq_one_of_mem_inertiaAbove (o.imp fun _ ↦
     .imp_left (·.2))], q⟩, by simpa [sq, mul_self_sub_one] using Y 2⟩, orderOf_le_card.trans_lt' (by
     simpa using (Y _ ⟨((C q).1.map (residue O)).isOfFinOrder.orderOf_pos, ·⟩ |>.map (residue O))),

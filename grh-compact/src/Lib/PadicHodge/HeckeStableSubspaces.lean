@@ -85,7 +85,7 @@ lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : 
   ∧ (∀ κ, HasJumpsAt R (conjPlace A) (jumps κ j) → HasJumpsAt R A (jumps κ j)) ∧ ∀ s ∈ inertiaGroup
   _ (conjPlace A), ∀ Q, PolyKillsAt R (conjPlace A) s Q → PolyKillsAt R A (conjGal s⁻¹) Q := by
   let r' := twistByChar (cycCharIn _ Ω ℓ ^ j.pred)⁻¹ (.mk' (transposeGL <| R ·⁻¹) (by simp))
-  choose P h using (.twist (fun x hx h ↦ transpose_injective (hd.2 _ (span_mono (by simp [-map_inv])
+  choose P h using (.isTraceNondeg_twist (fun x hx h ↦ transpose_injective (hd.2 _ (span_mono (by simp [-map_inv])
     (apply_mem_span_image_of_mem_span (transposeLinearEquiv ..).1 hx))
     (by simpa [← trace_transpose_mul x] using h ·⁻¹))) _ :
     IsTraceNondeg r').exists_conj_of_trace_eq _ (.id ..)
@@ -107,7 +107,7 @@ lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : 
   simpa [cycChar_of_mem_inertiaGroup ℓ hs l, aeval_eq_sum_range,
     transpose_sum] using congr($(h.1 l)ᵀ)
   cases (ℓ.pow_right_inj Fact.out).1 (w.eq_pow_of_isFrob (H.isWeilPair_zero_iff.2 (inv_mem hs)))
-  apply @t H _ _ w.inv (@h.2 H _ _ w.inv)
+  apply @t H _ _ w.isWeilPair_inv (@h.2 H _ _ w.isWeilPair_inv)
 
 lemma orthogonal_mem_invtSubmodule_hecke (hT : ∀ w hw hS X,
   Z ∈ (O.heckePolyOnForms (w := w) hw hS X).invtSubmodule) w hw hS X :

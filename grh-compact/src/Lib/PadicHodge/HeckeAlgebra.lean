@@ -69,15 +69,15 @@ noncomputable def systemAction : (D.Eigensystem L → PadicAlgCl ℓ) →ₐ[Ell
 
 /-- The Hecke algebra: functions t from systems to Q̄_ℓ such that scaling the x-component by
 ι⁻¹(t(x)), for each system x, keeps integral forms of `BaseLevel.formsOfLevel` integral. -/
-noncomputable def heckeAlgebra L := (D.integralEnd (J := J) L).comap systemAction
+noncomputable def baseLevel_heckeAlgebra L := (D.integralEnd (J := J) L).comap systemAction
 
 /-- The O-algebra homomorphism sending t in the Hecke algebra to the lattice-preserving operator
 that multiplies forms of the system x by ι⁻¹(t(x)). -/
-noncomputable def heckeAction : D.heckeAlgebra L →ₐ[EllAdicIntegers] D.integralEnd L :=
-  (systemAction.comp (heckeAlgebra L).val).codRestrict _ (·.2)
+noncomputable def heckeAction : D.baseLevel_heckeAlgebra L →ₐ[EllAdicIntegers] D.integralEnd L :=
+  (systemAction.comp (baseLevel_heckeAlgebra L).val).codRestrict _ (·.2)
 
 /-- The Hecke algebra is closed in the space of Q̄_ℓ-valued functions on systems. -/
 lemma isClosed_heckeAlgebra :
-  IsClosed (SetLike.coe (D.heckeAlgebra L)) := show IsClosed {t | ∀ f _ g _ i, (_ : NNReal) ≤ _} by
+  IsClosed (SetLike.coe (D.baseLevel_heckeAlgebra L)) := show IsClosed {t | ∀ f _ g _ i, (_ : NNReal) ≤ _} by
   simp [systemAction, diagOp, ↓Set.ofPred_forall, DFinsupp.sumAddHom_apply]; repeat'
       first | apply isClosed_iInter | apply isClosed_le | fun_prop | intro

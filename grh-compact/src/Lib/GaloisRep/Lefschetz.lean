@@ -251,23 +251,23 @@ instance : IsReduced C.W.left := C.isSeparatingFamily.1
 
 /-- The morphism from the closed subscheme W to the factor Z_j: the inclusion into the product
 followed by the j-th projection. -/
-def ReducedClosure.proj j := C.incl ≫ Pi.π Z j
+def ReducedClosure.reducedClosure_proj j := C.incl ≫ Pi.π Z j
 
-@[simp] lemma ReducedClosure.point_comp_proj a j : C.point a ≫ C.proj j =
-  F j a := by simp [proj, reassoc_of% point_incl]
+@[simp] lemma ReducedClosure.point_comp_proj a j : C.point a ≫ C.reducedClosure_proj j =
+  F j a := by simp [reducedClosure_proj, reassoc_of% point_incl]
 
 instance : Nonempty (ReducedClosure F) := (exists_reduced_closure _).elim fun _ ⟨i, _, c, h, r⟩ ↦
   ⟨.mk (i ≫ _), homMk i, fun a ↦ homMk _ (by simp [reassoc_of% h]), (ext <| h ·), c, r⟩
 
-lemma ReducedClosure.hom_ext {T} {f g : T ⟶ _} (h : ∀ j, f ≫ C.proj j = g ≫ C.proj j) : f = g :=
+lemma ReducedClosure.reducedClosure_hom_ext {T} {f g : T ⟶ _} (h : ∀ j, f ≫ C.reducedClosure_proj j = g ≫ C.reducedClosure_proj j) : f = g :=
   (mono_of_mono_left _).1 _ _ (Pi.hom_ext _ _ h)
 
-lemma ReducedClosure.exists_lift (σ : A → _) (f : ∀ _, _ ⟶ _) (h : ∀ a j, C'.point a ≫ f j =
-  F j (σ a)) : ∃ g, (∀ j, g ≫ C.proj j = f j) ∧ ∀ a, C'.point a ≫ g = C.point (σ a) :=
+lemma ReducedClosure.reducedClosure_exists_lift (σ : A → _) (f : ∀ _, _ ⟶ _) (h : ∀ a j, C'.point a ≫ f j =
+  F j (σ a)) : ∃ g, (∀ j, g ≫ C.reducedClosure_proj j = f j) ∧ ∀ a, C'.point a ≫ g = C.point (σ a) :=
   have ⟨g, e⟩ := exists_lift_of_dense_preimage _ (lift f).1 (C'.isSeparatingFamily.2.mono
     (forall_mem_range.2 fun a ↦ ⟨_, congr($((C.4 (σ a)).trans (by aesop : _ = _ ≫ _)).1 _)⟩))
   have G j : homMk g (by simpa using e =≫ hom _) ≫ _ = _ := lift_comp_π f _ ▸ ext (e =≫ _)
-  ⟨_, G, fun _ ↦ C.hom_ext (by simp [*])⟩
+  ⟨_, G, fun _ ↦ C.reducedClosure_hom_ext (by simp [*])⟩
 
 variable {R : CommRingCat} {W Z : Over (Spec R)} [IsProper W.hom] [IsSeparated Z.hom]
   {c : W ⟶ Z} {Δ : FiniteGrp} {s : Δ →* End W}

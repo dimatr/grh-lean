@@ -44,7 +44,7 @@ lemma AuxPair.upsilon_eq_sum : ↑O.auxDatum = ∑ A,
     ← _root_.smul_apply, ← _root_.sum_apply, ← map_smul, ← map_sum]; congr 3 with x
   simp [O.hasWeight.hasWeight_rankTwist.apply_det_eq_prod O.apart.1 O.tame_eq_one, levelIndicator,
     LevelPlaces.twistLift, resDetDatum, submatrix_mul (e₂ := id), ← inv_apply', (congrFun
-    (reduceFamily_liftResidue ..) : ∀ _, Kf.reduceAt _ _ = _), mul_inv_eq_iff_eq_mul_of_invertible]
+    (reduceFamily_liftResidue ..) : ∀ _, Kf.kf_reduceAt _ _ = _), mul_inv_eq_iff_eq_mul_of_invertible]
   by_cases z : ∀ i, IsUnit (((vecToMat x).map (levelResidueAt (.inr i))).submatrix O.incl id)
   choose A e using z; simp [← e, Units.val_inj, ← funext_iff, ite_and, inv_apply_eq_inv']
   grind [Finset.sum_eq_zero, prod_eq_zero_iff, apply_eq_zero_iff, isUnit_iff_isUnit_det]
@@ -129,8 +129,8 @@ lemma AuxPair.FitsParams.exists_isJointHarmonic {l} (h : O.FitsParams l) : ∃ �
       highestVector, MixedCartanEmbedding.top]
     simp [letterPoly, weylKernel, highestPoly, permArray, Matrix.map, tableauPoly, minor,
       AlgHom.map_det, rowSubst, ite_and, fockLetters, apply_ite, sum_filter], J⟩) fun w a ↦
-    (p w).exists_isJointHarmonic.elim fun _ J ↦ by
-    rw [← @Int.cast_inj ℂ, ← smul_left_inj J.2.1, ← J.2.2.1.1, (J.unique J.2.isPreJointHarmonic
+    (p w).isMatch_exists_isJointHarmonic.elim fun _ J ↦ by
+    rw [← @Int.cast_inj ℂ, ← smul_left_inj J.2.1, ← J.2.2.1.1, (J.isMatch_unique J.2.isPreJointHarmonic
       (S w).isPreJointHarmonic).choose_spec, map_smul, (S w).2.1.1, smul_comm]) fun w ↦
     staircase_harmonic_highest (p w).2.1 (t w).1 (o w) _ (by fin_cases · <;> tauto) (by grind
     [O.rank_lt, negCount, neg_units_ne_self, by simpa using card_congr (.sigmaFiberEquiv O.signs)])
@@ -173,7 +173,7 @@ lemma AuxPair.theta_eq_smul_star_lift_swap Ξ : O.θ Ξ = (card (WeylIndex n O.�
   have H k g := levelSpace_smoothFormRep_apply Ξ.2 1 g k ▸ O.conjKernel_equivariant _ _ _ y g
   erw [← star_highestVector, Space.integral_mul_eq_classIntegral O.isHCParam_paramV O.levelGroup
     ((O.pairThetaKernel.swap.isAutomorphic _ (by erw [pairWeil_integrated_fin O.W,
-    (exists_level_pairWeil _ _ O.auxDatum.2).choose_spec.choose_spec _ (one_mem _) · ·]) y).conj)
+    (exists_level_pairWeil _ _ O.auxDatum.2).choose_spec.choose_spec _ (one_mem _) · ·]) y).isAutomorphic_conj)
     (O.conjKernel y) (by simpa [← pairTheta_mul]
     using! congr(star <| pairTheta _ _ O.a O.b $(O.pairWeil_fockDatum · 1 _) ⟨_, 1, ·⟩)),
     classIntegral_eq_classSum (by simpa using! H)]; simp [field, θ, -Fintype.card_pi]

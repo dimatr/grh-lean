@@ -86,7 +86,7 @@ lemma riemannPhase_eq_one {a} (hx : x ∈ B.dualLattice) (hy : F (star a) y ∈ 
 lemma multiplier_eq_exp : h.multiplier x = exp (B x (F (star β) x) - B x x / 2) := by grind
   [canonicalMultiplier, h.isAppellHumbert.sub_eq_riemannForm, IsHermitianAction]
 
-lemma nsmul {m} (hm : m ≠ 0) : IsHermitianAction L (m • B) F β := by use h.1, ?_, ?_, ?_,
+lemma isHermitianAction_nsmul {m} (hm : m ≠ 0) : IsHermitianAction L (m • B) F β := by use h.1, ?_, ?_, ?_,
   (h.isAppellHumbert.nsmul _).le_dualLattice, h.6 <;> simp_all [← h.2, hm.pos, h.3, h.4]
 
 end
@@ -365,7 +365,7 @@ lemma hasShiftBound_descent (G : ∀ (A : LatticeForm L) y, F c y.1 ∈ L → A.
     AddChar.sum_apply_eq_ite, field, H.sizeAt_eq_normShift]
   grw [← sizeAt_eq_normShift, le_sqrt_iff_sq_le, fun ξ ↦
     I _ (.of_mem_thetaSpace (f := s ξ) (χ := h.multiplier * fun l ↦ if hl : l ∈ L then
-    ξ ⟦⟨(F c).inverse l, by simpa [divLattice]⟩⟧ else 1) ⟨add_zero B ▸ h.isAppellHumbert.add
+    ξ ⟦⟨(F c).inverse l, by simpa [divLattice]⟩⟧ else 1) ⟨add_zero B ▸ h.isAppellHumbert.isAppellHumbert_add
     (by simp_all [isAppellHumbert_iff, ← ξ.map_add_eq_mul]; tauto), h.isAmpleType.2, 2 * .card
     (h.MulKernel c), by simp_all [mul_pow, pow_mul, multiplier_sq, -canonicalMultiplier,
     ← ξ.map_nsmul_eq_pow]⟩ ⟨by simp [s, normalizedShift]; fun_prop, fun l hl ↦ by
@@ -417,7 +417,7 @@ lemma hasMultiplicativeNorm_of_frequently : HasMultiplicativeNorm v L := fun _ _
   (bddAbove_of_mem_sizes t)).antisymm (iSup_mul_iSup_le fun x y ↦ (mul_le_iSup_of_hasShiftBound s t
   ((y - x - 0).2.elim fun n o ↦ .of_doubling id (const _ _) ⟨(v (Nat.card (h.MulKernel c)))⁻¹ ^ 2,
   fun A ↦ have ⟨a, m, Q⟩ := (h.isAmpleType.eventually_isPosRiemann_smul_sub A).exists
-  have k := h.nsmul m
+  have k := h.isHermitianAction_nsmul m
   .of_isPosRiemann_sub k.isAmpleType Q fun _ q ↦
     LatticeForm.HasShiftBound.of_doubling (const _ _) Subtype.val ((nonempty_of_mem ((sInter_mem
   (finite_range_nsmul_torsion o.1 (p := LatticeForm.HasShiftBound v _) fun _ _ e ↦ by
@@ -449,7 +449,7 @@ lemma _root_.hasMultiplicativeNorm_of_expanding [CharZero R] {n p : ℕ} (hn : �
     ).isUnit_of_dvd (by simp)).isOfFinOrder.exists_pow_eq_one
   obtain ⟨co, t, e⟩ := star_pow c _ ▸ co.pow (m := j + 1), mk_span_eq_iff_dvd_sub.1 e
   have := NeZero.mk (sub_ne_zero.2 (by simpa [*] using co.isUnit_of_dvd ·.dvd))
-  exact (h.nsmul i0).hasShiftBound_one_of_ker rfl (fun a ha ↦ by simp [eq_add_of_sub_eq e,
+  exact (h.isHermitianAction_nsmul i0).hasShiftBound_one_of_ker rfl (fun a ha ↦ by simp [eq_add_of_sub_eq e,
     (by simpa using h.1 · _ (tor _ (mem_dualLattice_nsmul.1 ha)))]) pp hv (by simp [*]) P (by grind
     [map_mem]) co (map_natCast F _ ▸ (by grind [action_comm, map_mem] : F ↑(p ^ k) y ∈ L))⟩)
 end IsHermitianAction

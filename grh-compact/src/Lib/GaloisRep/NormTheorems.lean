@@ -174,7 +174,7 @@ lemma artinMap_adeleNorm {L} [Field L] [EmbeddedNumberField L] [Algebra K L] [Mu
   j (algebraMap K Ω x) = algebraMap L Ω (algebraMap K L x) := by simp) (h : ∀ z, j (g • z) =
   g' • j z := by tauto) : artinMap Γ (y.map (adeleNorm K L)) = g := (exists_galois_restrict ..).elim
   fun φ hφ ↦ G.faithful.1 (j.injective <| h _ ▸ hφ _ ·) ▸ abelianization_ext fun χ ↦ .trans
-  (mem_of_locIdele_mem (H := ((abelianLift χ).comp (.comp ..)).eqLocus ((abelianLift (QZChar.comap φ
+  (mem_of_locIdele_mem (H := ((abelianLift χ).comp (.comp ..)).eqLocus ((abelianLift (QZChar.qZChar_comap φ
   _)).comp _)) (by apply isClosed_eq <;> simp <;> fun_prop) (FinPlace.isPlaceOver_placeOver · |>
   fun h ↦ congr(id $(by simpa [adeleNorm_locIdele, h.artinAt_eq_of_localArtin_eq (Quotient.out_eq
   _).symm] using! (congrArg _ (IsPlaceOver.artinAt_eq_of_localArtin_eq (by simp [hj ·,
@@ -354,7 +354,7 @@ lemma artin_reciprocity_cyclotomic {q : ℕ} [P : Fact q.Prime] (hq : Fact (2 < 
     principalIdele, by simpa [neg_one_ne_one]
     using (@T (-1) 1 (-1))] using congrArg (F · = 1) (show y * .mk0 y.1.den (by simp) = ite (0 <
     y.1) 1 (-1) * .mk0 y.1.num.natAbs (by simp) by ext; split <;> simp_all [abs, le_of_lt])
-  use QZChar.comap ⟨toAlgAut .., continuous_of_equivariant_emb 1⟩ ξ, congrArg (Subgroup.comap _) h,
+  use QZChar.qZChar_comap ⟨toAlgAut .., continuous_of_equivariant_emb 1⟩ ξ, congrArg (Subgroup.comap _) h,
     fun x ↦ (artinMap Γ _).out_eq' ▸ congr(abelianLift ξ $((artinMap_adeleNorm (Quot.out_eq
     _).symm).symm.trans (congrArg _ (map_adeleNorm_principalIdele x)))).congr_left.trans (M _)
 
@@ -477,7 +477,7 @@ variable {Γ} [IsScalarTower K L Ω] [J : IsProGalois (ker χ) L Ω] [IsGalois K
 a continuous character χ : Gal(Ω/K) → ℚ/ℤ whose kernel acts on Ω as the Galois group of Ω/L. -/
 lemma exists_char_of_isCyclic (c : IsCyclic Gal(L/K)) : ∃ χ : QZChar Gal(Ω/K), IsProGalois (ker χ) L
   Ω := (exists_galois_restrict _ _ (algebraMap L Ω) (by simp [← algebraMap_apply])).elim fun φ h ↦
-  (exists_ker_eq_of_isCyclic ⟨⊥, by simp⟩ (quotientBot.isCyclic.2 c)).imp' (comap φ) fun _ e ↦
+  (exists_ker_eq_of_isCyclic ⟨⊥, by simp⟩ (quotientBot.isCyclic.2 c)).imp' (qZChar_comap φ) fun _ e ↦
   .of_fixingSubgroup_eq (by ext; simpa [-AlgEquiv.smul_def, ← h, AlgEquiv.ext_iff,
   mem_fixingSubgroup_iff] using! congr(_ ∈ $e).symm)
 

@@ -100,7 +100,7 @@ tame character ϑ. -/
 def twistedChi := D.χ ^ j.1 * ϑ.toAutChar
 
 lemma twistedChi_hasWeight : (twistedChi ϑ j).HasWeight 0 (D.liftTamePart ϑ j) :=
-  (D.chi_hasWeight.zpow j).mul ϑ.hasWeight
+  (D.chi_hasWeight.zpow j).hasWeight_mul ϑ.hasWeight
 
 /-- The index set of the padding I_j⁻ ⊕ I_{3m−j} of W_j: a block of j elements and a block of 2m
 + (m − j) elements. -/
@@ -148,7 +148,7 @@ gap. -/
 def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.h : ℤ)
 
 lemma carrierChar_hasWeight : (carrierChar j).HasWeight (↑(D.m + bigCharExp j) - D.w j ·) 1 := by
-  convert! D.muFlat_hasWeight.mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
+  convert! D.muFlat_hasWeight.hasWeight_mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
 
 /-- The character μ_j⁰ϑ·υ^{j + ⌊(t+k−1)/2⌋} of [U(1)], with μ_j⁰ϑ = `Data.liftChar` ϑ j. -/
 abbrev bigChar := D.liftChar ϑ j * upsilonU1 ^ bigCharExp j
@@ -237,7 +237,7 @@ lemma weylNormSq_linePolyCoords_le z : let y := φ ∘ eval z ∘ linePolyCoords
     ↑(D.gProd ^ 9) ^ (31 * D.m * ∑ τ, card (DetIndex j τ))) := by
   clear_aux_decl; refine (?_ : HasWeightNormLe ..).elim fun ξ h ↦ (?_ : _ ∘ _ = ξ) ▸ h
   simp_rw [stackedDetProd, map_prod, Fintype.card_eq_sum_ones, mul_sum, ← prod_pow_eq_pow_sum]
-  convert HasWeightNormLe.prod (n := BigIndex j) fun τ _ ↦ .prod (κ := fun l : DetIndex j τ ↦
+  convert HasWeightNormLe.hasWeightNormLe_prod (n := BigIndex j) fun τ _ ↦ .hasWeightNormLe_prod (κ := fun l : DetIndex j τ ↦
     Pi.single τ (Pi.single (l.elim (·.1) fun _ ↦ D.posRank j) 1)) fun l _ ↦ ?_
   simp [funext_iff, Fintype.sum_sigma, sum_fin_eq_sum_range, ← mem_range]
   grind; generalize e : l.elim .. = h

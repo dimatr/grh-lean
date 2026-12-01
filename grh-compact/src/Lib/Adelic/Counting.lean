@@ -45,7 +45,7 @@ attribute [local simp] weight_eq_sum sum_prod_type_right indexWeight letterConj 
 /-- For a ring map χ: R → O, matrices ψ(s,d) over R and block diagonal h in GL_k(W) (blocks b <
 r, b ≥ r): χ applied to `TwistingData.frobOperator` of ψ equals ρ(h⁻¹)·Q·ρ(h), where Q is
 `TwistingData.frobOperator` of the matrices ι_s(h)·χ(ψ(s,d))·ι_s(h⁻¹). -/
-lemma frobOperator_map (χ : R →+* O) (hh : h ∈ levi W (twoBlock k r)) :
+lemma frobOperator_map (χ : R →+* O) (hh : h ∈ extendColumns_levi W (twoBlock k r)) :
   (T.frobOperator r ℓ n ψ).map χ = T.letterRep n h⁻¹ * T.frobOperator r ℓ n (fun s d ↦
   T.letterConj h s ((ψ s d).map χ)) * T.letterRep n h := by
   simp_rw [letterRep_apply, frobOperator, ← kroneckerPi_mul, ← map_mul, ← kroneckerPi_map,
@@ -331,7 +331,7 @@ def TwistingData.excessCone (h : ℝ) :=
 L]·vol(`TwistingData.excessCone` a' (h + N(k+1)) ∩ Σ), L the block diagonal group (blocks a', k −
 a'), ℐ the lower Iwahori subgroup, Σ = `slab` of degrees in [n+k, n+k+1]. -/
 lemma TwistingData.finrank_excessCond_le_volume [CharP K T.p] (ha : a.1 + 1 = a') n h :
-    finrank K (T.excessCond n a a' ⊥ h) ≤ (parahoric W (↑)).relIndex (levi W (twoBlock k a')) *
+    finrank K (T.excessCond n a a' ⊥ h) ≤ (parahoric W (↑)).relIndex (extendColumns_levi W (twoBlock k a')) *
   volume.real (T.excessCone a' (h + N * (k + 1)) ∩ slab k fun _ ↦ n + k + 1) := by
   -- the set is convex, so its points over `m ^ (k N)` tend to its volume; take `m = q ^ t`
   refine ge_of_tendsto_of_frequently (.const_mul _ (tendsto_card_div_pow_atTop_volume _ ?B (by
@@ -339,10 +339,10 @@ lemma TwistingData.finrank_excessCond_le_volume [CharP K T.p] (ha : a.1 + 1 = a'
     (by exact fun _ ⟨X, _, A⟩
     _ ⟨Y, _, B⟩ _ _ s t e ↦ ⟨fun _ _ _ _ ↦ by simp; grw [X .., Y ..] <;> simp [↓← add_mul, *],
     by positivity, fun j ↦ by simpa [univ.mul_sum] using convex_Icc _ _ (A j) (B j) s t e⟩))))
-    (frequently_atTop'.2 fun t ↦ let m := T.q ^ t; ⟨m, t.lt_pow_self (mod_cast T.one_lt_q), ?_⟩)
+    (frequently_atTop'.2 fun t ↦ let m := T.q ^ t; ⟨m, t.lt_pow_self (mod_cast T.twistingData_one_lt_q), ?_⟩)
   apply isBounded_inter_slab
   obtain ⟨_, _, p0, R, hR, h1⟩ := T.finite_residueField, Fact.mk T.prime, CharP.cast_eq_zero K _,
-    ((parahoric W (↑)).subgroupOf (levi W (twoBlock k a'))).exists_isComplement_right 1
+    ((parahoric W (↑)).subgroupOf (extendColumns_levi W (twoBlock k a'))).exists_isComplement_right 1
   set Λ := @Inter.inter ..
   obtain ⟨m1, _, _⟩ := NeZero.pos m, hR.finite_right.fintype, ((ZSpan.setFinite_inter _ ?B).subset
     (inf_le_inf_left _ (ZSpan.smul _ (NeZero.ne _)).le) : Λ.Finite).fintype
@@ -470,7 +470,7 @@ lemma TwistingData.index_mul_finrank_excessCond_le [CharP K T.p] (ha : a.1 + 1 =
     relIndex_top_right, index_borel_le, T.card_residueField, cast_pow, @prod_mul_volume_inter_slab _
     _ _ T.isEven _ T.one_lt_P (n + k + 2 + ∑ b, τ ⟨b, ·⟩) (T.excessCone a' 0) (by simp [excessCone,
     pieriCone, excessWeight_dotProduct_permStep, ← le_div_iff₀', inv_lt_one_iff₀,
-    ↓one_lt_q, -cast_pow, -cast_npow]), Measure.real, (measure_mono (by exact fun β g j _ ↦
+    ↓twistingData_one_lt_q, -cast_pow, -cast_npow]), Measure.real, (measure_mono (by exact fun β g j _ ↦
     ⟨(g.1 ⟨·, j⟩), g.2 j⟩)).trans
     (((measurePreserving_flip.comp measurePreserving_curry).measure_preimage_le _).trans
     ((volume_pi_pi _).trans_le (prod_le_pow_card _ _ _ fun j _ ↦ volume_sum_mem_Icc_le (show _ + _
@@ -480,7 +480,7 @@ lemma TwistingData.index_mul_finrank_excessCond_le [CharP K T.p] (ha : a.1 + 1 =
   grw [← choose_symm_add, ← pow_le_choose, ← le_add_right, exp_bound' (n := 1)] <;> (try gcongr) <;>
     simp [field] at * <;> nlinarith
   -- the Levi subgroup and the Iwahori subgroup lie in `𝒫`
-  iterate 2 intro; simp [parahoric, parabolic, levi, BlockTriangular]; grind [twoBlock,
+  iterate 2 intro; simp [parahoric, parabolic, extendColumns_levi, BlockTriangular]; grind [twoBlock,
     not_isUnit_zero]
   -- the shift by `τ`
   exact ⟨fun β g _ _ _ _ ↦ by simp [τ]; grw [g.1 .., σ1 ..] <;> bound, fun β ⟨_, _, g⟩ ↦

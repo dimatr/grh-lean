@@ -93,9 +93,9 @@ the sense of `IsJointHarmonic`: nonzero and highest for both lowest K-types Λ a
 
 Known result: Theta correspondence of discrete series for real unitary dual pairs; joint
 harmonics. -/
-lemma IsMatch.exists_isJointHarmonic : ∃ Φ, IsJointHarmonic T l l' Φ :=
+lemma IsMatch.isMatch_exists_isJointHarmonic : ∃ Φ, IsJointHarmonic T l l' Φ :=
   ⟨_, hm, (hm.isLayering 1 rfl).joint_highest_prod_det
-  (hm.swap.isLayering (.prodComm ..) (by grind [lowestKType_sub_vacuumWeight_eq_neg])) rfl⟩
+  (hm.isMatch_swap.isLayering (.prodComm ..) (by grind [lowestKType_sub_vacuumWeight_eq_neg])) rfl⟩
 end
 
 -- part: Lib.Weil.Lift.Edge
@@ -184,8 +184,8 @@ lemma isHalfEdge_of_oscillatorPair {T : _ → _} (hp : ∀ w, OscillatorPair (T 
     ((hp _).re_inner_integratedRep_pos (hΦ _))]), fun _ ⟨P, o⟩ ↦ o ▸ ⟨∑ a ∈ P.support, P.coeff a •
     bumpProduct (α a), ?_⟩⟩) (isCuspKernel_typeKernel (l := -l) (hΦ · |>.hasLargeGap.neg))
   introv W hy
-  obtain ⟨⟨L, hL⟩, ⟨_, _, hC⟩, B, ⟨⟩⟩ := Θ.exists_clm_lift (hy.mem_rapidFunctions h),
-    Θ.exists_norm_theta_mul_le (hy.mem_rapidFunctions h), (hΦ · |>.swap.hasLargeGap le_rfl), hy.1
+  obtain ⟨⟨L, hL⟩, ⟨_, _, hC⟩, B, ⟨⟩⟩ := Θ.exists_clm_lift (hy.isForm_mem_rapidFunctions h),
+    Θ.exists_norm_theta_mul_le (hy.isForm_mem_rapidFunctions h), (hΦ · |>.swap.hasLargeGap le_rfl), hy.1
   have M v g : _ = S.lift Θ (V.integrated (piTensor v) f) y g := (hL (V.integrated _ f) g).trans (by
     erw [← (A v (_ ∘L V.integrated.flip f)).2, ← hy.3 h.1.2]
     simp [← W, ← hL, ↓Θ.lift_omega_left hy.1, Space.lift, ← integral_const_mul]
@@ -214,7 +214,7 @@ place) is a `IsEdge` for `realPairWeil` γ γ' with kernels `typeKernel` of l, l
 Known result: Joint harmonics and global theta lifts between discrete series types. -/
 lemma isEdge_of_isJointHarmonic (hΦ : ∀ w, IsJointHarmonic (.std t s (γ w) (-γ' w)) (l' w) (-l w) (Φ
   w)) : IsEdge (realPairWeil γ γ') (typeKernel l s) (typeKernel l' t) ↑(∏ w, rename (w, ·) (Φ w)) :=
-  piTensor_polyVector Φ ▸ ⟨neg_neg l ▸ isHalfEdge_of_oscillatorPair (fun _ ↦ .swap
+  piTensor_polyVector Φ ▸ ⟨neg_neg l ▸ isHalfEdge_of_oscillatorPair (fun _ ↦ .oscillatorPair_swap
   oscillatorPair_detTwist) (hΦ · |>.swap)
   (by simp), by simpa +unfoldPartialApp [typeKernel, ← conj_dsKernel_neg (hΦ _).gap',
   ← (conj_dsKernel_neg (hΦ _).gap), Pi.star_def] using
@@ -225,6 +225,6 @@ the product `jointHarmonic` of joint harmonics is an edge e_l → e_{l'} for the
 representation of weights γ, γ'. -/
 lemma ParamsCorrespond.isEdge_jointHarmonic (h : ParamsCorrespond γ γ' l l' s t) :
   IsEdge (realPairWeil γ γ') (typeKernel l s) (typeKernel l' t) (jointHarmonic γ γ' l l' s t) :=
-  isEdge_of_isJointHarmonic (epsilon_spec <| h · |>.exists_isJointHarmonic)
+  isEdge_of_isJointHarmonic (epsilon_spec <| h · |>.isMatch_exists_isJointHarmonic)
 end
 end

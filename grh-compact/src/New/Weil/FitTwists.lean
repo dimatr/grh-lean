@@ -119,7 +119,7 @@ def Data.IsSplitOffLevel w := w.IsSplit ∧ w ∉ (Set.range D.chosen).conjClosu
 /-- The Hecke algebra away from g: the families of operators on level g forms of all spaces V
 given by one element of the group algebra of the elements of G_f trivial at the chosen
 places. -/
-def Data.heckeAlgebra : Subalgebra ℂ (∀ {s} (V : Space _ _ s), End ℂ (D.principalForms V)) where
+def Data.data_heckeAlgebra : Subalgebra ℂ (∀ {s} (V : Space _ _ s), End ℂ (D.principalForms V)) where
   carrier := {p | ∃ a, ∀ s V y, asAlgebraHom
     ((V.formRep _).comp (trivialOn _ (.range D.chosen)).subtype) a y.1 = @p s V y}
   mul_mem' | ⟨a, _⟩, ⟨b, _⟩ => ⟨a * b, by simp [*]⟩
@@ -128,7 +128,7 @@ def Data.heckeAlgebra : Subalgebra ℂ (∀ {s} (V : Space _ _ s), End ℂ (D.pr
 
 /-- For x = (w, j), the element of `Data.heckeAlgebra` acting on level g forms of every V by
 T_{w,j}, if w ≠ w̄ and neither is a chosen place; otherwise 0. -/
-noncomputable def Data.heckeOperator (x : FinPlace D.E × ℕ) : D.heckeAlgebra := if h :
+noncomputable def Data.heckeOperator (x : FinPlace D.E × ℕ) : D.data_heckeAlgebra := if h :
   D.IsSplitOffLevel x.1 then ⟨fun _ ↦ .restrict _ fun _ m ↦ heckeSplit_mem_levelSpace h.1 x.2
   (levelSpace_anti (maxCompactAt_le_levelOf h.2) m) levelOf_le_Kf m, heckeGL ((leftRegular ℂ
   _).comp ((atSplit h.1).codRestrict _ (by grind [mem_trivialOn, atPlace_atSplit_of_ne, star_star,
@@ -159,14 +159,14 @@ lemma Data.dvd_card_resField_sub_one x : let q := .card (ResField (D.chosen x));
 
 /-- For a system q and finitely many other systems, one Hecke element is 1 on the q-part and 0 on
 the other parts, on all spaces V at once. -/
-lemma Data.exists_hecke_proj_eigenPart q (F : Finset _) : ∃ b : D.heckeAlgebra, ∀ d ∈ insert q F,
+lemma Data.exists_hecke_proj_eigenPart q (F : Finset _) : ∃ b : D.data_heckeAlgebra, ∀ d ∈ insert q F,
   ∀ {s} {V : Space _ _ s}, ∀ y ∈ D.eigenPart V d, b.1 V y = if d = q then y else 0 := F.induction
   ⟨1, by simp⟩ fun e F _ ⟨b, h⟩ ↦ (forall_imp_iff_exists_imp.1 (@funext _ _ e q)).elim fun x m ↦
   ⟨b - (e x - q x)⁻¹ • (b * D.heckeOperator x - q x • b), fun d k _ _ y l ↦ by
     by_cases n : d ∈ insert q F <;> simp +contextual [by simpa [eigenPart] using l, h d, *]
     clear * - k n m; simp_all [← sub_smul]⟩
 
-lemma Data.commute_heckeAlgebra_principalRep (p : D.heckeAlgebra) x :
+lemma Data.commute_heckeAlgebra_principalRep (p : D.data_heckeAlgebra) x :
   Commute (p.1 V) ((D.principalRep V).asAlgebraHom x) := p.2.elim fun a h ↦ by
   ext; simp [← h, asAlgebraHom_eq_sum_support, principalRep, levelRep]
   simp [← End.mul_apply,
@@ -174,7 +174,7 @@ lemma Data.commute_heckeAlgebra_principalRep (p : D.heckeAlgebra) x :
 
 /-- The action of the Hecke algebra `Data.heckeAlgebra` on the good forms of V, the image of e₀, as
 a monoid homomorphism. -/
-noncomputable def Data.heckeOnGood : D.heckeAlgebra →* End ℂ (D.goodForms V) :=
+noncomputable def Data.heckeOnGood : D.data_heckeAlgebra →* End ℂ (D.goodForms V) :=
   ⟨⟨fun p ↦ (p.1 V).restrict fun
   | _, ⟨y, rfl⟩ => ⟨_, congr($(commute_heckeAlgebra_principalRep ..) y).symm⟩, rfl⟩, fun _ _ ↦ rfl⟩
 
@@ -205,7 +205,7 @@ then (θΞ)(gk) = θ(sΞ)(g) for every form Ξ on V and every adelic g. -/
 lemma AuxPair.theta_mul_eq_theta_formAction k {s} (hk : reduceFamily _ k = s) Ξ g :
   O.θ Ξ (g * (1, k.1)) = O.θ (O.formAction s Ξ) g := by
   simp [← hk, theta_eq_smul_star_lift_swap]; left
-  erw [O.pairThetaKernel.swap.lift_equivariant (isAutomorphic_algFormCoeff Ξ.1).conj, map_smul,
+  erw [O.pairThetaKernel.swap.lift_equivariant (isAutomorphic_algFormCoeff Ξ.1).isAutomorphic_conj, map_smul,
     pairWeil_integrated_fin O.W, O.pairWeil_upsilon k _ 1 (reduceFamily_liftResidue _)]
   simp [Space.lift, ← algFormCoeff_algFormRep, ← Finset.prod_inv_distrib, ← inv_apply_eq_inv',
     ← star_apply']
@@ -217,7 +217,7 @@ lemma Data.exists_theta_to_principalForms : ∃ L : _ →ₗ[ℂ] D.principalFor
   j ∈ D.LiftIndex → ∀ Ξ, (L Ξ).1.1 = (D.auxPair ϑ j).θ Ξ := by_cases (fun h ↦ ⟨.codRestrict _
   ((AuxPair.θ _).codRestrict _ (theta_eq_smul_star_lift_swap _ · ▸ SMulMemClass.smul_mem _
   (by simpa using! (((D.fitsParams_auxPair ϑ ⟨j, h⟩).isEdge.isArrow _ _ (auxDatum _).2).2 ⟨_,
-  (isForm_ofAlgForm (isHCParam_paramV _) _).conj⟩).2.conj))) fun Ξ ↦ mem_levelSpace_formRep_iff.2
+  (isForm_ofAlgForm (isHCParam_paramV _) _).isForm_conj⟩).2.isForm_conj))) fun Ξ ↦ mem_levelSpace_formRep_iff.2
   fun | _, ⟨k, _, rfl⟩ => by simpa using!
   theta_mul_eq_theta_formAction (s := 1) _ k ‹_› Ξ, by tauto⟩) (by simp [·])
 
@@ -244,7 +244,7 @@ def Data.Pair.IsRamified {D} (p : @Pair P D) := ∀ w, p.ψ w ≠ 1 ↔ D.IsChos
 + r − t ≤ c ≤ w_j, where −c is the weight of ν and w_j = `Data.w` j. -/
 def Data.Pair.IsRankOne {D} (p : @Pair P D) j := p.HasLiftRank (RankOneIndex p.z) ∧
   p.z ∈ Set.Ioc D.m D.r ∧
-  (j ∈ D.LiftIndex ∧ p.ψ = D.ω ^ (j : ℤ)) ∧ ∀ v, p.c v ≤ D.w j v ∧ D.w j v + D.r ≤ p.c v + D.t
+  (j ∈ D.LiftIndex ∧ p.ψ = D.data_ω ^ (j : ℤ)) ∧ ∀ v, p.c v ≤ D.w j v ∧ D.w j v + D.r ≤ p.c v + D.t
 
 /-- The budget for congruences B₀ = f·a·(log b)³/(mk), a = `Data.a`. -/
 noncomputable abbrev Data.B₀ := D.budget / (D.m * D.k)

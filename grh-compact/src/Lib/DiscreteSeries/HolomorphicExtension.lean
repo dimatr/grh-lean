@@ -73,7 +73,7 @@ lemma exists_analytic_path (hε : ε' = 1 ∨ ε' = ε) g (hg : ↑g ∈ blockDi
     Y); (cases exists_expU_eq_maxCompactU ⟨g, mem_maxCompactU.2 hg⟩; use (expU <| · • ‹_›))] <;>
     simp_all [mem_blockDiagAlg_iff_commute, Commute.exp_right, Commute.smul_right] <;> fun_prop
 
-lemma IsHolOfWeight.continuous : IsHolOfWeight ε o u F → Continuous F := fun ⟨_, f⟩ ↦ by
+lemma IsHolOfWeight.isHolOfWeight_continuous : IsHolOfWeight ε o u F → Continuous F := fun ⟨_, f⟩ ↦ by
   choose a e using by simpa using (f · 1)
   exact ((AnalyticOnNhd.continuousOn fun _ ↦ id).comp_continuous (by fun_prop) a).congr e
 
@@ -157,7 +157,7 @@ lemma eventually_exists_torus_entire_factor (hw : IsKDominant ε o w) (hP : P �
     p, ?_, ?_⟩ <;> nth_rw 1 [e]
   simpa [↓hw.weightMinors_oppBorel_mul ho b.2 a
     (by rw [IsBorelMatrix, det_eq_prod_diag_of_blockTriangular (neg_injective.comp ho)] <;> simp <;>
-    bound)] using hw.weightMinors_mul_borel ho (IsHermInvolution.det_ne_zero 1) c b
+    bound)] using hw.weightMinors_mul_borel ho (IsHermInvolution.isHermInvolution_det_ne_zero 1) c b
   simp_intro s [← mul_assoc]; congr 1 with; simp [A, ← zpow_natCast]
   grind [zpow_sub₀, coe_ne_zero, zpow_ne_zero]
 

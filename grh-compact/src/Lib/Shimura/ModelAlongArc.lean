@@ -47,7 +47,7 @@ coordinates span H⁰((p^*N)^m) over k. -/
 lemma eventually_span_coordSection [Field F] {A : Over (Spec ⟨F⟩)} [IsIntegral A.1] {N :
   LineBundle _ ι}
   (A' : Over (Spec ⟨k⟩)) (hN : N.IsProjEmbedding A.hom) {p b} (Q : IsPullback p A'.hom A.hom b) :
-  ∀ᶠ m in atTop, ∀ h : ((N.pull p).pow m).IsLinearSystem, span k (range (coordSection h)) = ⊤ := by
+  ∀ᶠ m in atTop, ∀ h : ((N.pull p).lineBundle_pow m).IsLinearSystem, span k (range (coordSection h)) = ⊤ := by
   let ζ := A.1.fromSpecResidueField (genericPoint _)
   obtain ⟨_, ⟨_, _, ξ, E⟩, _ : Flat p, i, I⟩ := (isSchemeTheoreticallyDominant_iff_isDominant ζ).2
     ⟨fun _ ↦ by simp [ζ, range_fromSpecResidueField]⟩, @exists_isPullback_SpecMap _ _ p
@@ -60,13 +60,13 @@ lemma eventually_span_coordSection [Field F] {A : Over (Spec ⟨F⟩)} [IsIntegr
     top_unique fun ⟨t, ⟨u, w⟩, _⟩ _ ↦ (apply_mem_span_image_iff_mem_span (f :=
     v.toLinearMap ∘ₗ .domRestrict (.proj fun _ ↦ i) _) (.of_ker _ fun ⟨s, ⟨a, d⟩, _⟩ e ↦
     H0_ext fun {l} ↦ (·.ext_of_dominant (E.isoPullback.1 ≫ fst ..) · .one (by simp +contextual [hi,
-    map_surjective.forall, a _ _, d l fun _ ↦ i, landsIn_iInf, hi.comp, pow,
+    map_surjective.forall, a _ _, d l fun _ ↦ i, landsIn_iInf, hi.comp, lineBundle_pow,
     (id e : s .. = 0)])))).1 (span_mono (by simp [subset_def, mem_pow_iff_prod,
     @Classical.skolem (Fin m), ← funext_iff, ← map_prod]; tauto) ((span_pow ..).le
     (H (t ..) fun j ↦ if z : IsUnit (N.transition i j _ ζ) then ?_ else ⟨1, by aesop⟩)))
   obtain ⟨hj, -, _, s, -, V⟩ := (hN.1.2 hi _).1.2 (Y j ▸ z.map _), hN.exists_affine_chart j
-  choose P e using s.exists.1 ((u _).mono le_iInf_const).exists_ofSection
-  rw [w _ fun _ ↦ j] <;> simp [landsIn_iInf, hi, hj, ← e, pow, V]
+  choose P e using s.exists.1 ((u _).isRegularOn_mono le_iInf_const).exists_ofSection
+  rw [w _ fun _ ↦ j] <;> simp [landsIn_iInf, hi, hj, ← e, lineBundle_pow, V]
   exact ⟨_, (map_homogeneousSubmodule_eq_formSpan ..).le
     ((exists_homogenization (isHomogeneous_X _ j) P le_add_self).imp
     fun Q ⟨q, E⟩ ↦ ⟨q, congr(Q.eval₂ _ $(funext (hN.1.isSection · |>.2 _ _ _ _ hi hj))).trans (by
@@ -97,24 +97,24 @@ variable {V ι κ O} [FinComplexSpace V] [CommRing O] [ValuativeArc O] {A A' :
 include h k₀ hn H hM
 attribute [local simp ←] comp_left Pic.pull_picClass Pic.pull_comp
 
-attribute [local simp] IsSection IsLinearSystem IsRegularOn landsIn_iInf pow in
+attribute [local simp] IsSection IsLinearSystem IsRegularOn landsIn_iInf lineBundle_pow in
 /-- Let the homomorphism π: A' → A carry s' (zero on L) to u; N and the embedding M have one
 positive theta type; ν*π*N ⊗ M^{n²} ≅ ν*M ⊗ π*N^{n²} (ν = n, a unit); nL^∨ ⊂ L; translations
 by u(L^∨) fix N. Then π has a section e with e∘u = s', e*M ≅ N. -/
 lemma exists_section_of_hasThetaCoords π [IsAdditive π] {f ν m} (m0 : n ^ 2 = m) (F : ∀ z, s' z ≫
   π = u.expMap z) (t : HasThetaCoords _ (atGeneric s') M B χ f) (g : (n • 𝟙 A').left = ν) (hw :
-  (((N.pull π.left).pull ν).mul (M.pow m)).picClass =
-  ((M.pull ν).mul ((N.pull π.left).pow m)).picClass) :
+  (((N.pull π.left).pull ν).mul (M.lineBundle_pow m)).picClass =
+  ((M.pull ν).mul ((N.pull π.left).lineBundle_pow m)).picClass) :
   ∃ e, (∀ z, u.expMap z ≫ e = s' z) ∧ (M.pull e.left).picClass = N.picClass ∧ e ≫ π = 𝟙 A := by
   have ⟨hν, F'⟩ : (∀ z, atGeneric s' ((n : V →L[ℂ] V) z) = atGeneric s' z ≫ ν) ∧ ∀ z,
     atGeneric u.expMap z = atGeneric s' z ≫ π.1 := by simp [atGeneric, F, ← g]
   obtain ⟨⟨w, hw⟩, ⟨Γ, p, P, _, hP, D⟩, d, v, m0 : m ≠ 0⟩ := picClass_eq_iff.1 hw,
     exists_reduced_closure
-    (atGeneric s'), isSeparatingFamily_atGeneric u.4, h.pull 1 F' fun _ ↦ id, by aesop
+    (atGeneric s'), isSeparatingFamily_atGeneric u.4, h.hasThetaCoords_pull 1 F' fun _ ↦ id, by aesop
   obtain ⟨⟨γ, γ0, r, e, Z⟩, _, -, -, κ, G⟩ := exists_sections_of_translation_stable (N := ⊤) u h hn
-    (by simp_all) (by simp) t.3 _ (ne_of_apply_ne (· 0) (t.4 0).ne_zero.choose_spec),
-    d.2.surjective (p ≫ π.1) P (by grind), ((v.pull _ hν).mul (t.pow _)).riemannForm_eq_of_isFrame
-    ((t.pull _ hν).mul (v.pow _)) hw (t.holomorphicAt hM)
+    (by simp_all) (by simp) t.3 _ (ne_of_apply_ne (· 0) (t.4 0).isHomogCoords_ne_zero.choose_spec),
+    d.2.surjective (p ≫ π.1) P (by grind), ((v.hasThetaCoords_pull _ hν).hasThetaCoords_mul (t.hasThetaCoords_pow _)).riemannForm_eq_of_isFrame
+    ((t.hasThetaCoords_pull _ hν).hasThetaCoords_mul (v.hasThetaCoords_pow _)) hw (t.holomorphicAt hM)
   have ⟨W, c, I⟩ := exists_picClass_eq_pull_hyperplane (p ≫ π.1) (r · |>.1.2.1) fun i K _ ζ o ↦
     by_contra fun z ↦ Z K (ζ ≫ p ≫ π.1) fun z₀ hz j a ↦ by_cases ((r j).1.2.2 a _ _) fun ha ↦ by
     have ⟨T, E, c, C⟩ : ∃ T, T ≫ ν = ν ∧ (∀ x, atGeneric s' x ≫ T = atGeneric s' (x + z₀)) ∧
@@ -123,17 +123,17 @@ lemma exists_section_of_hasThetaCoords π [IsAdditive π] {f ν m} (m0 : n ^ 2 =
     let Q := M.mul (N.pull π.1)
     obtain ⟨⟨⟨b, b₁, b', i'⟩, _⟩, u, ⟨_, Y, J, X'⟩, _⟩ := (M.mul ((M.pull T).mul (Q.pull ν))
       ).exists_landsIn (ζ ≫ p), (hw.2 · ⟨K⟩), t, (r · |>.1.2.1)
-    let φ b i j := w ((i', fun _ ↦ b), b', fun _ ↦ i) * ((r j).1.1 i ^ m).pull π.1
+    let φ b i j := w ((i', fun _ ↦ b), b', fun _ ↦ i) * ((r j).1.1 i ^ m).pointFn_pull π.1
     simp [IsHomogCoords, C, Q, IsFrame] at *
     refine .mp ?_ (@D.pointFn_ext _ _ _ (p ⁻¹ᵁ (Q.opens (b, i) ⊓ T ⁻¹ᵁ Q.opens (b₁,
-      a) ⊓ ν ⁻¹ᵁ Q.opens (b', i'))) ((φ b i b * (M.transition b₁ j ^ m).pull T).pull p)
-      ((φ b₁ a j).pull (p ≫ T)) ?_ ?_ (by simp +contextual [
+      a) ⊓ ν ⁻¹ᵁ Q.opens (b', i'))) ((φ b i b * (M.transition b₁ j ^ m).pointFn_pull T).pointFn_pull p)
+      ((φ b₁ a j).pointFn_pull (p ≫ T)) ?_ ?_ (by simp +contextual [
       Q, φ, G, e, ← assoc, hP, c, ← hν, h.4 .., X', ← F', (h.3 _).2, (J _).2, H _ hz, Y.ne_zero,
       mul_pow, div_pow, field]) _ ζ ?_) <;> simp +contextual [Q, φ, *, reassoc_of% E]
-  exact (d.exists_map_of_coords (ProjSpace.isLinearSystem_hyperplaneBundle.pull W) hM
-    (h.4 · |>.ne_zero.elim fun i x ↦ by
+  exact (d.exists_map_of_coords (ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull W) hM
+    (h.4 · |>.isHomogCoords_ne_zero.elim fun i x ↦ by
     simpa [IsHomogCoords, *, -F', field] using! I i _ _ ((h.4 ..).1.2 x.isUnit)) t.4).imp
-    fun e ⟨h, E⟩ ↦ ⟨(bijective_restrict_genericPt.1 <| h ·), E ▸ c.symm, d.hom_ext (by grind)⟩
+    fun e ⟨h, E⟩ ↦ ⟨(bijective_restrict_genericPt.1 <| h ·), E ▸ c.symm, d.isSeparatingFamily_hom_ext (by grind)⟩
 
 attribute [-simp] lift_left
 attribute [local simp ←] fst_left snd_left
@@ -145,19 +145,19 @@ K(N) and nΛ^∨ ⊂ Λ, n a unit, then s' comes from a homomorphism ψ with ψ^
 Known result: Homomorphisms and line bundles of abelian schemes extend from the generic fibre. -/
 lemma exists_hom_of_hasThetaCoords (hN : N.IsProjEmbedding A.hom) (c : N.picClass.ParallelogramLaw)
   (c' : M.picClass.ParallelogramLaw) {μ θ'} (h' : HasThetaCoords _ (atGeneric s') M
-  (μ • B) (χ ^ μ) θ') : ∃ ψ, IsAdditive ψ ∧ (∀ z, u.expMap z ≫ ψ = s' z) ∧ M.picClass.pull ψ.left =
+  (μ • B) (χ ^ μ) θ') : ∃ ψ, IsAdditive ψ ∧ (∀ z, u.expMap z ≫ ψ = s' z) ∧ M.picClass.pic_pull ψ.left =
   μ • N.picClass := by
   have ⟨k, hm⟩ : ∃ k, IsUnit (↑(μ + .succ k) : O) := by
     by_contra! H; simpa using (IsLocalRing.maximalIdeal O).sub_mem (H μ.succ) (H μ)
   have ⟨e, he, C, i⟩ := exists_section_of_hasThetaCoords (s' :=
-    .mk' (fun z ↦ lift (u.expMap z) (s' z)) (by bound)) u (h.pow _)
-    (by aesop) (mod_cast hm.mul hn) ?_ ((hM.of_isPullback (.flip (.of_hasPullback ..))).mul (hN.pow
-    ?_)) (fst ..) rfl ?_ (add_smul μ _ B ▸ pow_add χ .. ▸ (h'.pull 1 ?_).mul ((h.pow k.succ).pull 1
+    .mk' (fun z ↦ lift (u.expMap z) (s' z)) (by bound)) u (h.hasThetaCoords_pow _)
+    (by aesop) (mod_cast hm.mul hn) ?_ ((hM.of_isPullback (.flip (.of_hasPullback ..))).isProjEmbedding_mul (hN.isProjEmbedding_pow
+    ?_)) (fst ..) rfl ?_ (add_smul μ _ B ▸ pow_add χ .. ▸ (h'.hasThetaCoords_pull 1 ?_).hasThetaCoords_mul ((h.hasThetaCoords_pow k.succ).hasThetaCoords_pull 1
     ?_)) rfl (by linear_combination (norm := (simp; module)) (μ • congr($(pull_nsmul_eq_sq_smul c _
-    ).pull (fst _ A').1) - congr($(pull_nsmul_eq_sq_smul c' _).pull (snd A _).1)))
+    ).pic_pull (fst _ A').1) - congr($(pull_nsmul_eq_sq_smul c' _).pic_pull (snd A _).1)))
   use e ≫ snd .., isAdditive_of_universal ((@isSeparatingFamily_atGeneric _ _ _ _
     (by simp [-fst_left]; infer_instance) _ _ _
-    (homEquivToProd.symm.surjective.comp (u.4.prodMap u.4))).hom_ext ?_), ?_, (by simp_all
+    (homEquivToProd.symm.surjective.comp (u.4.prodMap u.4))).isSeparatingFamily_hom_ext ?_), ?_, (by simp_all
     [add_smul]) <;> simp [reassoc_of% comp_add, ← comp_add _, ← map_add, reassoc_of% he]
   all_goals simp_all [atGeneric, exists_isTranslationLift_iff, mem_dualLattice_nsmul, mul_nsmul,
     c.nsmul_class_pairing, ← comp_nsmul, ← map_nsmul]
@@ -204,7 +204,7 @@ open MonoidalCategory IsSchemeTheoreticallyDominant LocallyOfFiniteType Cartesia
 /-- Let S be reduced, locally noetherian, with a dense finite set of complex points; A, B flat,
 locally of finite type, A reduced. If y_w : T_w → B separate B and e_w(v) : T_w → A separate
 A ×_S T_w, the (e_w(v), y_w) separate A ×_S B (`IsSeparatingFamily`). -/
-lemma IsSeparatingFamily.prod [IsLocallyNoetherian S] [Flat A.hom] [Flat B.hom] {y : ∀ w,
+lemma IsSeparatingFamily.isSeparatingFamily_prod [IsLocallyNoetherian S] [Flat A.hom] [Flat B.hom] {y : ∀ w,
   .mk (η w) ⟶ B} {e : ∀ _, V → (_ ⟶ A)} (k : IsSeparatingFamily (y · |>.1)) (hξ :
   IsDenseFamily ξ) (r : IsReduced A.left) (h : ∀ w, IsSeparatingFamily fun
   v ↦ lift _ (𝟙 _) (e w v).w) : IsSeparatingFamily fun z : W × V ↦ (lift (e _ z.2) (y z.1)).1 := by
@@ -240,7 +240,7 @@ lemma exists_isLinearSystem {Z J Q X M} [Fintype J] [Fintype Q] {ξ : X → (_ �
     (sep.pointFn_ext (g := _ * _) ?_ ?_ ?_ _ _ <| landsIn_inf.2 ⟨·, ·⟩)⟩) fun k _ _ _ n ↦ (h false
     k.1 _).elim fun _ ⟨v, e, c, _⟩ ↦ Function.mtr (by simp_all) (sep.pointFn_ext (g := 1) (f := c *
     ∑ q, σ (e q) k) ?_ ?_ ?_ _ _ (landsIn_inf.2 ⟨n, landsIn_iff_mem.2 v⟩))).elim fun f r ↦ ⟨_,
-    ProjSpace.isLinearSystem_hyperplaneBundle.pull f, (ξ · |> exists_landsIn _ |>.elim
+    ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull f, (ξ · |> exists_landsIn _ |>.elim
     (forall_imp ?_ <| r.2 · _ _)), ?_⟩ <;> simp_all [σ, IsRegularOn, IsLinearSystem, IsHomogCoords,
     ← mul_assoc, ← Finset.sum_mul, landsIn_iInf]; grind
 
@@ -425,7 +425,7 @@ lemma exists_peak (G : HasGoodReduction x.B x.multiplier v D.r) (hv : v (Nat.car
     exists_max fun u ↦ v (x.thetaCoord (s - u) 0) ⊓ _
   obtain ⟨N, le⟩ := G.hasMultiplicativeNorm (φ :=
     _ * _) (by simpa using! mul_shift_mem_sizes (T s) (T (D.r • o - s)) 0)
-    ⟨G.nsmul r.succ_ne_zero, pow (x.thetaCoord_mem_thetaSpace 0) _⟩, (size_le_iSup <| T ·)
+    ⟨G.isAmpleType_nsmul r.succ_ne_zero, thetaSpace_pow (x.thetaCoord_mem_thetaSpace 0) _⟩, (size_le_iSup <| T ·)
   simp [-Subtype.forall, sizeAt, field, thetaNorm_thetaCoord,
     G.hasMultiplicativeNorm (T _) (T _)] at le N hv H
   have A := not_lt.1 fun q ↦ q.not_ge ((le_of_mul_le_mul_right (congr(v (x.thetaCoord
@@ -447,7 +447,7 @@ lemma isCutOutAt_reduction [Field k] {φ : v.valuationSubring →+* k} (hφ : Su
   · z) (q z)) (hp : ∀ l : D.levelTorsion, IsIntegralCoords (x.thetaCoord · (x.torsionLift l)) (p l))
   {S t} {N : _ → LineBundle S _} (hx : ∀ l, (N l).IsHomogCoords t (φ <| p l ·)) :
   IsCutOutAt D.r D.i (thetaRanks D.T D.r) N t (.range (φ ∘ q ·)) := fun l hl c ↦ by
-  obtain ⟨T, R, H, Y, U⟩ := pow (x.thetaCoord_mem_thetaSpace c), G.pow, @eval₂_mul_of_isHomogeneous,
+  obtain ⟨T, R, H, Y, U⟩ := thetaSpace_pow (x.thetaCoord_mem_thetaSpace c), G.hasGoodReduction_pow, @eval₂_mul_of_isHomogeneous,
     @isHomogeneous_X_pow, (x.formSpan_eq_normBall G c · ▸ (LinearMap.range_domRestrict ..).trans
     (map_homogeneousSubmodule_eq_formSpan ..))
   choose e _ E using (lt_iff_exists_add.1 <| @Nat.pow_lt_pow_succ _ · G.one_lt)
@@ -459,7 +459,7 @@ lemma isCutOutAt_reduction [Field k] {φ : v.valuationSubring →+* k} (hφ : Su
     [eval_eq, aeval_def, eval₂_eq, e] using (H f.2 (algebraMap ..) s⁻¹ _), ⟨_, Y t _⟩, by simp [h]⟩)
   have Q j (f : homogeneousSubmodule ..) := P _ (⟨·.1, by simp⟩) hq ⟨_, E j ▸ f.2.mul (Y c _)⟩
   simp [*, G.hasMultiplicativeNorm (.of_mem_thetaSpace (f :=
-    aeval _ (Subtype.val _)) (R _).1 ((U _).le ⟨_, rfl⟩).1) ⟨G.nsmul _,
+    aeval _ (Subtype.val _)) (R _).1 ((U _).le ⟨_, rfl⟩).1) ⟨G.isAmpleType_nsmul _,
     _⟩, -Subtype.forall, add_smul, ↓thetaNorm_pow, pow_add, G.thetaNorm_pos
     (x.thetaCoord_mem_thetaSpace c) (x.thetaCoord_ne_zero c), LatticeForm.thetaNorm, ne_of_gt,
     or_iff_not_imp_right, ↓← v.mem_maximalIdeal_iff, ← IsLocalRing.ker_eq_maximalIdeal φ hφ] at P Q
@@ -497,7 +497,7 @@ seal Finset.univ Finset.sum Finset.prod
 
 open CategoryTheory CartesianMonoidalCategory Complex Over LineBundle PointFn NormedAddGroup
 attribute [-simp] lift_left fst_left snd_left
-attribute [local simp] fieldEq DFunLike.ext_iff funext_iff exp_add norm_smul pow
+attribute [local simp] fieldEq DFunLike.ext_iff funext_iff exp_add norm_smul lineBundle_pow
 attribute [local simp ←] comp_left exp_nat_mul Pic.pull_picClass
 
 /-- Appell–Humbert theorem: if V/L ≅ A(ℂ) is a uniformisation and N a projective embedding of A
@@ -511,7 +511,7 @@ lemma Uniformisation.appell_humbert {A} [AddObj A] {ι V} [Finite ι] [FinComple
   @IsProjEmbedding _ _ ι N A.hom) (c : N.picClass.ParallelogramLaw) : ∃ B χ θ,
   HasThetaCoords u.L (atGeneric u.expMap) N B χ θ ∧ IsPosRiemann B := by
   obtain ⟨e, L, s, hL, O⟩ := u; dsimp at O ⊢
-  let X := (((N.pull (fst A A).1).mul (N.pull (snd A A).1)).pow 2).mul
+  let X := (((N.pull (fst A A).1).mul (N.pull (snd A A).1)).lineBundle_pow 2).mul
     ((N.pull (fst A A + snd A A).1).mul (N.pull (fst A A - snd A A).1)).inv
   have ⟨w, (⟨o, n⟩ : X.IsFrame w)⟩ := picClass_eq_iff.1 (by simpa using! (c _ _).symm)
   choose J K using fun x : ComplexPoint A ↦ N.exists_landsIn x.1; have T {x} := hN.1.2 (K x)
@@ -525,7 +525,7 @@ lemma Uniformisation.appell_humbert {A} [AddObj A] {ι V} [Finite ι] [FinComple
   choose C h using (n _ _ _ <| @h0 · ·)
   replace h {a b} : AnalyticAt ℂ (fun (x, y) ↦ C (e x) (e y) * Φ (a - b) (x - y) *
       Φ (a + b) (x + y) / (Φ a x * Φ b y) ^ 2 / C 0 0) (a, b) := .div_const ((((O _).1.comp
-    analyticAt_fst).lift hN ((O _).1.comp analyticAt_snd) (o.1 _) h0).elim (·.mono (fun z
+    analyticAt_fst).hasGermAt_lift hN ((O _).1.comp analyticAt_snd) (o.1 _) h0).elim (·.mono (fun z
     hz ↦ by simp +zetaDelta [o.2 _ _ _ _ hz h0, eq_inv_of_mul_eq_one_left ((N.transition_trans _ _ _
     _ _ _ (K _) _).trans (N.transition_self ..)), by simpa [X] using hz, *]) |> ·.congr))
   let d : V →L[ℂ] V := (⅟2 : ℂ) • 1
@@ -582,9 +582,9 @@ lemma Uniformisation.appell_humbert {A} [AddObj A] {ι V} [Finite ι] [FinComple
     ContinuousLinearMap.toSpanSingletonCLE.map_eq_zero_iff.1 (linear_ext ⟨e, L, s, hL, O, ‹_›⟩ fun
     t ↦ OverMorphism.ext
     (hN.eq_of_isHomogCoords ?_ (funext (h.2.apply_smul_of_nonpos (hf := h.3 ·) v k t) ▸ h.4 _) ((h.4
-    0).smul ?_)))⟩⟩) ⟨hN.1, ⟨hs, fun l _ ↦ have := congr($(hd (l + l)) * $(hd 0) ^ 3 / $(hd l) ^ 4)
+    0).isHomogCoords_smul ?_)))⟩⟩) ⟨hN.1, ⟨hs, fun l _ ↦ have := congr($(hd (l + l)) * $(hd 0) ^ 3 / $(hd l) ^ 4)
     norm_eq_one_of_pow_eq_one ?_ four_ne_zero, ?_⟩, fun i ↦ ⟨fun _ ↦ ((hP.mul (hf i)).congr (Z.mono
-    (by simp +contextual))).differentiableAt, by simp +contextual [*]⟩, fun _ ↦ T.smul ?_⟩⟩
+    (by simp +contextual))).differentiableAt, by simp +contextual [*]⟩, fun _ ↦ T.isHomogCoords_smul ?_⟩⟩
     <;> simp +contextual [← exp_add, by simpa [add_mem, *, -hd, -hL] using this, *] <;> congr! 1 <;>
     apply ext <;> simp [riemannForm, *, -ofReal_div] <;> ring
 end
@@ -609,7 +609,7 @@ lemma exists_matrix_torsionClass_eq : ∃ h, ∀ y, torsionClass (h *ᵥ frameCo
     (_root_.id <| Quot.exists_rep <| φ <| Pi.single · · : ∀ _ _, ∃ y, torsionClass y = _)
   choose a _ h using fun j ↦ ((isCompact_pi_infinite fun _ ↦ isCompact_Ô).vadd
     (r j 1)).inter_iInter_nonempty _ (fun x ↦ (isOpen_preimage_torsionClass
-    {torsionClass (r j x)}ᶜ).isClosed_compl.preimage_of_continuous (f := (x • ·))) fun u ↦ by
+    {torsionClass (r j x)}ᶜ).isClosed_compl.isClosed_preimage_of_continuous (f := (x • ·))) fun u ↦ by
     choose m b e using IsLocalization.exist_integer_multiples (nonZeroDivisors (𝓞 E)) u _root_.id
     use m.1 • r j m.1⁻¹, ⟨_, torsionClass_eq_iff.1 ?_, add_sub_cancel ..⟩, mem_biInter fun x h ↦ ?_
     repeat (try erw [mem_preimage, smul_comm, ← smul_assoc, ← e _ h]); simp; simp_all
@@ -647,7 +647,7 @@ lemma PeriodMap.exists_uniformisation_of_dense {A N} [IsAbelianScheme A] d (h :
   obtain ⟨⟨B', _, _, h', hp'⟩, ⟨F, hF⟩, T, U, C, -⟩ := u.appell_humbert hN w,
     u.universal e (o.holomorphicAt hN 0), exists_theta_evaluation o
   have P {M χ θ} (t : HasThetaCoords (ι := D.T) _ (atGeneric _) M B' χ θ) :
-    HasThetaCoords Y.periodLattice _ M .. := t.pull _ (f := 𝟙 _) (congr($(hF ·).1))
+    HasThetaCoords Y.periodLattice _ M .. := t.hasThetaCoords_pull _ (f := 𝟙 _) (congr($(hF ·).1))
   have ⟨ρ, _⟩ :=
     (P h').riemannForm_eq_of_isFrame o (picClass_eq_iff.1 rfl).choose_spec (o.holomorphicAt hN)
   have key b (hb : ∀ l ∈ Y.periodLattice, B'.riemannPhase (F l) b = 1) l (hl' : l ∈ u.L) :
@@ -657,14 +657,14 @@ lemma PeriodMap.exists_uniformisation_of_dense {A N} [IsAbelianScheme A] d (h :
       ▸ fun _ ⟨_, a, j⟩ ↦ j ▸ Y.thetaShift_thetaCoord (s := ⟨_, a⟩) rfl 0 ▸ smul_mem _ _ ⟨_, C _⟩)
       ((P t).2.of_riemannForm_eq Y.isAppellHumbert_periodLattice ρ (by aesop) ((P t).3 a))
     simp [U] at v
-    have r q : PointFn.IsRegularOn _ ((N.mul M.inv).opens q) := ((σ q.2).2.1.1 _).mono inf_le_left
+    have r q : PointFn.IsRegularOn _ ((N.mul M.inv).opens q) := ((σ q.2).2.1.1 _).isRegularOn_mono inf_le_left
     have ⟨G, hG, H⟩ := h'.exists_theta_of_isSection t ⟨r, fun p q _ _ a b ↦
-      hd.pointFn_ext ((r p).mono (by order)) (.mul (regular ..) (r q))
+      hd.pointFn_ext ((r p).isRegularOn_mono (by order)) (.isRegularOn_mul (regular ..) (r q))
       (by simp +contextual [hl .., *, (P t).4 .., field]) _ _ (by simp_all)⟩ (h'.holomorphicAt hN)
-    have H0 z : G (F z) ≠ 0 := (hl z).ne_zero.elim fun i k ↦ ((P t).4 z).ne_zero.elim fun a m h ↦
+    have H0 z : G (F z) ≠ 0 := (hl z).isHomogCoords_ne_zero.elim fun i k ↦ ((P t).4 z).isHomogCoords_ne_zero.elim fun a m h ↦
       m (by simpa [*] using H _ a _ (((P h').4 ..).1.1 ((hl ..).1.2 k.isUnit)).ne_zero)
     simpa [F.map_zero ▸ H0 0, h'.2.ne_zero hl', field, eq_comm, one_smul ℂ l ▸
-      (h'.2.add t.2.neg).apply_smul_of_nonpos hG l (by simp) 1] using
+      (h'.2.isAppellHumbert_add t.2.neg).apply_smul_of_nonpos hG l (by simp) 1] using
       hG.2 _ hl' 0) _ (h'.pull_translate (u.atGeneric_add b))
   let G := LinearEquiv.ofBijective F.1 (.of_comp_left (f :=
     (B'.riemannForm ∘ₗ F.1.restrictScalars ℝ).flip) (BilinForm.toDual _
@@ -684,7 +684,7 @@ variable {y Y} (m : y.TorusModel Y)
 
 /-- The map π of a model m, from (E ⊗ ℝ)ⁿ to the sections of A over O: the period map Q followed
 by the uniformisation. -/
-noncomputable def π w := m.uniformisation.expMap (Y.Q w)
+noncomputable def torusModel_π w := m.uniformisation.expMap (Y.Q w)
 
 /-- Let O be a valuation ring with fraction field ℂ and φ : O → ℂ a ring homomorphism. For some
 unit ε of Ẑ, every value ψ_f(t) lies in O and φ sends it to ψ_f(εt). -/
@@ -741,14 +741,14 @@ lemma exists_isTranslationLift_of_dualLattice : ∀ b ∈ Y.B.dualLattice (L := 
 
 /-- On the lattice of a model the multiplier is χ(l) = exp(πi·e(βl, l)), where e is the Riemann
 form of B. -/
-lemma multiplier_eq_canonicalMultiplier l (h : l ∈ m.uniformisation.L) : m.χ l =
+lemma torusModel_multiplier_eq_canonicalMultiplier l (h : l ∈ m.uniformisation.L) : m.χ l =
   canonicalMultiplier Y.B (Y.intAction D.β) l := by
-  have P c := m.hasThetaCoords.pull _ (e' := atGeneric m.uniformisation.expMap) (f :=
+  have P c := m.hasThetaCoords.hasThetaCoords_pull _ (e' := atGeneric m.uniformisation.expMap) (f :=
     (c • 𝟙 y.groupScheme).1) (by simp [PeriodMap.intAction, equivariant, atGeneric,
     ← Over.comp_left]) (m.lattice_eq ▸ Y.intAction_mem_periodLattice c)
   simpa [add_comm _ l, m.hasThetaCoords.2.semicharacter, m.hasThetaCoords.2.ne_zero, field,
-    (m.lattice_eq ▸ Y.intAction_mem_periodLattice _) l h, h] using! (((m.hasThetaCoords.mul
-    m.hasThetaCoords).mul (P _)).riemannForm_eq_of_isFrame (P (D.β + 1)) (picClass_eq_iff.1 (by
+    (m.lattice_eq ▸ Y.intAction_mem_periodLattice _) l h, h] using! (((m.hasThetaCoords.hasThetaCoords_mul
+    m.hasThetaCoords).hasThetaCoords_mul (P _)).riemannForm_eq_of_isFrame (P (D.β + 1)) (picClass_eq_iff.1 (by
     simpa [Pic.pairing, add_smul, eq_sub_iff_add_eq] using!
       y.hasClassLaws.2 0 (𝟙 _))).choose_spec).2.1 l h
 
@@ -758,11 +758,11 @@ variable {V : _} {V'} [FinComplexSpace V] [FinComplexSpace V'] {D : PEL E} {g : 
   (z : GL D.Index E) (hz : ratConj z ℓ = ℓ') (m : x.TorusModel Y) (m' : x'.TorusModel Y')
 
 attribute [local simp] PeriodMap.intAction riemannForm_pullForm polarisationForm star_mulVec
-  dotProduct_mulVec π ext_iff₂
+  dotProduct_mulVec torusModel_π ext_iff₂
 
 /-- Let x, x' be modelled on frames g, g' by π, π'. If ψ: x → x' satisfies ψπ = π'z for z in
 GL_n(E), then on the torsion points given by the models ψ acts by the adelic matrix g'⁻¹zg. -/
-lemma torsionPoint_comp {z ψ} (h : ∀ w, m.π w ≫ ψ = m'.π (realVecAction z.1 w)) y :
+lemma torsionPoint_comp {z ψ} (h : ∀ w, m.torusModel_π w ≫ ψ = m'.torusModel_π (realVecAction z.1 w)) y :
   m.fullStructure.torsionPoint (torsionClass y) ≫ ψ = m'.fullStructure.torsionPoint (torsionClass
   ((g'⁻¹ * toFinGL z * g).1 *ᵥ y)) :=
   denseRange_frameCoords (g := g).induction_on y ⟨IsLocallyConstant.comp₂
@@ -774,13 +774,13 @@ lemma torsionPoint_comp {z ψ} (h : ∀ w, m.π w ≫ ψ = m'.π (realVecAction 
 /-- Let π, π' model x, x' on (g, ℓ), (g', ℓ') over an arc. An O_E-linear ψ: x → x' with ψ*[N'] =
 μ[N], μ ≠ 0, comes from z in GL_n(E): ψπ = π'z, zℓz⁻¹ = ℓ', z multiplying the Riemann form
 by μ. -/
-lemma exists_matrix_of_hom ψ [hψ : IsLinear ψ] {μ : ℕ} (hμ : μ ≠ 0) (H : x'.lineBundle.picClass.pull
+lemma exists_matrix_of_hom ψ [hψ : IsLinear ψ] {μ : ℕ} (hμ : μ ≠ 0) (H : x'.lineBundle.picClass.pic_pull
     ψ.left = μ • x.lineBundle.picClass) : ∃ z : GL D.Index E,
-  (∀ w, m.π w ≫ ψ = m'.π (realVecAction z w)) ∧ (∀ y w, μ * polarisationForm D
+  (∀ w, m.torusModel_π w ≫ ψ = m'.torusModel_π (realVecAction z w)) ∧ (∀ y w, μ * polarisationForm D
   Y.β y w = polarisationForm D (z.1ᴴ * Y'.β * z) y w) ∧ ratConj z ℓ = ℓ' := by
   have ⟨F, hF⟩ := m'.uniformisation.universal ((IsAddMonHom.addMonoidHom ψ _).comp _)
-    ((m.uniformisation.immersive 0).1.comp_hom _)
-  have R := (m.hasThetaCoords.pow μ).riemannForm_eq_of_isFrame (m'.hasThetaCoords.pull _
+    ((m.uniformisation.immersive 0).1.hasGermAt_comp_hom _)
+  have R := (m.hasThetaCoords.hasThetaCoords_pow μ).riemannForm_eq_of_isFrame (m'.hasThetaCoords.hasThetaCoords_pull _
     (congr(_ ≫ $(hF ·).1)) (by simp_all)) (picClass_eq_iff.1 (by aesop)).choose_spec
   choose f _ v using fun y ↦ (exists_nsmul_adelicTorsion_eq_zero
     (frameTorsionClass g y)).choose_spec |> (Y'.nsmul_mem_latticeOver ·.1 (S := ⊥)
@@ -805,30 +805,30 @@ include hz
 structure maps agree. -/
 lemma exists_isogeny {k} {μ : ℕ} (hk : g'⁻¹ * toFinGL z * g = k) (hi : ∀ i j, k i j ∈ Ô E) (hμ :
   IsScalarFrame k⁻¹ μ) : x'.baseHom = x.baseHom ∧ ∃ ψ, IsIsogeny ψ ∧ IsLinear ψ ∧
-  x'.lineBundle.picClass.pull ψ.left = μ • x.lineBundle.picClass ∧
+  x'.lineBundle.picClass.pic_pull ψ.left = μ • x.lineBundle.picClass ∧
   (∀ y, m.fullStructure.torsionPoint (torsionClass y) ≫ ψ = m'.fullStructure.torsionPoint
-  (torsionClass (k *ᵥ y))) ∧ ∀ w, m.π w ≫ ψ = m'.π (realVecAction z w) := by
+  (torsionClass (k *ᵥ y))) ∧ ∀ w, m.torusModel_π w ≫ ψ = m'.torusModel_π (realVecAction z w) := by
   obtain ⟨_, S, rfl⟩ := (z.map _).mul_inv_eq_iff_eq_mul.1 hz, Y.Q.surjective, hk
   let F : V →L[ℂ] V' := {Y.Q.arrowCongr Y'.Q (realVecAction z.1).toContinuousLinearMap with
     map_smul' a := by simp_all [↓S.forall, ← Y'.Q.symm.injective.eq_iff, smul_re_im a,
       ← PeriodMap.isPeriodMap _ _, funext_iff]}
   -- L: F maps the lattice into the lattice; R: F multiplies the Riemann form by μ
-  have ⟨ψ, a, G, c⟩ := (fun L R ↦ have P := m'.hasThetaCoords.pull F (fun _ ↦ .symm (comp_id _)) L
+  have ⟨ψ, a, G, c⟩ := (fun L R ↦ have P := m'.hasThetaCoords.hasThetaCoords_pull F (fun _ ↦ .symm (comp_id _)) L
     exists_hom_of_hasThetaCoords (s' := m'.uniformisation.expMap.comp F) _ m.hasThetaCoords
       (by simp_all) x.obj_isThetaStructure.4 (by grind [exists_isTranslationLift_of_dualLattice])
       x'.isProjEmbedding x.isProjEmbedding x.hasClassLaws.1 x'.hasClassLaws.1 ⟨P.1,
       m.hasThetaCoords.2.nsmul μ, (P.2.of_riemannForm_eq (m.hasThetaCoords.2.nsmul μ) R
-      (by simp_all [multiplier_eq_canonicalMultiplier, canonicalMultiplier, mul_left_comm, S.forall,
+      (by simp_all [torusModel_multiplier_eq_canonicalMultiplier, canonicalMultiplier, mul_left_comm, S.forall,
       F, ← Complex.exp_nat_mul, ← mulVec_smul]) <| P.3 ·), (F · |> m'.hasThetaCoords.4
-    |>.smul (by simp))⟩) (by simpa [lattice_eq, F, frameLattice, mem_classLattice] using
+    |>.isHomogCoords_smul (by simp))⟩) (by simpa [lattice_eq, F, frameLattice, mem_classLattice] using
     (realVecAction_mem_frameLattice hi (P := ·))) (by simp [F, S.forall, PeriodMap.riemannForm_eq,
     ← map_conjTranspose_mul_mul, vecMul_smul, Matrix.map_smul', Finset.mul_sum,
     Y.isSignedFrameFor.conj_eq_smul Y'.isSignedFrameFor hμ]; grind)
   use RingHom.ext (IsFractionRing.injective O ℂ <| m.baseHom_eq · ▸ m'.baseHom_eq _), ψ,
     finite_flat_of_quasiFinite _ (locallyQuasiFinite_of_pull_picClass x.isProjEmbedding (by aesop)
     c) ((isSeparatingFamily_atGeneric m'.uniformisation.surjective).2.surjective _
-    (atGeneric m.π ∘ realVecAction z⁻¹ ∘ Y'.Q.symm) ?_), ⟨fun c ↦ (isSeparatingFamily_atGeneric
-    (m.uniformisation.surjective.comp S)).hom_ext ?_⟩, c, m.torsionPoint_comp m' ?_ <;>
+    (atGeneric m.torusModel_π ∘ realVecAction z⁻¹ ∘ Y'.Q.symm) ?_), ⟨fun c ↦ (isSeparatingFamily_atGeneric
+    (m.uniformisation.surjective.comp S)).isSeparatingFamily_hom_ext ?_⟩, c, m.torsionPoint_comp m' ?_ <;>
     simp [← assoc (m.uniformisation.expMap _), ← equivariant, atGeneric, ← Over.comp_left, F, *]
 
 end ThetaObject.TorusModel
@@ -884,7 +884,7 @@ Known result: Homomorphisms and line bundles of abelian schemes extend from the 
 lemma ThetaObject.TorusModel.exists_model_over_arc {E V} [Field E] [CMBase E] [FinComplexSpace V]
   {D : PEL E} {g ℓ Z τ O} {X : ThetaFamily D Z τ} [CommRing O] [ValuativeArc O] {y x : ThetaObject X
   _} {Y : PeriodMap D g ℓ V} (m : x.TorusModel Y) (h : x.IsPullbackAlong (@genericPt O _ _) y) :
-  ∃ m' : y.TorusModel Y, ∀ w, genericPt ≫ (m'.π w).left = (m.π w).left ≫ h.schemeMap.left := by
+  ∃ m' : y.TorusModel Y, ∀ w, genericPt ≫ (m'.torusModel_π w).left = (m.torusModel_π w).left ≫ h.schemeMap.left := by
   let j := LinearEquiv.ofBijective h.isGroupBaseChange.pullSection
     (h.isGroupBaseChange.pointEquiv.symm.bijective.comp bijective_restrict_genericPt)
   have E w : atGeneric (j.symm ∘ m.uniformisation.expMap) w = _ :=
@@ -892,7 +892,7 @@ lemma ThetaObject.TorusModel.exists_model_over_arc {E V} [Field E] [CMBase E] [F
   refine ⟨⟨((@genericPt_eq O .. ▸ h).baseHom_eq_comp ▸ m.baseHom_eq :),
     ⟨.comp j.symm m.uniformisation.expMap, _, by simpa using m.uniformisation.surjective, ?_,
     _root_.funext E ▸ m.uniformisation.immersive_of_isPullback h.isGroupBaseChange.1, fun γ k ↦
-    (k.exists_isHomogCoords y.isProjEmbedding.1).elim fun _ ⟨a, b⟩ ↦
+    (k.hasGermAt_exists_isHomogCoords y.isProjEmbedding.1).elim fun _ ⟨a, b⟩ ↦
     (m.uniformisation.universal (.comp j γ) (.of_isHomogCoords x.isProjEmbedding a (b.mono fun _ c ↦
     h.lineBundle_eq_pull ▸ .pull_iff.2 (h.isGroupBaseChange.pullSection_comp _ ▸ c)))).imp ?_⟩, _,
     _, by simpa [_root_.funext E] using {h.lineBundle_eq_pull ▸ m.hasThetaCoords with

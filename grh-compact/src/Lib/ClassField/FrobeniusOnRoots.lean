@@ -20,4 +20,4 @@ lemma apply_eq_pow_of_isFrob (hφ : IsFrob (intQpBar ℓ) q φ) (hM : ¬ℓ ∣ 
 lemma exists_apply_eq_pow (hM : ¬ℓ ∣ M) (hz : z ^ M = 1) (g : Gp ℓ) : ∃ n, g z = z ^ ℓ ^ n :=
   isLocalGalois_padic.frobenius_spec.rec fun ⟨_, h⟩ H ↦
   (H.1 h).induction_on g (isClosed_setOf_smul z (∃ n, · = z ^ ℓ ^ n))
-  fun ⟨n, i⟩ ↦ ⟨n, by grind [apply_eq_pow_of_isFrob ((h.pow n).mul_iff.2 i.2), residueCard_padic]⟩
+  fun ⟨n, i⟩ ↦ ⟨n, by grind [apply_eq_pow_of_isFrob ((h.isFrob_pow n).mul_iff.2 i.2), residueCard_padic]⟩

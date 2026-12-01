@@ -93,7 +93,7 @@ structure SieveSystem (u : C → U) (ι : U → C) (n : ℕ) (J : ℕ → _ → 
 /-- Finitely many systems on ℂ for `unitOrOne` and `wave`, sharing ι' and the head bounds Λ',
 and a system on C of the same length give a system on ℂ^τ × C: forms, characters and bounds
 are multiplied, u and ι taken factorwise. -/
-lemma SieveSystem.pi (K : SieveSystem u ι n J ψ En Λ β) [SFinite (@volume C _)] {ι' Λ'} {J' En' γ :
+lemma SieveSystem.sieveSystem_pi (K : SieveSystem u ι n J ψ En Λ β) [SFinite (@volume C _)] {ι' Λ'} {J' En' γ :
   τ → _} (H : ∀ v, SieveSystem unitOrOne ι' n (J' v) wave (En' v) Λ' (γ v)) : SieveSystem (Prod.map
   (unitOrOne ∘ ·) u) (.map (ι' ∘ ·) ι) n (fun i p q ↦ (∏ v, J' v i ((·.1 v) ∘ p) ((·.1 v) ∘ q)) * J
   i ((·.2) ∘ p) ((·.2) ∘ q)) (fun x ↦ (∏ v, wave (x.1 v)) * ψ x.2) ((∏ v, En' v) * En)

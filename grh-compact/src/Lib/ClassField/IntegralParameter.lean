@@ -155,14 +155,14 @@ lemma CMLattice.norm_a₁_le_one : ‖ιₚ C.a₁‖ ≤ 1 := by
 
 /-- The naive p-adic height h(w) = max(|ι(σ(w))|, |ι(θ(w))|) of the point w, for the functions σ
 and θ of C and a ring map ι : ℂ → ℂ_p. -/
-noncomputable abbrev CMLattice.naiveHeight := max ‖ιₚ (C.σ w)‖ ‖ιₚ (C.θ w)‖
+noncomputable abbrev CMLattice.naiveHeight := max ‖ιₚ (C.σ w)‖ ‖ιₚ (C.cMLattice_θ w)‖
 
 lemma CMLattice.naiveHeight_spec : 0 < C.naiveHeight w ∧ C.naiveHeight (2 * w) =
   C.naiveHeight w ^ 4 ∧ ‖ιₚ (C.phiThetaCube w)‖ ≤ C.naiveHeight w ^ 3 := by
-  obtain ⟨c, e, h⟩ : ∃ c ∈ [ιₚ (C.σ w), ιₚ (C.θ w)], C.naiveHeight w ≤ ‖c‖ := by grind
+  obtain ⟨c, e, h⟩ : ∃ c ∈ [ιₚ (C.σ w), ιₚ (C.cMLattice_θ w)], C.naiveHeight w ≤ ‖c‖ := by grind
   have : c ≠ 0 := by aesop
   have D n x : c ^ n ∣ ιₚ x := by aesop
-  obtain ⟨⟨a, _⟩, ⟨b, _⟩, ⟨g, _⟩, ⟨x, _⟩, u, v⟩ := D 1 (C.σ w), D 1 (C.θ w), D 3 (C.phiThetaCube w),
+  obtain ⟨⟨a, _⟩, ⟨b, _⟩, ⟨g, _⟩, ⟨x, _⟩, u, v⟩ := D 1 (C.σ w), D 1 (C.cMLattice_θ w), D 3 (C.phiThetaCube w),
     D 4 (C.σ (2 * w)), congr(ιₚ $(C.σ_two_mul_sq w)), congr(ιₚ $(C.phiThetaCube_sq_add w))
   rw [h.antisymm (by aesop)]; simp [naiveHeight, *, field, ← mul_max_of_nonneg, mul_pow,
     ← mul_sub] at *
@@ -263,7 +263,7 @@ lemma IsSeriesGenerator.smul_mem : ‖c‖ ≤ 1 → f ∈ B → c • f ∈ B :
 lemma IsSeriesGenerator.norm_coeff_le_one : f ∈ B → ‖f.constantCoeff‖ ≤ 1 ∧ ‖f.coeff 1‖ ≤ 1 := by
   simp_all; use fun g _ ↦ ⟨(g 0).2, (g _).2⟩
 
-lemma IsSeriesGenerator.of_mem : f ∈ B → f.constantCoeff = 0 → f.coeff 1 = 1 →
+lemma IsSeriesGenerator.isSeriesGenerator_of_mem : f ∈ B → f.constantCoeff = 0 → f.coeff 1 = 1 →
   IsSeriesGenerator B f := by
   simp_all [coeff]; introv _ _ _
   rw [(id (⟨subst (substInvOfIsUnit x _) ·, _⟩) : (subst x).Surjective).exists] <;>

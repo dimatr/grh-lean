@@ -209,7 +209,7 @@ variable [IsLevel K]
 
 /-- The theta lift with datum Φ: φ goes to the smooth form h ↦ ∫ jetMatrix(ω(g,h)Φ)(φ(g)) dg over
 Γ\G, Γ the rational points, with vol K = 1. -/
-def Kernel.lift : S →ₗ[ℂ] AlgForm n κ e →ₗ[ℂ] AlgForm n' κ ea := by
+def Kernel.kernel_lift : S →ₗ[ℂ] AlgForm n κ e →ₗ[ℂ] AlgForm n' κ ea := by
   apply LinearMap.mk₂ ℂ fun Φ φ ↦ ⟨fun h ↦ classIntegral stdRatPoints K fun g ↦
     k.jetMatrix (k.ω (g, h) Φ) (φ.1 g), (comap (.inr ..) (rightStab (k.ω · Φ))).isOpen_mono (fun _ ↦
     (by simp [← · ⟨_, ·⟩])) ((k.4 Φ).preimage (.prodMk_right 1)), fun γ h ↦ map_classIntegral
@@ -220,11 +220,11 @@ def Kernel.lift : S →ₗ[ℂ] AlgForm n κ e →ₗ[ℂ] AlgForm n' κ ea := b
 omit [WeilData E] in
 /-- Equivariance of the theta lift: the lift with datum ω(a,b)Φ of the right translate of φ by a
 is the right translate by b of the lift of φ with datum Φ. -/
-lemma Kernel.lift_equivariant a b Φ φ : k.lift (k.ω (a, b) Φ) (algFormRep κ e a φ) =
-    algFormRep _ _ b (k.lift Φ φ) := by ext : 2; exact map_classIntegral (.id _) a
+lemma Kernel.kernel_lift_equivariant a b Φ φ : k.kernel_lift (k.ω (a, b) Φ) (algFormRep κ e a φ) =
+    algFormRep _ _ b (k.kernel_lift Φ φ) := by ext : 2; exact map_classIntegral (.id _) a
 
 lemma coe_map_conj_inv_eq_transpose (u : @USign n _ 1) : (u.1⁻¹.map (starRingEnd ℂ)).1 = uᵀ :=
-  by erw [val_map_apply, U.coe_inv] <;> aesop
+  by erw [val_map_apply, U.u_coe_inv] <;> aesop
 
 omit [WeilData E] in
 lemma dotProduct_schurJet_mulVec F : A ⬝ᵥ schurJet κ F *ᵥ ξ = jet ℂ (schurCoeffPoly A ξ) F := by

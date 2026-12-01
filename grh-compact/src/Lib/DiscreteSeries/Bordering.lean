@@ -27,15 +27,15 @@ lemma columnOrder_lt_of_eq_above i δ : (∀ j > i, γ j = δ j) → γ i < δ i
 is G (G = 0 is allowed). -/
 abbrev HasLeadingTerm F γ (G : R) := columnOrder.degree F ≼[columnOrder] γ ∧ F.coeff γ = G
 
-lemma HasLeadingTerm.mul {F F' γ' a'} : HasLeadingTerm F γ a → HasLeadingTerm F' γ' a' →
+lemma HasLeadingTerm.hasLeadingTerm_mul {F F' γ' a'} : HasLeadingTerm F γ a → HasLeadingTerm F' γ' a' →
   HasLeadingTerm (F * F') (γ + γ') (a * a') := by
     grind [degree_mul_le, coeff_mul_of_add_of_degree_le]
 
 lemma HasLeadingTerm.of_monomial : HasLeadingTerm (monomial γ a) γ a :=
   ⟨degree_monomial_le _, by simp⟩
 
-lemma HasLeadingTerm.prod (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) :
-  HasLeadingTerm (t.prod F) (t.sum δ) (t.prod G) := t.induction (by bound) (by grind [mul])
+lemma HasLeadingTerm.hasLeadingTerm_prod (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) :
+  HasLeadingTerm (t.prod F) (t.sum δ) (t.prod G) := t.induction (by bound) (by grind [hasLeadingTerm_mul])
 
 lemma HasLeadingTerm.sum (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) j (H : ∀ i ∈ t, i ≠ j →
   δ i ≺[columnOrder] δ j) (hj : j ∉ t → G j = 0 := by simp) :
@@ -97,21 +97,21 @@ lemma exists_bordering h (H : γ ∈ interlacing ((columnWeight τ h).curry (c x
     ext; simp [← a, card_eq_sum_ones, ← sum_ite_mem_eq]; grind
   use k, by simp [mapDomain_finsetSum, ← sum_add_distrib, e]; congr!; split <;> simp; grind, fun I ↦
     ⟨(⟨if h : _ then I · ⟨·, h⟩ else x, by grind⟩), fun R _ ↦ ?_, by simp [prod_univ_add]; grind⟩
-  erw [map_prod]; refine .prod fun j ↦ ?_; dsimp +instances; rcases h : e j with _ | ⟨⟨⟩⟩ <;>
+  erw [map_prod]; refine .hasLeadingTerm_prod fun j ↦ ?_; dsimp +instances; rcases h : e j with _ | ⟨⟨⟩⟩ <;>
     [convert HasLeadingTerm.of_monomial; convert HasLeadingTerm.sum (t := univ) (fun s ↦
     @.of_monomial (MatrixPoly _ R) _ (single s.1 1) ((-1) ^ (k j + s.1) * det
     (of (X ⟨I j · |>.1, s.succAbove ·⟩)))) (last _) (by grind [columnOrder_lt_of_eq_above (k
     j)]); lia] <;> simp [rowExpansion, (I ..).1.2, ↓det_succ_row' _ (last _), monomial_eq]; ac_rfl
 
-lemma alternant_succ {N} (A : Antitone l) i x : @alternant (N + 1) x l = (-1) ^ i.1 * (∏ a, (x
+lemma alternant_succ {N} (A : Antitone l) i x : @polyRep_alternant (N + 1) x l = (-1) ^ i.1 * (∏ a, (x
   (i.succAbove a) - x i)) * ∑ γ ∈ interlacing l,
-  x i ^ degree γ * alternant (x ∘ i.succAbove) (l - γ) := by
-  have := @A (N + 1); erw [alternant, interlacing, ← det_classical,
+  x i ^ degree γ * polyRep_alternant (x ∘ i.succAbove) (l - γ) := by
+  have := @A (N + 1); erw [polyRep_alternant, interlacing, ← det_classical,
     det_eq_of_forall_col_eq_smul_add_pred (B := fun _ ↦ vecCons _ _) _ (by tauto) fun _ _ ↦ by erw
     [← sub_eq_iff_eq_add, mul_comm, ← mul_geom_sum₂_Ico _ (x i)
     (by gcongr <;> first | exact A (by grind) | grind),
     cons_val_succ], det_classical, det_succ_row' _ i, sum_univ_succ, det_mul_column, det_apply']
-  simp [alternant, prod_univ_sum, Finset.mul_sum, -val_rev]
+  simp [polyRep_alternant, prod_univ_sum, Finset.mul_sum, -val_rev]
   rw [univ.sum_comm, ite_sum_zero, ← sum_filter, ← sum_filter]
   refine' sum_bij' (fun g _ ↦ onFinset (range (N + 1)) (fun n ↦ l n - (List.ofFn ((g - (↑)) ∘
     rev))[n]!) _) (fun γ _ j ↦ (l - γ) j.rev + j) .. <;> simp [degree_eq_weight_one, -val_rev,

@@ -116,7 +116,7 @@ class of 1 ⊗ [x] whenever x in S^♭ has zeroth component y mod p. -/
 @[irreducible] def testToThickening : algFunctor ⟶ crysThickening ⋙ pdReduction ocToAmaxModPd :=
   thetaIso.2 ≫ (baseChangeTranspose ..).2 (tilt.whiskerLeft (baseChangeTranspose _
   (periodAlg ..) (wittFunctor.whiskerLeft ((algBaseChange _).whiskerLeft
-  (algCompletion.of ..)))) ≫ by exact crysThickening.whiskerLeft toPdReduction)
+  (algCompletion.algCompletion_of ..)))) ≫ by exact crysThickening.whiskerLeft toPdReduction)
 
 /-- Assume `CrysPeriodAlgebra`. For a p-adic test c with ring S and x in W(S^♭), `testToThickening`
 sends θ(x), θ Fontaine's map, to the class of 1 ⊗ x in D/𝔡(D), D the p-adic completion of
@@ -138,7 +138,7 @@ lemma hasCrysComparison_of_witt (b : FullSubcategory IsPerfectTorsionFree) {T} (
   T ⟶ wittFunctor.obj b.1) (hk : IsBijOnCompletion p k.hom.toLinearMap) :
   HasCrysComparison (restrictAlg Ainf _ ⋙ reprBy T) := have := b.2.1
   Iff.mpr (Comparison.isBijective_congr (p := pointMap ⟨k ≫ algBaseChangeAdj.homEquiv _ _
-    ((algCompletion.of ..).1 _) ≫ toPdReduction.1 ⟨_, isCompleteTorsionFree_completion
+    ((algCompletion.algCompletion_of ..).1 _) ≫ toPdReduction.1 ⟨_, isCompleteTorsionFree_completion
     (isSMulRegular_tensor_witt h.regular b.2)⟩⟩) (p' := homTiltIso.1 ≫ algFunctor.whiskerLeft
     (pointMap ⟨k ≫ algBaseChangeAdj.1.1 _⟩)) (v := tilt.whiskerLeft (pointMap (Y := periodAlg .. ⋙
     reprBy _) ⟨𝟙 _⟩) ≫ .mk fun _ ↦ by exact ↾(⟨⟨·.1⟩⟩)) (by ext; exact up_inj.2 (ext_apply fun _ ↦
@@ -155,7 +155,7 @@ lemma hasCrysComparison_of_witt (b : FullSubcategory IsPerfectTorsionFree) {T} (
       (F.comp _)).unique (a <| ·.map _) ((toPdReduction _).1.2 · |>.trans (c _).symm)), ext_apply a,
       fun g k ↦ ext_apply (RingHom.congr_fun (H _ (congr($k.1 ·)))))).comp
     ((algBaseChangeAdj.homEquiv ..).bijective.comp ((isBijOnCompletion_completion.comp_bijective
-    ((algCompletion.of ..).1 _) E.2.2).comp InducedCategory.homEquiv.bijective)))))
+    ((algCompletion.algCompletion_of ..).1 _) E.2.2).comp InducedCategory.homEquiv.bijective)))))
     (.of_bijective fun c ↦ ((ULift.map_bijective.2 (hk.comp_bijective _
     c.isAdicComplete_prodRing)).comp (pointMap_algBaseChange_unit_bijective ..)).comp
     (homTiltIso.app _).toEquiv.bijective)) (.transfer (CoeffCompBij.periodAlg_of_almostCoeff

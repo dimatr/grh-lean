@@ -25,7 +25,7 @@ lemma sphericalCompat_std {ℓ E n} [ThePrime ℓ] [PadicIso ℓ] [Field E] [Emb
   let θ i (l : Fin t) := (hμ i).toAlgebraic (card n + t) (t - l)
   have X₀ {l l' w} (_ : w.IsSplit) : heckeCoeff (θ 0 l).1.1 ∅ w ≠ heckeCoeff (θ 1 l').1.1 ∅ w :=
     fun e ↦ by
-    choose n _ γ a k using ((hμ 0).mul (hμ 1).inv).exists_pow_eq_prod (divStar (locFullIdele w _))
+    choose n _ γ a k using ((hμ 0).hasWeight_mul (hμ 1).inv).exists_pow_eq_prod (divStar (locFullIdele w _))
       (Unitary.coe_mul_star_self 1)
     rcases a w, congrArg (w.valuation E) ((Φ _).injective (by simpa [c, mul_add] using (k.symm.trans
       congr($(div_eq_one.2
@@ -41,7 +41,7 @@ lemma sphericalCompat_std {ℓ E n} [ThePrime ℓ] [PadicIso ℓ] [Field E] [Emb
     (sphericalCompat_of_odd (by grind) w hF ⟨@o ·, by peel h.2 using q this.1 this⟩ |>.symm)
   let ρ i := twistByChar ((hμ i).toAlgebraic t t).avatar (σ i)
   have c i : Attached (P * R i) (ρ i) := (s i).imp (fun _ ↦ .of_coeHom_comp (.smul (by fun_prop) (by
-    fun_prop))) (.imp (·.twist _) (.imp_right (· · · |>.mp <| N.mono fun y ⟨⟨_, p⟩, a⟩ ↦ by simp [R,
+    fun_prop))) (.imp (·.isTraceNondeg_twist _) (.imp_right (· · · |>.mp <| N.mono fun y ⟨⟨_, p⟩, a⟩ ↦ by simp [R,
     θ, ← e' p.1 p, ρ, Units.smul_def, charpoly_smul_coeff, ← (a i).1, ← mul_sub, ((q p.1
     p).isMonicOfDegree o).1, mul_comm (ιℓ _), norm_eq_one_of_continuous, continuous_avatar])))
   have K {g} i := (ρ i g).1.trace_eq_neg_charpoly_coeff ▸ (((c i).tendsto_charpoly_coeff ..).neg.sub
@@ -69,7 +69,7 @@ lemma sphericalCompat_std {ℓ E n} [ThePrime ℓ] [PadicIso ℓ] [Field E] [Emb
     (fun _ ↦ (·.rec (c i).1 fun _ ↦ .of_coeHom_comp <| .matrix_diagonal (by
     simp +instances; fun_prop))) (fun _ ↦ (·.rec (u i (T i) x) fun _ ↦ x)) (fun _ ↦ Option.rec (by
     convert! v _ (J i) y
-    simp [jumps, HasWeight.toAlgebraic, IsHeckeOfType.toAlgebraic, sum_ite, e, ← range_val,
+    simp [jumps, HasWeight.toAlgebraic, IsHeckeOfType.isHeckeOfType_toAlgebraic, sum_ite, e, ← range_val,
       ← sum_multiset_singleton, ← Multiset.coe_mapAddMonoidHom, sum_range, Fin.sum_univ_add]
     apply congrArg₂ _ (by clear * -; grind); split
     exacts [by ring, sum_equiv Fin.revPerm _ _ (by simp +arith)]) fun _ ↦ y) (.inl inferInstance)

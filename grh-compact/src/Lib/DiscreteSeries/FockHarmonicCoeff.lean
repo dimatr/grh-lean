@@ -68,7 +68,7 @@ lemma realInner_polyVector {ι} [Fintype ι] {ε : ι → ℤˣ} (P : MvPolynomi
 
 /-- The vectors v_P = P(ζ)·exp(−|x|²/2), P a complex polynomial, are dense in the Fock space 𝓕. -/
 lemma denseRange_polyVector : DenseRange (polyVector ε) := let V := (polyVector ε).range.closure
-  have := V.2; (V.ker_mkQ.le congr($((hom_ext fun _ ↦
+  have := V.2; (V.ker_mkQ.le congr($((isVacuum_hom_ext fun _ ↦
     V.ker_mkQ.ge ((exists_tendsto_weightedNorm fun _ ↦ ENNReal.mul_ne_top (by simp)
     (isRapidDatum_vacVector _) ∘ eq_top_mono (weightedNorm_realHeisOp_le ..)).elim fun _ h ↦
   mem_closure_of_tendsto (by simpa [weightedNorm_zero, enorm_sub_rev,
@@ -125,6 +125,6 @@ lemma fockMatrixCoeff_eq_realInner {κ} {d : ι → κ} (hd : ∀ i j, d i ≠ d
   refine harmonic_induction ⟨⟨⟨{Q | _}, ?_⟩, ?_⟩, ?_⟩ (harmonic_induction ⟨⟨⟨{P | _}, ?_⟩, ?_⟩, ?_⟩
     ?_ fun _ _ _ h ↦ star_inj.1 (by simpa [conj_modelInner, -polyVector_one, rep_apply_apply] using
     (modelInner_weilRep (realAction ε) u ..).trans (fockMatrixCoeff_X_mul u⁻¹ (by
-    simp [↓U.coe_inv IsHermInvolution.mul_self, signMatrix]; tauto) 1 h))) ?_ <;> simp_all
+    simp [↓U.u_coe_inv IsHermInvolution.mul_self, signMatrix]; tauto) 1 h))) ?_ <;> simp_all
     [fockMatrixCoeff_X_mul u hd, ↓← conjTranspose_nonsing_inv] <;> clear * - <;>
     grind [_root_.pderiv_comm]

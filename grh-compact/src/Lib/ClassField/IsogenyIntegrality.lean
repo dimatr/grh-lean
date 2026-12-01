@@ -21,7 +21,7 @@ variable {d d'} {C : CMLattice d} (σ : ℂ ≃+* ℂ) {C' : CMLattice d'}
 /-- The power series θ′/σθ: the Taylor series of the theta function of C' times the inverse of
 the σ-conjugate of that of C. -/
 noncomputable def thetaQuotient (C : CMLattice d) (σ : ℂ ≃+* ℂ) (C' : CMLattice d') :=
-  taylorAtZero C'.θ * (taylorVia σ C.θ)⁻¹
+  taylorAtZero C'.cMLattice_θ * (taylorVia σ C.cMLattice_θ)⁻¹
 
 lemma taylorAtZero_monomialSection (h : C'.a₁ = σ C.a₁) x : taylorAtZero (C'.monomialSection x) =
   thetaQuotient C σ C' ^ monomialDeg x * taylorVia σ (C.monomialSection x) := by
@@ -36,10 +36,10 @@ lemma taylorAtZero_monomialSection (h : C'.a₁ = σ C.a₁) x : taylorAtZero (C
 /-- Let a₁(C') = σ(a₁(C)), σ an automorphism of ℂ. Each z has y and μ ≠ 0, with y = t if θ′(z) =
 0, such that every degree-m section f of C has a degree-m section g of C' with Taylor series
 (θ′/σθ)^m·σf and g(z) = μ^m σ(f(y)). -/
-lemma exists_conjugate_section (h : C'.a₁ = σ C.a₁) z : ∃ y, ∃ μ ≠ 0, (C'.θ z = 0 → y = C.t) ∧ ∀ {m
+lemma exists_conjugate_section (h : C'.a₁ = σ C.a₁) z : ∃ y, ∃ μ ≠ 0, (C'.cMLattice_θ z = 0 → y = C.t) ∧ ∀ {m
   f}, f ∈ C.sections m → ∃ g ∈ C'.sections m, taylorAtZero g = thetaQuotient C σ C' ^ m * taylorVia
   σ f ∧ g z = μ ^ m * σ (f y) := by refine Exists₂.imp (fun y μ ↦
-  .imp_right (.imp_right fun (_ : (C'.θ z, C'.σ z ^ 2, C'.phiThetaCube z) = (μ * σ (C.θ y),
+  .imp_right (.imp_right fun (_ : (C'.cMLattice_θ z, C'.σ z ^ 2, C'.phiThetaCube z) = (μ * σ (C.cMLattice_θ y),
   μ ^ 2 * σ (C.σ y ^ 2), μ ^ 3 * σ (C.phiThetaCube y))) m f k ↦ @And.right (Differentiable ℂ f) _
   (closure_induction ⟨?_, 0, ?_⟩ (fun _ _ _ _ ⟨_, _, p@⟨_, _⟩, _⟩ ⟨_, _, q@⟨_, _⟩, _⟩ ↦
   ⟨?_, _, add_mem p q, ?_⟩) (fun | c, _, ⟨x, k, rfl⟩ => k.2 ▸ ⟨?_, _, smul_mem _ (σ c)
@@ -50,7 +50,7 @@ lemma exists_conjugate_section (h : C'.a₁ = σ C.a₁) z : ∃ y, ∃ μ ≠ 0
   map_ne_zero]⟩ else (C.exists_weierstrassP_eq_of_cubic (σ.symm (C'.translatedWp z) + ℘[C.1] C.t)
   (σ.symm (℘'[C'.1] (z + C'.t))) (by grind [CMLattice, g₂_eq, g₃_eq, by
   simpa [translatedWpDeriv, h, map_ofNat] using congr(σ.symm $(C'.weierstrass_equation k))])).elim
-  fun w _ ↦ ⟨w - C.t, C'.θ z / σ (C.θ _), by simp_all [phiThetaCube_spec, translatedWpDeriv,
+  fun w _ ↦ ⟨w - C.t, C'.cMLattice_θ z / σ (C.cMLattice_θ _), by simp_all [phiThetaCube_spec, translatedWpDeriv,
   translatedWp, field, map_ofNat]⟩) <;> simp (disch := fun_prop) [↓zero_mem, Pi.zero_def,
   Pi.add_def, Pi.smul_def, taylorVia, taylorAtZero_monomialSection σ h] <;> grind
 
@@ -84,10 +84,10 @@ series over ℂ_p is θ^m·u, u ∈ 𝔬[[φ]]. For even f, u = (ιP)(ξ) with �
 polynomial, and f(t) = P_{m/2}σ(t)^m if m is even. -/
 lemma CMLattice.exists_eq_theta_pow_mul_of_norm_le {f m} (hf : f ∈ C.sections m) (hi :
   ∀ z, ‖ιₚ (f z)‖ ≤ C.naiveHeight z ^ m) : ∃ u ∈ C.phiSeriesRing, taylorVia ιₚ f =
-  taylorVia ιₚ C.θ ^ m * u ∧ (f.Even → ∃ P : Polynomial ℂ, (∀ i, ‖ιₚ (P.coeff i)‖ ≤ 1) ∧ u = (P.map
+  taylorVia ιₚ C.cMLattice_θ ^ m * u ∧ (f.Even → ∃ P : Polynomial ℂ, (∀ i, ‖ιₚ (P.coeff i)‖ ≤ 1) ∧ u = (P.map
   ιₚ).aeval (taylorVia ιₚ C.translatedWp) ∧ (Even m → f C.t = P.coeff (m / 2) * C.σ C.t ^ m)) := by
-  have ⟨R, h, j⟩ : ∃ R : ℕ → Polynomial ℂ, (∀ z, C.θ z ≠ 0 → f z =
-    C.θ z ^ m * (R 0 + C.translatedWpDeriv z • R 1).eval (C.translatedWp z)) ∧ (Even m → f C.t =
+  have ⟨R, h, j⟩ : ∃ R : ℕ → Polynomial ℂ, (∀ z, C.cMLattice_θ z ≠ 0 → f z =
+    C.cMLattice_θ z ^ m * (R 0 + C.translatedWpDeriv z • R 1).eval (C.translatedWp z)) ∧ (Even m → f C.t =
     (R 0).coeff (m / 2) * C.σ C.t ^ m) := C.sections_le_span_monomialSection m hf |>
     closure_induction ⟨0, by simp⟩ (fun _ _ _ _ ⟨R, _⟩ ↦ .imp' (R + ·) (by simp_all; grind)) (by
     rintro c _ ⟨⟨j, k, e⟩, _, ⟨⟩⟩; use Pi.single e (c • .X ^ k); cases e <;> simp_all
@@ -139,7 +139,7 @@ Known result: Local heights and Tate's trick; integrality of CM theta functions 
 translates. -/
 lemma CMLattice.rescale_translate_eq_theta_pow_mul {δ y N} (h : C.IsIsogeny C.1 (conj δ) N) (h0 :
   δ ≠ 0) (hy : δ * y ∈ C.Λ) : ∃ u ∈ C.phiSeriesRing, (taylorVia ιₚ (C.twistedTranslate 1 y
-  C.θ)).rescale (ιₚ (conj δ)) = taylorVia ιₚ C.θ ^ N * u := have := by simpa [ne_of_gt] using h.2
+  C.cMLattice_θ)).rescale (ιₚ (conj δ)) = taylorVia ιₚ C.cMLattice_θ ^ N * u := have := by simpa [ne_of_gt] using h.2
   (C.exists_eq_theta_pow_mul_of_norm_le (C.twistedTranslate_comp_mem h h0 hy)
     (one_mul N ▸ C.norm_translate_le_naiveHeight_pow h y N (by aesop) (by grind [h.1 _ hy])
     (by simp))).imp (by simp_all [taylorVia, rescale_map])
@@ -148,7 +148,7 @@ lemma CMLattice.rescale_translate_eq_theta_pow_mul {δ y N} (h : C.IsIsogeny C.1
 in ℂ_p, φ'(az) lies in 𝔬[[φ]] and θ'(az) lies in θ^N·𝔬[[φ]]. -/
 lemma CMLattice.rescale_translatedWpDeriv_mem {C' a N} (h : C.IsIsogeny (@periodPair d C') a N) :
   (taylorVia ιₚ C'.translatedWpDeriv).rescale (ιₚ a) ∈ C.phiSeriesRing ∧
-  ∃ v ∈ C.phiSeriesRing, (taylorVia ιₚ C'.θ).rescale (ιₚ a) = taylorVia ιₚ C.θ ^ N * v := by
+  ∃ v ∈ C.phiSeriesRing, (taylorVia ιₚ C'.cMLattice_θ).rescale (ιₚ a) = taylorVia ιₚ C.cMLattice_θ ^ N * v := by
   choose u A B _ using (C.exists_eq_theta_pow_mul_of_norm_le (C.comp_mul_mem_sections h
     (monomialSection_mem ..)) <| by simpa using
     C.norm_translate_le_naiveHeight_pow h 0 1 nofun (by simp) <| C'.norm_monomialSection_le ·)
@@ -156,7 +156,7 @@ lemma CMLattice.rescale_translatedWpDeriv_mem {C' a N} (h : C.IsIsogeny (@period
     ← rescale_map] at *
   obtain ⟨_, k⟩ := C.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (A ..)
     (by simpa using congr(‖PowerSeries.constantCoeff $(B 1 0 0)‖).symm)
-  grind [mul_mem (A 0 0 1) (pow_mem k.1 3), (taylorVia ιₚ C.θ ^ N).inv_mul_cancel (by simp)]
+  grind [mul_mem (A 0 0 1) (pow_mem k.1 3), (taylorVia ιₚ C.cMLattice_θ ^ N).inv_mul_cancel (by simp)]
 
 /-- If a complex number a satisfies aΛ ⊂ Λ' for the lattices of two CM data for d (a prime ≡ 7
 mod 8), then a is p-adically integral: |ι(a)|_p ≤ 1. -/

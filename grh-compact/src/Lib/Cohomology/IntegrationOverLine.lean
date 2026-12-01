@@ -27,8 +27,8 @@ def topPoints : Subfunctor X :=
 
 /-- The morphism ℤ[pt]/ℤ[O] → (ℤ[X]/ℤ[sp])∘g induced by the section q, where sp ⊂ X and O ⊂ pt
 are the loci where I and its pull-back along q are the unit ideal. -/
-def atSection : relFreeAb (I.whisker (sectionLift g q)).topLocus ⟶ g ⋙ relFreeAb I.topPoints :=
-  relFreeAb.map (U := I.topPoints.whisker g) (sectionMap q) le_rfl
+def atSection : relFreeAb (I.idealFamily_whisker (sectionLift g q)).topLocus ⟶ g ⋙ relFreeAb I.topPoints :=
+  relFreeAb.map (U := I.topPoints.subfunctor_whisker g) (sectionMap q) le_rfl
 
 /-- The isomorphism of total Ext groups into Θ given by pull-back along `IdealFamily.constToZeros`
 (constants mod ℓ to functions on the zeros of I), restricted along the section q. -/
@@ -38,7 +38,7 @@ noncomputable def zerosEquiv := AddEquiv.ofBijective _ (I.isCohomEquiv_constToZe
 /-- Extension of a class on (ℤ[X]/ℤ[sp])/ℓ along g to a class on the zeros of I along q: pull back
 along q, then invert the bijection induced by `IdealFamily.constToZeros`. -/
 noncomputable def extendToZeros := (I.zerosEquiv Θ q).symm.toAddMonoidHom.comp
-    (pullbackAlong (abCoker.desc (I.atSection q ≫ abCoker.π _) (by simpa using
+    (pullbackAlong (abCoker.abCoker_desc (I.atSection q ≫ abCoker.π _) (by simpa using
   _ ≫= shortExact_nsmul_abCoker.1) : abCoker (ℓ • 𝟙 _) ⟶ _))
 
 /-- Let maximal ideals of each g(c) be kernels of maps g(f), and t send d sections of P¹,
@@ -57,7 +57,7 @@ lemma exists_move_kernel (K : TorsionCoeff g) (hQ : ∀ c m, m.IsMaximal → ∃
   intro x q x' q' δ
   obtain ⟨⟨J, z, ξ, e⟩, δ, h₁⟩ := exists_etaClass_supported_diagonal x x',
     ih _ (h · <| cases rfl ·) q q' δ
-  let L x := I.whisker (sectionLift g (t (cons x q')))
+  let L x := I.idealFamily_whisker (sectionLift g (t (cons x q')))
   replace z c k := @h (cons x q') (cons _ q') c (cases (z c k) (by simp))
   have E : IsLocallyEverything _ (((L x').topLocus ⊓ ((L x).topLocus ⊔ J.topLocus)).preimage
     (L _).topLocus.ι) := fun c y m M ↦ (hQ c m M).elim
@@ -67,17 +67,17 @@ lemma exists_move_kernel (K : TorsionCoeff g) (hQ : ∀ c m, m.IsMaximal → ∃
       y.2) <;> peel exists_notMem_eq_top _ ‹_› <;> use Subtype.prop _, by tauto
   refine ((relFreeAb.isCohomEquiv_of_le inf_le_left (K.zariski_descent E)).bijective_totalH.2
     ((K.mulClass ξ.toTotalH (pullbackAlong (relFreeAb.map (𝟙 _) inf_le_left) δ)).pullbackAlong
-    (relFreeAb.map {app _ := ↾Function.diag} (by rintro _ _ ⟨_, ⟨⟩⟩ <;> tauto) ≫ relFreeAb.prod
-    ..))).imp fun y hy C' _ φ Θ T w k ↦ (relFreeAb.isCohomEquiv_of_le (U' := (L _).topLocus.whisker
-    φ ⊓ .whisker (_ ⊔ _) φ) inf_le_left (Θ.zariski_descent (E.whisker φ))).bijective_totalH.1 ?_
+    (relFreeAb.map {app _ := ↾Function.diag} (by rintro _ _ ⟨_, ⟨⟩⟩ <;> tauto) ≫ relFreeAb.relFreeAb_prod
+    ..))).imp fun y hy C' _ φ Θ T w k ↦ (relFreeAb.isCohomEquiv_of_le (U' := (L _).topLocus.subfunctor_whisker
+    φ ⊓ .subfunctor_whisker (_ ⊔ _) φ) inf_le_left (Θ.zariski_descent (E.whisker φ))).bijective_totalH.1 ?_
   obtain ⟨hy, e⟩ := congr(T.mapThenComp _ $hy), congr(($e).map (restrictAlong φ))
   simp only [map_homClass_comp, map_of, mapThenComp_comp map_homClass, ↓map_restrictAlong_etaClass,
     K.mulClass_naturality, foldr_succ] at *
   erw [hy, h₁ _ _ Θ _ _ k, homClass_comp_homClass_comp,
-    Θ.mulClass_congr_of_eq_on_zeros (J.whisker φ) _ (a' := φ.whiskerLeft (relFreeAb.map (𝟙 _)
-    inf_le_right ≫ I.atSection _)), ← Θ.mulClass_eq_comp_etaAt _ (relFreeAb.π _),
+    Θ.mulClass_congr_of_eq_on_zeros (J.idealFamily_whisker φ) _ (a' := φ.whiskerLeft (relFreeAb.map (𝟙 _)
+    inf_le_right ≫ I.atSection _)), ← Θ.mulClass_eq_comp_etaAt _ (relFreeAb.relFreeAb_π _),
     homClass_comp_homClass_comp, homClass_comp_homClass_comp, homClass_comp_homClass_comp]
-  exacts [congr(pullbackAlong $(relFreeAb.hom_ext fun _ _ ↦ .refl (_ ⊗ₜ _)) _), e, fun c k ↦
+  exacts [congr(pullbackAlong $(relFreeAb.relFreeAb_hom_ext fun _ _ ↦ .refl (_ ⊗ₜ _)) _), e, fun c k ↦
     AddCommGrpCat.ext (relFreeAb.mem_of_mk_mem (A := φ _) (AddMonoidHom.eqLocus ..) fun _ ↦
     congrArg (relFreeAb.mk _) (z _ k))]
 end IdealFamily
@@ -114,7 +114,7 @@ lemma lineBasis_naturality T i (x : TotalH S _) : mapThenComp _ (M'.lineBasis i)
   _)) (.map (restrictAlong (elementsProj _)) T) (mapThenComp _ (M.lineBasis i).toTotalH x) := by
   cases i <;> erw [map_comp_assoc, map_comp_assoc, map_restrictAlong_restrictAlong,
     map_restrictAlong_restrictAlong]
-  erw [M.onElements.etaAt_naturality (precomp ..) M'.onElements, TorsionCoeff.lineBasis]; rfl
+  erw [M.torsionCoeff_onElements.etaAt_naturality (precomp ..) M'.torsionCoeff_onElements, TorsionCoeff.lineBasis]; rfl
   erw [map_homClass, comp_id, id_comp]; rfl
 
 namespace TorsionCoeff.HasLineFormula
@@ -125,7 +125,7 @@ lemma bijective_iff_of_hasUnivPoints {Y Y'} {u : Y' ⟶ φ ⋙ Y} (k : (Comparis
   _ ↦ by erw [map_comp_assoc, lineBasis_naturality, map_homClass, map_homClass]; rfl)
   (mapRange_bijective _ _ k.isBijective.bijective_totalH) k.on_elements.isBijective.bijective_totalH
 
-protected lemma onElements (h : M.HasLineFormula) {X} : M.onElements (X := X).HasLineFormula :=
+protected lemma hasLineFormula_onElements (h : M.HasLineFormula) {X} : M.torsionCoeff_onElements (X := X).HasLineFormula :=
   lerayHirsch_bijective_of_repr
   (hasUnivPoints_reprBy_elements · |> bijective_iff_of_hasUnivPoints _ |>.1 (h _))
 
@@ -140,7 +140,7 @@ lemma integrate_naturality (k : M'.HasLineFormula) {T} {f f' : _ →+ _} (e : �
 
 lemma integrate_mul_cupClass y ξ :
   h.integrate (S := S) (comp (.map _ y) (.of _ 2 M.cupClass + .map (restrictAlong _) ξ)) = y := by
-  erw [map_add, ← map_comp, ← lerayHirsch_single M.lineBasis false,
+  erw [map_add, ← totalH_map_comp, ← lerayHirsch_single M.lineBasis false,
     ← (lerayHirsch_single M.lineBasis true _).trans comp_id]
   simp [integrate]
 
@@ -179,12 +179,12 @@ variable {N N' : AbFunctor (TestOver A)} {d ι} [Fintype ι]
 /-- The restriction of t to the category of pairs (c, x) with x ∈ P¹(g(c)), with the
 tautological point x placed before the d points of t. -/
 def LineStage.consTautPoint (t : LineStage A d) : LineStage A (d + 1) :=
-  ⟨t.Θ.onElements (X := projLineAlong _), t.line_formula.onElements, (cons ·.2
+  ⟨t.Θ.onElements (X := projLineAlong _), t.line_formula.hasLineFormula_onElements, (cons ·.2
   _), (funext <| cases ·.2 (congrFun (t.points.2 _)))⟩
 
 /-- Integrating out the first parameter of r: pull back to the points of P¹, apply r with the
 tautological point as first parameter, and integrate over the line. -/
-def NaturalOp.integrate (r : NaturalOp (d + 1) N N') : NaturalOp d N N' :=
+def NaturalOp.naturalOp_integrate (r : NaturalOp (d + 1) N N') : NaturalOp d N N' :=
   ⟨fun t ↦ t.line_formula.integrate.comp ((r.app t.consTautPoint).comp _), fun t _ K _ b x ↦
   (t.line_formula.integrate_naturality _ (lerayHirsch_naturality _ _ (lineBasis_naturality b))
   _).trans (congrArg _ ((r.naturality t.consTautPoint (precomp ..) K.onElements ..).trans (congrArg
@@ -254,12 +254,12 @@ lemma isGood_of_integrate_params (β : ι → _) (k : D.IsGood N) (σ : _ → _)
   induction' d with d ih
   · exact D.isGood_of_retract T (fun i ↦
       ⟨_, by intros; apply mapThenComp_comp (map_restrictAlong_restrictAlong ..)⟩) (fun t x ↦
-      (isBijective_relFreeAb_taut (I.topPoints.whisker t.g)).bijective_totalH.1 (((congrArg _
+      (isBijective_relFreeAb_taut (I.topPoints.subfunctor_whisker t.g)).bijective_totalH.1 (((congrArg _
       ((map_sum ..).trans congr(∑ i, $((mapThenComp_comp (map_restrictAlong_restrictAlong t.g _ (β
      i))).trans (congrArg _ ((T i).naturality _ _ (.onElements _) ..)))))).congr
       (congrArg _ (mapThenComp_comp map_homClass))).2
-     (h ⟨t.Θ.onElements, t.line_formula.onElements, _⟩ ⟨_, (·.2)⟩ _))) k
-  refine ih (σ ·.succ) (T · |>.integrate) fun t r w ↦
+     (h ⟨t.Θ.onElements, t.line_formula.hasLineFormula_onElements, _⟩ ⟨_, (·.2)⟩ _))) k
+  refine ih (σ ·.succ) (T · |>.naturalOp_integrate) fun t r w ↦
     .trans ?_ (t.line_formula.integrate_mul_cupClass _
     (t.Θ.etaAt (freeAbSectionMap (projLinePow.component r (σ 0)))).toTotalH)
   erw [congr(∑ i, $(t.line_formula.integrate_naturality (φ := 𝟭 _) _
@@ -268,7 +268,7 @@ lemma isGood_of_integrate_params (β : ι → _) (k : D.IsGood N) (σ : _ → _)
   simp only [map_comp_assoc, map_restrictAlong_restrictAlong, map_homClass,
     TorsionCoeff.map_etaAt_onElements, foldr_succ, foldr_eq_finRange_foldr] at *
   conv_rhs => erw [← map_add, ← map_add, ← List.foldr_hom (TotalH.map _) (g₂ := fun _ ↦ comp.flip _)
-    fun _ _ ↦ by erw [map_comp, TorsionCoeff.map_etaAt_onElements]; rfl, map_homClass_comp]
+    fun _ _ ↦ by erw [totalH_map_comp, TorsionCoeff.map_etaAt_onElements]; rfl, map_homClass_comp]
   exact congrArg _ (h t.consTautPoint ((elementsProj _).sectionsPrecomp r) _)
 
 /-- Let I be a compatible family of ideals on points of (P¹)^m and U the locus where I is the unit
@@ -280,9 +280,9 @@ lemma isGood_topPoints_of_surjective {J d θ} (k : Surjective (@lerayHirsch _ _ 
   (restrictAlong (elementsProj _)) _ N (I.zerosCoeff (locConstAlong (elementsProj _))) J d θ
   (relFreeAb I.topPoints))) (a : D.IsGood N) :
   D.IsGood (relFreeAb I.topPoints) := let X := ringOf (𝟭 (TestOver A)) ⋙ projLinePow (Fin m)
-  (((isBijective_relFreeAb_taut (I.topPoints.whisker (elementsProj X))).bijective_totalH.2.comp
+  (((isBijective_relFreeAb_taut (I.topPoints.subfunctor_whisker (elementsProj X))).bijective_totalH.2.comp
     k).exists.1 (I.exists_move_kernel ((Theory.locallyConstant.onElements (X := X).onZeros
-    I).onElements (X := _ ⋙ X)) (fun a m M ↦ (TestOver.exists_quotient _ m).elim fun _ ⟨π, k⟩ ↦
+    I).torsionCoeff_onElements (X := _ ⋙ X)) (fun a m M ↦ (TestOver.exists_quotient _ m).elim fun _ ⟨π, k⟩ ↦
     ⟨.mk (obj := ⟨X.map π a.obj.val⟩) (X.map π a.val), ⟨⟨π, rfl⟩, rfl⟩, M.isPrime.radical ▸ k.1⟩)
       (fun r ↦ ⟨_, (funext
     fun j ↦ (r j).2 ·)⟩) (by aesop) (projLinePow.component ⟨_, (·.hom.map_val)⟩)

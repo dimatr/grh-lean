@@ -21,7 +21,7 @@ lemma det_mulLeft_mulRight_real {m} [Fintype m] P Q : (mulRightLinearMap m ℝ Q
 
 lemma exists_U_coe_eq : xᴴ * J * x = J → ∃ g : U J, g = x := (⟨U.of isUnit x ·, rfl⟩)
 
-lemma isClosedEmbedding_U : IsClosedEmbedding (·.1.1 : U J → _) := U.isClosedEmbedding_mat isUnit
+lemma isClosedEmbedding_U : IsClosedEmbedding (·.1.1 : U J → _) := U.u_isClosedEmbedding_mat isUnit
 
 lemma continuous_U_iff_matrix {X} [TopologicalSpace X] {f : X → U J} : Continuous f ↔
   Continuous (f · |>.1.1) := isClosedEmbedding_U.continuous_iff
@@ -121,7 +121,7 @@ lemma lintegral_gaussian_eq_one : ∫⁻ x, ‖rexp (-π * q x)‖ₑ = 1 := by
 /-- If the Haar volumes on finite-dimensional real spaces V, W satisfy the Gaussian
 normalisation `HasGaussianIntegral` for q, q', then a linear isomorphism e: V → W with q'(e x) =
 q(x) for all x is measure preserving. -/
-lemma HasGaussianIntegral.measurePreserving (e : V ≃ₗ[ℝ] W) [k : HasGaussianIntegral b q'] (he :
+lemma HasGaussianIntegral.hasGaussianIntegral_measurePreserving (e : V ≃ₗ[ℝ] W) [k : HasGaussianIntegral b q'] (he :
   ∀ x, q' (e x) = q x) : MeasurePreserving e := have m := isClosedEmbedding_of_injective e.ker
   ⟨m.measurable, addHaar_eq_of_integral_eq_one (by simpa using integral_exp_eq pi_pos)
     ((m.integral_map _).trans (by simpa [he] using integral_exp_eq pi_pos))⟩
@@ -134,7 +134,7 @@ lemma HasGaussianIntegral.exists_measurePreserving_equiv (f : Matrix n n ℝ →
   (hd : finrank ℝ (Matrix n n ℝ) = finrank ℝ V) : ∃ e : V ≃ₗ[ℝ] _, MeasurePreserving e ∧
   ⇑e.symm = f := let e := f.linearEquivOfInjective (.of_ker _ fun _ z ↦ ext (by
     simpa [← z, hf, Finset.sum_eq_zero_iff_of_nonneg, Finset.sum_nonneg, sq_nonneg] using hf 0)) hd
-  ⟨e.symm, measurePreserving _ (hf _ ▸ congr(q $(e.4 ·))), rfl⟩
+  ⟨e.symm, hasGaussianIntegral_measurePreserving _ (hf _ ▸ congr(q $(e.4 ·))), rfl⟩
 end
 
 -- part: Lib.DiscreteSeries.Haar.CompactDualMeasure
@@ -159,7 +159,7 @@ variable {n} [Fintype.{0} n] (J J' : Matrix n n ℂ) [IsHermInvolution J] (y : M
 matrix y; the denominator in Cayley's chart. -/
 def cayleyDenom := 1 - (2⁻¹ : ℂ) • (J⁻¹ * skewOfReal y)
 
-attribute [local simp] det_ne_zero inv_smul cayleyDenom Function.comp_def logDerivU InjOn mul_assoc
+attribute [local simp] isHermInvolution_det_ne_zero inv_smul cayleyDenom Function.comp_def logDerivU InjOn mul_assoc
   subset_def ENNReal.mul_lt_top_iff isUnit_iff_isUnit_det
 
 /-- The Cayley chart: the element of U(J) with matrix (1+X)(1−X)⁻¹, X = ½J⁻¹Y, Y = `skewOfReal` y

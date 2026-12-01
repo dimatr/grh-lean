@@ -210,7 +210,7 @@ lemma exists_isLevelTidy_iotaPlus_eq {b} (hb : b ≤ D.m) : ∃ Φ :
     inclusionDatum _ (y.map (reduceToTriangle ϑ z))
   have s z {n w Λ} (v : u z ∉ w) : IsLevelTidy n w Λ →
     IsLevelTidy (n + 1) (insert (u z) w) (Λ.bind (fun _ ↦ Ψ z)
-    (update · _)) := .imp (.bind (by simp [card_matrix_le_tupleBound, u, h, h.le]) fun S y e ↦ by
+    (update · _)) := .imp (.isShortSum_bind (by simp [card_matrix_le_tupleBound, u, h, h.le]) fun S y e ↦ by
       cases z; have : HasLeftInv y := ⟨_ * (inclMatrix _ .inl)ᵀ, (Matrix.mul_assoc ..).trans
         (isUnit_of_mapMatrix (reduceToTriangle ..) (by simp; erw [Pi.support_single_subset e,
         transpose_map, map_inclMatrix, inclMatrix_transpose_mul_self .inl]; simp)).val_inv_mul⟩
@@ -252,7 +252,7 @@ lemma exists_isTidy_diagonalPeriodForm_eq : ∃ C Λ, ∀ ϑ, IsTidy (4 * D.m) (
     | (z, 0, i) => if h : _ then (x (z, ⟨i, h⟩)).out else 1 | _ => 1
   let t {ϑ} x := update (@t' ϑ x) (_, 0, 0) (blockInlGL (gridDiagEquiv ..) (t' x (_, 0, 0)))
   refine ⟨κ D.m * (range D.m).prod κ, (Φ · |>.bind (fun _ x ↦ edgeCharProd (t x) (D.path 0)) fun S
-    x ↦ tupleAction (t x)⁻¹ S), fun ϑ ↦ ⟨⟨fun g ⟨G, G'⟩ f ↦ ?_, add_mul 2 2 _ ▸ (q ϑ).1.bind (by
+    x ↦ tupleAction (t x)⁻¹ S), fun ϑ ↦ ⟨⟨fun g ⟨G, G'⟩ f ↦ ?_, add_mul 2 2 _ ▸ (q ϑ).1.isShortSum_bind (by
     simp; grw [prod_le_pow_card _ _ (tupleBound ϑ)]; simp; exact fun p _ ↦ (card_le_of_embedding ⟨_,
     Units.val_injective.comp Quotient.out_injective⟩).trans (by simp [card_matrix_le_tupleBound]))
     fun S x _ n ↦ ⟨(CommMonoid.torsion ℂ).prod_mem fun _ _ ↦ (edgeChar ..).isOfFinOrder
@@ -354,7 +354,7 @@ lemma eq_zero_of_petersson_restrict_eq_zero {P : Parameters} {D : Data P} (n : T
   ((toHCParam (s ⊕ᵥ 1) (l' w)).dsCoeff (ω⁻¹ * inl s 1 r * ω).1.1)‖) : ∃ g, ∀ y ∈ levelSpace
   (V.formRep (typeKernel l s)) D.chosenLevel, (∀ φ ∈ levelSpace (((V.sum (signedSpace ..)).reindex
   (.refl _) e).formRep (typeKernel l' t)) (principalLevel _ D.gridLevelGen), V.petersson y
-  (fun x ↦ φ (G.reindex (.refl _) e (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
+  (fun x ↦ φ (G.g_reindex (.refl _) e (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
   choose ω c H using H
   obtain ⟨rfl, b : 16 ≤ β, ke⟩ := e, hβ.trans' (mod_cast by lia), isCuspKernel_typeKernel hg
   obtain ⟨bm : β ≤ m, r : 2 ≤ β⟩ := by grw [← hm]; bound, by bound
@@ -419,7 +419,7 @@ Z_{0,0} = Y₀ ⊕ ⟨1⟩.
 Every row pairs with a restriction of explicit level. -/
 lemma Data.eq_zero_of_orthogonal_gridLevelForms {P} (D : Data P) : ∃ g,
   ∀ y ∈ D.principalForms (D.spaceY 0), (∀ φ ∈ D.gridLevelForms 0, (spaceY ..).petersson y (fun x ↦
-  φ (G.reindex (.refl _) D.gridSigns_zero.symm (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
+  φ (G.g_reindex (.refl _) D.gridSigns_zero.symm (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
   choose e S using D.exists_isSteep
   obtain ⟨o, a⟩ := pow_right_mono₀ (D.le_of_hasLogBound : 1 ≤ √D.gProd),
     (D.abs_gridParam_le (z := ·) · bot_le bot_le)
@@ -499,7 +499,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
   choose ψ c hc H using fun ϑ ↦
     H (gridModulus ϑ) (gridChar ϑ false j N) (gridChar ϑ true j N) (Modulus.flipScalar _ ^ j)
   use c₁ false * c₁ true * c₃ * c⁻¹,
-    (((g₁ _).mul (g₁ _) .refl).mul g₃ .refl).mul (.of_norm_sq_eq_mul_card_zpow _ 1
+    (((g₁ _).costsSquares_mul (g₁ _) .refl).costsSquares_mul g₃ .refl).costsSquares_mul (.of_norm_sq_eq_mul_card_zpow _ 1
     (card N) (by simpa [field, eq_comm] using hc)) (by omega), fun n Λ hΛ ↦ ?_
   choose Φ₁ q₁ e₁ using (H₁ _ · _ _ _ (by simp [gridPath, legEdges]) (hΛ _))
   choose Φ₂ q₂ e₂ using (H₁ _ · _ _ _ (by simp [gridPath, legEdges]) (q₁ _))
@@ -509,7 +509,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
     (_, _, _)) (by simp [IsAdmissibleFamily, update, h.ne']; clear * -; bound)
     (by simp [gridPath, legEdges]; clear * - h; grind))
   use Φ₀, by simpa +arith [path, gridPath, Finset.range_add_one] using q₀, fun T X g ↦ ?_
-  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.reindex (E := D.E) _ ν).symm
+  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.g_reindex (E := D.E) _ ν).symm
   have : Continuous e := G.continuous_reindex _ (by simp [← ν, comp_def])
   have t x := by simpa [e, ← s] using (gridSpace ..).height_reindex _ ν (e x)
   refine (seesaw_periods _ (c := fun x ↦ T x / (c₃ / c) x.1) (T := gridSpace ..) (E <|
@@ -549,9 +549,9 @@ n give tidy data of order n + 2j², and if the new periods are multiples of T, t
 multiples of T/d. -/
 lemma Data.gridPeriod_climb {j} (h : j ≤ D.m) : D.HasRoute zero_le h (2 * j * j) := by
   induction' j with j i
-  · use 1, .one, fun _ ↦ (⟨·, ·, by simp⟩)
+  · use 1, .costsSquares_one, fun _ ↦ (⟨·, ·, by simp⟩)
   obtain ⟨⟨c, g, X⟩, d, g', H⟩ := i (by lia), D.hasRoute_succ h
-  use d * c, g'.mul g (by lia), (X · · · |>.elim fun Φ ⟨q, X⟩ ↦ (H _ Φ q).imp fun _ ↦
+  use d * c, g'.costsSquares_mul g (by lia), (X · · · |>.elim fun Φ ⟨q, X⟩ ↦ (H _ Φ q).imp fun _ ↦
     .imp (by grind) (by simpa [div_div] using X _ <| · · ·))
 
 seal HCParam.dsKernel

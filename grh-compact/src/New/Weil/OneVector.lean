@@ -82,7 +82,7 @@ lemma classSum_norm_eq {E κ : Type} [Field E] [CMType E] [WeilData E] [Fintype 
   let P z := (∏ v, dcomp @G (fst z) v) * F z.2
   have e := IsAddFundamentalDomain.mk' (μ := volume.prod volume) (hΩ.prod
     (isOpen_codifferent ..).measurableSet).nullMeasurableSet (s.existsUnique_congr_right.1 <| u ·)
-  have W β z : P (s β +ᵥ z) = (lagrangian (D' β)).zeroTerm _ (o z) := by
+  have W β z : P (s β +ᵥ z) = (lagrangian (D' β)).lagrangian_zeroTerm _ (o z) := by
     simp [P, G, F, ← integral_fintype_prod_volume_eq_prod,
       integral_withDensity_eq_integral_smul Φ₀.continuous.measurable]
     erw [zeroTerm_lagrangian_eq_theta, (D' β).symm.symm_homSource_zeroTerm_eq_integral,
@@ -105,10 +105,10 @@ lemma classSum_norm_eq {E κ : Type} [Field E] [CMType E] [WeilData E] [Fintype 
   have hP := e.integral_eq_tsum'' P ⟨(funext (by simpa using W 0 ·) : P = _) ▸
     Continuous.aestronglyMeasurable (by fun_prop), by
     simp [HasFiniteIntegral, e.lintegral_eq_tsum'', ← s.tsum_eq,
-      W]; grw [(Lagrangian.zeroTerm ..).le_opENorm]
+      W]; grw [(Lagrangian.lagrangian_zeroTerm ..).le_opENorm]
     simpa [lintegral_const_mul'] using
       ENNReal.mul_lt_top (hs.comp_injective i).tsum_ofReal_lt_top io.2⟩
-  simp [← s.tsum_eq, W, (Lagrangian.zeroTerm ..).integral_comp_comm io] at hP
+  simp [← s.tsum_eq, W, (Lagrangian.lagrangian_zeroTerm ..).integral_comp_comm io] at hP
   let g := (cexp (∑ v, (Φ v α).re) * √√|discr E|) • ∫ z in Ω ×ˢ codifferent E 1,
     o z ∂volume.prod volume
   have A ξ h : mixedValue _ D (replicateCol _ (1 *ᵥ toAdele ∘ ξ)) (splitWeil _ _ (1, h) g) =

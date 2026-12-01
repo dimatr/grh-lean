@@ -14,7 +14,7 @@ open Fintype Function Matrix
 variable {E} [Field E] [CMType E] {𝔰} {S : Filling E 𝔰}
 
 lemma Filling.reduction_apply_congr {k} l i w {a b} (h : k.1.1 a b = l.1.1 a b) :
-    S.reduction k i w a b = S.reduction l i w a b := congr(⟦⟨$h _, _⟩⟧)
+    S.filling_reduction k i w a b = S.filling_reduction l i w a b := congr(⟦⟨$h _, _⟩⟧)
 
 lemma Filling.exists_reduceAboveG_eq (t : ∀ _, _) : ∃ y, ∀ x, S.reduceAboveG x y = t x := ⟨∑ x,
   cond x.2 star id (surjInv (algebraMap_ResField_surjective _) (t x) • ⟨_, idem_mem_Ô {↑x.1.2}⟩), by

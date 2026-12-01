@@ -36,7 +36,7 @@ lemma twisted_trace_identity [Fintype n] {σ : Gal(E'/E)} (hσ : σ ≠ 1) [IsSt
   End ℂ _, (∀ g ψ, t (formTranslation _ _ g ψ) = formTranslation _ _ (galoisGf σ g) (t ψ)) ∧ ∃ h,
   ∀ f φ, IsMatchingPair (adeleMap_star σ) (finrank E E') 1 (normKer _ μ) baseChangeGf K f φ →
   ∀ T T', IsOperatorOf ((stdSpace E n).formTranslation κ) (L.comap baseChangeGf) T f → IsOperatorOf
-  ((stdSpace ..).formTranslation κ.baseChange) L T' φ → (T' * t.restrict h).trace ℂ _ =
+  ((stdSpace ..).formTranslation κ.weight_baseChange) L T' φ → (T' * t.restrict h).trace ℂ _ =
   c * T.trace ℂ _ := by
   have w := exists_twisted_weightRep_trace (n := n) hσ κ
   extract_lets j ω ρ at w
@@ -84,8 +84,8 @@ lemma twisted_trace_identity [Fintype n] {σ : Gal(E'/E)} (hσ : σ ≠ 1) [IsSt
   have cm {ν} h := (cj ν h rfl).2.imp (Commute.inv_left ∘ mul_eq_of_eq_mul_inv) mul_eq_of_eq_mul_inv
   have Z {ν δ} h (hν : SemiconjBy δ (ω ν) ν) := have v := hτ ν ▸ (hν.map e).symm
     (existsUnique_isRootQuotient (V h)).elim (fun _ r _ ↦ eq_inv_mul_of_mul_eq (uB h (e _ * _ * _)
-    (((isRootQuotient_map _ (hA h).1).mul (isRootQuotient_conj v
-      (isRootQuotient_map _ ((W h).2 _ (hB h))))).mul r)) ▸ r) |> fun r ↦ And.intro (fun y ↦
+    (((isRootQuotient_map _ (hA h).1).isRootQuotient_mul (isRootQuotient_conj v
+      (isRootQuotient_map _ ((W h).2 _ (hB h))))).isRootQuotient_mul r)) ▸ r) |> fun r ↦ And.intro (fun y ↦
       m h _ _ (by simp [cq, -mul_assoc]) (isRootQuotient_conj (mul_inv_cancel_right _
     y) ((one_smul ..).substr r))) ((M _ δ).trans ((IsRootQuotient.twistedNorm_eq_mul (by simpa using
       ((hz h).2 _ (cq ν)).2) v r (V h)).trans (congrArg _ (by simpa using nc _ (_ * δ)))))
@@ -152,7 +152,7 @@ lemma exists_isWeakBaseChange_of_matching [Fintype n] {μ} [hμ : IsStep (E := E
   E'] {κ} f {Z G G'} [Group G] [Group G'] {a : G →* _} {a' : G' →* _} {L L'} {ι J : Type} {P F F'}
   (hM : IsLocalMatching μ Z a a' L L' P F F') (o : ι → J) (θ : ι → ℂ) j₀ (h₀ : j₀ ∈ P)
   : let ρ := ((stdSpace ..).formTranslation κ).comp a; let ρ' :=
-      ((stdSpace E' n).formTranslation κ.baseChange).comp a'
+      ((stdSpace E' n).formTranslation κ.weight_baseChange).comp a'
     let A j := heckeFun ρ L (F j); let A' j := heckeFun ρ' L' (F' j); let V := levelSpace ρ L
         let V' := levelSpace ρ' L'; (∀ i j, (∀ x ∈ V, A i (A j x) = A j (A i x)) ∧ ∀ x ∈ V',
           A' i (A' j x) = A' j (A' i x)) → (∀ i, ∀ j ∈ P, ∃ k ∈ P, (∀ x ∈ V, A (o i) (A j x) =
@@ -179,7 +179,7 @@ lemma exists_isWeakBaseChange_of_matching [Fintype n] {μ} [hμ : IsStep (E := E
   obtain ⟨oZ, _, _, T, -, hT⟩ := (Gf.supportedOn_le_trivialOn (S :=
     placesAbove _ Z) (by simp)).trans (eL ▸ trivialOn_le_localLevel), (stdSpace
     ..).finite_formTranslation_levelSpace κ (K := 𝓛.comap _) (continuous_baseChangeGf.1 _ oL),
-    (stdSpace ..).finite_formTranslation_levelSpace κ.baseChange oL, exists_inf_trivialOn_le oL
+    (stdSpace ..).finite_formTranslation_levelSpace κ.weight_baseChange oL, exists_inf_trivialOn_le oL
   choose e₁ w st cm R r₀ r₁ r₂ r₃ using exists_commuting_hecke_family a r (𝓛.comap _) (fun _ h ↦
     baseChangeGf_mem_Kf.1 (kK (LK h))) (hF · |>.1) (·.2.2.1) (fun x : X ↦
     ⟨x.2.1.1, fun _ h ↦ kv x.2.1 .rfl (h.imp baseChangeGf_mem_Kf.2 baseChangeGf_mem_supportedOn)⟩)
@@ -207,7 +207,7 @@ lemma exists_isWeakBaseChange_of_matching [Fintype n] {μ} [hμ : IsStep (E := E
     _).2 (End.eigenspace_le_maxGenEigenspace ·.2.2)⟩ (Submodule.finiteDimensional_of_le
     (e₁.trans_ge fun _ ↦ .imp (·.1) (·.1))))) z₀ {t | ∃ᵉ (k ∈ P) (x ∈ D), R k t.1 x.1 ∧
     R' k t.2 x.2} ⟨_, h₀, _, s₁, r₀ _, u₀ _⟩ (by rintro _ ⟨k, p, x, i, e, d⟩; exact ⟨tr _ _
-    (by convert (Q p).mul ((s₂ x i).mul (l Y _ rfl).2.2.2 ..) .. <;> simp [*, star_idem,
+    (by convert (Q p).isMatchingPair_mul ((s₂ x i).isMatchingPair_mul (l Y _ rfl).2.2.2 ..) .. <;> simp [*, star_idem,
     idem_mul_self, Set.preimage, mul_sub, sub_mul]; rfl) _ _ (r₁ _ e) (u₁ _ d),
     Sum.forall.2 ⟨(M · k p |>.imp fun _ ⟨a, b, c⟩ ↦ ⟨a, x, i, r₂ _ e b, u₂ _ d c⟩), fun y ↦
     ⟨k, p, _, s₃ _ x i .., r₃ _ e _ fun _ h ↦ oX (baseChangeGf_mem_supportedOn (Gf.supportedOn_mono
@@ -305,10 +305,10 @@ matching). -/
 lemma exists_baseChange_isIwahoriEigen (h : ∀ u', .below E u' = u.below E ↔ u' = u)
     (hD : ∀ x, μ (locIdele (u.below E) x) = 1) {m} [Fintype m] [StablyUnram E'] {κ f θ}
     (H : IsIwahoriEigen (localFormRep (stdSpace E m) κ hw) (torusChar θ) f) : ∃ f' :
-  (stdSpace ..).forms κ.baseChange, ∃ P, IsEigenform f'.1 P ∧
+  (stdSpace ..).forms κ.weight_baseChange, ∃ P, IsEigenform f'.1 P ∧
   IsWeakBaseChange μ {u.below E} f.1 f'.1 ∧ IsIwahoriEigen (localFormRep _ _ hu) (torusChar fun i ↦
   (θ i).comp (localNorm E u)) f' := have ⟨_, s, _⟩ :=
-    exists_iwahoriHeckeHom_injective (localFormRep (stdSpace _ m) κ.baseChange hu) (v_uniformizer u)
+    exists_iwahoriHeckeHom_injective (localFormRep (stdSpace _ m) κ.weight_baseChange hu) (v_uniformizer u)
   by refine have dN n (t : Fin n → _) : localNorm E u ∘ t ∈ dominantTorus ↔ t ∈ dominantTorus :=
       (by simp [dominantTorus, Monotone, ←
       toNormedField.norm_le_iff]); have M a t := (by constructor <;> intros <;> simp only [*,

@@ -19,7 +19,7 @@ variable {E n} [Field E] [CMType E] [Fintype n] {μ : AutChar E} {e ψ} {s : n �
 /-- Let μ have weight e and tame part ψ, trivial outside finitely many distinct places w_i. For
 k in the stabiliser K₀ of the standard lattice, μ(det k) = ∏_i ψ_{w_i}(det(k mod w_i)). -/
 lemma apply_det_eq_prod (h : μ.HasWeight e ψ) {ι} [Fintype ι] {w : ι → _} (hw : w.Injective) (hψ :
-  ∀ u ∉ Set.range w, ψ u = 1) k : μ.1 (detFin s k.1) = ∏ i, ψ (w i) (Kf.reduceAt _ k).1.det := by
+  ∀ u ∉ Set.range w, ψ u = 1) k : μ.1 (detFin s k.1) = ∏ i, ψ (w i) (Kf.kf_reduceAt _ k).1.det := by
   simp +contextual [h.2,
     det_mem (mem_Kf.1 k.2), ↓finprod_tame_eq_prod_reduceU1 (S := .map ⟨w, hw⟩ ⊤), *, reduceU1]
   congr!; convert! RingHom.map_det ..
@@ -168,17 +168,17 @@ lemma modKernel_sum_left a' Ψ Ψ' P P' g g' h : modKernel (S.sum V) T (a * a') 
   ← pairWeil_boxProd_source, boxProd_integrated, realBoxProd_polyVector, boxProd_name] <;> aesop
 
 /-- The unit of O_E/𝔪 that is the reduction of the chosen element of norm −1 of Ô. -/
-def Modulus.normNegOne := Weil.normNegOne.map 𝔪.reduction.1
+def Modulus.modulus_normNegOne := Weil.normNegOne.map 𝔪.reduction.1
 
 /-- Negating S conjugates kernels: for some c of modulus one depending only on S and T,
 θ^{S⁻,T}_{a⁻¹υⁿ,b⁻¹υ^{n′}}[Ψ′, P̄](g,h) is c times the conjugate of θ^{S,T}_{a,b}[Ψ,P](g,h),
 where Ψ′(x) is the conjugate of Ψ(η⁻¹x), η = `Modulus.normNegOne`. -/
 lemma exists_modKernel_neg_left : ∃ c, ‖c‖ = 1 ∧ ∀ a b 𝔪 Ψ P g h, conj (modKernel S T a b 𝔪 Ψ P g
   h) = c * modKernel S.neg T (a⁻¹ * upsilonU1 ^ card n) (b⁻¹ * upsilonU1 ^ card n') 𝔪 (conj <| Ψ <|
-  𝔪.normNegOne⁻¹ • ·) (map conj P) (.neg g) h := by
+  𝔪.modulus_normNegOne⁻¹ • ·) (map conj P) (.neg g) h := by
   peel exists_theta_negSource S T
   simp_intro ..
-  rw [← this, map_smul, ← pairWeil_negSource, map_integrated, map_name]; congr!; ext
+  rw [← this, map_smul, ← pairWeil_negSource, std_map_integrated, map_name]; congr!; ext
   all_goals simp [Std.realMap, isVacuum_realVac (ε := 1).4, map_eval, comp_def, negSource,
     ContinuousAddEquiv.mk',
     smul_comm (idem _), mul_smul_comm, apply_dite conj, apply_ite, holCoord_eq, neg_eq_iff_eq_neg,
@@ -200,9 +200,9 @@ lemma modDatum_factor {𝔪'} h Ψ v : modDatum S T 𝔪' (Ψ <| ·.map (factor 
 /-- The theta kernel θ[Ψ, P](g, h) is unchanged when the coordinates of S and T are relabelled
 by sign-compatible bijections e, e′ and Ψ, P, g, h are relabelled accordingly. -/
 lemma modKernel_reindex e he e' he' Ψ P g h : modKernel (S.reindex (t := s₁) e he) (T.reindex (t :=
-  s₂) e' he') a b 𝔪 (Ψ <| ·.submatrix e' e) (renameRowsCols e' e P) (.reindex e he g)
-  (.reindex _ he' h) = modKernel S T a b 𝔪 Ψ P g h := by
-  subst_vars; simp [pairWeil, G.det, U.det, ← G.mat.eq_1]
+  s₂) e' he') a b 𝔪 (Ψ <| ·.submatrix e' e) (renameRowsCols e' e P) (.g_reindex e he g)
+  (.g_reindex _ he' h) = modKernel S T a b 𝔪 Ψ P g h := by
+  subst_vars; simp [pairWeil, G.det, U.u_det, ← G.mat.eq_1]
   convert mul_one _
   rw [← (_ : θ _ (ω _ 1 (integrated _ (polyVector _ 1) (name (stdSpace E Empty) _ (𝔪.liftFn 1)
     _))) = 1), ← theta_boxProd (e := .trans (.sumEmpty ..) (e'.prodCongr e)), ← omega_boxProd,
@@ -283,7 +283,7 @@ lemma tsum_lineTerm [hA : IsBaseAdapted A] [hX : IsBaseAdapted X] : ∀ β,
           let f x := Prod.map (.inl ∘ x) (.inr ⊕ᵥ .inl ∘ x) ⊕ᵥ .map .inr (.inl ∘ x) ⊕ᵥ
             .map (.inl ∘ cond β (.swap ∘ x) x) (.inl ∘ cond β x (.swap ∘ x))
           ⟨D.comp (T β), blockGL (blockGL (kroneckerGL 1 (transposeGL (blockGL (star W.x, 1))),
-            adaptedHomBasis _ V), 1), fun _ ↦ ?b, .of_eq_submatrix_mul (.mul (.of_stdForm (s' ·.2))
+            adaptedHomBasis _ V), 1), fun _ ↦ ?b, .of_eq_submatrix_mul (.isOrthoIntegral_mul (.of_stdForm (s' ·.2))
             (hX.1.kronecker hA.1)) (f .inl ⊕ᵥ f .inr ⊕ᵥ .map .inr .inr) (.of_stdForm
             (((s ⊕ᵥ 1) ·.2) ⊕ᵥ 1 ⊕ᵥ 1 ⊕ᵥ (1 ⊕ᵥ (t ·.1) ⊕ᵥ 1) ⊕ᵥ (s ·.2))) (.trans ?c ?e) ?f, ?c⟩⟩
   case e | f => revert β; simp [-kAdelic, -lAdelic, Injective, ← ext_iff,

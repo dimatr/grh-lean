@@ -78,7 +78,7 @@ lemma PositivePart.exists_slice_eq {t} (h : D.IsAdapted 1 t) a u : ∃ U,
   have ⟨_, _, _, e⟩ := h.mixedModel.exists_decomp
   have' he : _ ∘ Equiv.sumCompl (realSigns E s · = 1) = _ := Sum.comp_elim ..
   use J (-a) u (-a), by simp [q, J], fun P ↦ sub_eq_zero.1 (.trans
-    (by simp [← polyVector_one, realBoxProd_polyVector]; rfl) congr($((hom_ext fun y ↦ ?_ :
+    (by simp [← polyVector_one, realBoxProd_polyVector]; rfl) congr($((isVacuum_hom_ext fun y ↦ ?_ :
     (modelEval u ∘L h.mixedModel.slice a - modelEval _) ∘L (realBoxProd he).flip vacVector = 0)) P))
   simp [realBoxProd, OrthogonalSum.tmul, Rep.left]; erw [(realCoordSum he).tmul_vacElem,
     (by ext; simp_all [realCoordSum, posProj] : (realCoordSum he).equiv (y, 0) = posProj (realSigns
@@ -198,7 +198,7 @@ lemma thetaLarge_move [WeilData E] (c : GL n E) (k : G E s) (hk : W.x =
   use (rankTwist 𝔠.ν⁻¹ n).1 (k.det / k'.det), fun f Φ g ↦
     .symm ?_; delta thetaLarge thetaIntegral localDatum name
   rw [← (identDistrib_orbitMeasure_comp (H := V.Γ) (measurePreserving_count
-    ((MulAut.conj k').subtypeEquiv (by simp [Γ, reindex_equiv (U.conj _ w), *])))
+    ((MulAut.conj k').subtypeEquiv (by simp [Γ, reindex_equiv (U.u_conj _ w), *])))
     (measurePreserving_mul_left _ k') (by simp [Subgroup.smul_def, mul_assoc])
     ((pairThetaKer ..).swap.theta_rat_mul _ ·.2)).integral_eq, ← integral_const_mul]
   congr!; simp [← Prod.mk_mul_mk, pairTheta, pairWeil, -θ_apply]

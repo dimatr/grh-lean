@@ -1,0 +1,10 @@
+Lift.DiagTensor.map  # Lift.DiagTensor.diagTensor_map ; src/Lib/Cohomology/Functoriality.lean:99 `H.map` (leaf)
+Comparison.pull  # Comparison.comparison_pull ; src/Lib/Cohomology/Functoriality.lean:99 used in the failing declaration
+Parameters.E  # Parameters.parameters_E ; src/Lib/ClassField/PeriodDefs.lean:138 new name in message/goal
+AuxPair.θ  # AuxPair.auxPair_θ ; src/New/Weil/AlgebraicPartDefs.lean:213 used in the failing declaration
+IsClosedClass.comap  # IsClosedClass.isClosedClass_comap ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+cup  # cupProduct_cup ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+HodgeTest.hom_ext  # HodgeTest.hodgeTest_hom_ext ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+H.map_comp  # H.h_map_comp ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+IsClosedClass.of_bijective  # IsClosedClass.isClosedClass_of_bijective ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration
+IsLocallyEverything.whisker  # IsLocallyEverything.isLocallyEverything_whisker ; src/Lib/Cohomology/PointClass.lean:170 used in the failing declaration

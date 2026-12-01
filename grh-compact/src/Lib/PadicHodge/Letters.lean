@@ -33,8 +33,8 @@ attribute [local simp] frobGroup_smul_smul Nat.cast_smul_eq_nsmul invOf_smul_eq_
 lemma wittMap_mem_ainfLattice F : x ∈ L.ainfLattice → L.wittMap L' F x ∈ L'.ainfLattice :=
   (mapsTo_span (f := (wittMap ..).restrictScalars _) (by simp) ·)
 
-lemma Hom.comp_wittMap_mem_forms {μ} : μ ∈ L'.forms →
-  μ ∘ₗ F.wittMap ∈ L.forms := by simp_all [forms, F.isIntertwining]
+lemma Hom.comp_wittMap_mem_forms {μ} : μ ∈ L'.jumpLattice_forms →
+  μ ∘ₗ F.wittMap ∈ L.jumpLattice_forms := by simp_all [jumpLattice_forms, F.isIntertwining]
 
 lemma Hom.map_mem_kisinAinf : x ∈ L.kisinAinf → F.wittMap x ∈ L'.kisinAinf :=
   .imp (.imp fun _ ↦ .imp_right (by simpa using wittMap_mem_ainfLattice _ ·)) fun H n _ ↦
@@ -111,13 +111,13 @@ lemma apply_eq_of_mem_fracSpan (f f' : L.Functional) (h : basisValues f = basisV
 
 /-- The conjugate of an A_inf-linear map μ: W(C^♭) ⊗ L → B_dR by g in Γ, namely x ↦
 j(g)⁻¹·μ(gx). -/
-@[simps] noncomputable def conjForm (μ : L.Functional) (g : Γ) :
+@[simps] noncomputable def jumpLattice_conjForm (μ : L.Functional) (g : Γ) :
     L.Functional := ⟨⟨fun x ↦ (toGp g)⁻¹ • μ (inr g • x), by simp⟩, by simp [smul_distrib_smul]⟩
 
-lemma form_gal_smul (hμ : μ ∈ L.forms) (hx : x ∈ fracSpan) : μ (g • x) =
+lemma form_gal_smul (hμ : μ ∈ L.jumpLattice_forms) (hx : x ∈ fracSpan) : μ (g • x) =
   g • μ x := have ⟨_, _, rfl⟩ := g
   inv_smul_eq_iff.1
-    (apply_eq_of_mem_fracSpan (conjForm ..) _ (funext (by simp [basisValues, hμ _])) hx)
+    (apply_eq_of_mem_fracSpan (jumpLattice_conjForm ..) _ (funext (by simp [basisValues, hμ _])) hx)
 
 lemma smul_mem_ainfLattice : x ∈ ainfLattice → m • x ∈ ainfLattice :=
   (mapsTo_span (f := semilinearAct m) (by simp) ·)
@@ -134,7 +134,7 @@ lemma mk_one_mem_ainfLattice t : no_index (.mk 1 t) ∈ L.ainfLattice := subset_
 lemma letterProj_mk_mem_ainfLattice t : L.letterProj i (.mk 1 t) ∈ ainfLattice := by
   simp (maxDischargeDepth := 4) [letterProj, sum_mem, smul_of_tower_mem, mk_one_mem_ainfLattice]
 
-lemma comp_letterProj_mem_forms (h : μ ∈ L.forms) : μ ∘ₗ L.letterProj i ∈ L.forms := fun t g ↦ by
+lemma comp_letterProj_mem_forms (h : μ ∈ L.jumpLattice_forms) : μ ∘ₗ L.letterProj i ∈ L.jumpLattice_forms := fun t g ↦ by
   erw [← form_gal_smul ⟨_, g, rfl⟩ h (le_saturateBy (letterProj_mk_mem_ainfLattice t)),
     gal_smul_letterProj]; simp
 

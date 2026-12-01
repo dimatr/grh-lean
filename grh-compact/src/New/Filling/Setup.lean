@@ -112,16 +112,16 @@ def latStabilizer := (intGL _ (Ô E)).subgroupOf S.GFin
 
 /-- The homomorphism from the integral subgroup K to the finite group Gq reducing matrix entries
 modulo each chosen place above q₀ and q₁. -/
-protected def reduction : S.latStabilizer →* S.GRes := .pi fun _ ↦
+protected def filling_reduction : S.latStabilizer →* S.GRes := .pi fun _ ↦
   .pi (reduceAt · |> intGL.map |>.comp (S.GFin.subtype.subgroupComap _))
 
 /-- The principal congruence subgroup K(g): the kernel of the reduction from K to Gq, as a
 subgroup of the finite adelic unitary group. -/
-def principalLevel := S.reduction.ker.map S.latStabilizer.subtype
+def filling_principalLevel := S.filling_reduction.ker.map S.latStabilizer.subtype
 
 /-- For a subgroup A of the finite adelic unitary group, the image of A ∩ K in the finite group
 Gq under reduction. -/
-def reducedImage A := (Subgroup.subgroupOf A _).map S.reduction
+def reducedImage A := (Subgroup.subgroupOf A _).map S.filling_reduction
 
 /-- The real number κ_v, the real part of g·v(ϖ)/(2πi), where v(ϖ) is the image of ϖ under the
 chosen embedding at v. -/
@@ -194,7 +194,7 @@ abbrev latBasis := besselLatticeBasis 𝔰 S.piBar
 /-- The isomorphism from the finite adelic unitary group in the standard basis to that in the
 lattice basis, given by conjugation with the change of basis matrix. -/
 def toLatBasis : S.G (𝔸f E) ≃* S.GFin :=
-  (U.conj _ (gram_besselLatticeBasis _ _ S.piBar_mul_star)).symm
+  (U.u_conj _ (gram_besselLatticeBasis _ _ S.piBar_mul_star)).symm
 
 /-- The homomorphism from the rational unitary group to the adelic unitary group induced
 entrywise by the diagonal map from E to its adeles. -/
@@ -203,7 +203,7 @@ def ratToAdelic : S.G E →* S.G (𝔸 E) := U.map toAdele (h := map_splitGram_r
 /-- The homomorphism from the adelic unitary group to the product of copies of G₁, taking each
 infinite component and conjugating by the diagonal rescaling matrix there. -/
 def adelicToInf : S.G (𝔸 E) →* type_of% y := .pi fun v ↦ .comp
-  (U.conj _ (S.gram_basisScaleGL v)).symm (U.map (evalInf v) (h := map_splitGram_ratMiddle ..))
+  (U.u_conj _ (S.gram_basisScaleGL v)).symm (U.map (evalInf v) (h := map_splitGram_ratMiddle ..))
 
 /-- The homomorphism from the adelic unitary group to the finite adelic unitary group in the
 lattice basis: take the finite part, then change basis. -/
@@ -234,11 +234,11 @@ def termPosition := (S.h c)⁻¹ * S.ratToFin γ * S.h c'
 
 /-- The set of terms over (c, s, c'): rational γ such that h_c⁻¹ γ h_c' lies in K and has
 reduction s. -/
-def termsOver := {γ | ∃ k, S.reduction k = s ∧ k = S.termPosition c c' γ}
+def termsOver := {γ | ∃ k, S.filling_reduction k = s ∧ k = S.termPosition c c' γ}
 
 /-- The group 𝖴_c(g) of rational points u of the unipotent group 𝖴 with h_c⁻¹ u h_c ∈ K(g). -/
 def classUnip : Subgroup (S.G E) :=
-  besselU ⊓ (S.principalLevel.comap (MulAut.conj (S.h c)⁻¹)).comap S.ratToFin
+  besselU ⊓ (S.filling_principalLevel.comap (MulAut.conj (S.h c)⁻¹)).comap S.ratToFin
 
 /-- The subgroup 𝖴⁰_c(g) of the elements of 𝖴_c(g) that fix every frame vector. -/
 def classUnip₀ := S.classUnip c ⊓ besselU0
@@ -299,8 +299,8 @@ abbrev codimFactor := (S.b / S.g) ^ (𝔰.k * numInfPlaces E) * (2 * S.tailScale
 inequalities hold between b, ϱ, k, the degree, the primes, N, ϖ, dimensions, an index and
 the mass. -/
 class IsAdmissible where
-  columnLevel_eq : S.columnLevel = S.principalLevel.comap S.inclHFin
-  reduction_surjective : Function.Surjective S.reduction
+  columnLevel_eq : S.columnLevel = S.filling_principalLevel.comap S.inclHFin
+  reduction_surjective : Function.Surjective S.filling_reduction
   ϖ_le v : ‖Φ v S.ϖ.val‖ ≤ S.b
   one_le_abs_kappa v : 1 ≤ |S.kappa v|
   abs_kappa_le v : |S.kappa v| ≤ S.b ^ 23
@@ -392,7 +392,7 @@ def unipotentChar (u : S.GFin) := S.selfDualChar (S.gIdele⁻¹ * simpleRootSum 
 
 /-- The element s of Gq agrees: integral u, u' ∈ 𝖴 with ū s = s ū' have the same value of
 `Filling.unipotentChar`. -/
-def Agrees := ∀ u u', u.1 ∈ besselU → u'.1 ∈ besselU → S.reduction u * s = s * S.reduction u' →
+def Agrees := ∀ u u', u.1 ∈ besselU → u'.1 ∈ besselU → S.filling_reduction u * s = s * S.filling_reduction u' →
   S.unipotentChar u = S.unipotentChar u'
 
 /-- A set T of rational elements is stable if u⁻¹γu' ∈ T for all γ ∈ T and all rational points

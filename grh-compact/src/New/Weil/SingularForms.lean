@@ -21,7 +21,7 @@ variable {E : Type} [Field E] [CMType E] [WeilData E] {n m p q n₁ : Type} [Fin
   [Fintype p] [Fintype q] [Fintype n₁] {s : n → ℤˣ} {t : m → ℤˣ} {V' : Space E m t}
   {V : Space E n s} (D : V'.Splitting V p) [h : IsBaseAdapted D]
 
-instance : IsBaseAdapted D.symm := ⟨h.1.of_eq_submatrix_mul (.map .swap _) .one (by aesop)⟩
+instance : IsBaseAdapted D.symm := ⟨h.1.of_eq_submatrix_mul (.map .swap _) .isOrthoIntegral_one (by aesop)⟩
 
 omit [WeilData E] in
 lemma isIntMatrix_kAdelic_and_lCoord : let O := (Ô E).comap (.snd ..); IsIntMatrix O D.kAdelic ∧
@@ -33,7 +33,7 @@ attribute [local simp] kAdelic lAdelic iAdelic Splitting.comp hypSum Space.ratMa
 lemma exists_isBaseAdapted_reindex (e : Unit ≃ p) : ∃ A' : V'.Splitting V _, IsBaseAdapted A' ∧
   A'.k = D.k.submatrix id e ∧ A'.i = D.i := ⟨splittingOfGram _ (congr(submatrix $D.gram_eq_hypSum
   (.map (.map e e) _) _).trans (by aesop)) (card_congr e ▸ D.card_eq),
-  ⟨h.1.of_eq_submatrix_mul (.map (.map e e) _) .one (by aesop)⟩, rfl, rfl⟩
+  ⟨h.1.of_eq_submatrix_mul (.map (.map e e) _) .isOrthoIntegral_one (by aesop)⟩, rfl, rfl⟩
 
 /-- An adapted splitting D of V′ over V factors in two stages: for a bijection e from n₁ ⊕ q to p,
 some adapted splitting of V′ over V plus q planes, followed by removing these planes, has the frame
@@ -42,15 +42,15 @@ lemma exists_isBaseAdapted_stage (e : _ ≃ p) : ∃ A₁ : V'.Splitting _ n₁,
     (A₁.comp (removePlanes q V)).k = D.k.submatrix id e ∧ (A₁.comp (removePlanes ..)).i = D.i :=
   let ε := (sumAssoc ..).symm.trans (((sumSumSumComm ..).trans (e.sumCongr e)).sumCongr 1)
   by refine' ⟨splittingOfGram _ (congr(submatrix $D.gram_eq_hypSum ε _).trans _) _,
-    ⟨h.1.of_eq_submatrix_mul ε (.block_diag .one (isOrthoIntegral_hypSpace.1.block_diag .one)) _⟩,
+    ⟨h.1.of_eq_submatrix_mul ε (.block_diag .isOrthoIntegral_one (isOrthoIntegral_hypSpace.1.block_diag .isOrthoIntegral_one)) _⟩,
     _⟩ <;> simp +arith [D.card_eq, entrywise, ε, ← card_congr e, removePlanes,
     sum, splittingOfGram, toCols₁, toCols₂]
 
 open MatMul
 
 instance {r} {W : Space E n₁ r} {A : V.Splitting W q} [h' : IsBaseAdapted A] :
-  IsBaseAdapted (D.comp A) := ⟨(h.1.mul (.block_diag .one h'.1)).of_eq_submatrix_mul
-  (sumAssoc .. ∘ .map (sumSumSumComm ..) _) .one (by aesop)⟩
+  IsBaseAdapted (D.comp A) := ⟨(h.1.isOrthoIntegral_mul (.block_diag .isOrthoIntegral_one h'.1)).of_eq_submatrix_mul
+  (sumAssoc .. ∘ .map (sumSumSumComm ..) _) .isOrthoIntegral_one (by aesop)⟩
 
 end
 
@@ -290,11 +290,11 @@ lemma freitag {T U s₂ W₀} {W₂ : Space E n₂ s₂} (A : W.Splitting W₀ U
     (((isIntMatrix_kAdelic_and_lCoord _).1.mul (.sub ?_ ?_)).mul (isIntMatrix_kAdelic_and_lCoord
    _).2))))).symm (centreCoeff_mul_radicalCentre hf m.1 h (.single (.inr j) (.inr i) (0, u)))))
     <;> try simp [*, trace_single_mul, mul_comm u, mul_assoc, IsIntMatrix, single_apply, apply_ite]
-  have hγ := γ.isUnit_iff_isUnit_det.1 v.isUnit
+  have hγ := γ.isUnit_iff_isUnit_det.1 v.actsOnFrame_isUnit
   have hC : IsUnit (siegelBracket T γ).det := by simp [*, ← mapMatrix_apply, ← map_det, IsUnit.pow]
   have supp A {X g} σ [IsBaseAdapted A] hD τ z o (e : ActsOnFrame (comp A B) g (fromBlocks τ 0 z
     γ)) : _ → IsIntMatrix _ (γ⁻¹ * z) := not_imp_comm.1 fun h ↦ @ih _ (hn I) A _ hD X g _ σ o rfl
-    fun q ↦ (w A g).isUnit.dvd (a := fromBlocks τ 0 z γ).elim fun a k ↦ by
+    fun q ↦ (w A g).actsOnFrame_isUnit.dvd (a := fromBlocks τ 0 z γ).elim fun a k ↦ by
     obtain ⟨⟨⟨-, i⟩, -, r : IsIntMatrix (closureIntegers S) a.toBlocks₂₂⟩, -, -, rfl,
       rfl⟩ := by simpa [by simpa [k,
       ← w, ← Matrix.mul_assoc, ← mat_mul] using congr((g * κ A g)⁻¹.mat * $e), forall_and] using
@@ -303,7 +303,7 @@ lemma freitag {T U s₂ W₀} {W₂ : Space E n₂ s₂} (A : W.Splitting W₀ U
       (A.comp B)).1) · ·), by simpa using (a.fromBlocks_toBlocks ▸ k :)
     simp [by simpa using hγ] at h
     refine @index_strictAnti _ _ _ _ ⟨fun x c ↦ cast ?_ ((Ô E).mul_mem (r.isInt_conjTranspose.mul
-      r).det_mem c), fun c ↦ h (.mul (.smul (cast ?_ (@c ⟨_,
+      r).det_mem c), fun c ↦ h (.mul (.isIntMatrix_smul (cast ?_ (@c ⟨_,
       (r.isInt_conjTranspose.mul q).det_mem⟩ (cast ?_ r.isInt_conjTranspose.det_mem)))
       r.adjugate) i)⟩ ⟨isCompact_Ô.relIndex_ne_zero_add (isOpen_Ô.preimage_of_continuous (by
       simp; fun_prop))⟩ <;> clear * - hC <;> simp [-pow_snd, closureIntegers, mem_addSubgroupOf,

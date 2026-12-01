@@ -15,7 +15,7 @@ variable {X Y S ι κ} {L : LineBundle X ι} {s : X ⟶ S} {Λ : Type} [Fintype 
 
 instance [h : HasProjEmbedding s] : IsProper s := h.rec (·.2.1)
 
-lemma LineBundle.IsProjEmbedding.ext (h : L.IsProjEmbedding s) {a b : Y ⟶ X} (e : L.pull a =
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_ext (h : L.IsProjEmbedding s) {a b : Y ⟶ X} (e : L.pull a =
   L.pull b) (o : a ≫ s = b ≫ s) : a = b := hom_ext_of_cover (L.pull a) fun i A t x ↦
   h.2.2 ⟨x, (e ▸ x :), (congr(($e).transition i · A t))⟩ (t ≫= o)
 
@@ -24,13 +24,13 @@ lemma LineBundle.IsProjEmbedding.ext (h : L.IsProjEmbedding s) {a b : Y ⟶ X} (
 over S along s∘p. -/
 lemma LineBundle.IsProjEmbedding.comp : L.IsProjEmbedding s → ∀ p [@IsClosedImmersion Y X p],
   (L.pull p).IsProjEmbedding (p ≫ s)
-  | ⟨l, _, H⟩, p, _ => ⟨l.pull p, {}, ((cancel_mono p).1 <| H · ·)⟩
+  | ⟨l, _, H⟩, p, _ => ⟨l.isLinearSystem_pull p, {}, ((cancel_mono p).1 <| H · ·)⟩
 
 /-- Segre embedding of a tower: if L embeds X over S along s, and N embeds S over S' along b (any
 index sets), then L ⊗ s*N embeds X over S' along the composite. -/
-lemma LineBundle.IsProjEmbedding.mul {N b} : L.IsProjEmbedding s → @IsProjEmbedding S Y κ N b →
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_mul {N b} : L.IsProjEmbedding s → @IsProjEmbedding S Y κ N b →
   (L.mul (N.pull s)).IsProjEmbedding (s ≫ b)
-  | ⟨l, _, H⟩, ⟨k, _, G⟩ => ⟨l.mul (k.pull _), {}, by simp_all; grind [→ transition_self]⟩
+  | ⟨l, _, H⟩, ⟨k, _, G⟩ => ⟨l.isLinearSystem_mul (k.isLinearSystem_pull _), {}, by simp_all; grind [→ transition_self]⟩
 
 /-- If L, with finitely many coordinates ι, is a projective embedding for s: X → S, then L is
 the pull-back of O(1), cover and transition functions included, along a closed immersion of
@@ -39,7 +39,7 @@ lemma LineBundle.IsProjEmbedding.exists_isClosedImmersion [Finite ι] (h : L.IsP
     ∃ j, IsClosedImmersion j ∧ j ≫ Limits.prod.snd = s ∧
   ((hyperplaneBundle ι).pull Limits.prod.fst).pull j = L := (h.1.exists_hom_projSpace s).imp fun j
   a ↦ ⟨(IsClosedImmersion.iff_isProper_and_mono _).2 ⟨@.of_comp _ _ _ _ _ (a.1 ▸ h.2.1)
-  isProjEmbedding_projSpace.2.1.1, ⟨by intros; apply h.ext <;> grind [=_ pull_comp]⟩⟩, a⟩
+  isProjEmbedding_projSpace.2.1.1, ⟨by intros; apply h.isProjEmbedding_ext <;> grind [=_ lineBundle_pull_comp]⟩⟩, a⟩
 
 /-- If L embeds X in projective space over Spec R, then each U_i is affine and the chart map
 R[X_j] → Γ(X, U_i), X_j ↦ g_ij (the transition function), is surjective. -/
@@ -58,7 +58,7 @@ lemma LineBundle.IsProjEmbedding.exists_affine_chart [Finite ι] {R s} (h :
       (isRegularOn_ofSection s (ofHom (eval₂Hom ..)) t T).symm.trans
       ((congrArg _ (?_ : _ = _ ≫ f)).trans (ofSection_map_fromSpec u _ (𝟙 _)))⟩
   refine isProjEmbedding_projSpace.2.2 ⟨T.comp _,
-    I, ?_⟩ ?_ <;> simp_all [↓((isLinearSystem_hyperplaneBundle.pull _).1 ..).1 _, ↓k i,
+    I, ?_⟩ ?_ <;> simp_all [↓((isLinearSystem_hyperplaneBundle.isLinearSystem_pull _).1 ..).1 _, ↓k i,
     ← Spec.map_comp, ← ofHom_comp, update, apply_ite, transition_self]
 
 attribute [local simp] IsRegularOn LineBundle.transition_self landsIn_iInf
@@ -70,7 +70,7 @@ all covers; for linear systems, the Segre product. -/
 
 /-- The m-th tensor power of L, indexed by m-tuples of indices; for a linear system, the
 Veronese system of all monomials of degree m. -/
-noncomputable def LineBundle.pow (L : LineBundle X ι) m := pi fun _ : Fin m ↦ L
+noncomputable def LineBundle.lineBundle_pow (L : LineBundle X ι) m := pi fun _ : Fin m ↦ L
 
 variable {S : _} {Λ : Type} [Fintype Λ] {ν : Λ → _} {N : ∀ l, LineBundle X (ν l)} {ι : Type} {L :
   LineBundle X ι} {Y : Scheme} (p : Y ⟶ X) (m)
@@ -79,7 +79,7 @@ variable {S : _} {Λ : Type} [Fintype Λ] {ν : Λ → _} {N : ∀ l, LineBundle
   .symm (by induction s using
   cons_induction <;> simp [*] <;> (apply picClass_eq_of_le (by tauto)) <;> simp [iInf_le, *])
 
-lemma LineBundle.IsLinearSystem.pi (h : ∀ a, (N a).IsLinearSystem) :
+lemma LineBundle.IsLinearSystem.isLinearSystem_pi (h : ∀ a, (N a).IsLinearSystem) :
   (LineBundle.pi N).IsLinearSystem := by
   simp_all [IsLinearSystem, IsHomogCoords, forall_and, Ring.eq_mul_inverse_iff_mul_eq,
     ← prod_mul_distrib]
@@ -93,14 +93,14 @@ Segre product of the π_l^*N_l on W. -/
 lemma LineBundle.isProjEmbedding_pi {W : Over S} [IsProper W.hom] {Z : Λ → _} (π : ∀ l, W ⟶ Z l)
   {N : ∀ l, LineBundle _ (ν l)} (h : ∀ l, (N l).IsProjEmbedding (Z l).hom) (H : ∀ {T} {x y : T ⟶ W},
   (∀ l, x ≫ π l = y ≫ π l) → x = y) : (pi fun l ↦ (N l).pull (π l).left).IsProjEmbedding W.hom :=
-  ⟨.pi (h · |>.1.pull _), {}, fun {c A a b} g
+  ⟨.isLinearSystem_pi (h · |>.1.isLinearSystem_pull _), {}, fun {c A a b} g
   o ↦ congr($(@H (.mk _) (homMk a o) (homMk b) fun l ↦ by ext; exact (@(h l).2.2 (c l) A (a ≫ _)
   (b ≫ _) (have := (g.2.2 <| update c l ·); by simp_all [prod_eq_single l]) (by simpa))).1)⟩
 
-@[simp] lemma LineBundle.picClass_pow : (L.pow m).picClass = m • L.picClass := by simp [pow]
+@[simp] lemma LineBundle.picClass_pow : (L.lineBundle_pow m).picClass = m • L.picClass := by simp [lineBundle_pow]
 
-lemma LineBundle.IsProjEmbedding.pow {s} (h : @IsProjEmbedding X S _ L s) {m} (hm : m ≠ 0) :
-  (L.pow m).IsProjEmbedding s := @isProjEmbedding_pi _ _
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_pow {s} (h : @IsProjEmbedding X S _ L s) {m} (hm : m ≠ 0) :
+  (L.lineBundle_pow m).IsProjEmbedding s := @isProjEmbedding_pi _ _
   _ _ (.mk s) h.2.1 _ (fun _ ↦ 𝟙 _) _ (by tauto) (· ⟨_, hm.pos⟩)
 end
 
@@ -208,7 +208,7 @@ instance : IsIso (translation z) := ⟨translation (-z), by simp⟩
 namespace Pic
 
 /-- For c in Pic A and a T-point x of A, the pull-back x^*c in Pic T. -/
-def atPoint := c.pull x.left
+def atPoint := c.pic_pull x.left
 
 /-- For c in Pic A and T-points x, y of A, the class ⟨x, y⟩ = (x + y)^*c − x^*c − y^*c + 0^*c in
 Pic T. -/
@@ -232,7 +232,7 @@ def specOver.map : specOver R D ⟶ specOver R C :=
 @[reassoc] lemma specOver.map_comp : map ψ ≫ map φ = map (ψ.comp φ) :=
   OverMorphism.ext (Spec.map_comp ..).symm
 
-@[simp] lemma specOver.map_id : map (.id R C) = 𝟙 _ := OverMorphism.ext (Spec.map_id _)
+@[simp] lemma specOver.specOver_map_id : map (.id R C) = 𝟙 _ := OverMorphism.ext (Spec.map_id _)
 
 lemma specOver.map_bijective : (map : (C →ₐ[R] D) → _).Bijective := ((Equiv.mk
   (CommAlgCat.ofHom · |>.op) (·.1.1)).trans (@algSpec.fullyFaithful ⟨R⟩).homEquiv).bijective

@@ -42,7 +42,7 @@ lemma IsAutFunction.apply_eq_apply_one {E n m : Type} [Field E] [CMType E] [Weil
   rw [hD.2 _ γ.2, ← on a p, ← hK b ⟨(K (by simp +contextual [mem_Kf_iff, ite_mem, mem_Kf_iff.1 hκ.2,
     θ])).2, q⟩, (by simp [closurePart, mul_assoc, ← i] : _ * _ = closurePart Tᶜ (↑k * κ)), e,
     map_mul, closurePart_radicalElt, N]
-  refine (W₀.weak_approximation τ).induction_on x (isClosed_singleton.preimage_of_continuous
+  refine (W₀.weak_approximation τ).induction_on x (isClosed_singleton.isClosed_preimage_of_continuous
     (hD.1.comp (by simp [↓continuous_iff, Splitting.levi]; fun_prop))) fun ⟨⟨_, γ, rfl⟩, k, f⟩ ↦
     (witt_of_quasiReflection_mem exists_isUnit_sub_star W₀.conjTranspose_J (by simp) ⟨_, one_mul _⟩
     ⟨_, γ.1.4⟩ (by simp [mem_U.1]) (((((stabilizer _ᵈᵐᵃ D).unop.comap (closurePart Tᶜ)).comap
@@ -207,7 +207,7 @@ lemma ReadsAt.sourceTerm_localDatum {E} [Field E] [CMType E] [WeilData E] {n a b
   simp [↓integral_mul_const, volume_O, Measure.real, mul_add, h.ψ.map_add_eq_mul,
     h.hasIntegralConductor_psi.2, mem_Ô, by simpa using (@setIntegral_char F _ _ volume _
     O.toAddSubgroup _ _ _ isOpen_O ·), IsIntMatrix, h.2, prod_ite_zero, matToVec,
-    y, ↓idem_mul_mem_Ô, ↓show ∀ x, π (Star.star x) ∈ O ↔ _ from h.star.2]; grind
+    y, ↓idem_mul_mem_Ô, ↓show ∀ x, π (Star.star x) ∈ O ↔ _ from h.readsAt_star.2]; grind
   ext; simp [frameAt_homSource, stdForm, entrywise, vecToMat, sum_prod_type, diagonal,
     apply_ite]; ac_rfl
   simp [e, stdDatum, blocks_spec, ↓mul_fromCols, forall_and, prod_ite_zero, fun z ↦

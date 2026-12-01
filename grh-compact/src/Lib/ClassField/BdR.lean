@@ -45,7 +45,7 @@ lemma WittCFlat.eventually_smul_sub_mem (a d : WittCFlat) m : ∀ᶠ g : Gp p in
     simp [eq_div_iff, smul_def, ← map_mul, ← map_sub, dist_eq_norm] at *
     erw [← i, map_mul, map_mul, map_sub, map_pow, map_pow, map_zero]
     simp [← coeff_tiltMap _ (x.mk_untiltRoot n), ← map_sub, (Quotient.eq_zero_iff_dvd ..).2,
-      dvd_iff_norm_le, b.le, -map_smul])))
+      oC_dvd_iff_norm_le, b.le, -map_smul])))
   let Z :=
     (mk p (fun i ↦ (⟨(· • a.1 i), (mk'_surjective OFlat⁰ (a.1 i)).rec fun (c, e) ↦ (· ▸ by simpa
     [smul_div₀'] using! ((A c).div (A e) (by simp [smul_eq_zero_iff_eq])))⟩ : C(Gp p, _))) - a) * d
@@ -190,7 +190,7 @@ lemma BdRPlus.associated_xi_tPeriod : Associated ↑xi tPeriod :=
 @[simp] lemma thetaBdR_algebraMap_qpBar : thetaBdR x = .coe' x := thetaEquiv.eq_symm_apply.1
   (AlgHom.congr_fun (exists_adicCompletionEvalOneₐ_comp_eq _).choose_spec x)
 
-@[simp] lemma thetaBdR_smul x : thetaBdR (g • x) = g • thetaBdR x := (x.exists_Ainf_approx 1).elim
+@[simp] lemma thetaBdR_smul x : thetaBdR (g • x) = g • thetaBdR x := (x.bdRPlus_exists_Ainf_approx 1).elim
   fun _ ⟨_, _, e⟩ ↦ by simpa [smul_sub, ne] using congr(thetaBdR (g • $e) = g • thetaBdR $e)
 
 instance : SMulDistribClass (Gp p) Bcris BdR := smulDistribClass_of_tower (B := Bcris) (congrFun (by

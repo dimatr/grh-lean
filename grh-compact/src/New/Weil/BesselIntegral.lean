@@ -122,7 +122,7 @@ lemma integral_besselMeasure_eq_of_mean {q} [Fintype q] (v : q ↪ {l // Y.grade
   have := V.isEmbedding_ratCoordMatrix.continuous_iff.2
     ((continuous_congr e).2 (by fun_prop [eichlerMap]))
   have w (n : Y.unipotent) b : row (n * u b) = b + row n := funext fun k ↦ by
-    have := (Y.mem_unipotent.1 n.2).mul (Y.mem_unipotent.1 (v' b)) le_rfl
+    have := (Y.mem_unipotent.1 n.2).hasDegreeGe_mul (Y.mem_unipotent.1 (v' b)) le_rfl
     suffices row (u b) k = b k by simp [row, mul_sub, sub_mul] at *; grind
     have := @v.2.subsingleton _ _ _ ⟨by simp [reindex_equiv Y.indexEquiv]; omega⟩
     simp [row, e, (v _).2, vecMulVec_apply, Y.vecMul_J_apply, stringReversal, gradedGram,

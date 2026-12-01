@@ -156,10 +156,10 @@ Here X is spanned by e₁, …, e_ϱ.
 
 Agreeing characters force shared vectors up the flag. -/
 lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
-  S'.Agrees (S'.reduction k)) {t : Matrix 𝔰.BesselIndex τ' _} {P} (ht : IsIntMatrix (Ô E) t)
+  S'.Agrees (S'.filling_reduction k)) {t : Matrix 𝔰.BesselIndex τ' _} {P} (ht : IsIntMatrix (Ô E) t)
   (i : (framePair k.1)ᴴ * t = P) (z : P.submatrix (.map castSucc castSucc) id = 0) (ρ :
   τ' ≃ Unit ⊕ Unit) : let g := .map (fun _ ↦ 𝔰.top) (fun _ ↦ 𝔰.top) ∘ ρ
-  IsUnit (P.submatrix g id).det → S'.FixesNormAtLeast (S'.reduction k) x → x ≤
+  IsUnit (P.submatrix g id).det → S'.FixesNormAtLeast (S'.filling_reduction k) x → x ≤
     genIndex (P.submatrix g id).det := by
   intro g u ⟨A, F, G⟩; choose l H using S'.exists_reduceAboveG_eq
   let Q := @of _ _ (Ô E) (⟨_, ht.isInt_conjTranspose · ·⟩) * (frameImage 1).fromCols
@@ -240,12 +240,12 @@ lemma exists_mem_classUnip c {m} [Fintype m] (p : m → _) (u : Matrix 𝔰.Bess
     simpa using fun v ↦ congr(([v, uᴴ], $y.1 * v, $y.2 * v, $y.1ᴴ * v))]
   module
   refine ⟨mem_besselU.2 ?_, S.principalLevel_eq_unitaryLevel.ge
-    (S.isUnimodular_latMiddle.splitGram.mem_unitaryLevel (x := termPosition ..) S.gIdele_mem ?_)⟩
+    (S.isUnimodular_latMiddle.isUnimodular_splitGram.mem_unitaryLevel (x := termPosition ..) S.gIdele_mem ?_)⟩
   simp [↓U.val_of_coe, ← e, splitGram, FI.level]
   grind [Finset.sum_eq_zero, star_zero]
   convert ((X.mul hu.isInt_conjTranspose).sub ((hu.add (X.mul (((hu.isInt_conjTranspose.mul
-    (S.isUnimodular_latMiddle.splitGram.isIntMatrix.mul hu)).smul (coe_mem_Ô (S.g * τ :))).sub
-    hs))).mul X.isInt_conjTranspose)).mul S.isUnimodular_latMiddle.splitGram.isIntMatrix
+    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.mul hu)).isIntMatrix_smul (coe_mem_Ô (S.g * τ :))).sub
+    hs))).mul X.isInt_conjTranspose)).mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix
   simp [↓inv_smul_eq_iff, coe_termPosition, Matrix.map_add, Matrix.map_sub, gIdele, Units.smul_def,
     ← classCoord_conj_splitGram c]
 
@@ -256,7 +256,7 @@ lemma exists_eichler_classUnip c a {l} (h : ∀ j, ¬IsFreeEntry (a, j) → l j 
   obtain ⟨u, rfl⟩ := S.ratGram.vecMul_surjective_iff_isUnit.2 IsHermUnit.isUnit l
   have ⟨_, h, _, _, e⟩ := exists_mem_classUnip c ![a] (of ![u])ᴴ !![s.1] (by aesop)
     (Matrix.ext (by simp [← coe_star_ringOfIntegers]))
-    (S.isUnimodular_latMiddle.splitGram.isUnit_det_and_isIntMatrix_inv.rec fun _
+    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnit_det_and_isIntMatrix_inv.rec fun _
     i ↦ by simpa [← classCoord_conj_splitGram c, *, -cons_mul] using
     (IsIntMatrix.mul (M := finAdeleMat (of ![u] * S.ratGram) * (classBasis c).1) (fun 0 ↦
     k) i).isInt_conjTranspose) (fun 0 0 ↦ coe_mem_Ô _) rfl
@@ -295,7 +295,7 @@ variable [IsCMField E'] [StablyUnram E'] {c : (𝔸f E')ˣ} (j : Fin (𝔰.ϱ + 
 
 lemma submoduleIndex_smul_intVectors (hc : ↑c ∈ Ô E') : submoduleIndex (c • intVectors (Ô E') ι)
   (intVectors ..) = genIndex c.1 ^ card ι := by simpa [colLattice,
-  c.smul_def] using! submoduleIndex_colLattice_intVectors (n := ι) (M := c • 1) (.smul hc .one)
+  c.smul_def] using! submoduleIndex_colLattice_intVectors (n := ι) (M := c • 1) (.isIntMatrix_smul hc .one)
 
 lemma submoduleIndex_smul_ne_zero (hc : ↑c ∈ Ô E') :
   submoduleIndex (c • intVectors (Ô E') ι) (intVectors ..) ≠ 0 := mod_cast
@@ -401,8 +401,8 @@ omit [StablyUnram E]
 lemma HasLevel.minorNorm_pos (h : S₁.HasLevel j' γ₂) : 0 < S₁.minorNorm j' γ₂ := by simp [minorNorm,
   h.2, zero_lt_iff]
 
-lemma HasLevel.inv {S : Filling E 𝔰} {j : Fin (𝔰.ϱ + 2)} {γ} (h : S.HasLevel j γ) : S.HasLevel j
-  γ⁻¹ := h.imp .inv (by simp [leadingMinor, frameDisc, ← conjTranspose_submatrix, mul_comm])
+lemma HasLevel.hasLevel_inv {S : Filling E 𝔰} {j : Fin (𝔰.ϱ + 2)} {γ} (h : S.HasLevel j γ) : S.HasLevel j
+  γ⁻¹ := h.imp .isNormalForm_inv (by simp [leadingMinor, frameDisc, ← conjTranspose_submatrix, mul_comm])
 
 lemma HasLevel.paddedLeading_mul_inv (h : S₁.HasLevel j' γ₂) : paddedLeading j'
   (S₁.frameProducts γ₂) * (paddedLeading j' (S₁.frameProducts γ₂))⁻¹ = 1 := by simp [h.2]
@@ -534,7 +534,7 @@ lemma tsum_classCutoff_box_le {c s α y y' x} {k γ δ w : α → _} (hi : ∀ {
   grw [one_le_pow₀ ‹_›, ← two_mul, o, ← pow_succ']; gcongr; nlinarith [S.ϱ_le]
   set g := _ * γ q; let F u v := frameVector ((S.ratToInf u v)⁻¹ * ((S.ratToInf (γ p))⁻¹ * y) v)
   have J {f : _ → E} (z : ∀ {s c γ}, γ ∈ S.termsOver _ s c → IsIntegral ℤ (f γ)) a (h : ∀ v, _ ≤ _
-    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.mul (.inv (K p))
+    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.mul (.termsOver_inv (K p))
     (K q))).sub (z (S.classUnip _).one_mem.2)) fun v ↦ (h v).trans_lt
     ((lt_div_iff₀' ε).1 (by simp_all [g, F, pi_norm_lt_iff])))
   suffices _ from Matrix.ext (Sum.rec (WellFoundedGT.fix fun a I b ↦ J (f := (·.1 _ _))

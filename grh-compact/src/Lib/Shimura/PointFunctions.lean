@@ -12,7 +12,7 @@ variable {X Y κ U A B x} {f g : PointFn X} {t : Spec A ⟶ X} {V : κ → X.Ope
   IsAffineOpen U) (p : Y ⟶ X) (s : Γ(X, U)) (hf : f.IsRegularOn U) (hg : g.IsRegularOn U) (M :
   LineBundle Y κ) {z : Spec B ⟶ X} [IsLocalRing B]
 
-lemma LandsIn.mono {t V} : @LandsIn X Y t U → U ≤ V → LandsIn t V := by tauto
+lemma LandsIn.landsIn_mono {t V} : @LandsIn X Y t U → U ≤ V → LandsIn t V := by tauto
 
 lemma landsIn_iff_mem : LandsIn z U ↔ z (closedPoint B) ∈ U :=
   top_le_iff.trans closed_point_mem_iff.symm
@@ -110,11 +110,11 @@ namespace IsRegularOn
 lemma exists_ofSection : ∃ s, ∀ A t, LandsIn t U → @ofSection X U s A t = f A t := by
   simpa using exists_ofSection_glue (𝟙 X) .one (fun _ ↦ f) (by simpa [IsRegularOn])
 
-lemma pull : (f.pull p).IsRegularOn (p ⁻¹ᵁ U) := by aesop_cat
+lemma isRegularOn_pull : (f.pointFn_pull p).IsRegularOn (p ⁻¹ᵁ U) := by aesop_cat
 
-lemma mono {V} : V ≤ U → f.IsRegularOn V := by aesop_cat
+lemma isRegularOn_mono {V} : V ≤ U → f.IsRegularOn V := by aesop_cat
 
-lemma mul {V} : g.IsRegularOn V → (f * g).IsRegularOn (U ⊓ V) := by simp_all [IsRegularOn]
+lemma isRegularOn_mul {V} : g.IsRegularOn V → (f * g).IsRegularOn (U ⊓ V) := by simp_all [IsRegularOn]
 
 include hg
 

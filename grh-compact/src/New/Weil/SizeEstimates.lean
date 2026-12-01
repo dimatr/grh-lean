@@ -113,7 +113,7 @@ lemma card_stdClasses_le_exp_mul_log (G : ℕ) [NeZero G] (hn : Fintype.card n �
     simp [-cast_add, NeZero.one_le, NeZero.pos, ne, log_mul, mul_add, ← mul_assoc]
   gcongr <;> use D.le_of_hasLogBound
 
-lemma card_stdClasses_le_exp (h : principalLevel n (D.piGBar * D.π) ≤ K) (hn : Fintype.card n ≤
+lemma card_stdClasses_le_exp (h : principalLevel n (D.piGBar * D.data_π) ≤ K) (hn : Fintype.card n ≤
   D.n D.m := by simpa using D.nat_le_of_hasLogBound) : Nat.card (StdClasses K) ≤ exp (D.x ^ 30) :=
   (D.card_stdClasses_le_exp_mul_log (D.gProd * D.N) (by lia) (by
   grw [← h, principalLevel_le_of_dvd]; simp [← piGBar_mul_star, ← π_mul_star, mul_dvd_mul])).trans

@@ -178,7 +178,7 @@ tight frame of length M, |ιb| = r, nδy_{j,k} ∈ Λ, p prime to Mn;
 U_y = `CMLattice.twistedTranslate` 1 y, and θ, Λ are those of `Parameters.cmCurve`. -/
 def thetaProducts (δ : 𝓞 P.K) r c [Fintype c] := {Θ | ∃ J, ∃ (_ : Fintype J) (w : J → P.E s), ∃ M n
   b, ∃ y : J × c → ℂ, IsTightFrame w 1 M ∧ Θ = ∏ i, (taylorVia ιₚ (P.cmCurve.twistedTranslate 1 (y
-  i) P.cmCurve.θ)).subst (linearSeries fun (τ, k) ↦ ite (k = i.2) (ιₚ (b * conj (Φ τ (w i.1)))) 0) ∧
+  i) P.cmCurve.cMLattice_θ)).subst (linearSeries fun (τ, k) ↦ ite (k = i.2) (ιₚ (b * conj (Φ τ (w i.1)))) 0) ∧
   (p.Coprime M ∧ p.Coprime n) ∧ ‖ιₚ b‖ = r ∧ ∀ i, n * δ * y i ∈ P.cmCurve.Λ}
 
 /-- Let (p/d) ≠ 1, (w_i) a tight frame of length M, β ∈ 𝔬. Then z_{v,i} = βι(w̄_{i,v}) ∈ 𝔬, and in
@@ -329,7 +329,7 @@ lemma exists_isJetConjugate_generator P : ∃ C : ℕ, ∀ s, ∃ B : _ → 𝔸
     J⟩) (denseRange_finiteImage.induction_on · ⟨(isLocallyConstant_rho_finVec
     W).comp₂ ((isLocallyConstant_rho_finVec W').comp_continuous (by fun_prop)) (IsJetConjugate _ _ _
     _) Not⟩ fun γ ↦ ?_)
-  any_goals simp_rw [← V.smul_apply, hc, ← θ_ϱ, map_sum]
+  any_goals simp_rw [← V.space_smul_apply, hc, ← θ_ϱ, map_sum]
   · grw [norm_sum_le, sum_le_card_nsmul _ _ (M.exp ^ _), card_le_univ, hJ]; swap
     simp_intro .. [↓rho_finVec, by simpa [rho_finVec_mem_finitePart, W, W'] using
       (congrArg constantCoeff <| J ·)]

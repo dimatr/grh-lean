@@ -36,12 +36,12 @@ instance : Module R (DiagTensor ρ) := leftModule
 deriving instance IsScalarTower R R' for DiagTensor ρ
 
 instance : DistribMulAction (FrobGroup Γ) (DiagTensor ρ) :=
-  .compHom (_ ⊗ ρ) ((actionRep _ WittCFlat (.id _)).tprod (ρ.ρ.comp FrobGroup.snd))
+  .compHom (_ ⊗ ρ) ((actionRep _ WittCFlat (.id _)).tprod (ρ.ρ.comp FrobGroup.frobGroup_snd))
 
 instance : SMulCommClass (FrobGroup Γ) ℤ_[p] (DiagTensor ρ) := ⟨fun _ ↦ (TensorProduct.map ..).2⟩
 
 /-- For a Z_p-linear map f: T → T', the W(C^♭)-linear map 1 ⊗ f from W(C^♭) ⊗ T to W(C^♭) ⊗ T'. -/
-def map : DiagTensor ρ →ₗ[WittCFlat] DiagTensor ρ' := f.baseChange _
+def diagTensor_map : DiagTensor ρ →ₗ[WittCFlat] DiagTensor ρ' := f.baseChange _
 
 /-- For a Z_p-bilinear map b: T × T' → T'', its W(C^♭)-bilinear extension (W(C^♭) ⊗ T) × (W(C^♭)
 ⊗ T') → W(C^♭) ⊗ T''. -/
@@ -55,13 +55,13 @@ lemma _root_.Lift.diagTensor_induction {P : DiagTensor ρ → Prop} (h : ∀ a t
   P x → P y →
   P (x + y) := by simp +contextual <;> grind) x : P x := x.induction_on (by simpa using! h 0) h k
 
-@[simp] lemma smul_mk m a t : m • no_index (mk a t) = mk (m • a) (ρ.ρ (FrobGroup.snd m) t) := rfl
+@[simp] lemma smul_mk m a t : m • no_index (mk a t) = mk (m • a) (ρ.ρ (FrobGroup.frobGroup_snd m) t) := rfl
 
 instance [SMul (FrobGroup Γ) R] [SMulDistribClass (FrobGroup Γ) R WittCFlat] :
   SMulDistribClass (FrobGroup Γ) R
   (DiagTensor ρ) := ⟨fun _ _ ↦ diagTensor_induction fun _ _ ↦ congr($(smul_distrib_smul ..) ⊗ₜ _)⟩
 
-@[simp] lemma map_mk a t : map f (no_index (mk a t)) = mk a (f t) := rfl
+@[simp] lemma map_mk a t : diagTensor_map f (no_index (mk a t)) = mk a (f t) := rfl
 
 @[simp] lemma pair_mk a a' t t' : pair b (no_index (mk a t)) (no_index (mk a' t')) =
   mk (a * a') (b t t') := rfl
@@ -82,9 +82,9 @@ variable {p} [ThePrime p] [Γ : GroupOverGp p]
 def smallPart m := Submodule.map (.toSpanSingleton _
   (DiagTensor (.of (charRep (QuotSpan (p ^ m : ℤ_[p])) χ))) (.mk 1 1)) wittMaxIdeal
 
-@[simp] lemma FrobGroup.snd_inr g : snd (.inr g) = g := rfl
+@[simp] lemma FrobGroup.snd_inr g : frobGroup_snd (.inr g) = g := rfl
 
-@[simp] lemma FrobGroup.snd_φ : snd φ = 1 := rfl
+@[simp] lemma FrobGroup.snd_φ : frobGroup_snd φ = 1 := rfl
 
 lemma FrobGroup.phi_mul_comm n : Commute φ n := .prod (.all ..) (.one_left _)
 
@@ -205,7 +205,7 @@ abbrev Ambient := DiagTensor (.of (overZp L.ρ))
 /-- For an O-linear map F between the lattices underlying L and L', the W(C^♭)-linear map 1 ⊗ F
 from W(C^♭) ⊗ L to W(C^♭) ⊗ L'. -/
 abbrev wittMap (F : L.Carrier →ₗ[O] L'.Carrier) : L.Ambient →ₗ[WittCFlat] L'.Ambient :=
-  DiagTensor.map F
+  DiagTensor.diagTensor_map F
 
 /-- The A_inf-submodule of W(C^♭) ⊗ L spanned by the elements 1 ⊗ y, y in L. -/
 def ainfLattice := span Ainf (M := L.Ambient) (range (DiagTensor.mk 1))
@@ -215,7 +215,7 @@ abbrev Functional := L.Ambient →ₗ[Ainf] BdR
 
 /-- The set of A_inf-linear maps μ: W(C^♭) ⊗ L → B_dR that are Γ'-equivariant on 1 ⊗ L, that is,
 μ(1 ⊗ gt) = g·μ(1 ⊗ t). -/
-def forms := {μ : L.Functional | ∀ t (g : k.Γ'), μ (.mk 1 (L.ρ g t)) = toGp g.1 • μ (.mk 1 t)}
+def jumpLattice_forms := {μ : L.Functional | ∀ t (g : k.Γ'), μ (.mk 1 (L.ρ g t)) = toGp g.1 • μ (.mk 1 t)}
 
 lemma frobGroup_smul_smul (m : FrobGroup Γ) (r : Ainf) (x : L.Ambient) : m • r • x =
   (m • r) • m • x := smul_distrib_smul ..
@@ -227,17 +227,17 @@ on A_inf. -/
 
 /-- The A_inf-module of the x in A_inf[1/τ] ⊗ L with μ(φ^n x) in B_dR^+ for all n ≥ 1 and all μ
 in `Lift.KummerChart.JumpLattice.forms`. -/
-def kisinAinf := saturateBy (.powers tau) L.ainfLattice ⊓ ⟨⟨⟨{x | ∀ n, ∀ μ ∈ L.forms, μ (φ ^ (n + 1)
+def kisinAinf := saturateBy (.powers tau) L.ainfLattice ⊓ ⟨⟨⟨{x | ∀ n, ∀ μ ∈ L.jumpLattice_forms, μ (φ ^ (n + 1)
   • x) ∈ hodgeFil 0}, by aesop⟩, by simp⟩, by simp_all [frobGroup_smul_smul, smul_of_tower_mem]⟩
 
 /-- The invariant functionals μ (`Lift.KummerChart.JumpLattice.forms`) whose restriction to 1 ⊗ L
 comes from a Z_p-linear map of L into the crystalline period ring B. -/
-def crysForms := {μ ∈ L.forms | ∃ l : _ →ₗ[ℤ_[p]] Bcris, ∀ t, μ (.mk 1 t) = algebraMap _ _ (l t)}
+def crysForms := {μ ∈ L.jumpLattice_forms | ∃ l : _ →ₗ[ℤ_[p]] Bcris, ∀ t, μ (.mk 1 t) = algebraMap _ _ (l t)}
 
 /-- For an A_inf-submodule Q of W(C^♭) ⊗ L, the S-submodule of x in Q with μ(x) in the field 𝒦₀
 (`Lift.KummerChart.valueField` 0) for every Γ'-equivariant form μ. -/
 def valueFieldPoints (Q : Submodule Ainf L.Ambient) : Submodule k.S L.Ambient := ⟨⟨⟨{x ∈ Q | ∀ μ ∈
-  forms, μ x ∈ valueField 0}, by aesop⟩, by simp⟩, fun s _ ↦ .imp (smul_mem _ _) (by
+  jumpLattice_forms, μ x ∈ valueField 0}, by aesop⟩, by simp⟩, fun s _ ↦ .imp (smul_mem _ _) (by
   simpa [phiInvToBdR, smul_def'] using! mul_mem (phiInvToBdR_mem_valueField s) <| · · ·)⟩
 
 /-- The Kisin module of L: the S-module of the x in `Lift.KummerChart.JumpLattice.kisinAinf` on
@@ -281,7 +281,7 @@ def letterProj := ⅟(card Letter : ℤ_[p]) • ∑ n ∈ .range (card Letter),
 
 /-- The A_inf-linear μ: W(C^♭) ⊗ L → B_dR that are Γ'-equivariant on 1 ⊗ L and send the
 projection of 1 ⊗ L to the letter i into t^{−u}B_dR^+. -/
-def formsOfType := {μ ∈ L.forms | ∀ t, μ (L.letterProj i (.mk 1 t)) ∈ hodgeFil (-u)}
+def formsOfType := {μ ∈ L.jumpLattice_forms | ∀ t, μ (L.letterProj i (.mk 1 t)) ∈ hodgeFil (-u)}
 
 /-- The total multiplicity of the Hodge–Tate jump u of L over all embeddings γ of O in ℂ_p above
 the letter i, that is, with γ(ζ) = θ(ω(i)). -/

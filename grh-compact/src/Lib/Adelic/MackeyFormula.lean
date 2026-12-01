@@ -99,13 +99,13 @@ lemma Hall.mul_apply_eq_zero_of_dim_lt {m n} (F : ∀ c, c.dim < m → f c = 0) 
   h c = 0) c (e : c.dim < m + n) : (f * h) c = 0 := finsum_eq_zero_of_forall_eq_zero fun W ↦ by
     grind [W.1.finrank_quotient_add_finrank, simClassOf_out c, dim_simClassOf]
 
-@[simp] lemma Hall.add_apply : (f + h) c = f c + h c := rfl
+@[simp] lemma Hall.hall_add_apply : (f + h) c = f c + h c := rfl
 
-@[simp] lemma Hall.zero_apply : (0 : Hall k) c = 0 := rfl
+@[simp] lemma Hall.hall_zero_apply : (0 : Hall k) c = 0 := rfl
 
 @[simp] lemma Hall.neg_apply : (-f) c = -f c := rfl
 
-@[simp] lemma Hall.smul_apply a c : (a • f) c = a * f c := rfl
+@[simp] lemma Hall.hall_smul_apply a c : (a • f) c = a * f c := rfl
 
 @[simp] lemma Hall.one_apply : (1 : Hall k) c = if c.dim = 0 then 1 else 0 := rfl
 
@@ -128,19 +128,19 @@ lemma simClassOf_endOnSub (hp : ∀ x, p (g x) = g' (p x)) {U : StableSubspace g
 
 /-- For a k-linear map p intertwining g and g', the preimage p⁻¹(W) of a g'-stable subspace W,
 as a g-stable subspace. -/
-def StableSubspace.comap (U : StableSubspace g') : StableSubspace g := ⟨.comap p U, by aesop⟩
+def StableSubspace.stableSubspace_comap (U : StableSubspace g') : StableSubspace g := ⟨.comap p U, by aesop⟩
 
 variable {f h : Hall k} (n) (F : Hall k) (H : Hall k)
 
 @[simp] lemma simClassOf_endOnSub_comap (i : p.ker = ⊥) (U : StableSubspace g') (h : U ≤ p.range) :
-  simClassOf (StableSubspace.comap p hp U).endOnSub = simClassOf U.endOnSub :=
+  simClassOf (StableSubspace.stableSubspace_comap p hp U).endOnSub = simClassOf U.endOnSub :=
   simClassOf_eq_of_equiv (comap_equiv_self_of_inj_of_le (ker_eq_bot.1 i) h) (by bound)
 
 variable [Finite k]
 
 lemma StableSubspace.sum_comap (F : _ → ℂ) : ∑ W with p.ker ≤ W.1, F W = ∑ W with W.1 ≤ p.range, F
-    (comap p hp W) := by apply Finset.sum_nbij' (⟨.map p ·, by aesop⟩) (comap p _) <;>
-  simp_all [comap, comap_map_eq, map_comap_eq, map_le_range]
+    (stableSubspace_comap p hp W) := by apply Finset.sum_nbij' (⟨.map p ·, by aesop⟩) (stableSubspace_comap p _) <;>
+  simp_all [stableSubspace_comap, comap_map_eq, map_comap_eq, map_le_range]
 
 section
 
@@ -149,7 +149,7 @@ attribute [local simp] Finset.mul_sum Finset.sum_filter Finset.sum_mul injective
   Subspace.dualCoannihilator_dualAnnihilator_eq Subtype.coe_eq_iff add_mul mul_add
 
 omit [Finite k] in
-@[simp] lemma simClassOf_endOnQuot_comap (s : p.range = ⊤) U : simClassOf (StableSubspace.comap p hp
+@[simp] lemma simClassOf_endOnQuot_comap (s : p.range = ⊤) U : simClassOf (StableSubspace.stableSubspace_comap p hp
   U).endOnQuot = simClassOf U.endOnQuot := by apply simClassOf_endOnQuot (mkQ _ ∘ₗ p) <;> aesop
 
 /-- For an endomorphism g of a finite-dimensional vector space V over the finite field k, the
@@ -241,7 +241,7 @@ then g ↦ |G|·e(g), with e(g) the coefficient of g, is the character of a fini
 representation of G. -/
 lemma IsCentralProj.isChar {G} [Group G] [Finite G] {e : ℂ[G]} (h : IsCentralProj e) :
     IsChar (Nat.card G * e.coeff ·) := isChar_of_mem_virtualChars
-  ((irreducible_criteria_of_isClassFunction _ (by simp [h.2])).2.1 fun _ ↦ (·.star.imp' _ fun ρ e ↦
+  ((irreducible_criteria_of_isClassFunction _ (by simp [h.2])).2.1 fun _ ↦ (·.isChar_star.imp' _ fun ρ e ↦
   .trans (by simp [classInner, finMean, ← congrFun e, asAlgebraHom_eq_sum, FDRep.character,
   Finset.sum_div, mul_rotate']) (h.1.map (Representation.asAlgebraHom ρ.ρ)).isProj_range.trace))
 
@@ -262,7 +262,7 @@ lemma Hall.blockAverage_mul (H : Hall k) (a : End k V) (b : End k W) :
   (simClassOf A.endOnSub) * H.blockAverage (simClassOf A.endOnQuot)) (simClassOf b) := by
   let S (P : StableSubspace a × StableSubspace b) := P.2.1.compatibleMaps P.1.1
   let φ : (Σ P, S P × _ ⧸ S P) → Σ x, StableSubspace (blockTriangularEnd a b x) | ⟨⟨A, B⟩, y, s⟩ => ⟨a ∘ₗ s.out - s.out ∘ₗ
-                             b + y, StableSubspace.comap (LinearEquiv.skewProd 1 1 s.out).1 (g' := blockTriangularEnd a b y) (by simp; grind)
+                             b + y, StableSubspace.stableSubspace_comap (LinearEquiv.skewProd 1 1 s.out).1 (g' := blockTriangularEnd a b y) (by simp; grind)
                              ⟨.prod B A, by aesop⟩⟩
   have : φ.Bijective := ⟨fun ⟨P, _, s⟩ ⟨Q, _, t⟩ h ↦ ?_, fun ⟨_, U, u⟩ ↦ ?_⟩
   simp [mul_simClassOf, ↓blockAverage_simClassOf, finMean, div_mul_div_comm, ← Nat.cast_mul,
@@ -278,12 +278,12 @@ lemma Hall.blockAverage_mul (H : Hall k) (a : End k V) (b : End k W) :
   ext; rw [simClassOf_endOnSub_comap, simClassOf_endOnQuot_comap,
     simClassOf_endOnSub (B.subtype.prodMap A.subtype), simClassOf_endOnQuot (B.mkQ.prodMap A.mkQ)]
     <;> simp [StableSubspace.endOnSub, StableSubspace.endOnQuot, ← ker_eq_bot, ← range_eq_top]
-  simp [φ, StableSubspace.comap, Sigma.subtype_ext_iff] at h
+  simp [φ, StableSubspace.stableSubspace_comap, Sigma.subtype_ext_iff] at h
   cases show P = Q by ext w; simpa using h.2 0 w; rcases h.2 w (-s.out w), h.2 w (-t.out w); aesop
   simp_all [s.out_equiv_out.1 (leftRel_apply.2 fun _ _ ↦ ((h.2 ..).1 (by simpa)).2)]
   have ⟨r, R⟩ := projective_lifting_property _ .id ((LinearMap.fst ..).submoduleMap_surjective U)
   obtain ⟨t, rfl⟩ := r.exists_extend
-  let s := (S ⟨StableSubspace.comap (inr ..) (by simp) ⟨U, u⟩,
+  let s := (S ⟨StableSubspace.stableSubspace_comap (inr ..) (by simp) ⟨U, u⟩,
     U.map (LinearMap.fst ..), by aesop⟩).mkQ (-LinearMap.snd .. ∘ₗ U.subtype ∘ₗ t)
   have e : (φ ⟨_, 0, s⟩).2 = U := SetLike.ext fun z ↦ (and_congr_right fun h ↦ by
     simpa [Prod.sub_def, (congr($R ⟨_, h⟩) : (t z.1).1.1 = _)] using! U.sub_mem_iff_left

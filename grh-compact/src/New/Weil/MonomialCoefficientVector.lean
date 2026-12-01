@@ -155,7 +155,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
     D.le_of_hasLogBound)
   set S := P.periodFactor _
   let μ i := fun (x, ()) ↦ ιₚ (S * conj (Φ x (w i)))
-  let Θ := ∏ i, (taylorVia ιₚ P.cmCurve.θ).subst (linearSeries (μ i)) ^ c i
+  let Θ := ∏ i, (taylorVia ιₚ P.cmCurve.cMLattice_θ).subst (linearSeries (μ i)) ^ c i
   choose e he hN' using exists_monomial_max_norm_coeff (P.cmCurve.multiPhiRing μ) rfl Θ
   let Φ α :=
     (∏ i, (taylorVia ιₚ P.cmCurve.translatedWpDeriv).subst (linearSeries (μ i)) ^ e α i) * Θ
@@ -165,7 +165,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   obtain ⟨⟨_, _, H⟩, j, hj⟩ := P.cmCurve.exists_log_theta, isClosed_property denseRange_natCast
     (isCompact_range (f := (∑ b, · b ^ 2)) (by fun_prop)).isClosed (·.sum_four_squares.elim
     fun a ⟨b, c, d, e⟩ ↦ ⟨![(a : ℤ_[p]), b, c, d], by simp [← e]⟩) (-1 + -1)
-  have r b {k H} (h : IsCarriedBy N k H) := h.mul (H' := Θ.rescale fun _ ↦ (j b).1 • 1)
+  have r b {k H} (h : IsCarriedBy N k H) := h.isCarriedBy_mul (H' := Θ.rescale fun _ ↦ (j b).1 • 1)
     (hΘ 1 (by simp) · |>.mono (by simp; grw [norm_le_one]; simp))
   have ⟨u, v, k⟩ := P.cmCurve.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (SetLike.coe_mem
     (∏ b, ⟨_, (H.2.2.2.2.2 ((j b).1 • 1, (j
@@ -176,7 +176,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   refine .mp ?_ congr(∏ i, PowerSeries.substAlgHom (a := linearSeries (μ i)) (by simp) $k ^ c i)
   simp [*, Θ, MvPowerSeries.inv_eq_iff_mul_eq_one, expSubst_add, rescale_subst, add_smul,
     ← sum_smul, mul_pow, ← expSubst_sum, by simpa using congr(($hj).1)]; ring
-  have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.mul r)
+  have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.isCarriedBy_mul r)
   choose f k l using katz_divisibility_limit P.cmCurve
   have hC a := by simpa [norm_natCast_eq_inv_pow_padicValNat, ← rpow_natCast, ← rpow_mul, q,
     ← rpow_sum_of_pos] using ((h6 _ (subst_mem_multiPhiRing _ (k _) i) a).mono
@@ -184,7 +184,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   obtain ⟨α, hα, H⟩ : HasLargeSplit N 12 a (p ^ (-D.forcedPart p - ∑ x,
     ↑(padicValNat p (D.depthLossInt (a x))) + ∑ x, ↑(padicValNat p (a x)!)))
   · by_cases l : chiK P.d p = 1
-    · convert ((hC a).mul (hC 0)).mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
+    · convert ((hC a).hasLargeSplit_mul (hC 0)).mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
         Finset.sum_nonneg]
     have k i := (coprime_primes o.1 (D.g_prime i)).2 (l <|
       chiK_eq_one_of_modEq_one <| · ▸ D.g_modEq_one _)
@@ -199,17 +199,17 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
       a.toMultiset.induction_on ⟨1, by simp [IsLowestTerm]⟩ fun (x, _) _ ⟨F, v⟩ ↦ by
       simp_rw [← Multiset.singleton_add, map_add, pow_add]
       refine ⟨⟨_, ∑ i, .C (c i * ⟨_, norm_periodFactor_mul_conj_le_one (ι :=
-        ⟨ιₚ.comp conj⟩) (hw.1 i) x⟩) * .X i, RingHom.comp_apply ..⟩ * F, .mul (fun d hd ↦ ?_) v⟩
+        ⟨ιₚ.comp conj⟩) (hw.1 i) x⟩) * .X i, RingHom.comp_apply ..⟩ * F, .isLowestTerm_mul (fun d hd ↦ ?_) v⟩
       simp [Finsupp.weight_apply, le_succ_iff, Finsupp.sum_eq_one_iff, map_mul, -map_natCast,
         ↓substAlgHom_X, coeff_monomial, mul_assoc, @eq_comm _ d] at hd ⊢
       obtain rfl | ⟨y, _, ⟨⟩⟩ := hd.imp_left d.degree_eq_zero_iff.1 <;> simp [Finsupp.single_apply]
       simpa [μ, mul_sum, mul_assoc, mul_left_comm (ιₚ S), apply_ite ιₚ, cast_comm,
         apply_ite factorial, Finsupp.single_left_inj] using congr(ιₚ (conj S * S * $(hw.2 _ y)))
-    apply (G.mul (h6 _ F.2 _)).mono
+    apply (G.hasLargeSplit_mul (h6 _ F.2 _)).mono
     simp [H a, gProd, (k _).norm_natCast_eq_one, show ‖ιₚ (conj _)‖ = 1 from s1 ⟨.comp ..⟩, *, S,
       nonsplitWeight, sq,
       ← sum_mul, sum_prod_type, field, mul_self_sub_one, ← cast_sum] at h4 ⊢; linarith
-    apply (G.mul (hC a)).mono
+    apply (G.hasLargeSplit_mul (hC a)).mono
     have v {x n} (h : n ≤ (b + a) x) := @padicValNat_factorial_mem_Icc p _ n (D.b₂ * 2) (by
       grw [h, pow_mul, ← Nat.lt_pow_self hp1, ← @cast_le ℝ, (hm _).2]
       use D.le_of_hasLogBound)
@@ -272,9 +272,9 @@ omit [WeilData E]
 
 /-- If j ∈ K₀ is 1 modulo M², then γ⁻¹jγ lies in K₀ and reduces to 1 at every chosen place. -/
 lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀ j = 1) : ∃ h, ∀ i,
-  Kf.reduceAt (O.chosenPlace i) ⟨L.γ⁻¹ * j.1 * L.γ,
+  Kf.kf_reduceAt (O.chosenPlace i) ⟨L.γ⁻¹ * j.1 * L.γ,
   h⟩ = 1 := have F k (h : O.chosenModulusSq.reductionK₀ k = 1) c d :=
-    reduction_levelModulus_eq_zero_iff.1 ((Kf.map_eq_one n).1 h c d)
+    reduction_levelModulus_eq_zero_iff.1 ((Kf.kf_map_eq_one n).1 h c d)
   have H c d : star O.genIdele⁻¹.1 * (O.genIdele⁻¹ ^ 2 * (j.1.1.1 - 1) c d) ∈ _ :=
     mem_Ô.2 fun w ↦ by
     obtain _ := U.inv_val_eq_conjTranspose j.1,
@@ -288,7 +288,7 @@ lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀
       -Units.coe_star_inv] using sum_mem fun d _ ↦ sum_mem fun c _ ↦ mul_mem (mul_mem
       (L.integral a c) (H c d)) (star_mem_Ô (U.inv_val_eq_conjTranspose L.γ ▸ L.integral b d :))
   ⟨mem_Kf.2 (by simpa [sub_eq_add_neg, add_mem_cancel_right,
-    ite_mem] using mul_mem O.genIntAdele.2 <| G · ·), fun i ↦ (Kf.map_eq_one _).2 fun a b ↦ by
+    ite_mem] using mul_mem O.genIntAdele.2 <| G · ·), fun i ↦ (Kf.kf_map_eq_one _).2 fun a b ↦ by
     simp [← modulusResidue_reduction (O.levelModulus 1 _) (places_levelModulus_false.ge ⟨i, rfl⟩),
       reduction_levelModulus_eq_zero_iff.2, by simpa using G]⟩
 
@@ -329,7 +329,7 @@ noncomputable def DividedSplitting.congruenceGroup := MulAction.stabilizer
   (GL r O.chosenModulusSq.ResRing) (V.genResidue • 1 : Matrix r r O.chosenModulusSq.ResRing)
 
 omit [Fintype a] in
-lemma DividedSplitting.reduceAt_liftMod_congruenceGroup (Y : V.congruenceGroup) i : Kf.reduceAt
+lemma DividedSplitting.reduceAt_liftMod_congruenceGroup (Y : V.congruenceGroup) i : Kf.kf_reduceAt
   (O.placeAt (inl i)) (liftMod Y.1) = 1 := Units.ext ((reductionK₀_map_modulusResidue ..).symm.trans
   ((V.genResidue_smul_eq_iff ..).1 (by simpa using! show _ * _ = _ from Y.2) i))
 
@@ -407,7 +407,7 @@ omit [Fintype a] in
 K the kernel at h
 with polynomial P_v̄ and datum ∏_Q ψ(det S_e) where GS = ϖ·inc mod ϖ², else 0; G =
 `DividedLattice.reducedInverse`. -/
-lemma DividedSplitting.theta_pointForm e v g h :
+lemma DividedSplitting.dividedSplitting_theta_pointForm e v g h :
   O.θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
   (L.weilScalar * modKernelI O.W O.a O.b (O.levelModulus 2) (fun S ↦
   ite (L.reducedInverse * S.map reduceToR₀ = V.genResidue • inclMatrix _ O.incl) (∏ i, O.ψ _
@@ -448,7 +448,7 @@ lemma DividedSplitting.theta_productForm h h' y η g : O.θ (V.productForm L (h,
     V.fixedEmb) (letterPoly O.signs O.ord 1 _ (star y)) g h *
   modKernelI O.W O.a b' O.chosenModulusSq (Pi.single (inclMatrix _ z) 1)
     (letterPoly O.signs O.ord (-1) _ (star η)) g h') := by
-  erw [V.theta_pointForm]
+  erw [V.dividedSplitting_theta_pointForm]
   simp_rw [modKernel, ← modDatum_factor levelModulus_ideal_le, ← modKernel.eq_1, ← modKernelI_block
     V.ε, hb, modKernel_mul_Kf_left, ← modKernelBilin_apply, ← LinearMap.sum_apply, ← map_sum]
   congr; ext
@@ -493,7 +493,7 @@ variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.E n) (z)
 /-- The representation of the finite adelic group U(1) on the forms on V of the auxiliary pair
 `LValueData.auxPair`, with z acting by right translation by the central scalar `scalarFin` z. -/
 noncomputable def LValueData.centralRep : Representation ℂ (Gf D.E Unit) Y.auxPair.FormV :=
-  algFormCentralRep.comp (U.det (by simp))
+  algFormCentralRep.comp (U.u_det (by simp))
 
 /-- The operator on forms on V equal to `LValueData.centralRep` z multiplied by the value of the
 character `AuxPair.b` at det(1, z), for z in the finite adelic U(1). -/
@@ -509,8 +509,8 @@ lemma LValueData.inner_twistedCentralOp x y : inner ℂ x (Y.twistedCentralOp z 
 the kernel form `LValueData.kernelForm` at g to the kernel form at gz. -/
 lemma LValueData.twistedCentralOp_kernelForm g : Y.twistedCentralOp z⁻¹ (Y.kernelForm g) =
   Y.kernelForm (g * z) := Subtype.ext
-  (by ext k : 2; let ν := U.det (by simp) z⁻¹; simpa [kernelValue, ← mul_apply_eq_comp, ← map_mul,
-  eq_inv_smul_iff₀, show scalarFin _ ν = z⁻¹ by ext; simp [ν, Gf.atPlace, scalarFin, U.det]] using!
+  (by ext k : 2; let ν := U.u_det (by simp) z⁻¹; simpa [kernelValue, ← mul_apply_eq_comp, ← map_mul,
+  eq_inv_smul_iff₀, show scalarFin _ ν = z⁻¹ by ext; simp [ν, Gf.atPlace, scalarFin, U.u_det]] using!
   congr(Y.kernelValue 1 ($(pairWeilFinite_scalarFin Y.auxPair.a Y.auxPair.b ν ν) _).1 (g * z) k))
 
 lemma LValueData.twistedCentralOp_trivialLift : Y.twistedCentralOp z Y.trivialLift =
@@ -534,7 +534,7 @@ lemma DenominatorLe.rank_one_bound {l : PrimePadicIso} {β} (h :
     Y.twistedCentralOp (s i)⁻¹ Ξ'] (fun _ ↦ hΞ.1) fun 0 ↦ ⟨sum_mem fun _ _ _ ↦ by
     erw [weylGauge_smul, Y.b_hasWeight.norm_padic_det, one_mul, ← weylGauge_mul]; apply hΞ'.1
     all_goals simp_rw [mem_localLevel, mem_intGL, ← map_inv] at *
-              simp_all [scalarFin, U.det, Matrix.diagonal, apply_ite, Gf.atPlace, -map_inv], fun _
+              simp_all [scalarFin, U.u_det, Matrix.diagonal, apply_ite, Gf.atPlace, -map_inv], fun _
     hw hS _ ⟨⟨E, hH⟩, m⟩ ↦ by simp [inner_sum, inner_twistedCentralOp, ← sum_inner]; exact hΞ'.2 _
                                 hw hS _ ⟨sum_mem fun _ _ ↦ Submodule.smul_mem _ _
     ⟨AuxPair.range_groupAlgAction_mem_invtSubmodule _ (fun _ _ ↦ (map_smul ..).trans congr(_ •
@@ -566,7 +566,7 @@ open Nat Fint Fintype Function PolyRep Ideal LValueData Matrix MvPolynomial AuxP
 normalised value `Data.Pair.intAlgPart` at the trivial twist has modulus at most exp(x^34). -/
 lemma Data.Pair.norm_conj_intAlgPart_le {P} {D} {p : @Pair P D} {n} [Fintype n] (H :
   p.IsFlat n) (σ : ℂ ≃+* ℂ) : ‖σ (intAlgPart H.2 .one)‖ ≤ exp (D.x ^ 34) := by
-  let X := trivialLift H.2 .one
+  let X := pair_trivialLift H.2 .one
   have k σ : X.normSqAt σ ≤ _ :=
     classSum_le_card_mul_sq fun _ ↦ by grw (transparency := default) [trivialLift_apply,
     sqrt_weylNormSq_sum_le, (P.norm_jet_le_of_isAdmissibleComb (hb := b_hasWeight _)

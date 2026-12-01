@@ -24,7 +24,7 @@ lemma exists_common_coset_reps : ∃ (ℓ : (_ → ℂ) →ₗ[ℂ] ℂ) (r : GL
   lcoeFun.dualMap_surjective_of_injective DFunLike.coe_injective (lsum ℂ 1)
   with | ⟨k, _⟩, ⟨ℓ, L⟩ => ⟨ℓ ∘ₗ .funLeft .., (·.out) * k, fun t f h ↦ congr($L (onFinset t _
   h)).trans (by simp), fun y h ↦ (valPair.exists_isPrimitiveMatrix_mul h).elim fun u p ↦ by
-  have := (p.2.mul_iff.trans <| isPrimitiveMatrix_iff_mem_intGL <| u⁻¹ * ·)
+  have := (p.2.isPrimitiveMatrix_mul_iff.trans <| isPrimitiveMatrix_iff_mem_intGL <| u⁻¹ * ·)
   simp_all [← coe_units_inv, -Pi.mul_apply]
   simp_all [↓← invTransposeGL_mem_intGL (_ * _⁻¹), ← QuotientGroup.eq, mul_assoc]⟩
 
@@ -45,8 +45,8 @@ lemma mul_firstCols (g k : GL n F) : g.1 * firstCols e k = firstCols e (g * k) :
 
 lemma matchingPairs.translate_mem {p} (h : p ∈ matchingPairs χ e) (g : GL n F) :
   (χ g.1.det • (p.1 <| · * g.1), (p.2 <| g⁻¹.1 * ·)) ∈ matchingPairs χ e := ⟨⟨(schwartzBruhat
-  _).smul_mem _ (schwartzBruhat.comp h.1.1 (· * g.2) fun _ ↦ .imp' (· * g.1ᵀ) (by simp
-  [← transpose_mul])), schwartzBruhat.comp h.1.2 (g.1 * ·) fun _ ↦ .imp' (· * g.2) (by simp)⟩, by
+  _).smul_mem _ (schwartzBruhat.schwartzBruhat_comp h.1.1 (· * g.2) fun _ ↦ .imp' (· * g.1ᵀ) (by simp
+  [← transpose_mul])), schwartzBruhat.schwartzBruhat_comp h.1.2 (g.1 * ·) fun _ ↦ .imp' (· * g.2) (by simp)⟩, by
   simpa [↓funext_iff, mul_add, localSection, Pi.mul_def, ← mul_firstCols, ← mul_assoc, ← map_mul,
     ← det_mul] using! congr(χ g.det • $(h.2) ∘ (g⁻¹ * ·))⟩
 

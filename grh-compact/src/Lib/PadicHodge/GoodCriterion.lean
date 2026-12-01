@@ -27,11 +27,11 @@ Known result: Limits of crystalline representations with bounded weights are cry
 lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : Type} [Field E]
   [EmbeddedNumberField E] [Fintype m] {r : GalRep ℓ E m} {A} (hr : Continuous r) (hn : IsTraceNondeg
   r) R {R' J} {ι : I → Type} [∀ η, Fintype (ι η)] F [NeBot F] (a J' : ∀ _ _, _) (ρ : ∀ η, ι η →
-  PadicRep _ ℓ) (hc : ∀ η i, Continuous (ρ η i).rep) (hU : ∀ η i, IsGoodAt (ρ η i).rep A) (hJ :
+  PadicRep _ ℓ) (hc : ∀ η i, Continuous (ρ η i).rep) (hU : ∀ η i, localEmbedding_IsGoodAt (ρ η i).rep A) (hJ :
   ∀ η i, JumpsRelAt (ρ η i).rep A R' (J' η i)) (hS : Finite I ∨ ∀ η i, HasJumpsAt (ρ η i).rep A J)
   (T : TendstoUniformly (fun η g ↦ ∑ i, a η i * ((ρ η i).rep g).1.trace) (r · |>.1.trace) F) (h' :
   ∀ τ u (x : ∀ _ _, ℕ) (n : ℕ), (∀ η i, R' ((J' η i τ).count u) (x η i)) → F.Tendsto (fun η ↦ ∑ i,
-  a η i * x η i) (nhds n) → R ((J τ).count u) n) : IsGoodAt r A ∧ JumpsRelAt r A R J ∧
+  a η i * x η i) (nhds n) → R ((J τ).count u) n) : localEmbedding_IsGoodAt r A ∧ JumpsRelAt r A R J ∧
   ∀ ⦃s N P⦄ ⦃Q : ∀ _ _, _⦄, natDegree P < N → (∀ η i, natDegree (Q η i) < N ∧ PolyKillsAt
   (ρ η i).rep A s (Q η i)) → (∀ l, TendstoUniformly (fun η g ↦ ∑ i, a η i * (Q η i).coeff l *
   ((ρ η i).rep g).1.trace) (fun g ↦ P.coeff l * (r g).1.trace) F) → PolyKillsAt r A s P := by
@@ -64,7 +64,7 @@ lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : 
       (ρ := actionRep _ (L η) (.domRestrict ((lift _ _ _).symm (q η)) _)).rec fun _ h ↦ (finite_Icc
       ..).subset (h · ∘ mt fun e o γ ↦ jump_eq_zero_iff.2 fun f a ↦ f.ext fun v ↦ (congrArg f (by
       simp [asSemilinear])).trans congr($(jump_eq_zero_iff.1 e _
-      (pull (asSemilinear (applyVec (u _ o)) (v, γ)) (by simp [hu, asSemilinear]) ⟨_, a⟩).2) 1))
+      (hodgeTateMaps_pull (asSemilinear (applyVec (u _ o)) (v, γ)) (by simp [hu, asSemilinear]) ⟨_, a⟩).2) 1))
     have ⟨d, hd⟩ := ((hS.elim (fun _ ↦ .all b) fun H ↦ ((b t₀).and (∑ τ, J
       τ).finite_toSet.compl_mem_cofinite).mono fun k h η ↦ (·.rec (h.1 none) fun x γ ↦ by
       simp at h; erw [← H η x (hg γ)]; simp [*])).image Int.natAbs).bddAbove
@@ -85,14 +85,14 @@ lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : 
   refine tendsto_nhds.2 fun ε e ↦ (exists_pos_mul_lt e ‖t‖).elim fun δ ⟨e, k⟩ ↦ (B T δ e).mono fun θ
     h ↦ k.trans_le' (.trans_eq' (norm_mul_le_of_le le_rfl (norm_tsum_le_of_forall_le_of_nonneg e.le
     fun s ↦ (norm_mul_le_of_le (hz θ s) N.le).trans (by simpa using (h (y θ s)).le))) ?_)
-  have S o := S θ γ ⟨.toHomUnits _⟩ (u θ o) (by simp [hu]) (by simp) (H θ o).1.isPotCrys
+  have S o := S θ γ ⟨.toHomUnits _⟩ (u θ o) (by simp [hu]) (by simp) (H θ o).1.isCrystalline_isPotCrys
   simpa [← hy, hu, mul_sub, mul_sum, sum_comm (γ := ι _), mul_left_comm (γ _), dist_eq_norm', ← N,
     ↓jump_twist_cyclotomicGp _ ew] using! congr(‖$(S none) - ∑ x, γ (a θ x) * $(S x)‖)
   -- the powers of a Weil element have bounded denominators; linear forms on `Amax` read them
   obtain ⟨⟨δ, D, S⟩, ⟨c⟩⟩ := Lift.uniform_period_bound Δ _, p ▸ nonempty_adicBasis _ p
   choose Y V using fun θ N ↦ span_le (p := (periodTensorMap _ _ id).range.comap (.restrictScalars _
     _ ∘ₗ periodTensorMap _ _ id)).2 (fun y a ↦ ⟨_,
-    .symm ((linearFrob_apply (U θ (H θ)).1.isPotCrys (w.pow N) (fixedPeriods.map (by simp)
+    .symm ((linearFrob_apply (U θ (H θ)).1.isCrystalline_isPotCrys (w.isWeilPair_pow N) (fixedPeriods.map (by simp)
     ((nearOne _).univ_mem' a))).trans (tensorAction_periodTensorMap (fun _ ↦ id_apply _) ..))⟩)
     (nsmul_mem ((S (finBasis ..) (U θ (H θ))).1 1) ((ℓ ^ (k * d)) ^ (n - N)))
   choose G hG using (Y · · |>.exists_finset)
@@ -104,16 +104,16 @@ lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : 
     (Y θ N), by simpa +contextual [eval₂_eq_sum_range' _ h, smul_sum, periodTensorMap,
     hG, smul_comm _ δ, tmul_eq_smul_one_tmul δ, ← Nat.cast_smul_eq_nsmul Bcris, smul_smul,
     ← pow_add, mem_range_le, _root_.smul_pow, ↓linearFrob_pow (H
-    ..).1.isPotCrys w, ↓linearFrob_twist_cyclotomicGp (C ..).isPotCrys w d ew, ↓map_nsmul]
+    ..).1.isCrystalline_isPotCrys w, ↓linearFrob_twist_cyclotomicGp (C ..).isCrystalline_isPotCrys w d ew, ↓map_nsmul]
     using congr(∑ N ∈ range n, (coefEnd ..) _ ($((congrArg _ (V θ N)).trans (baseChange_linearFrob
-    (U θ (H θ)).1.isPotCrys (w.pow N) (H θ o).1.isPotCrys (applyVec (u θ o) v) (by simp [hu]) _)))),
+    (U θ (H θ)).1.isCrystalline_isPotCrys (w.isWeilPair_pow N) (H θ o).1.isCrystalline_isPotCrys (applyVec (u θ o) v) (by simp [hu]) _)))),
     by simp [← hu, hG, surjInv_eq, sum_mulVec, smul_sum, smul_comm (Q.coeff _)]⟩
   have Z f := Z _ @O _ (fun θ x ↦ ext_iff_mulVec.2 fun v ↦ by
     erw [← E θ x (h ..).1,
       periodTensorMap_injective (a₂ := 0) ((V ..).trans (((h ..).2.2 w).2 ▸ smul_zero _))]
     simp; rfl) fun θ ↦ ext_iff_mulVec.2 fun v ↦ (E t₀ none hP v f).symm.trans
     (periodTensorMap_injective (V t₀ none hP v ▸ V θ none hP v) ▸ E ..)
-  use (C t₀ none).isPotCrys, (isBaseChange ..).algHom_ext _ _ fun v ↦ ?_
+  use (C t₀ none).isCrystalline_isPotCrys, (isBaseChange ..).algHom_ext _ _ fun v ↦ ?_
   simpa [D.ne_zero, Algebra.smul_def δ, (NeZero.of_faithfulSMul ℚ_[ℓ] _ ℓ).1,
     tensor_eq_zero_of_separating c.eq_zero_of_coord _
     fun f ↦ (E ..).trans (Z _ ▸ zero_mulVec v)] using! (V t₀ none hP v).symm
@@ -152,7 +152,7 @@ lemma IsPotCrys.isCrystalline_of_inertia_fixes {p} [ThePrime p] {Γ R T} [Group 
     isLocalGalois_padic.4 g ▸ h.conj g⟩).1 m
   obtain ⟨t, w, rfl⟩ := W v
   erw [← div_mul_cancel g t, map_mul, mul_apply, w, ← linearFrob_apply h, hI] <;>
-    simp [isWeilPair_zero_iff, ← e, k, a]) h
+    simp [defs_isWeilPair_zero_iff, ← e, k, a]) h
 
 variable {ℓ E m A} [ThePrime ℓ] [Field E] [EmbeddedNumberField E] [Fintype m] {r : GalRep ℓ E m}
 
@@ -169,11 +169,11 @@ lemma PolyKillsAt.of_dvd {s P Q} : PolyKillsAt r A s P → P ∣ Q → PolyKills
 
 /-- At a place A above a finite place w, r is unramified (crystalline above ℓ) exactly when it
 is of finite type and X − 1 kills every element of inertia. -/
-lemma isGoodAt_iff : IsGoodAt r A ↔ IsFiniteTypeAt r A ∧ ∀ s ∈ inertiaGroup _ A,
+lemma isGoodAt_iff : localEmbedding_IsGoodAt r A ↔ IsFiniteTypeAt r A ∧ ∀ s ∈ inertiaGroup _ A,
   PolyKillsAt r A s (Polynomial.X - 1) := ⟨fun ⟨h, g⟩ ↦
-  ⟨⟨by aesop, g.isPotCrys⟩, fun s i ↦ ⟨by aesop, fun t ↦ by simp_all [← (ℓ.pow_right_inj Fact.out).1
+  ⟨⟨by aesop, g.isCrystalline_isPotCrys⟩, fun s i ↦ ⟨by aesop, fun t ↦ by simp_all [← (ℓ.pow_right_inj Fact.out).1
   (t.eq_pow_of_isFrob (PadicPlaceEmbedding.isWeilPair_zero_iff.2 i)), IsKilledBy,
-  IsCrystalline.isPotCrys, IsCrystalline.linearFrob_eq_one]⟩⟩, fun ⟨h, g⟩ ↦
+  IsCrystalline.isCrystalline_isPotCrys, IsCrystalline.linearFrob_eq_one]⟩⟩, fun ⟨h, g⟩ ↦
   ⟨by simp_all [PolyKillsAt], h.2.isCrystalline_of_inertia_fixes fun s t ↦ by simpa using
   ((g _ (PadicPlaceEmbedding.isWeilPair_zero_iff.1 t)).2 t).2⟩⟩
 end

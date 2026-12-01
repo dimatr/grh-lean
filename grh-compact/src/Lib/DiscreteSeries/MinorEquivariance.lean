@@ -15,7 +15,7 @@ lemma IsHolOfWeight.sum {ι T} {f : ι → _} (c : ι → ℂ) (h : ∀ i, IsHol
   IsHolOfWeight ε o u (∑ i ∈ T, c i * f i ·) := (Classical.skolem.1 h).imp' (T.sum <| c • ·)
   (by simp_all [Finset.mul_sum, Finset.analyticAt_sum _ fun _ _ ↦ .const_smul _, mul_left_comm])
 
-lemma IsHolOfWeight.mul {v F G} (ho : o.Injective) : IsHolOfWeight ε o u F → IsHolOfWeight ε o v G →
+lemma IsHolOfWeight.isHolOfWeight_mul {v F G} (ho : o.Injective) : IsHolOfWeight ε o u F → IsHolOfWeight ε o v G →
   IsHolOfWeight ε o (u + v) (F * G) := fun ⟨f, _⟩ ↦ .imp' (f * ·)
   (by simp_all [AnalyticAt.mul, diagChar, zpow_add₀, IsBorelMatrix.diag_ne_zero ho, field])
 

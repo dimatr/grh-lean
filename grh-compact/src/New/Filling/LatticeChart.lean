@@ -56,7 +56,7 @@ lemma isIntMatrix_scaleAt_sub_one {κ} [Fintype κ] (p : (𝔸f E)ˣ) o (hp : �
 
 lemma inclHFin_mem_latStabilizer : S.inclHFin k ∈ S.latStabilizer ↔ ↑k ∈ congruenceGL
   (Ô E ∙ ↑S.piBar) fun () ↦ 𝔰.k₀ := .trans ⟨(·.isIntMatrix.sub .one), by simp_all [latStabilizer,
-  ← unitaryLevel_one, S.isUnimodular_latMiddle.splitGram.mem_unitaryLevel, -IsIntMatrix]⟩
+  ← unitaryLevel_one, S.isUnimodular_latMiddle.isUnimodular_splitGram.mem_unitaryLevel, -IsIntMatrix]⟩
   ((S.forall_inclHFin_sub_one_iff _ (by simp)).trans ⟨fun h ↦
   (S.isIntMatrix_middleBaseChange_mul.2.1 (by
     simpa +contextual [Matrix.mul_assoc, ← star_mul, -Matrix.diagonal, -IsIntMatrix] using
@@ -64,8 +64,8 @@ lemma inclHFin_mem_latStabilizer : S.inclHFin k ∈ S.latStabilizer ↔ ↑k ∈
   (mem_Kf.2 <| by simpa using ·.add .one) (by simp),
   S.isIntMatrix_middleBaseChange_mul.1 ∘ isIntMatrix_scaleAt_sub_one _ _ (by grind [N_split])⟩)
 
-lemma reduction_inclHFin_eq_one_iff h i w : S.reduction ⟨_, h⟩ i w = 1 ↔
-  Kf.reduceAt w ⟨k, (S.inclHFin_mem_latStabilizer.1 h).1⟩ = 1 := by
+lemma reduction_inclHFin_eq_one_iff h i w : S.filling_reduction ⟨_, h⟩ i w = 1 ↔
+  Kf.kf_reduceAt w ⟨k, (S.inclHFin_mem_latStabilizer.1 h).1⟩ = 1 := by
   repeat erw [intGL.map_eq_one]
   simp_rw [reduceAt_eq_zero]
   erw [S.forall_inclHFin_sub_one_iff fun x ↦ Valued.v (x w) < 1] <;> simp [S.chosenPlaces_q i,

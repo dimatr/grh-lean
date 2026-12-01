@@ -10,7 +10,7 @@ This file: Basic properties of characters and virtual characters of finite group
 open ComplexConjugate Submodule AddChar LinearMap IsMulCommutative Classical Finset Fint Subgroup
 variable {S} [CommSemiring S] [Algebra S ℂ] {G} [Group G] {χ ψ f : G → ℂ}
 
-lemma IsChar.mul : IsChar χ → IsChar ψ → IsChar (χ * ψ) := by grind [IsChar, =_ FDRep.char_tensor]
+lemma IsChar.isChar_mul : IsChar χ → IsChar ψ → IsChar (χ * ψ) := by grind [IsChar, =_ FDRep.char_tensor]
 
 lemma isChar_monoidHom (l : G →* ℂ) : IsChar l :=
   ⟨.of (.comp .smulOneHom l), funext (Algebra.trace_self_apply <| l ·)⟩
@@ -19,7 +19,7 @@ variable (S G) in
 /-- For a group G and a commutative semiring S acting on ℂ, the S-subalgebra of functions G → ℂ
 spanned over S by the characters of G. -/
 def virtualChars := (span S {f | @IsChar G _ f}).toSubalgebra (subset_span (isChar_monoidHom 1))
-  (BilinMap.apply_apply_mem_of_mem_span _ _ _ (.mul ..) fun _ a _ b ↦ subset_span (a.mul b))
+  (BilinMap.apply_apply_mem_of_mem_span _ _ _ (.mul ..) fun _ a _ b ↦ subset_span (a.isChar_mul b))
 
 /-- A function on a group G in the ℕ-span of the characters of G is itself a character. -/
 lemma isChar_of_mem_virtualChars (h : f ∈ virtualChars ℕ G) : IsChar f := (span_nat_eq ⟨⟨IsChar,
@@ -48,7 +48,7 @@ lemma IsChar.exists_finMean_eq_natCast : ∃ m : ℕ, finMean χ = m := h.rec fu
 lemma IsChar.exists_sum_addChar_zpowers (g : G) : ∃ m : AddChar (Additive (zpowers g)) ℂ → ℕ, ∀ u h,
   ∑ l, m l • l (.ofMul ⟨u, h⟩) = χ u := .imp (fun _ e ↦ by simp [← e, finMean, div_eq_inv_mul,
   sum_comm, sum_mul, mul_assoc, ← mul_sum, field, ← map_add_eq_mul, sum_apply_eq_ite,
-  neg_add_eq_zero]) (skolem.1 fun l ↦ ((h.comp (zpowers g).subtype).mul
+  neg_add_eq_zero]) (skolem.1 fun l ↦ ((h.comp (zpowers g).subtype).isChar_mul
   (isChar_monoidHom (.toAdditive.2 l⁻¹.toAddMonoidHom))).exists_finMean_eq_natCast)
 
 lemma IsChar.apply_inv g : χ g⁻¹ = conj (χ g) := by
@@ -58,14 +58,14 @@ lemma IsChar.isIntegral g : IsIntegral ℤ (χ g) :=
   (h.exists_sum_addChar_zpowers g).choose_spec g (by simp) ▸ .sum _
   fun l _ ↦ .nsmul (.of_pow (orderOf_pos l) (by simp [← pow_apply, isIntegral_one])) _
 
-lemma IsChar.star : IsChar (conj <| χ ·) :=
+lemma IsChar.isChar_star : IsChar (conj <| χ ·) :=
   h.imp' (.of <| .dual ·.ρ) (by aesop (add simp apply_inv))
 
 include v
 
 lemma IsChar.exists_classInner_eq : ∃ m, classInner χ f =
   algebraMap S ℂ m := let ⟨_, a, ψ, e⟩ := mem_span_set'.1 v
-  (skolem.1 (ψ · |>.2.mul h.star |>.exists_finMean_eq_natCast)).elim fun m u ↦ ⟨a ⬝ᵥ (m ·), by
+  (skolem.1 (ψ · |>.2.isChar_mul h.isChar_star |>.exists_finMean_eq_natCast)).elim fun m u ↦ ⟨a ⬝ᵥ (m ·), by
                          simp [classInner, dotProduct, ← e, ← u, mul_sum, finMean_sum,
                            ← finMean_const_mul, Algebra.smul_def, mul_rotate']⟩
 
@@ -129,7 +129,7 @@ lemma one_sub : IsCentralProj e → IsCentralProj (1 - e) := .imp .one_sub (by s
 
 lemma map (h : IsCentralProj e) σ : IsCentralProj (mapRingHom H σ e) := h.imp (·.map _) (by aesop)
 
-lemma piTensorElem (h : ∀ i, IsCentralProj (x i)) :
+lemma isCentralProj_piTensorElem (h : ∀ i, IsCentralProj (x i)) :
     IsCentralProj (_root_.piTensorElem x) := ⟨.map (funext (h · |>.1) :) _, by simp [(h _).2]⟩
 end IsCentralProj
 end
@@ -198,5 +198,5 @@ lemma IsChar.groupAlgElem_eq_zero {χ} (h : IsChar χ) (i : G →* H) s (z :
 
 lemma IsChar.groupAlgElem_eq_zero_iff (h : IsChar χ) : ρ.asAlgebraHom (groupAlgElem (conj ∘ χ)) =
   0 ↔ classInner χ ρ.character = 0 := ⟨(by simpa [classInner] using congrArg (trace ℂ V) ·),
-  (by simpa using h.star.groupAlgElem_eq_zero (.id _) 1 ·)⟩
+  (by simpa using h.isChar_star.groupAlgElem_eq_zero (.id _) 1 ·)⟩
 end

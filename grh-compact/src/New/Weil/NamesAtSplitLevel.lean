@@ -58,15 +58,15 @@ def residueEquiv (w : P) :=
 
 /-- The ring homomorphism from the integral elements of ∏_{w∈P} E_w to (Z/N)^P reducing each
 component to its residue field, identified with Z/N. -/
-def reduction := RingHom.pi fun w ↦ (Λ.residueEquiv w).toRingHom.comp (residueAt w)
+def isSplitLevel_reduction := RingHom.pi fun w ↦ (Λ.residueEquiv w).toRingHom.comp (residueAt w)
 
 omit [WeilData E] in
-lemma reduction_eq_iff {x c} : Λ.reduction x = c ↔ ∀ w, v ((x.1 w - (c w).val) /
-  N) ≤ 1 := by simpa [funext_iff, reduction, Λ.v_natCast, div_le_iff₀, ← exp_add,
+lemma reduction_eq_iff {x c} : Λ.isSplitLevel_reduction x = c ↔ ∀ w, v ((x.1 w - (c w).val) /
+  N) ≤ 1 := by simpa [funext_iff, isSplitLevel_reduction, Λ.v_natCast, div_le_iff₀, ← exp_add,
   ← lt_mul_exp_iff_le, ↓ZMod.natCast_zmod_val, -ZMod.natCast_val] using (forall_congr' fun w ↦
   (residueEquiv w).map_eq_zero_iff.trans (residueAt_eq_zero w (u := x - (c w).val)))
 
-instance : IsLocalHom Λ.reduction := ⟨by simp [reduction, Pi.isUnit_iff]⟩
+instance : IsLocalHom Λ.isSplitLevel_reduction := ⟨by simp [isSplitLevel_reduction, Pi.isUnit_iff]⟩
 
 /-- The inclusion of GL_n(O) in GL_n(∏_{w∈P} E_w), with O the ring of integral elements. -/
 abbrev inclGL {E n : Type} [Field E] [NumberField E] {P : Finset (FinPlace E)} [Fintype n] :=
@@ -74,10 +74,10 @@ abbrev inclGL {E n : Type} [Field E] [NumberField E] {P : Finset (FinPlace E)} [
 
 /-- Entrywise reduction modulo N: the homomorphism from GL_n(O) to GL_n((ℤ/N)^P), with O the
 ring of integral elements of ∏_{w∈P} E_w. -/
-abbrev reductionGL := map (n := n) Λ.reduction
+abbrev reductionGL := map (n := n) Λ.isSplitLevel_reduction
 
 /-- A chosen set-theoretic section of the reduction map GL_n(O) → GL_n((ℤ/N)^P). -/
-abbrev liftGL := surjInv (GL_map_surjective (n := n) Λ.reduction fun y ↦ ⟨⟨(y · |>.val),
+abbrev liftGL := surjInv (GL_map_surjective (n := n) Λ.isSplitLevel_reduction fun y ↦ ⟨⟨(y · |>.val),
   fun _ _ ↦ _root_.natCast_mem ..⟩, by simp [reduction_eq_iff]⟩)
 
 attribute [-simp] Subtype.forall Subtype.exists
@@ -114,11 +114,11 @@ def mirabolic := ((stabilizer (GL (n ⊕ Unit) _) (lastBasisVector : n ⊕ _ →
 /-- Ramified vectors: the φ lying, for each w ∈ P, in the image of 1 − π(x) for some integral
 unit scalar x ≡ 1 mod N at the other places of P. -/
 def ramified :=
-  {φ | ∀ w, ∃ x : Oˣ, (∀ v ≠ w, Λ.reduction x v = 1) ∧ φ ∈ (1 - π.ρ (inclGL (scalar _ x))).range}
+  {φ | ∀ w, ∃ x : Oˣ, (∀ v ≠ w, Λ.isSplitLevel_reduction x v = 1) ∧ φ ∈ (1 - π.ρ (inclGL (scalar _ x))).range}
 
 /-- The linear map sending a function f on matrices over (ℤ/N)^P to the function equal to f(S
 mod N) on integral matrices S over ∏_{w∈P} E_w and 0 elsewhere. -/
-@[simps! -isSimp] abbrev liftFn := liftIntegralFn (m := n') (n := n) Λ.reduction
+@[simps! -isSimp] abbrev liftFn := liftIntegralFn (m := n') (n := n) Λ.isSplitLevel_reduction
 
 seal liftIntegralFn
 
@@ -199,7 +199,7 @@ lemma LiftLaw.eq_zero_of_smul_invariant (h : φ ∈ ramified π) w {f} (a : ∀ 
   (∀ t y, y w = 0 →
   (c * t = y ↔ t = y)) → ∀ T, f (c • T) = f T) : L (liftFn f) φ = 0 := have ⟨x, e, ψ, b⟩ := h w
   by simp [← b, ← smul_eq_mul_diagonal, ← H.integral_equivariant (scalar _ x) 1 f ψ, a _ fun t y
-    h ↦ by convert (x.isUnit.map reduction).mul_right_inj; ext v; by_cases v = w <;> aesop]
+    h ↦ by convert (x.isUnit.map isSplitLevel_reduction).mul_right_inj; ext v; by_cases v = w <;> aesop]
 
 omit [WeilData E] in
 lemma LiftLaw.inclGL_lastColDatum k y : π'.ρ (inclGL k) (L (lastColDatum y) φ) =
@@ -266,9 +266,9 @@ variable {E : Type} {M : Type _} [Field E] [CMType E] [AddCommGroup M] [Module �
 
 /-- The chain of j theta lifts with data Φ_0, …, Φ_{j−1}: the composite linear map from smooth
 forms of stage 0 to smooth forms of stage j. -/
-def chain := compUpTo (k · |>.lift (Φ _))
+def chain := compUpTo (k · |>.kernel_lift (Φ _))
 
-attribute [local simp] Kernel.lift_equivariant Kernel.ω_ω chain compUpTo
+attribute [local simp] Kernel.kernel_lift_equivariant Kernel.ω_ω chain compUpTo
 
 /-- Let φ be fixed by K_0 and a_i ∈ K_i for all i. Replacing each datum Φ_i by ω(a_i,
 a_{i+1})Φ_i turns the value at φ of the chain of j lifts into its right translate by a_j. -/
@@ -278,7 +278,7 @@ lemma chain_equivariant (h : φ ∈ levelSpace (algFormRep ..) (K 0)) (a : ∀ j
 
 /-- The chain of p pairs of theta lifts, the i-th pair with datum Φ_i in S_{2i} ⊗ S_{2i+1}: a
 linear map from forms of stage 0 to forms of stage 2p. -/
-def chain₂ := compUpTo fun i ↦ TensorChain.liftInPairs (k · |>.lift) i (Φ i)
+def chain₂ := compUpTo fun i ↦ TensorChain.liftInPairs (k · |>.kernel_lift) i (Φ i)
 
 /-- The operator ω(a_{2i}, a_{2i+1}) ⊗ ω(a_{2i+1}, a_{2i+2}) on S_{2i} ⊗ S_{2i+1}, the data of
 two consecutive kernels. -/
@@ -293,7 +293,7 @@ lemma chain₂_equivariant t p φ : chain₂ k (fun i ↦ twoKernelAction k a i 
   induction t _ <;> simp_all [TensorChain.liftInPairs, twoKernelAction]; rfl
 
 lemma exists_linear_chain_eq_pure j φ g : ∃ β : _ →ₗ[ℂ] _, ∀ Φ, (chain k Φ j φ).1 g =
-  β (TensorChain.pure Φ j) := by use! (TensorChain.lift (k · |>.lift) φ j · |>.1 g) <;> simp
+  β (TensorChain.pure Φ j) := by use! (TensorChain.tensorChain_lift (k · |>.kernel_lift) φ j · |>.1 g) <;> simp
 
 /-- Joint invariance: the tensor ∑_{x∈s} L_x ⊗ Φ_{x,m−1} ⊗ ⋯ ⊗ Φ_{x,0} is unchanged by the joint
 action of every tuple a with a_j ∈ K_j and a_j = 1 for j ≥ m. -/
@@ -392,7 +392,7 @@ lemma mem_integralAbove_of_inclGL_eq {g : Gf E n} {a} (e : inclGL a = atPlaces P
 end
 
 omit [WeilData E] in
-lemma reduction_eq_iff_idem_mul_mem {x c u} (e : x.1 = evalPlaces P (N * u)) : reduction x = c ↔
+lemma reduction_eq_iff_idem_mul_mem {x c u} (e : x.1 = evalPlaces P (N * u)) : isSplitLevel_reduction x = c ↔
   idem P * (u - residueOverN c) ∈ Ô E := by simp_all [reduction_eq_iff, sub_div]
 
 omit [WeilData E] in
@@ -400,7 +400,7 @@ omit [WeilData E] in
 Then the scalar matrix ν comes, by `IsSplitLevel.embedGL`, from an integral unit scalar x of ∏_{P}
 E_v with x ≡ 1 at all v ≠ w. -/
 lemma exists_embedGL_scalar_eq_scalarFin {ν} (w : P) (a : ↑ν ∈ Ô E ∧ ∀ v ≠ w.1, star v ≠ w →
-  ν.1 v = 1) : ∃ x : Oˣ, (∀ v ≠ w, h.reduction x v = 1) ∧ h.embedGL (inclGL (scalar n x)) =
+  ν.1 v = 1) : ∃ x : Oˣ, (∀ v ≠ w, h.isSplitLevel_reduction x v = 1) ∧ h.embedGL (inclGL (scalar n x)) =
   scalarFin n ν := ⟨.mkOfMulEqOne ⟨_, evalPlaces_mem_O _ a.1⟩ ⟨_,
   evalPlaces_mem_O _ (star_mem_Ô a.1)⟩ congr(⟨evalPlaces P $(ν.2.2), _⟩), fun v e ↦
   (residueEquiv v).map_eq_one_iff.2 congr(.mk _ ⟨$(a.2 v (by grind) (by grind [star_notMem])), _⟩),
@@ -411,27 +411,27 @@ variable (f : Matrix n' n _ → ℂ) (a b : AutChar E)
 
 /-- The linear map sending a function on n'×n matrices over ∏_{w∈P} E_w to the operator it names
 (`Space.name`) on the finite part of Hom(I_n, I_{n'}). -/
-def name [h : IsSplitLevel P N] := (by apply LinearMap.mk₂ ℂ fun F v ↦
+def isSplitLevel_name [h : IsSplitLevel P N] := (by apply LinearMap.mk₂ ℂ fun F v ↦
   ⟨_, name_mem_finitePart P (F ∘ (vecToMat · |>.map (evalPlaces P))) v.2⟩ <;> simp [Pi.add_comp,
   Pi.smul_comp] : _ →ₗ[ℂ] finitePart (hom (stdSpace E n) (stdSpace E n')) →ₗ[ℂ] finitePart _)
 
 omit [WeilData E] in
-lemma liftFn_eq_residueDatum : h.liftFn f ∘ (vecToMat · |>.map (evalPlaces _)) = residueDatum _
+lemma isSplitLevel_liftFn_eq_residueDatum : h.liftFn f ∘ (vecToMat · |>.map (evalPlaces _)) = residueDatum _
     fun T ↦ f (of fun i j w ↦ residueEquiv w (T w i j)) := funext fun x ↦ .symm (dite_congr
   (by simp; tauto) (by congr!; exact congrArg _ (dite_eq_left _)) (by simp))
 
 instance isSchwartzBruhat_liftFn : IsSchwartzBruhat P (h.liftFn f ∘ (vecToMat · |>.map
-  (evalPlaces _))) := by simpa [liftFn_eq_residueDatum] using
+  (evalPlaces _))) := by simpa [isSplitLevel_liftFn_eq_residueDatum] using
   isSchwartzBruhat_residueDatum (w := fun w : P ↦ w.1) _ (by grind [star_notMem])
 
 /-- Let g, k be supported on P ∪ P̄ and f a function of residue matrices mod N. For every finite
 datum v, ω_{a,b}(g,k) sends the operator named by f applied to v to that named by S ↦
 f(k⁻¹Sg) applied to v, times explicit characters `IsSplitLevel.detCharAt` of g⁻¹ and k. -/
 lemma pairWeilFinite_name k v : pairWeilFinite _ _ a b (embedGL g,
-  h.embedGL k) (name (liftFn f) v) = ((detCharAt (b.spaceChar (card n')) (card n')
-  g)⁻¹ * detCharAt (a.spaceChar (card n)) (card n) k) • h.name (liftFn f <| k⁻¹.1 * · * g.1) v := by
+  h.embedGL k) (isSplitLevel_name (liftFn f) v) = ((detCharAt (b.spaceChar (card n')) (card n')
+  g)⁻¹ * detCharAt (a.spaceChar (card n)) (card n) k) • h.isSplitLevel_name (liftFn f <| k⁻¹.1 * · * g.1) v := by
   nth_rw 2 3 [← atPlaces_embedGL g, ← atPlaces_embedGL k]
-  ext1; simp [name, pairWeil_name_on, h.disjoint_star,
+  ext1; simp [isSplitLevel_name, pairWeil_name_on, h.disjoint_star,
     embedGL_mem_supportedOn, -coe_units_inv, -atPlaces_embedGL]
   congr; simp [-atPlaces_embedGL, field]
 
@@ -477,8 +477,8 @@ attribute [local grind .] idem_mul_residueOverN idem_mul_self star_mul'
 `Space.projOn` S of v, v'. Then τ_N(u ⊗ u') at S is ∑_z (𝐛_z(·D) ⊗ v) ⊗ (𝐜_z(D'·) ⊗ v'),
 names at P, with D, D' = diag(1, …, 1, N) on P ∩ S, P ∖ S. -/
 lemma translateSum_eq_sum_name (h' : IsSplitLevel S N) v v' :
-  translateSum n n' S N m (projOnFinPart _ S v ⊗ₜ projOnFinPart _ S v') = ∑ z, h.name (lastColDatum
-  z <| · * (h.diagN n S).1) v ⊗ₜ h.name (charDatum z <| (h.diagN m (P \ S)).1 * ·) v' := by
+  translateSum n n' S N m (projOnFinPart _ S v ⊗ₜ projOnFinPart _ S v') = ∑ z, h.isSplitLevel_name (lastColDatum
+  z <| · * (h.diagN n S).1) v ⊗ₜ h.isSplitLevel_name (charDatum z <| (h.diagN m (P \ S)).1 * ·) v' := by
   let j : 𝔸f E := idem P; let ε : 𝔸f E := idem S
   have a : ε * star ε = 0 ∧ j + star j = ε + star ε := by
     simp [j, ε, DFunLike.ext_iff]; grind [IsSplitLevel]
@@ -513,7 +513,7 @@ lemma translateSum_eq_sum_name (h' : IsSplitLevel S N) v v' :
     liftFn_apply, ← map_sum, sum_prod_type]
   clear * - h r e; rw [Fintype.sum_eq_single b fun y ↦ by have e i := e i (y i); grind]
   replace e i := e i (b i); repeat split
-  generalize k : h.reduction _ = c
+  generalize k : h.isSplitLevel_reduction _ = c
   apply psi₀_congr 0 (sub_mem (sum_mem (t := univ) fun i _ ↦ ((e i).2 (by simp [*])).elim mul_mem)
     ((reduction_eq_iff_idem_mul_mem (u := ∑ i,
     R (.inr (), i) * T (i, .inr ())) (by simp [-map_mul]; grind)).1 k))

@@ -153,7 +153,7 @@ lemma Grading.IsAdaptedAt.gram_string_entry [Fintype X] (h : Y.IsAdaptedAt y b �
     simp [↓map_gradedGram_mul_apply, gradedGram, stringReversal, reindex_equiv Y.indexEquiv]
     <;> grind [IsAdaptedBasis, flagOrder, BlockTriangular, star_zero, Algebra.smul_def]
 
-lemma Grading.IsAdaptedBasis.inv (h : Y.IsAdaptedBasis g b β) : Y.IsAdaptedBasis b⁻¹ b⁻¹ β⁻¹ :=
+lemma Grading.IsAdaptedBasis.isAdaptedBasis_inv (h : Y.IsAdaptedBasis g b β) : Y.IsAdaptedBasis b⁻¹ b⁻¹ β⁻¹ :=
   ⟨by simp [h.1], by simp, (Units.eq_inv_of_mul_eq_one_right <| by simp [← h.3 ·,
   ← mul_apply_string_of_blockTriangular, h.1])⟩
 
@@ -161,7 +161,7 @@ include h h'
 
 lemma Grading.IsAdaptedBasis.ideleLogVal_le (e : IsIntMatrix v.integer
   ((g⁻¹ * g').map (evalAt w)).1) i : ideleLogVal (β' i) w ≤ ideleLogVal (β i) w := by
-  simpa [mul_apply_string_of_blockTriangular h.inv.1 h'.1, h.inv.3, h'.3, field,
+  simpa [mul_apply_string_of_blockTriangular h.isAdaptedBasis_inv.1 h'.1, h.isAdaptedBasis_inv.3, h'.3, field,
     zero_lt_iff, -coe_units_inv] using (v.valuationSubring.1.comap (evalAt w)).matrix.mul_mem
     (mul_mem (mem_intGL_Ô.1 h.2 w).isIntMatrix e) (mem_intGL_Ô.1 h'.2 w).isIntMatrix_inv
     (Y.indexEquiv (.inr i)) (Y.indexEquiv (.inr i))
@@ -196,7 +196,7 @@ lemma Grading.IsAdaptedAt.exists_mem_besselFin {E X ι} [Field E] [CMType E] [Fi
   erw [sub_eq_zero, ratCoordMatrix_inr, ← b.mul_inv_cancel_right (V.ratCoordMatrixFin _), mul_apply,
     Finset.sum_congr rfl ((reindex_equiv Y.indexEquiv).1.2 _), ← mul_apply, b.mul_inv]
   apply apply_ite₂
-  grind (splits := 20) [q ⟨_, _⟩, h.inv, gradeOf_inl, flagOrder, gradeOf_inr, BlockTriangular,
+  grind (splits := 20) [q ⟨_, _⟩, h.isAdaptedBasis_inv, gradeOf_inl, flagOrder, gradeOf_inr, BlockTriangular,
     IsAdaptedBasis]
 end
 
@@ -289,9 +289,9 @@ lemma Grading.HasNearLines.step {Y' : Grading V' N X' s'} [WeilData E] {μ f a m
   simp only [Y.J_inv_eq_gradedGram, ↓map_gradedGram_mul_apply, mul_apply, Finset.sum_mul]
   rw [← sum_prod_type', sum_eq_single (Y.indexEquiv (.inr i.castSucc), Y'.indexEquiv (.inr i)) (by
     simp [reindex_equiv Y.indexEquiv, reindex_equiv Y'.indexEquiv, stringReversal]
-    grind (splits := 20) [p.inv, q.inv, IsAdaptedBasis, BlockTriangular, flagOrder, star_zero])]
+    grind (splits := 20) [p.isAdaptedBasis_inv, q.isAdaptedBasis_inv, IsAdaptedBasis, BlockTriangular, flagOrder, star_zero])]
   simp [stringReversal, algebraMap_eq_smul_one, ← h.2]
-  grind [Y.N_spec, p.inv.3, q.inv.3, Pi.inv_apply]
+  grind [Y.N_spec, p.isAdaptedBasis_inv.3, q.isAdaptedBasis_inv.3, Pi.inv_apply]
 end
 
 -- part: New.Seesaw.StandardLatticeLevel
@@ -371,17 +371,17 @@ lemma unfoldStage_even i (h : 2 * i < 2 * D.ϱ + 1) {X q s} [Fintype X] [Fintype
   swap
   choose u _ using (zeroTermFin_spec R.splitting).2
   choose _ _ using R.integral_constTermAtT_mul
-  have L {i} : IsThetaLift _ _ _ _ (D.liftKernel · i |>.lift) := isThetaLift_thetaKernel (by simp)
+  have L {i} : IsThetaLift _ _ _ _ (D.liftKernel · i |>.kernel_lift) := isThetaLift_thetaKernel (by simp)
   refine .imp (fun _ H o φ y b g ↦
     .trans ?_ (H o ..)) (integral_theta_eq_lift₂ (@L (2 * i)) L ((?z : ℂ) • ?v) t)
   simp_rw [evaluatedDatum, e, R.arrowTensor_finEval]
   simp +instances [unfoldStage, Grading.unfoldStep, *, isGeneric_unfoldStage, constTermAtT,
     ← integral_mul_const, ← mk_mul_mk, arrowProduct,
-    pairWeil_integrated_all (ξ _), Std.map_integrated, boxProd_integrated]
+    pairWeil_integrated_all (ξ _), Std.std_map_integrated, boxProd_integrated]
   refine .trans congr(∫ g, $(a o φ y b g) * _ ∂_) (by rfl)
   cases i; exacts [⟨(dotProductBilin ℂ ℂ).flip _ ∘ₗ D.filling_fits.weylBesselEquiv.1.1,
     fun ϑ φ y a g ↦ by simpa [simpleRootSum_eq_zero_of_mem_besselH] using!
-    (D.filling_fits.poincare_bessel_normal_form (D.centralRep (D.latticeScale 0) φ) (one_mem _) g
+    (D.filling_fits.poincare_bessel_normal_form (D.data_centralRep (D.latticeScale 0) φ) (one_mem _) g
     (x := (_, _)) a).trans congr(_ * D.filling_fits.weylBesselEquiv.1 (conjWeylRep _ _ _
     (φ.1.1 $(inv_mul_cancel_right ..))) ⬝ᵥ _)⟩, H _ .refl _ _ (dite_eq_left (by omega)) _]
 
@@ -449,7 +449,7 @@ variable {P} (D : Data P) (c : ℂˣ)
 
 /-- The Poincaré series 𝒫 as a linear map from columns on X₀ to forms of parameter ς and level g
 on Y₀, chosen to realise `Filling.Fits.poincare`. -/
-noncomputable def Data.poincare : D.Column →ₗ[ℂ] D.principalForms (D.spaceY 0) :=
+noncomputable def Data.data_poincare : D.Column →ₗ[ℂ] D.principalForms (D.spaceY 0) :=
   D.filling_fits.poincareMap.1 ∘ₗ D.columnCoords
 
 /-- Filling theorem: for c ≠ 0 and each space F of rows, with φ = dim F / dim(rows), some s in the
@@ -459,7 +459,7 @@ univ maps columns onto ramified columns.
 
 Translates of the columns fill the rows. -/
 lemma Data.ramifiedColumns_fill_rows :
-  IsSpread (D.goodProjTranslate · ∘ₗ D.poincare ∘ₗ (c.1 • D.ramifyingOp .univ)) (D.b ^ 2)⁻¹ := by
+  IsSpread (D.goodProjTranslate · ∘ₗ D.data_poincare ∘ₗ (c.1 • D.ramifyingOp .univ)) (D.b ^ 2)⁻¹ := by
   have := D.hasLogLower_of_le (le_sub_iff_add_le.2 D.le_of_hasLogBound : D.b ^ 9 ≤ D.N - 1)
   have h := Fits.exists_translate_finrank_comap_le (ρ :=
     .comp (D.principalRep _) (.mk' _ (by tauto))) (fun _ _ _ ↦ Space.inner_formRep ..) (fun _ ↦

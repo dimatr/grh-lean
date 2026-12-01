@@ -37,8 +37,8 @@ lemma isReflection_eigenReflection {y : GL n E} (hz : y.1.charpoly.Separable) :
   fun k (h : toConjAct k • diagonalAlgHom ℂ _ = y.1.map (Φ v₀)) ↦ by
   simp [eigenReflection, ← h, aeval_smul, aeval_algHom_apply,
     aeval_pi_apply, -Lagrange.interpolate_apply, eval_interpolate_univ_node, -diagonalAlgHom_apply]
-  refine .symm ⟨fun J r c ↦ (r.conj k⁻¹).elim fun u ⟨w, a, e⟩ ↦ (exists_ne_zero_of_sum_ne_zero
-    (a ▸ two_ne_zero)).imp fun i s ↦ ?_, fun i ↦ .conj k ⟨diagonal 1 i, diagonal 2 i, ?_⟩⟩
+  refine .symm ⟨fun J r c ↦ (r.isReflection_conj k⁻¹).elim fun u ⟨w, a, e⟩ ↦ (exists_ne_zero_of_sum_ne_zero
+    (a ▸ two_ne_zero)).imp fun i s ↦ ?_, fun i ↦ .isReflection_conj k ⟨diagonal 1 i, diagonal 2 i, ?_⟩⟩
   obtain ⟨rfl, c⟩ := inv_smul_eq_iff (g := toConjAct k).1 e, (Units.mul_inv_eq_iff_eq_mul _).1 c
   simp [← h, ← smul_mul', smul_comm (_ : ℂ), ↓smul_left_cancel_iff, mul_sub, sub_mul, smul_sub] at *
   all_goals simp_all [← ext_iff, diagonal_apply, vecMulVec, mul_comm]

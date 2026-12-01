@@ -112,7 +112,7 @@ instance : UniformContinuousConstSMul ℤ_[p] (PadicAlgCl p) := ⟨(uniformConti
 
 variable {p : ℕ} [ThePrime p] (x y : OC)
 
-@[local simp] lemma OC.dvd_iff_norm_le : x ∣ y ↔ ‖y.1‖ ≤ ‖x.1‖ := by
+@[local simp] lemma OC.oC_dvd_iff_norm_le : x ∣ y ↔ ‖y.1‖ ≤ ‖x.1‖ := by
   simp [norm_eq_norm, Valuation.norm_def, (PadicComplexInt.integers p).dvd_iff_le]
 
 noncomputable instance :
@@ -126,7 +126,7 @@ noncomputable abbrev cyclotomicGp := cycChar (Γ := Gp p) (PadicAlgCl p) p
 
 instance : Fact ¬IsUnit (p : OC) := ⟨by simp [isUnit_iff_dvd_one, norm_p_lt_one]⟩
 
-lemma OC.exists_dvd_pow {s t : OC} : ¬IsUnit s → t ≠ 0 → ∃ n, t ∣ s ^ n := by
+lemma OC.oC_exists_dvd_pow {s t : OC} : ¬IsUnit s → t ≠ 0 → ∃ n, t ∣ s ^ n := by
   simp_all [isUnit_iff_dvd_one, exists_pow_lt_of_lt_one, le_iff_lt_or_eq, exists_or, or_imp]
 
 instance : IsLocalization.Away (p : OC) ℂ_[p] := .mk _ (by simp [ne]) (pow_unbounded_of_one_lt ‖·‖

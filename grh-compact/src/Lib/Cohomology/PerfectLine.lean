@@ -153,8 +153,8 @@ lemma isCohomEquiv_gluing_generic c : IsCohomEquiv genericCoeff (gluing (tensorL
 `gluing`), then Ext^n(S⊗coker i, F) = 0 for every flat S and every n. -/
 lemma subsingleton_coker_gluing {F} (h : ∀ c, IsCohomEquiv F (gluing (tensorLeft (tilt c)))) S
   [HasFlatValues S] : ∀ n, Subsingleton (H (abTensor S (Limits.cokernel gluing)) F n) :=
-  (isCohomEquiv_iff_subsingleton (.map ⟨ShortComplex.exact_cokernel _⟩ _)).1 (IsBijective.eqv
-  (((Comparison.id F).devissage (abTensor.flip _) (abTensor.flip.map _)).bijective_of_sigma_repr
+  (cechDescent_isCohomEquiv_iff_subsingleton (.map ⟨ShortComplex.exact_cokernel _⟩ _)).1 (IsBijective.eqv
+  (((Comparison.id F).comparison_devissage (abTensor.flip _) (abTensor.flip.map _)).bijective_of_sigma_repr
   (fun ι c n ↦ let u B : sigma (tiltPointsSum B <| tensorLeft <| tilt <| c ·) ⟶ sigma (reprBy <|
     c ·) ⊗ tiltPointsSum B := ⟨fun _ ↦ ↾fun
   x ↦ (⟨_, ⟨preimage _ (tensorInl ≫ x.2.2.1)⟩⟩, ⟨_, ⟨tensorInr ≫ x.2.2.1⟩⟩),
@@ -164,5 +164,5 @@ lemma subsingleton_coker_gluing {F} (h : ∀ c, IsCohomEquiv F (gluing (tensorLe
       (tilt.map f).hom t.hom)⟩⟩, fun _ ↦ by simp; congr; aesop,
       fun ⟨⟨_, ⟨_⟩⟩, _, ⟨_⟩⟩ ↦ by simp [← ofHom_comp]⟩).comp_iff.2 (.of_isIso (freeAb.prod ..))) n)
   (bijective_iff_of_comm_sq (fun _ ↦ by ext; simp [← H.map_comp]; congr 2; exact freeAb.hom_ext (by
-    rintro _ ⟨⟨⟨⟩⟩⟩ <;> show _ = _ ⊗ₜ _ <;> simp [u, sigma.ι, tmul_sub,
+    rintro _ ⟨⟨⟨⟩⟩⟩ <;> show _ = _ ⊗ₜ _ <;> simp [u, sigma.sigma_ι, tmul_sub,
     ← Category.assoc, ← ofHom_comp, (· ◁ ·)] <;> rfl)) (b _) (b _)).2 (.piMap fun _ ↦ h ..)) S))

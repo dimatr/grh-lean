@@ -57,7 +57,7 @@ def unipotent := (unitriangular (-Y.gradeOf ·) _).comap V.ratCoordMatrix.toHomU
 
 /-- The homomorphism from the adelic unitary group of the standard definite space on X to that
 of V, acting on X and fixing the string vectors. -/
-def inclX := ((U.reindex Y.indexEquiv (by erw [Y.2, ← submatrix_map]; aesop)).trans
+def inclX := ((U.u_reindex Y.indexEquiv (by erw [Y.2, ← submatrix_map]; aesop)).trans
   V.toRatCoords.symm).toMonoidHom.comp ((U.sum rfl).comp (G.toUnitary (s := 1).toMonoidHom.prod 1))
 
 lemma ratCoordMatrix_inclX h : V.ratCoordMatrix (Y.inclX h) =
@@ -82,7 +82,7 @@ variable {E : Type*} [Field E] [CMType E] {ι X : Type _} [Fintype ι] [Fintype 
 def HasDegreeGe {R ι ι'} [Zero R] (w' w : _ → ℤ) d (x : Matrix ι' ι R) := ∀ b a, w' b < w a + d →
   x b a = 0
 
-lemma HasDegreeGe.mul {R ι κ} [CommRing R] {w'' w' w d d' y x} (h : @HasDegreeGe R ι' κ _ w'' w' d
+lemma HasDegreeGe.hasDegreeGe_mul {R ι κ} [CommRing R] {w'' w' w d d' y x} (h : @HasDegreeGe R ι' κ _ w'' w' d
   x) (h' : @HasDegreeGe R ι ι' _ w' w d' y) {e} (he : e ≤ d + d' := by omega) :
   HasDegreeGe w'' w e (x * y) := by grind [HasDegreeGe, Matrix.mul_apply, Finset.sum_eq_zero]
 

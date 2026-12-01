@@ -76,7 +76,7 @@ lemma IsLabelledColumn.isRow (hc : IsApt O c ϑ) {R k J} (h :
   obtain ⟨⟨e, y, E, Y⟩ : ∃ e y, (∀ ξ, (twistedLabel O c i).aeval ξ = 0 → ξ ^ e =
     y ∧ ξ ^ (O.chosenPlace i).q ^ card r = ξ ∧ ∀ u, (Set.Iio (card r)).InjOn fun a ↦
     (ξ ^ (O.chosenPlace i).q ^ a) ^ ℓ ^ u) ∧ ∀ x, y ^ x = 1 → _ ∣ j * x, F, hv, ⟨s, H⟩, φ, hφ⟩ :=
-    g.elim (fun ⟨R, h⟩ ↦ have z@⟨L, I, y, h⟩ := h.scaleRoots _ (charName_pow_eq_one
+    g.elim (fun ⟨R, h⟩ ↦ have z@⟨L, I, y, h⟩ := h.isPrimitiveLabel_scaleRoots _ (charName_pow_eq_one
       (by simp [b ▸ D.omega_zpow_mul_pow_eq_one j v])) B
     z.isPrimitiveRoot_prod_roots.2.imp fun _ N ↦ ⟨_, fun x o ↦ ⟨N x (mem_aroots.2 ⟨I.ne_zero,
       o⟩), by rw [← card_ResField, root_pow_card_pow_eq_self_iff I o, L.2.2.1], fun a _ _ _ _ _ ↦ by
@@ -96,7 +96,7 @@ lemma IsLabelledColumn.isRow (hc : IsApt O c ϑ) {R k J} (h :
   obtain ⟨o, T⟩ := isOfFinOrder_iff_pow_eq_one.2 ⟨_, by simp, o.1⟩,
     F.aeval_eq_zero_of_roots hv s.2 H
   refine ⟨h.1, hJ, ?r, (?r _ ⟨S, hℓ⟩ hA).elim fun _ ⟨M, _, v, w, _⟩ ↦ (CoeffRing.eventually_mem
-    o.norm_eq_one.le).mono fun _ h _ a ↦ (a.span_eq_top_of_tame_pair (ζ := ⟨_, h⟩) ((hA.tame_inertia
+    o.norm_eq_one.le).mono fun _ h _ a ↦ (a.span_eq_top_of_tame_pair (ζ := ⟨_, h⟩) ((hA.isPlaceOver_tame_inertia
     R (F.1 hv) v (by simpa using w) s).2 _ _ hφ).symm (fun _ p _ q n ↦ norm_pow_sub_pow_eq_one o _ _
     (n ∘ (E ξ hξ).2.2 · p q)) z (by simpa +contextual [E] using (T (X ^ (O.chosenPlace i).q ^ card
     r - X) :))).imp_right (.rec (⟨_, l, ·, by simp [hφ.cycChar_eq ℓ hv, D.q_eq_g L], ·⟩)), _, ⟨_,
@@ -171,7 +171,7 @@ lemma IsLabelledColumn.twist_avatar {J a e ψ b} (h : IsLabelledColumn O k J c S
   (ResField (O.chosenPlace i))) (ψ _)).1) S (twistByChar (hμ.toAlgebraic k' j).avatar R) := by
   choose x u z w using fun {A μ} ↦ local_clauses_twist A (r' := twistByChar μ R) (by tauto)
   use ⟨⟨.of_coeHom_comp (.smul (by fun_prop) (.comp (by fun_prop) h.continuous)),
-    h.nondeg.twist _, by simp [eq_sub_of_add_eq' hb, h.trace_conj, zpow_sub₀, field,
+    h.nondeg.isTraceNondeg_twist _, by simp [eq_sub_of_add_eq' hb, h.trace_conj, zpow_sub₀, field,
      eq_mul_inv_of_mul_eq (avatar_conjGal_mul ..)]⟩, fun v hv A a ↦ (h.local_conditions v hv a).imp
     (x · (avatarCompatAt_of_stablyUnram _ a).1) (.imp (z · (avatarCompatAt_of_stablyUnram _ a).2.1)
     fun f n ↦ u (f n) ((avatarCompatAt_of_stablyUnram _).sphericalClause_of_unramified (by simp_all

@@ -121,7 +121,7 @@ lemma AuxPair.smul_chosenGLRep_eq {V} [AddCommGroup V] [Module ℂ V] {π :
     [mem_rangeParabolic_iff, *, eq_comm])⟩ (by simp [reduceFamily_liftResidue, e]))).symm)
 
 lemma AuxPair.isAutomorphic_star_algFormCoeff u (y : O.FormV) :
-  (stdSpace ..).IsAutomorphic (star (algFormCoeff 1 u y.1)) := (isAutomorphic_algFormCoeff y.1).conj
+  (stdSpace ..).IsAutomorphic (star (algFormCoeff 1 u y.1)) := (isAutomorphic_algFormCoeff y.1).isAutomorphic_conj
 
 attribute [-simp] Sum.elim_inl Sum.elim_inr map_sub submatrix_id_mul
 
@@ -360,9 +360,9 @@ def CostsSquares := ∀ θ, D.IsFitFamily θ → HeightLe (n * (2 * D.t * D.x ^ 
 
 /-- Costs add in products: if the functions c, c′ on twists cost n and n′ squares in the sense
 of `Data.CostsSquares`, and n + n′ ≤ N, then the pointwise product c·c′ costs N squares. -/
-lemma CostsSquares.mul (h : D.CostsSquares n c) (h' : D.CostsSquares n' c') (e : n + n' ≤ N) :
+lemma CostsSquares.costsSquares_mul (h : D.CostsSquares n c) (h' : D.CostsSquares n' c') (e : n + n' ≤ N) :
   D.CostsSquares N (c * c')
-  | θ, o => ((h θ o).mul (h' θ o)).mono (by grw [← e]; grind) (by simp [field])
+  | θ, o => ((h θ o).heightLe_mul (h' θ o)).mono (by grw [← e]; grind) (by simp [field])
 
 /-- The residue ring of `Data.𝔪` = M^e·Q attached to ϑ has order (∏ N w)^e · ∏_{w ∈ Q} N w, the
 first product running over the chosen places w above g. -/
@@ -373,10 +373,10 @@ lemma card_𝔪 e ϑ : card (D.𝔪 ϑ e).ResRing = (∏ i, (D.chosen i).q) ^ e 
 = M^e Q(ϑ) the modulus `Data.𝔪`, then c costs 0 squares (`Data.CostsSquares`). -/
 lemma CostsSquares.of_norm_sq_eq_mul_card_zpow e C (k : ℤ) (h : ∀ ϑ, ‖c ϑ‖ ^ 2 =
   C * card (D.𝔪 ϑ e).ResRing ^ k) : D.CostsSquares 0 c
-  | _, o => o.heightLe_of_eq_zpow_mul (@.prod _ ∅ id 1 nofun) (by simp) fun _ _ ↦
+  | _, o => o.heightLe_of_eq_zpow_mul (@.heightLe_prod _ ∅ id 1 nofun) (by simp) fun _ _ ↦
     ⟨-k, by simp_all [div_pow, card_𝔪, mul_zpow, field, twist_one_spec]⟩
 
-lemma CostsSquares.one : D.CostsSquares 0 1 := .of_norm_sq_eq_mul_card_zpow 0 1 0 (by simp)
+lemma CostsSquares.costsSquares_one : D.CostsSquares 0 1 := .of_norm_sq_eq_mul_card_zpow 0 1 0 (by simp)
 
 /-- If ν is tame for the squarefree modulus 𝔪 (exponent e = 1) with character χ, then χ is
 primitive: for each a ≠ 0 in O_E/𝔪 some χ(1 + ca) is neither 0 nor 1. -/
@@ -397,8 +397,8 @@ lemma exists_isTameFor_costsSquares_one (p : D.Pair) (r : p.IsRamified) e [NeZer
   (p.ν * ϑ.toAutChar ^ n.1)⁻¹ (p.c ·) (charOfTamePart _ (p.ψ * ϑ.ψ ^ n.1))⁻¹) ∧ ∀ {c C}, (∀ ϑ :
   D.MFoldTwist, ‖c ϑ‖ ^ 2 = C * lValueProd (D.𝔪 ϑ e).places (p.ν * ϑ.toAutChar ^ n.1)⁻¹ p.z) →
   D.CostsSquares 1 c := ⟨fun ϑ ↦ by simpa [Pi.neg_def] using! (isTameFor_of_hasWeight
-  _ (p.hasWeight.mul (ϑ.powTwist n).hasWeight) r).inv, fun h θ o ↦ o.heightLe_of_eq_zpow_mul
-  (.prod (s := Icc 1 p.z) fun _ _ ↦ (o.height_le n (p.lowerPoint _) 1 r).pow 2) (by simp [field,
+  _ (p.hasWeight.hasWeight_mul (ϑ.powTwist n).hasWeight) r).isTameFor_inv, fun h θ o ↦ o.heightLe_of_eq_zpow_mul
+  (.heightLe_prod (s := Icc 1 p.z) fun _ _ ↦ (o.height_le n (p.lowerPoint _) 1 r).heightLe_pow 2) (by simp [field,
   p.7.2]) fun ι _ ↦ ⟨-p.z ^ 2, have := p.lValueProd_eq 1 ((θ ι).powTwist n)
   by simp_all [div_pow, twist_one_spec, MFoldTwist.powTwist, TameChar.pow, places_modulus_eq_union]
      simp_all [field, sq, zpow_mul, pow_mul]⟩⟩

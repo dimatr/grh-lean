@@ -31,7 +31,7 @@ lemma IsJointHarmonic.howe_argument {R C ι} [Fintype R] [Fintype C] [Fintype ι
   have D : T.swap.IsRowHarmonic y := fun _ _ ↦ (fockLaplacian_eq_zero ih hy · rfl (hG _ ·))
   have V c s := (polarisation_eq_of_isCompactPrimitive hΦ.gap.1 t D ..).2 (w c) ∘
     hΦ.sign_mul_lowestKType_sub_nonneg c s
-  grind [smul_mem, eq_zero_of_mem_perpInDegree, hΦ.unique ⟨o, k,
+  grind [smul_mem, eq_zero_of_mem_perpInDegree, hΦ.isMatch_unique ⟨o, k,
     fockLaplacian_eq_zero_of_isKHighest ⟨w, t⟩ fun a b k H ↦ fockLaplacian_eq_zero ih hy k
     rfl fun _ ↦ by_cases (fun h ↦ by cases Or.imp (V b (-1)) (V a 1) (by simp; grind [hΦ.1, IsMatch,
     int_unit_val_eq_one_or_neg_one, by simpa using h (-l)]) <;> simp_all [glOp,
@@ -63,7 +63,7 @@ include hp
 omit [Nonempty R] in
 /-- If π, π' is an oscillator pair for T, then π', π is one for the data `FockDualPair.swap` T: rows
 and columns exchanged, sign −σ, integers γ', γ. -/
-lemma swap : OscillatorPair T.swap π' π := by grind [OscillatorPair, T.swap_swap]
+lemma oscillatorPair_swap : OscillatorPair T.swap π' π := by grind [OscillatorPair, T.swap_swap]
 
 include hΦ
 
@@ -89,7 +89,7 @@ g, then π′(f) fixes π(e_λ)Φ. -/
 lemma integratedRep_fix {f : _ → ℂ} (hf : Integrable fun g ↦ f g * ‖g.1.1‖ ^ card I) (hr : ∀ g, ∫ y,
     f y * l'.dsKernel (y⁻¹ * g) =
   l'.dsKernel g) : letI v := integratedRep π l.dsKernel Φ; integratedRep π' f v = v := by
-  obtain ⟨q, Q, -, u, -, w, -⟩ := hp.swap, hΦ.swap, hΦ.2
+  obtain ⟨q, Q, -, u, -, w, -⟩ := hp.oscillatorPair_swap, hΦ.swap, hΦ.2
   have := sum_congr _ _ w.1
   apply fun κ k ↦ integratedRep_fix_of_isKHighest Q.hasLargeGap q.unitary_rep
     (hp.isDerivedAction_integratedRep hΦ) hf u ((congrArg _ (eq_sub_of_add_eq' (c := κ • Φ)

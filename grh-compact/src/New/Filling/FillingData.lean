@@ -58,7 +58,7 @@ lemma ascConv_heisenbergMeasure_eq_besselHaar : ascConv Place.heisenbergMeasure 
   all_goals first | fun_prop | simp (disch := first | fun_prop | simp [unipotentBelow_eq_besselU]) [
     lintegral_mul_const, ← lintegral_mconv_dirac, ← lintegral_dirac_mconv, lintegral_map,
     ascConv_heisenbergMeasure_invariant, lintegral_freeGaussian_ascConv]
-  erw [freeGaussian, U.coe_inv IsHermInvolution.mul_self,
+  erw [freeGaussian, U.u_coe_inv IsHermInvolution.mul_self,
     ← sum_toFinset_eq_subtype _ (‖y.1.1.1.toRows₁ · ·‖ ^ 2).uncurry]
   simp [sum_filter, sum_prod_type, splitGram, middleGram, mul_apply]; ring
 
@@ -86,7 +86,7 @@ open Equiv Grading Matrix
 namespace Filling.Fits
 
 attribute [local simp] adelicEquiv adelicToFin inclHFin basisScale inclX Shape.besselIndexEquiv
-  U.map U.reindex U.sum Units.ext_iff toBesselH
+  U.map U.u_reindex U.sum Units.ext_iff toBesselH
 
 variable {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε l kw V Y η} [Frame 𝔰 ε]
   (h : S.Fits V l kw Y η)
@@ -123,7 +123,7 @@ noncomputable def weylBesselEquiv : {A : _ ≃ₗ[ℂ] _ // ∀ (g : _ → _) y 
 /-- The isomorphism from algebraic forms of weight (kw, 0) and level Kc on U(X₀) to ℓ²(classes ×
 coordinates): evaluate at class representatives, then change coordinates by
 `Filling.Fits.weylBesselEquiv`. -/
-noncomputable def columnCoords : levelSpace (algFormRep kw 0) S.columnLevel ≃ₗ[ℂ] EuclideanSpace ℂ
+noncomputable def fits_columnCoords : levelSpace (algFormRep kw 0) S.columnLevel ≃ₗ[ℂ] EuclideanSpace ℂ
   (S.Classes × S.BesselCoord) := freeLevelEquiv _ _ 1 S.aut_columnLevel ≪≫ₗ .piCongrRight (fun _ ↦
   h.weylBesselEquiv.1) ≪≫ₗ .symm (WithLp.linearEquiv .. ≪≫ₗ .curry ..)
 end Filling.Fits
@@ -165,7 +165,7 @@ lemma IsBesselFunction.hasSchurBound_of_convolve_eq (hg : l.HasLargeGap A) (hL :
   let S := smear l.dsCoeffSmooth.1; let X w g := l.formalDegree * S (γ w) (π g)
   have c := (fx ▸ hW.continuous_convolve k.2).comp π.3
   have hb : IsBoundedMeasurable e :=
-    .of ⟨_, fun _ ↦ by grw [norm_mul, HCParam.psiInFrame, norm_dsCoeff_le_one hg]⟩ k.1
+    .isBoundedMeasurable_of ⟨_, fun _ ↦ by grw [norm_mul, HCParam.psiInFrame, norm_dsCoeff_le_one hg]⟩ k.1
   have t w : Integrable (X w) ∧ convolve e (X w) = X w ∧ convolve F (X w) = smear _ c (γ w) ∘ π :=
     have z := measurePreserving_frameEquiv.integrable_comp_of_integrable (γ w).2.integrable; by
     rw [← show convolve e (_ ∘ π) = X w by
@@ -186,7 +186,7 @@ lemma IsBesselFunction.hasSchurBound_of_convolve_eq (hg : l.HasLargeGap A) (hL :
     erw [(bumpDeriv.adTwist p.p⁻¹).apply_eq_sum Z]; simp [t, -smear_apply]; rfl), fun hw φ i ↦ ?_
   constructor <;> simp +contextual [hW.convolve_right j, convolve, mul_assoc, hW.2, hW.3, smul_comm
     (X w _), integral_smul, ← ContinuousLinearMap.integral_comp_comm, hW.integrable_smul j.comp_inv]
-  simpa [π, frameEquiv, U.conj, mul_assoc] using (h.const_mul _).mul_const _
+  simpa [π, frameEquiv, U.u_conj, mul_assoc] using (h.const_mul _).mul_const _
   grw [pow_mul', ← H, ← hw, ← b, show _ ^ 2 = (∫ g, ‖X w g‖ ^ 2) / l.formalDegree by
     simpa [X, s, π, field, Complex.mul_conj', ← Complex.ofReal_pow, integral_complex_ofReal,
     mul_pow, ← integral_comp_frameEquiv] using! congr($(hg.toL2_spec.2.2 x x 1).re),
@@ -208,7 +208,7 @@ lemma HasPeakAt.exists_cut_isCutPair (hg : l.HasLargeGap A) {L : ℕ} (hL : ∀ 
   obtain ⟨⟨_, b3, b8, b9, _⟩ : 1 ≤ b ∧ 2 ≤ b ∧ 8 ≤ b ∧ 16 ≤ b ∧ 0 < 𝔰.r ^ 2, _, ⟨hY, fx, h0, hS, z⟩,
     d, i, j⟩ := by bound, H.stronglyMeasurable, H, formalDegree_pos hg,
     integral_tail_le hL (M * 2) (by lia)
-  have a (g : 𝔰.G₁) : ‖(frameEquiv g).1.1‖ = ‖g.1.1‖ := by simp [frameEquiv, U.conj,
+  have a (g : 𝔰.G₁) : ‖(frameEquiv g).1.1‖ = ‖g.1.1‖ := by simp [frameEquiv, U.u_conj,
     inv_eq_left_inv p.2.1, p.2]
   have k {n} (o : n ≤ A) g : ‖l.psiInFrame g‖ ≤ _ := a g ▸ norm_dsCoeff_le_pow (c :=
     M * 2 + n) hg (by delta gapThreshold; norm_cast; lia) _; let C : ℝ≥0∞ := .ofReal (16 ^ M)
@@ -597,7 +597,7 @@ lemma formConst_mul_lintegral_le [Nonempty I] (hW : Place.IsBessel W 1)
     ((hF.gauge (g _ 0)).hasMatSize_sub_one_of_floorValues _ hj hp hq (by
     simpa [RealPlaceSizes.gauge] using fun _ _ ↦
       (o _ _ 1).trans') ((c.2 (by aesop)).imp fun u ⟨h, j⟩ ↦ ⟨h, (c.2 (by aesop)).imp fun v ⟨k, l⟩ ↦
-    ⟨k, j, l, by simpa using (hasMatSize_box _ l).sub (hasMatSize_box _ j)⟩⟩)
+    ⟨k, j, l, by simpa using (hasMatSize_box _ l).hasMatSize_sub (hasMatSize_box _ j)⟩⟩)
     b d fun a h ↦ (Set.not_subset.1 (m ⟨a, h, measure_mono ·⟩)).elim fun c ⟨d, r⟩ ↦ ⟨.mk0 c
     (r <| by simp [·]; bound), d, by simp [RealPlaceSizes.gauge] at r ⊢; grw [← r, inv_inv]⟩)⟩
 
@@ -914,8 +914,8 @@ noncomputable def Data.filling := by refine' (Filling.mk (fintypeChosen := _) _ 
 /-- The level group `Data.columnLevel` on X₀ is the preimage of the principal congruence subgroup
 K(g) under the embedding of the finite adelic points of U(X₀) in those of U(Y₀). -/
 lemma Data.columnLevel_zero_eq_comap : D.columnLevel 0 =
-  D.filling.principalLevel.comap D.filling.inclHFin := by
-  ext; simp [columnLevel, Filling.principalLevel, _root_.funext_iff,
+  D.filling.filling_principalLevel.comap D.filling.inclHFin := by
+  ext; simp [columnLevel, Filling.filling_principalLevel, _root_.funext_iff,
     D.filling.reduction_inclHFin_eq_one_iff, levelOf, Sigma.forall,
     D.filling.inclHFin_mem_latStabilizer, -Subtype.forall]
   use by tauto, fun ⟨c, b⟩ ↦ ⟨⟨c.1, b⟩, c⟩

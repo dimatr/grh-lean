@@ -34,7 +34,7 @@ that of the concatenated signs is a closed embedding. -/
   apply ((by tauto : (fromBlocks · 0 0 ·).uncurry.RightInverse fun M ↦ (M.onFun .inl, M.onFun .inr)
     ).isClosedEmbedding ..).comp (isClosedEmbedding_mat.prodMap isClosedEmbedding_mat) <;> fun_prop
 
-@[fun_prop] lemma G.continuous_reindex e h : Continuous (reindex e h : G E s → G E t) := by
+@[fun_prop] lemma G.continuous_reindex e h : Continuous (g_reindex e h : G E s → G E t) := by
   simp [continuous_iff]; fun_prop
 
 @[fun_prop] lemma G.continuous_neg : Continuous (neg : G E s → _) := continuous_iff.2 continuous_mat
@@ -56,7 +56,7 @@ attribute [local simp] fromBlocks_mulVec sum vecAtPoint mat_ratEmbed mul_assoc R
 /-- Witt's theorem for a hermitian space V: if X, Y are left invertible n × m matrices over E
 with XᴴJX = YᴴJY, J the matrix of V, then gX = Y for some g in U(J)(E). -/
 protected lemma witt {X Y : Matrix n m E} : HasLeftInv X → HasLeftInv Y → Xᴴ * V.J * X = Yᴴ * V.J *
-  Y → ∃ g : U V.J, g.1.1 * X = Y := witt exists_isUnit_sub_star V.conjTranspose_J (by simp)
+  Y → ∃ g : U V.J, g.1.1 * X = Y := frameAction_witt exists_isUnit_sub_star V.conjTranspose_J (by simp)
 
 lemma ratEmbed_mulVec_vecAtPoint γ y : (V.ratEmbed γ).mat *ᵥ V.vecAtPoint y =
   V.vecAtPoint (γ *ᵥ y) := by simp

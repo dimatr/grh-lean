@@ -15,7 +15,7 @@ killing polynomials. -/
 open TensorProduct Filter Classical Submodule Finsupp Module LinearMap Function Polynomial Lift Free
   Bcris Multiplicative IsPrincipal Fint Multiset
 attribute [-simp] Set.forall_neg_mem _root_.map_eq_zero map_smul_of_tower smul_assoc
-attribute [local simp] isWeilPair_zero_iff tensorAction_smul
+attribute [local simp] defs_isWeilPair_zero_iff tensorAction_smul
 variable {p} [ThePrime p] {Γ R'} [Group Γ] [CommRing R'] [Algebra ℤ_[p] R'] [𝒥 : OverGp Γ p] {F} (hF
   : nearOne Γ ≤ F) {s t m k R T T' T''} [CommRing R] [AddCommGroup T] [Module R T] [Algebra ℤ_[p] R]
   [Module ℤ_[p] T] [IsScalarTower ℤ_[p] R T] [AddCommGroup T'] [Module R' T'] [Module ℤ_[p] T']
@@ -41,7 +41,7 @@ lemma map_eq_zero_of_roots {K A} [Field K] [IsAlgClosed K] [CharZero K] [Ring A]
   (RingHom.ker φ)).1 (by aesop)), mem_iff_generator_dvd, =_ RingHom.mem_ker, mem_roots', IsRoot.dvd,
   Separable.ne_zero, nodup_roots, le_iff_subset, subset_iff, = IsAlgClosed.dvd_iff_roots_le_roots]
 
-lemma IsWeilPair.inv : IsWeilPair (toGp s) 0 → IsWeilPair (toGp s⁻¹) 0 := by simp
+lemma IsWeilPair.isWeilPair_inv : IsWeilPair (toGp s) 0 → IsWeilPair (toGp s⁻¹) 0 := by simp
 
 include hi in
 open AlgebraTensorModule in
@@ -136,7 +136,7 @@ include h
 /-- Multiplicativity of the linear Frobenius: for j with open image, T potentially crystalline,
 and Weil pairs (j(s), m) and (j(t), k), one has β_{st, m+k} = β_{s,m} β_{t,k}. -/
 lemma linearFrob_mul (ht : IsWeilPair (toGp t) k) : linearFrob ρ (s * t) (m + k) =
-  linearFrob ρ s m * linearFrob ρ t k := ext_on h fun d hd ↦ .trans (by simp_all [↓hs.mul,
+  linearFrob ρ s m * linearFrob ρ t k := ext_on h fun d hd ↦ .trans (by simp_all [↓hs.isWeilPair_mul,
   tensorAction_tensorAction]) (linearFrob_apply h hs (linearFrob_apply h
   ht hd ▸ ((tendsto_comap_iff.2 (by convert (tendsto_comap.const_mul _).mul_const (toGp t) <;>
   aesop) : Tendsto (t⁻¹ * · * t) (nearOne Γ) _).eventually hd).mono fun g e ↦ .trans (by
@@ -145,7 +145,7 @@ lemma linearFrob_mul (ht : IsWeilPair (toGp t) k) : linearFrob ρ (s * t) (m + k
 
 lemma linearFrob_pow n : linearFrob ρ (s ^ n) (n * m) = linearFrob ρ s m ^ n :=
   n.rec (ext_on h fun _ hd ↦ by simpa [*] using! mem_of_mem_nhds (mem_comap'.1 hd) toGp.map_one)
-  (by simp_all [pow_add, add_mul, linearFrob_mul, ↓hs.pow])
+  (by simp_all [pow_add, add_mul, linearFrob_mul, ↓hs.isWeilPair_pow])
 
 /-- Let T, T' be potentially crystalline, (j(s), m) a Weil pair, f: T → T' Z_p-linear and
 equivariant for s and for all g near 1. Then 1⊗f: B⊗T → B⊗T' intertwines the operators
@@ -172,7 +172,7 @@ include hs hf hi in
 /-- Let T' have jointly injective φ-semilinear maps, equivariant near 1 and at s, to finitely
 many potentially crystalline S_i on which P = φ(Q) kills the Weil pair (s,m), j having open
 image. Then T' is potentially crystalline and Q kills (s,m) on T'. -/
-lemma IsKilledBy.of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀ i, IsKilledBy (τ i) s m P)
+lemma IsKilledBy.isKilledBy_of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀ i, IsKilledBy (τ i) s m P)
     {φ Q} (e : .map φ Q = P) (hφ : ∀ i a x, f i (a • x) = φ a • f i x) : IsKilledBy ρ' s m
   Q := have a := IsAdmissible.of_jointly_injective le_rfl (h · |>.1) f (hf · |> k |>.1) hi
   ⟨a, ext fun x ↦ (exists_retraction f hi).choose_spec.injective (funext fun i ↦ .trans (by
@@ -184,7 +184,7 @@ lemma IsKilledBy.of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀
 identity. -/
 lemma IsCrystalline.linearFrob_eq_one (h : IsCrystalline ρ) (hs : IsWeilPair (toGp s) 0) :
   linearFrob ρ s 0 = 1 :=
-  ext_on h fun _ hd ↦ linearFrob_apply h.isPotCrys hs ((nearOne Γ).univ_mem' hd) ▸ hd s
+  ext_on h fun _ hd ↦ linearFrob_apply h.isCrystalline_isPotCrys hs ((nearOne Γ).univ_mem' hd) ▸ hd s
 
 variable [AddCommGroup T''] [Module R T''] [Module ℤ_[p] T''] [IsScalarTower ℤ_[p] R T''] (c : ℤ)
   {σ : Representation R Γ T''} (v : IsPotCrys σ)

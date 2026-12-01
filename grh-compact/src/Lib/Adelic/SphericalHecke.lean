@@ -179,7 +179,7 @@ variable {n ι A W E : Type*} [Fintype n] [Field E] [NumberField E] [NumberField
   {w : ι → FinPlace E} [CommRing A] [AddCommGroup W] [Module A W] {π : Representation A (Gf E n) W}
   {H : Subgroup (∀ i, GL n (ResField (w i)))} {χ : H →* A}
 
-lemma levelSpace_levelOf_apply {v} (hv : v ∈ levelSpace π _ (χ.comp (levelOf.reduction ..))) k (x :
+lemma levelSpace_levelOf_apply {v} (hv : v ∈ levelSpace π _ (χ.comp (levelOf.levelOf_reduction ..))) k (x :
   H) (e : Kf.reduceFamily w k = x.1) : π k v = χ x • v := by cases x; aesop (add simp mem_levelOf)
 
 variable [Finite ι] [IsConjApart w] (s : ∀ i, GL n (ResField (w i)))
@@ -195,7 +195,7 @@ j. For s in ∏_i GL_n(k_{w_i}), the element `liftResidue` of K₀ attached to s
 modulo the w_i equal to s. -/
 @[local simp] lemma reduceFamily_liftResidue : Kf.reduceFamily w (liftResidue s) = s := by grind
 
-lemma apply_liftResidue_eq (v : levelSpace π _ (χ.comp (levelOf.reduction ..))) k {s} (e :
+lemma apply_liftResidue_eq (v : levelSpace π _ (χ.comp (levelOf.levelOf_reduction ..))) k {s} (e :
   Kf.reduceFamily w k = s) : π (liftResidue s).1 v =
   π k v := by simpa using congr(π k $(levelSpace_levelOf_apply v.2 (k⁻¹ * _) 1 (by aesop)))
 
@@ -203,7 +203,7 @@ variable (π χ) in
 /-- For φ : S → ∏ GL_n(k_{w_i}) normalising H and fixing χ, the representation s ↦ π(`liftResidue`
 φ(s)) of S on vectors of level `levelOf` w H and character χ. -/
 noncomputable def levelRep {S} [Group S] (φ : S →* _) (h : ∀ s (x : H), ∃ hx, χ ⟨(φ s)⁻¹ * x * φ s,
-    hx⟩ = χ x) : Representation A S (levelSpace π _ (χ.comp (levelOf.reduction ..))) :=
+    hx⟩ = χ x) : Representation A S (levelSpace π _ (χ.comp (levelOf.levelOf_reduction ..))) :=
   ⟨⟨fun s ↦ (π (liftResidue (φ s))).restrict fun v hv g ↦ by erw [← map_smul, ← (h ..).2,
   ← levelSpace_levelOf_apply hv ((liftResidue (φ s))⁻¹ * ⟨_,
   levelOf_le_Kf g.2⟩ * _)] <;> aesop, by ext; simp [apply_liftResidue_eq _ 1]⟩,
@@ -220,7 +220,7 @@ attribute [local simp] heckeGL heckePolyOp heckePolyEval IsSphericalWith mul_smu
 lemma isSphericalWith_of_heckeSplit (hy : y ∈ sphericalAt π w) {t} (h : ∀ i, heckeSplit π hw i y =
   t i • y) : IsSphericalWith π hw (heckePolyEval n w t) y := by simp_all [sum_smul]
 
-lemma IsSphericalWith.smul {a : ℂ} (h : IsSphericalWith π hw p y) :
+lemma IsSphericalWith.isSphericalWith_smul {a : ℂ} (h : IsSphericalWith π hw p y) :
   IsSphericalWith π hw p (a • y) := by simp_all [smul_comm a]
 
 lemma map_heckePolyOp T (hL : ∀ g ∈ Gf.supportedOn n {w}, L (π g y) = π' g (L y) := by tauto) :

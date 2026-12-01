@@ -56,9 +56,9 @@ attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.pull H.map H.p
   Ext.comp_assoc
 
 /-- The sum x+y of two classes x, y in Ext^a(N,F). -/
-@[reducible] def H.add (x y : H N F a) := x + y
+@[reducible] def H.h_add (x y : H N F a) := x + y
 
-instance addCommGroupH : AddCommGroup (H N F a) := { Ext.instAddCommGroup with add := .add }
+instance addCommGroupH : AddCommGroup (H N F a) := { Ext.instAddCommGroup with add := .h_add }
 
 /-- The total Ext group, the direct sum of the Ext^n(N,F) over all n ≥ 0. -/
 abbrev TotalH N F := DirectSum ℕ (@H C _ N F)
@@ -105,13 +105,13 @@ abbrev pullbackAlong (f : N ⟶ F) : TotalH F G →+ TotalH N G := comp (homClas
 
 lemma map_homClass : map Φ (homClass f) = homClass (Φ.map f) := by simp
 
-lemma map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
+lemma totalH_map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
   apply x.induction_on .. <;> apply y.induction_on .. <;> simp_all
 
 /-- For an exact functor Φ, a morphism f: G → M and x in total Ext(M,N), the image under Φ of f^*x
 is (Φf)^*(Φx). -/
 lemma map_homClass_comp {f : G ⟶ M} : map Φ (pullbackAlong f x) =
-  pullbackAlong (Φ.map f) (map Φ x) := by simp [↓map_comp]
+  pullbackAlong (Φ.map f) (map Φ x) := by simp [↓totalH_map_comp]
 
 lemma homClass_comp g : homClass (f ≫ g) = comp (F := G) (homClass f) (homClass g) := by simp
 
@@ -127,7 +127,7 @@ lemma comp_homClass_eq : pullbackAlong f = DirectSum.map (H.map G f) := by aesop
 
 lemma id_comp : pullbackAlong (𝟙 M) x = x := by ext; simp [comp_homClass_eq]
 
-lemma map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
+lemma totalH_map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
 
 lemma naturality (η : Φ ⟶ Ψ) x : comp (map Φ x) (homClass (η F)) = pullbackAlong (η N)
   (map Ψ x) := by apply x.induction_on .. <;> simp_all; solve_by_elim [mapExactFunctor_naturality]
@@ -150,7 +150,7 @@ lemma homClass_comp_homClass_comp g (u : TotalH G G') : pullbackAlong f (pullbac
 variable (Φ) in
 /-- `map_comp`, reassociated -/
 lemma map_comp_assoc {K} (u : TotalH _ K) : TotalH.comp (TotalH.map Φ (TotalH.comp x y)) u =
-    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.map_comp,
+    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.totalH_map_comp,
   comp_assoc_of_eq]
 
 lemma mapThenComp_comp {K z} {u : TotalH _ K} (e : map Φ x = z) : mapThenComp Φ u (comp x y) =
@@ -192,14 +192,14 @@ variable [HasFlatValues M] [HasFlatValues G] (x : TotalH M F) (y : TotalH N G) [
 
 /-- For x in total Ext(M,F), y in total Ext(N,G), with M, G of flat values, the Yoneda composite
 of M ⊗ y and x ⊗ G in total Ext(M ⊗ N, F ⊗ G). -/
-def TotalH.cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
+def TotalH.totalH_cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
 
-lemma TotalH.cup_comp_homClass_left β : cup (comp x (homClass (F := F') β)) y =
-  comp (cup x y) (homClass (abTensor.map β G)) := by simp [cup, map_comp, comp_assoc_of_eq]
+lemma TotalH.cup_comp_homClass_left β : totalH_cup (comp x (homClass (F := F') β)) y =
+  comp (totalH_cup x y) (homClass (abTensor.map β G)) := by simp [totalH_cup, totalH_map_comp, comp_assoc_of_eq]
 
-lemma TotalH.cup_comp_homClass_right γ : cup x (comp y (homClass (F := G') γ)) =
-  comp (cup x y) (homClass ((abTensor F).map γ)) := by
-  erw [cup, map_comp_assoc, ← comp_assoc_of_eq rfl, naturality (abTensor.flip.map _)]; simp
+lemma TotalH.cup_comp_homClass_right γ : totalH_cup x (comp y (homClass (F := G') γ)) =
+  comp (totalH_cup x y) (homClass ((abTensor F).map γ)) := by
+  erw [totalH_cup, map_comp_assoc, ← comp_assoc_of_eq rfl, naturality (abTensor.flip.map _)]; simp
 
 variable {K} (μ : abTensor F G ⟶ K) (x : H M F a) (y : H N G b)
 
@@ -208,8 +208,8 @@ N, K): their external product pushed along μ: F ⊗ G → K. -/
 def cup {n} h :=
   push _ μ n ((y.mapExactFunctor (abTensor M)).comp (x.mapExactFunctor (abTensor.flip G)) h)
 
-lemma TotalH.cup_of h : comp (cup (.of _ a x) (.of _ b y)) (homClass μ) =
-  .of _ n (_root_.cup μ x y h) := by simp [cup, _root_.cup, h]
+lemma TotalH.cup_of h : comp (totalH_cup (.of _ a x) (.of _ b y)) (homClass μ) =
+  .of _ n (_root_.cup μ x y h) := by simp [totalH_cup, _root_.cup, h]
 
 /-- The external product is natural in both spaces: for α: M' → M, β: N' → N and γ = (α ⊗ β)∘γ',
 with M, M' flat, γ^*(x × y) = γ'^*(α^*x × β^*y). -/

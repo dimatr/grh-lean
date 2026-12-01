@@ -46,7 +46,7 @@ def IsL2Contraction [Fintype I] m (μ n : Measure Y) (k : I → X → Y → ℂ)
 /-- L² bounds of integral operators multiply: if finitely many measurable kernels k_v,
 integrable in y, satisfy `IsL2Contraction` for σ-finite measures, so do the product kernels ∏_v
 k_v(x_v, y_v) for the product measures. -/
-lemma IsL2Contraction.pi {ι : Type} [Fintype ι] {I : ι → _} [∀ v, Fintype (I v)] {m μ n} [∀ v,
+lemma IsL2Contraction.isL2Contraction_pi {ι : Type} [Fintype ι] {I : ι → _} [∀ v, Fintype (I v)] {m μ n} [∀ v,
   SigmaFinite (m v)] [∀ v, SigmaFinite (μ v)] [∀ v, SigmaFinite (n v)] {k : ∀ _ _, X → Y → _} (hk :
   ∀ v i, Measurable ↿(k v i)) (hi : ∀ v i x, Integrable (k v i x) (μ v)) (h : ∀ v,
   IsL2Contraction (m v) (μ v) (n v) (k v)) :
@@ -278,7 +278,7 @@ lemma HyperbolicBasis.gram_floorBasis : (F.floorBasis b)ᴴ * T.splitGram * F.fl
 
 /-- The linear map v ↦ Ev given by the matrix E of a basis `HyperbolicBasis` of V_ϱ preserves
 volume. -/
-lemma HyperbolicBasis.measurePreserving_mulVec : MeasurePreserving (F.basisMatrix *ᵥ ·) :=
+lemma HyperbolicBasis.hyperbolicBasis_measurePreserving_mulVec : MeasurePreserving (F.basisMatrix *ᵥ ·) :=
   let e := equivOfCardEq (α := 𝔰.MiddleIndex) (by simp +arith [F.card_eq])
   have d := congr($(gram_mul F.basisMatrix T (inclMatrix A e)) ^ 2).trans (c := 1) (by simp [sq,
     gram_inclMatrix, F.gram_eq, ↓reindex_equiv e.symm])
@@ -290,7 +290,7 @@ lemma HyperbolicBasis.measurePreserving_mulVec : MeasurePreserving (F.basisMatri
 lemma HyperbolicBasis.map_floorBasis_volume : volume.map (F.floorBasis b *ᵥ ·) = floorVolume b := by
   simp [floorBasis, ← mulVec_mulVec, fromBlocks_mulVec]
   apply (MeasurePreserving.comp ⟨by fun_prop, map_inclMatrix_eq_floorVolume _ _ _⟩
-    (measurePreserving_sumElim.comp ((F.measurePreserving_mulVec.prod (.id _)).comp
+    (measurePreserving_sumElim.comp ((F.hyperbolicBasis_measurePreserving_mulVec.prod (.id _)).comp
     ((measurePreserving_sumPiEquivProdPi _).comp (measurePreserving_inclMatrix
     (.ofBijective ..)))))).2 <;> simp [Bijective, Injective, Surjective, b.is_le]
 
@@ -318,7 +318,7 @@ instance :
 
 lemma isClosedEmbedding_unitary_coe [H : IsHermUnit T.splitGram] :
     Topology.IsClosedEmbedding (·.1.1 : T.G → _) :=
-  isClosedEmbedding_mat H.2
+  u_isClosedEmbedding_mat H.2
 
 lemma measurable_unitary_of_coe [H : IsHermUnit T.splitGram]
     {f : Z → T.G} : Measurable (f · |>.1.1) → Measurable f :=
@@ -344,9 +344,9 @@ w_l(c) (`floorWeyl`) is measurable. -/
 
 lemma measurePreserving_floor_block_mulVec [H : IsHermUnit T.splitGram] (h : s ∈ GT l) :
   MeasurePreserving (s.1.1.toSquareBlockProp (l ≤ floorOf ·) *ᵥ ·) := measurePreserving_mulVec _
-  (by simpa [U.det, twoBlockTriangular_det' s.1.1 (l ≤ floorOf ·) (by grind [one_apply_ne]), show
+  (by simpa [U.u_det, twoBlockTriangular_det' s.1.1 (l ≤ floorOf ·) (by grind [one_apply_ne]), show
   toSquareBlockProp s.1.1 (¬l ≤ floorOf ·) = toBlock 1 _ _ by ext; apply h; grind]
-  using (det (H.2.map detMonoidHom) s).2.1)
+  using (u_det (H.2.map detMonoidHom) s).2.1)
 
 lemma ae_mem_floorUnipotent [H : IsHermUnit T.splitGram] : ∀ᵐ x : T.G ∂heisenbergMeasure l,
   x ∈ floorUnipotent l := by fun_cases heisenbergMeasure; exacts [(ae_map_iff (by fun_prop)

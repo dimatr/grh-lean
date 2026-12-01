@@ -48,7 +48,7 @@ variable {ℓ : ℕ} [ThePrime ℓ] {O : CoeffRing ℓ} (x : ↑O)
 
 instance : FaithfulSMul ℤ_[ℓ] (PadicAlgCl ℓ) := .trans _ ℚ_[ℓ] _
 
-@[simp] lemma CoeffRing.norm_le_one : ‖x.1‖ ≤ 1 := by aesop
+@[simp] lemma CoeffRing.coeffRing_norm_le_one : ‖x.1‖ ≤ 1 := by aesop
 
 instance : Module.Finite ℤ_[ℓ] O := O.2.rec fun K e ↦ .of_fg (((IsIntegralClosure.finite _ ℚ_[ℓ] K
     _).1.map ((K.val.restrictScalars _).comp (integralClosure ..).val).toLinearMap).of_le

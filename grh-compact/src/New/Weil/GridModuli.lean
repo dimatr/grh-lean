@@ -11,7 +11,7 @@ variable {E r n} [Field E] [CMType E] [Fintype r] [Fintype n] {O : AuxPair E r n
   (hw : _ ≠ w) (hS : w ∉ O.places.conjClosure) {P} (D : Data P) (j :
   D.LiftIndex) {c : ℕ} [NeZero c] (ϑ : D.MFoldTwist)
 
-lemma LValueData.fitsParams_auxPair (X : LValueData E n) : X.auxPair.FitsParams 0 := by
+lemma LValueData.lValueData_fitsParams_auxPair (X : LValueData E n) : X.auxPair.FitsParams 0 := by
   refine' .mk (fun w ↦ ⟨X.auxPair.isHCParam_paramV.hasGap .., .mk .., _, fun _ ↦
     .inl ((X.auxPair.isHCParam_paramV.exists_decrPosition_eq w X.one_lt_card.le).imp
     _)⟩) .. <;> simp [AuxPair.paramV, hcParameter, diagramWeight_apply, AuxPair.detExp,

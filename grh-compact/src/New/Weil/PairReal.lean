@@ -160,7 +160,7 @@ lemma localInner_liftFn Ψ' : localInner 𝔪.places (𝔪.liftFn Ψ) (𝔪.lift
   let F := star Ψ * Ψ'
   have := (fourier_boxIndicator 0 0 (univ.sum F)
     (by simp [(AddGroup.addRight_bijective _).sum_comp])).symm.trans
-    ((integral_finsetSum ⊤ fun y _ ↦ (isSchwartzBruhat_liftFn _ (F <| y + ·)).integrableOn
+    ((integral_finsetSum ⊤ fun y _ ↦ (isSchwartzBruhat_liftFn _ (F <| y + ·)).isSchwartzBruhat_integrableOn
     continuous_one).trans (sum_eq_card_nsmul (𝔪.reduction_surjective.comp_left.forall.2 fun y ↦ by
     simpa [Pi.add_def, ← 𝔪.reduction_idem_mul (y _), ← map_add, -map_mul] using!
     setIntegral_add_mem (𝔪.liftFn F) (m := (y ·)) (by simp))))

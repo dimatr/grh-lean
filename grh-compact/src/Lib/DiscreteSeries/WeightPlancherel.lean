@@ -34,7 +34,7 @@ include hk
 @[fun_prop] lemma stronglyMeasurable_upperPairing : StronglyMeasurable ↿(F.upperPairing l k) :=
   .integral_prod_right (hk.rec (by fun_prop))
 
-lemma mono (h : j ≤ l) : F.IsPairingKernel l k d :=
+lemma isPairingKernel_mono (h : j ≤ l) : F.IsPairingKernel l k d :=
   {hk with conj_eq_self := (hk.conj_eq_self · <| floorGroup_anti h ·)}
 
 lemma integrable_upperMeasure l g y : Integrable (fun x ↦ k (x * g) (x * y)) (F.upperMeasure l) :=
@@ -76,8 +76,8 @@ lemma weightedSquareSum_invariant_support x : (unitriGroup j).FixesLeft
   (F.weightedSquareSum k x j) ∧ ∀ g, ¬F.IsNear j g → F.weightedSquareSum k x j g = 0 := by
   fun_induction F.weightedSquareSum k x j 1 <;> simp <;> unfold weightedSquareSum <;> simp_all
   use fun s h g ↦ .trans (by simp) (lintegral_floorMeasure_mul_right le_top
-    (by simp_all [hk.weightedSquare_invariant_support, hk.mono]) ⟨h, ⟨⟩⟩)
-  grind [exists_ne_zero_of_ae F.ae_floorMeasure_mem, hk.weightedSquare_invariant_support.2, mono,
+    (by simp_all [hk.weightedSquare_invariant_support, hk.isPairingKernel_mono]) ⟨h, ⟨⟩⟩)
+  grind [exists_ne_zero_of_ae F.ae_floorMeasure_mem, hk.weightedSquare_invariant_support.2, isPairingKernel_mono,
     add_zero, IsNear.of_floorGroup_mul]
 
 /-- Cauchy–Schwarz on floor l, for a kernel k (`Level.IsPairingKernel`). If |k_{l+1}(σg, σy)|² ≤
@@ -224,7 +224,7 @@ lemma Gauge.lintegral_mul_invWeight_le {b Φ ρ} [SFinite ρ] (hj : j ≤ 𝔰.�
     n) ⟨inv_mem (mul_mem (unipotentBelow_le_unitriGroup (heisenbergElem_mem_floorUnipotent a t).2)
     (unipotentBelow_le_unitriGroup l)), by simpa using hg⟩ hp.star_head .refl).elim fun L k
     i ↦ by simpa [Γ.neg_star_mem_ofSize] using
-    Γ.mul_mem_ofSize L (sub_mem_ofSize (k.2 i) (HasMatSize.one ..))⟩, ?_⟩
+    Γ.mul_mem_ofSize L (sub_mem_ofSize (k.2 i) (HasMatSize.hasMatSize_one ..))⟩, ?_⟩
   grw [invWeight, indicator_le_self .., floorWeight_succ, ENNReal.mul_inv, ENNReal.inv_pow, ← (h
     _).1, ← show invWeight .. = (floorWeight ..)⁻¹ from ite_eq_left
       ((mem_of_indicator_ne_zero n).imp (by grind))]; gcongr

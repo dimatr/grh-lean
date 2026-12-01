@@ -50,8 +50,8 @@ lemma HasLeadingTerm.leadingCoeff_mem_nabla (hf :
     x).toAlgHom ∘ @X R _ _); rw [← aeval_unique, (algHom_ext (by simp [rowExpansion]; aesop) :
     aeval _ = (aevalTower ((algHom ..).comp (aeval (borelMul (c ∘ (↑)) (C ∘ @X R _ _) X)))
     (borelMul c (C ∘ C ∘ @X R _ _) (X ·.2) ⟨x, ·⟩)).comp (rowExpansion x).toAlgHom)] at H
-  refine (IsRegular.right · ((sum (fun n ↦ mul of_monomial (prod fun j ↦ by
-    simpa only [pow_eq_prod_const] using! prod fun _ ↦ sum (fun _ ↦ mul of_monomial of_monomial) j
+  refine (IsRegular.right · ((sum (fun n ↦ hasLeadingTerm_mul of_monomial (hasLeadingTerm_prod fun j ↦ by
+    simpa only [pow_eq_prod_const] using! hasLeadingTerm_prod fun _ ↦ sum (fun _ ↦ hasLeadingTerm_mul of_monomial of_monomial) j
       (by grind [columnOrder_lt_of_eq_above j]))) _ ?_ ?_).2.symm.trans
       ((congrArg (AddMonoidAlgebra.coeff · _) H).trans ?_)))
     (by simpa using .monomial (.prod (by simp))) <;> simp_all [leadingCoeff, ↓prod_add_index',
@@ -82,11 +82,11 @@ lemma PolyRep.exists_minorProduct_basis {Φ J m} [Fintype m] [Fintype J] c τ h 
   ∃ (ι : Type) (_ : Fintype ι) (I : ι → @ColouredTableau Φ J m c τ h), (∀ R [CommRing R],
   LinearIndependent R (fun i ↦ minorProduct R (I i)) ∧ nabla R c (columnWeight τ h) ≤ span R
   (.range fun i ↦ minorProduct R (I i))) ∧ ∀ [Subsingleton Φ] t N (e : Fin N ≃ m) (x : m → ℂ), (∑ i,
-  ∏ j, ∏ s, x (I i j s)) * alternant (x ∘ e) 0 = alternant (x ∘ e) (columnWeight τ h ⟨t, ·⟩) := by
+  ∏ j, ∏ s, x (I i j s)) * polyRep_alternant (x ∘ e) 0 = polyRep_alternant (x ∘ e) (columnWeight τ h ⟨t, ·⟩) := by
   obtain ⟨_, _ | ⟨⟨y⟩⟩⟩ := columnOrder.toSyn.injective, isEmpty_or_nonempty m
   obtain ⟨⟨⟩⟩ := eq_or_ne h 0 <;> [use Unit; use Empty] <;> use .ofFinite _, nofun, fun R ↦ ⟨?_,
     (·.eq_C_of_isEmpty ▸ ?_ ∘ (mem_nabla.1 · R 0 0))⟩, fun _ ↦ rec ?_ fun _ _ ↦ (·.isEmpty.elim
-    0) <;> simp_all [univ_eq_empty, Fintype.linearIndependent_iff, minorProduct, minor, alternant,
+    0) <;> simp_all [univ_eq_empty, Fintype.linearIndependent_iff, minorProduct, minor, polyRep_alternant,
     ← C_mul', columnWeight,
     ← one_eq_span, pow_add, ← prod_finsetSum_index, funext_iff, prod_pow_eq_pow_sum, nontriviality]
   choose k K B L V using (exists_bordering h <| Subtype.prop ·)
@@ -245,7 +245,7 @@ det(x_{τ,i}^{λ_τ(|n_τ|−1−j)+j}), with λ the partition `diagramWeight` o
 lemma weyl_character {a : Φ → ℕ} (e : ∀ τ, Fin (a τ) ≃ n τ) (x : ∀ _, _ → ℂ) : (schur κ (diagonal <|
     x ·)).trace * ∏ τ, (vandermonde (x τ ∘ e τ)).det = ∏ τ, det (of fun i j ↦ x τ (e τ i) ^
     (diagramWeight (rankAt n) κ (τ, j.rev) +
-  j)) := by simpa [← card_congr (e _), ← sum_coe_sort (epsilon _), alternant, -univ_eq_attach]
+  j)) := by simpa [← card_congr (e _), ← sum_coe_sort (epsilon _), polyRep_alternant, -univ_eq_attach]
   using! congr(∏ τ, $(isStdTableauSet_epsilon (M := rankAt n τ).2 _ (e τ) _))
 
 @[simp] lemma schur_one (h : ∀ τ, g τ = 1) : schur κ g = 1 :=

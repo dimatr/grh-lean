@@ -22,13 +22,13 @@ variable {R C ι} [Fintype R] [Fintype C] {ε ε'} {T : @FockDualPair R C ε ε'
 
 /-- If l, l' match for the data (σ, ε, ε', γ, γ'), then l', l match for the swapped data (−σ, ε', ε,
 γ', γ). -/
-lemma IsMatch.swap : IsMatch T l l' → IsMatch T.swap l' l := by
+lemma IsMatch.isMatch_swap : IsMatch T l l' → IsMatch T.swap l' l := by
   grind [IsMatch, pairSign, Units.val_neg, units_natAbs, Units.val_mul]
 
 /-- A joint harmonic P for (σ, ε, ε', γ, γ', l, l') is, with rows and columns exchanged, a joint
 harmonic for (−σ, ε', ε, γ', γ, l', l). -/
 lemma IsJointHarmonic.swap (h : IsJointHarmonic T l l' P) : IsJointHarmonic T.swap l' l P :=
-  ⟨h.1.swap, by grind [FockDualPair.IsJointHighest, T.swap_swap, h.2]⟩
+  ⟨h.1.isMatch_swap, by grind [FockDualPair.IsJointHighest, T.swap_swap, h.2]⟩
 
 namespace Fischer
 
@@ -215,7 +215,7 @@ omit [Fintype ι] in
 
 Known result: Theta correspondence of discrete series for real unitary dual pairs; joint
 harmonics. -/
-lemma IsMatch.unique {P Q} (hP : T.IsPreJointHarmonic l l' P) (hQ : T.IsPreJointHarmonic l l' Q) :
+lemma IsMatch.isMatch_unique {P Q} (hP : T.IsPreJointHarmonic l l' P) (hQ : T.IsPreJointHarmonic l l' Q) :
     ∃ c : ℂ, P = c • Q := by
   let f (x : ι → ℂ) := bind₁ (X + (.C <| x ·))
   let M := T.IsMatchedPair l l'; let x i : ℂ := ite (M.uncurry (T.varEquiv.symm i)) 1 0

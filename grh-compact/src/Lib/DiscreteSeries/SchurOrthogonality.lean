@@ -225,7 +225,7 @@ functions on that group. -/
   funext (by simp [↓← finsum_smul, f.sum_eq_one])⟩⟩
 
 @[fun_prop] lemma continuous_dsCoeff {X} [TopologicalSpace X] {f : X → USign ε} :
-    Continuous f → Continuous (l.dsCoeff <| f ·) := (SmoothU.continuous l.dsCoeffSmooth).comp
+    Continuous f → Continuous (l.dsCoeff <| f ·) := (SmoothU.smoothU_continuous l.dsCoeffSmooth).comp
 end
 
 -- part: Lib.DiscreteSeries.FlenstedJensen.CasimirOnPsi
@@ -255,7 +255,7 @@ lemma casimir_dsCoeffSmooth {l : @HCParam n ε} [hg : l.HasGap h] :
   let f : SmoothU ε _ := ⟨_, ⟨_, d⟩, rfl⟩
   have ⟨L, ψ⟩ : ∃ L : StrongDual ℂ _, l.dsCoeffSmooth.1 =ᶠ[_] L ∘ f.1 :=
     ⟨l.lowestKType.kTypeNormSq⁻¹ • strongIntegral (haarK ε)
-    (evalCLM ℂ), .mono (continuous_mat.tendsto _ (e.and (e'.and (tendsto_id.const_mul _
+    (evalCLM ℂ), .mono (u_continuous_mat.tendsto _ (e.and (e'.and (tendsto_id.const_mul _
     (isAccretive_blockDiagPart_inv_mul g).2.setOf_mem_nhds)))) (by simp +contextual [f,
     strongIntegral_eval, dsCoeff_eq_flenstedJensen hg (blockDiagPart_mem g), flenstedJensen,
     field])⟩
@@ -268,7 +268,7 @@ lemma casimir_dsCoeffSmooth {l : @HCParam n ε} [hg : l.HasGap h] :
     (by simp)).rec fun σ s ↦ congr($((by simp [↓casimirK_one_adTwist, casimir, s] :
     LinearMap.rangeRestrict _ (casimirK _ _ f) = _).trans (IsKHighest.casimirK_eq_smul (σ :=
     σ.adTwist k) (.of_E_eq_smul fun a b q o ↦
-    (s _ f).trans (Subtype.ext (Quot.sound (.mono (continuous_mat.tendsto
+    (s _ f).trans (Subtype.ext (Quot.sound (.mono (u_continuous_mat.tendsto
     _ ((e.and e').eventually_nhds.and (hF.congr e'.symm).eventually_analyticAt)) fun y ⟨hy, _,
     D⟩ ↦ congr($(rightDeriv_eq_fderiv D.hasFDerivAt (by tauto) _) k).trans
     (fderiv_eq_of_borel_equivariant 1 ((evalCLM ℂ k).hasFDerivAt.comp _ D.hasFDerivAt) o q
@@ -422,7 +422,7 @@ lemma integral_mul_dsCoeff_translate {w} (i : Integrable w) (hw : ∀ g, ∫ k, 
   integral_conj_weightMinors_mul_dsCoeff hg x (g * a) hg.isKDominant_lowestKType] using
   (_root_.integral_conv (k := (conj <| weightMinors l.lowestKType ·)) (ν :=
   haarK ε) (↑) integrable_of_compactSpace i
-  (.of ⟨_, (norm_dsCoeff_le_one hg <| x * · * a)⟩)).symm.elim (·.symm.trans)
+  (.isBoundedMeasurable_of ⟨_, (norm_dsCoeff_le_one hg <| x * · * a)⟩)).symm.elim (·.symm.trans)
 
 /-- For n ≥ 1 and l = 2λ of gap 500n³ + A, every element of D_λ = U(𝔤)ψ_λ has the form g ↦ ∫
 β(y⁻¹) ψ_λ(gy) dy for some smooth compactly supported function β on U(diag ε). -/
@@ -504,7 +504,7 @@ lemma toL2_spec : IsDerivedAction rightRegularL2 hg.toL2 l.dsAction ∧
     smear _ c β g := (simpleFunc.denseRange (by simp)).eq_of_inner_right ℂ fun w ↦
     toLp_toSimpleFunc w ▸ .trans (by simpa [toL2, i, -map_mul, ← e, mul_left_comm, mul_comm] using
     (_root_.integral_conv (· * g) (((SimpleFunc.memLp_iff_integrable two_ne_zero nofun).1
-    (simpleFunc.memLp w)).inner_const 1) (integrable_bump_inv_smul 1 β) (.of ⟨_,
+    (simpleFunc.memLp w)).inner_const 1) (integrable_bump_inv_smul 1 β) (.isBoundedMeasurable_of ⟨_,
     norm_dsCoeff_le_one hg⟩)).1) (integral_inner (integrable_bump_inv_smul ..) _)
   suffices _ from ⟨fun Y v ↦ ?_, fun y g ↦ ?_, this⟩
   erw [B (e y), ← integral_inner (integrable_bump_inv_smul ..)]

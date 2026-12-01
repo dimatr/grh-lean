@@ -32,7 +32,7 @@ lemma isPrimitiveMatrix_iff {g} : IsPrimitiveMatrix O g ↔ ∃ x ∈ intGL n O,
 variable [Fintype k] [StablyUnram E] {X Y : Matrix n k (𝔸f E)}
 
 lemma exists_isUnit_sub_star_Ohat : ∃ z : Ô E, IsUnit (z - star z) := ‹StablyUnram
-  E›.exists_isUnit_sub_star.imp' (algebraMap ..) fun _ ↦ Eq.subst (by aesop) ∘ .map (algebraMap ..)
+  E›.stablyUnram_exists_isUnit_sub_star.imp' (algebraMap ..) fun _ ↦ Eq.subst (by aesop) ∘ .map (algebraMap ..)
 
 /-- Witt's theorem over Ô, for stably unramified CM E: two n × k matrices X, Y over Ô with left
 inverses over Ô and XᴴX = YᴴY satisfy g X = Y for some g in GL_n(Ô) with gᴴg = 1.
@@ -133,12 +133,12 @@ abbrev U.blockSumOne := sum (@fromBlocks_one' m n R _ _)
 
 /-- For a bijection e of index sets carrying the matrix J to J', the group isomorphism U(J) ≅
 U(J') relabelling rows and columns along e. -/
-def U.reindex (e : m ≃ n) {J : Matrix m m R} {J'} (h : J.submatrix e.symm e.symm = J' := by simp) :
+def U.u_reindex (e : m ≃ n) {J : Matrix m m R} {J'} (h : J.submatrix e.symm e.symm = J' := by simp) :
     U J ≃* U J' := ⟨(reindexGL e).subtypeEquiv (h ▸ by simp [← ext_iff, reindex_equiv e]), by simp⟩
 
 /-- The block diagonal embedding U(1_m) × U(1_l) → U(1_n) of unitary groups of identity
 matrices, along a bijection of the disjoint union of m and l with n. -/
-def U.block := (reindex (J' := 1) e).toMonoidHom.comp (blockSumOne (R := R))
+def U.block := (u_reindex (J' := 1) e).toMonoidHom.comp (blockSumOne (R := R))
 
 @[simp] lemma U.block_val h :
     (block (R := R) e h).1.1 = (fromBlocks h.1 0 0 h.2).submatrix e.symm e.symm := rfl
@@ -171,9 +171,9 @@ lemma gram_mkAdelicGL {E : Type*} [Field E] [CMType E]
 
 /-- For a bijection of index sets carrying signs s to signs t, the isomorphism of the
 corresponding adelic unitary groups relabelling rows and columns in every component. -/
-def G.reindex : G E s ≃* G E t := toUnitary.trans ((U.reindex e (h ▸ by simp)).trans toUnitary.symm)
+def G.g_reindex : G E s ≃* G E t := toUnitary.trans ((U.u_reindex e (h ▸ by simp)).trans toUnitary.symm)
 
-@[simp] lemma G.mat_reindex : (reindex e h g).mat = g.mat.submatrix e.symm e.symm := rfl
+@[simp] lemma G.mat_reindex : (g_reindex e h g).mat = g.mat.submatrix e.symm e.symm := rfl
 
 /-- The chosen element of norm −1 of Ô, the finite part of `normNegOneIdele`, as a unit with inverse
 minus its conjugate. -/

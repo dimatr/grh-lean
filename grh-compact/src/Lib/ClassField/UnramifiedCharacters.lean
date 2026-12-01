@@ -149,7 +149,7 @@ lemma IsLocalGalois.of_finite (V : OpenSubgroup Γ) (k' := ↥(fixedFieldOf V.1)
   use L, ⟨e, .imp (fun f h ↦ ⟨h, fun I ↦ ?_⟩) ⟨_, Nat.pow_right_injective hf.one_lt_card (by
     simpa [O, pow_mul', ← natCard_eq_pow_finrank, hπ.card_quot G 1] using (hπ'.card_quot L _
       he).symm.trans (hc ⟨_, hπ.val_lt_one.le⟩)), natCard_eq_pow_finrank, ?_⟩⟩, (mod_cast hc ·)
-  rcases I ((h.2.1 ▸ s.pow f).inv_mul L.frobenius_spec.1.choose_spec), n ▸ finrank_pos
+  rcases I ((h.2.1 ▸ s.isFrob_pow f).inv_mul L.frobenius_spec.1.choose_spec), n ▸ finrank_pos
   nlinarith [f.card_fin, h.1.trans_le (card_le_card_of_surjective (⟦σ ^ Fin.val ·⟧) (Quotient.ind
     (isClosed_property (D s) ⟨@isOpen_discrete (_ ⧸ V.1) _ _ (.range _)ᶜ⟩
     (⟨@.ofNat f ⟨by lia⟩ ·.1, by simp_all [mod_def, I _, pow_sub, mul_div_le, pow_mul,
@@ -296,7 +296,7 @@ lemma existsUnique_unramified_char {φ} (hφ : IsFrob A (residueCard k A) φ) r 
     valuation_residueCard_lt_one]
   (QZ.exists_extend (zmultiplesHom _ (Additive.ofMul (cycCharMod Ω N φ))) (zmultiplesHom _ r) (by
     simpa [Nat.dvd_iff_mod_eq_zero, Nat.sub_eq_iff_eq_add NeZero.one_le, N, this.one_lt_card.ne',
-    ↓zmultiplesHom_ker_eq, Int.mem_zmultiples_iff, Int.ofNat_dvd] using! (((hφ.pow (orderOf
+    ↓zmultiplesHom_ker_eq, Int.mem_zmultiples_iff, Int.ofNat_dvd] using! (((hφ.isFrob_pow (orderOf
       (cycCharMod Ω N φ))).mem_ker_cycCharMod_iff hN).1 (by simp)).symm.dvd')).rec fun e he ↦
     .imp (fun b h ↦ ⟨h, fun ⟨_, a, _⟩ _ ↦ Subtype.ext ((L.frobenius_spec.2.1 hφ).equalizer a b.2.1
     (by ext ⟨n⟩; induction n <;> simp_all [pow_add, b.2.2]))⟩) ⟨⟨(e ∘ .ofMul) ∘ cycCharMod Ω N,

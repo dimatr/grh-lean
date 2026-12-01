@@ -25,7 +25,7 @@ abbrev blockSigns : b → ℤˣ := (1 ⊕ᵥ -1) ∘ f.symm
 /-- The homomorphism, place by place, from the archimedean definite unitary group on m to that
 of signs `blockSigns` j, acting on the positive block and trivially on the negative block. -/
 @[simps!] def posBlockEmb : GInf E (1 : m → _) →* GInf E (blockSigns j) :=
-  ((U.reindex j (by simp [signMatrix])).toMonoidHom.comp (U.inl 1 (-1))).compLeft _
+  ((U.u_reindex j (by simp [signMatrix])).toMonoidHom.comp (U.inl 1 (-1))).compLeft _
 
 omit [NumberField E] in
 lemma posBlockEmb_spec k : (posBlockEmb j k τ)⁻¹.1.1 = posBlockEmb j k⁻¹ τ ∧ ↑(posBlockEmb j k τ) ∈
@@ -74,7 +74,7 @@ lemma real_matching : ∃ Q₀, ∀ v, ∃ κ, ∀ (ℓ : _ → _ →L[ℂ] ℂ)
     E) j) := by simp [continuous_pi_iff, continuous_U_iff_matrix]; fun_prop
   use matchedPoly f j η, (.imp (fun κ hκ ℓ ℓ' m hx ↦ ?_) <| isClosed_property denseRange_polyVector
     ((isClosedMap_smul_left fun ℓ : {ℓ : _ →L[ℂ] ℂ // ∀ u w, ℓ (realPairWeil γ 0 (1, u) w) = ℓ w} ↦
-    ℓ.1 (posFockVector j (stackedDetProd e η))).isClosed_range.preimage_of_continuous (f :=
+    ℓ.1 (posFockVector j (stackedDetProd e η))).isClosed_range.isClosed_preimage_of_continuous (f :=
     fun y ℓ ↦ (2 * π)⁻¹ • ∫ θ in 0..2 * π, ℓ.1 (Ω y (.exp θ)))) (fun P ↦ ⟨_, funext fun ⟨ℓ, m⟩ ↦
     (mul_right_comm ..).trans (div_eq_of_eq_mul (fockPairing_star_self_pos (p := ∏ τ,
     letterMinor τ id id ^ card (ι τ)) (by simp [-letterMinor])).ne' (by
@@ -179,7 +179,7 @@ lemma explicit_matching_of_sum {s t} (V : Space E b t) {𝔪} (U : Space E n s) 
   let Ψ y := χ (toRows₁ y).det * f (y.toRows₂.map (factor φ))
   have d P h := (fun c ↦ And.intro ((isRapid_modKernel V ((stdSpace ..).sum U) a (β * β') hχ.1 (Ψ :=
     Ψ) (fun y h ↦ ⟨fromCols y.toRows₁⁻¹ 0, y.fromRows_toRows ▸ by simp_all [-fromRows_toRows, Ψ,
-    χ.apply_eq_zero_iff]⟩) P h).integrable c) fun x : Kf E b ↦ V.integral_comp_mul_right x
+    χ.apply_eq_zero_iff]⟩) P h).isRapid_integrable c) fun x : Kf E b ↦ V.integral_comp_mul_right x
     (pairThetaKer ..).theta_rat_mul c) (by fun_prop [modKernel])
   specialize hK _ (∑ i : GL b 𝔫.ResRing, (χ (𝔪.reductionK₀ (liftMod i)).det)⁻¹ •
     (Ψ <| · * (𝔪.reductionK₀ (liftMod i)).1)) ((funext (fromRows_toRows · ▸ by
@@ -240,7 +240,7 @@ lemma explicit_matching {E} [Field E] [CMType E] [WeilData E] {n m a b p l} [Fin
   apply (exchange_theorem W _ V' σ _ hd _ _ (weightedNorm_polyVector_ne_top · Q₀)).elim
   rintro C ⟨x, -, H⟩; constructor
   intro 𝔪 α _ χ hα@⟨o, _, _, _⟩ hγ; cases funext hγ
-  choose c _ q hc using H 𝔪 _ _ (hα.inv.mul (hasWeight_upsilonU1_pow _))
+  choose c _ q hc using H 𝔪 _ _ (hα.isTameFor_inv.isTameFor_mul (hasWeight_upsilonU1_pow _))
   use κ x / c, by rw [norm_div, div_pow, q, div_div], fun η Φ Ψ hP β g ↦ ?_
   obtain ⟨⟨L, hL⟩, hv⟩ := (pairThetaKer W (stdSpace E a) α 1).swap.exists_clm_lift
     (isAutomorphic_const _ 1).mem_rapidFunctions, realPairWeil_stackedDetProd j e rfl η 1
@@ -249,7 +249,7 @@ lemma explicit_matching {E} [Field E] [CMType E] [WeilData E] {n m a b p l} [Fin
   change ∀ f g, thetaIntegral .. = _ at hL; specialize hκ x
     ((L · ∘L .flip (integrated _) _) ∘ (g * ⟨·, 1⟩)) (c • ⟨⟨(∫ x, modKernelBilin V' W α α 𝔪 x g
     Ψ · ∂V'.quotMeasure), by simp [integral_add, map_add, (isRapid_modKernel V' W α α
-    o (hP.2 · · |>.elim (by grind [invFirstRows_mul_firstCols σ ·])) _ g).integrable
+    o (hP.2 · · |>.elim (by grind [invFirstRows_mul_firstCols σ ·])) _ g).isRapid_integrable
     (by fun_prop [modKernel])]⟩, by simp⟩) (by simp [← hL, ← pairWeil_integrated _ _ α 1,
     thetaIntegral_pairWeil, mul_assoc]) (fun x Q h ↦ (hL .. ▸ hc _ _ hP _).trans
     (by simp [modKernel, modDatum, ← h, ← pairWeil_integrated_right α α, ← pairTheta_mul])) η
@@ -304,10 +304,10 @@ lemma stdClassSum_carrierXi_eq_carrierForm (he : Even m) : ∃ C, ∀ {𝔪 c χ
     (Fin (2 * m)) _) (by aesop) (d := m) (by simp +arith) (by simp; grind [NeZero]) fun _ ↦ Empty
   use C₁ * C₂; introv h
   obtain ⟨_, ⟨γ₁, _, H₁⟩, γ₂, _, H₂⟩ :=
-    (χ.isOfFinOrder 𝔪.normNegOne.isUnit.isOfFinOrder).norm_eq_one,
-    H₁ h.inv, H₂ (h.mul (hasWeight_upsilonU1_pow m)) (by simp)
-  use γ₂ * star γ₁ * n / χ 𝔪.normNegOne ^ m, by simp_all [pow_add, ↓mul_inv, field], fun x ↦ ?_
-  have := explicit_matching_of_sum _ _ ((h.mul (hasWeight_upsilonU1_pow m)).mul .one) (P := ∏ τ,
+    (χ.isOfFinOrder 𝔪.modulus_normNegOne.isUnit.isOfFinOrder).norm_eq_one,
+    H₁ h.isTameFor_inv, H₂ (h.isTameFor_mul (hasWeight_upsilonU1_pow m)) (by simp)
+  use γ₂ * star γ₁ * n / χ 𝔪.modulus_normNegOne ^ m, by simp_all [pow_add, ↓mul_inv, field], fun x ↦ ?_
+  have := explicit_matching_of_sum _ _ ((h.isTameFor_mul (hasWeight_upsilonU1_pow m)).isTameFor_mul .one) (P := ∏ τ,
     letterMinor τ Sum.inr id ^ (2 * m)) (by
     have := star_inj.2 <| H₁ <| G.neg.symm ·
     simp [J, map_classSum, *, Units.smul_def, ← χ.star_apply'] at this

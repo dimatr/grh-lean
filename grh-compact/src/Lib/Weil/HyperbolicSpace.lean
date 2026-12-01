@@ -43,7 +43,7 @@ lemma IsOrthoIntegral.of_stdForm s :
   IsOrthoIntegral (n := n) (stdForm E s) := by simp [stdForm, apply_ite]
 
 omit [WeilData E] in
-lemma IsOrthoIntegral.one : IsOrthoIntegral (1 : Matrix n n (𝔸 E)) := by aesop
+lemma IsOrthoIntegral.isOrthoIntegral_one : IsOrthoIntegral (1 : Matrix n n (𝔸 E)) := by aesop
 
 variable {A : Matrix m n (𝔸 E)} (hA : IsOrthoIntegral A)
 
@@ -53,7 +53,7 @@ section
 
 omit [WeilData E]
 
-lemma IsOrthoIntegral.mul {B : Matrix n q (𝔸 E)} : IsOrthoIntegral B → IsOrthoIntegral (A * B) := by
+lemma IsOrthoIntegral.isOrthoIntegral_mul {B : Matrix n q (𝔸 E)} : IsOrthoIntegral B → IsOrthoIntegral (A * B) := by
   simp_all [-ext_iff, ← (A.map _)ᴴ.mul_assoc, Prod.snd_sum, sum_mem]
 
 omit [Fintype n] in
@@ -63,6 +63,6 @@ lemma IsOrthoIntegral.block_diag {B : Matrix p q _} : IsOrthoIntegral B →
 omit [Fintype n] in
 lemma IsOrthoIntegral.of_eq_submatrix_mul {C : Matrix p q (𝔸 E)} (e : p → n) (hC :
   IsOrthoIntegral C) {B} (h : B = A.submatrix id e * C)
-  (he : e.Injective := by simp [Function.Injective]) : IsOrthoIntegral B := h ▸ mul (by aesop) hC
+  (he : e.Injective := by simp [Function.Injective]) : IsOrthoIntegral B := h ▸ isOrthoIntegral_mul (by aesop) hC
 
 end

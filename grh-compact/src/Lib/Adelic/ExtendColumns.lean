@@ -172,7 +172,7 @@ export Shape.Form (splitGram frameGram besselU besselU0)
 
 /-- The Levi subgroup of a labelling τ of the indices: matrices in GL_k(W) whose (i,j) entry
 vanishes whenever τ(i) ≠ τ(j). -/
-def levi :=
+def extendColumns_levi :=
   (agreeWithOneOn (τ · ≠ τ ·) W).copy {g | ∀ i j, τ i ≠ τ j → g i j = 0} (by ext; simp; grind)
 
 /-- The parahoric subgroup of a labelling τ: matrices in GL_k(W), W local, whose (i,j) entry

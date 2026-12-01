@@ -132,7 +132,7 @@ lemma Comparison.pull_hom_covariant {φ} (τ : S.map (restrictAlong φ) ⟶ _) �
   (covariant hS' N') (pull ⟨φ, τ.1⟩ α) (pull ⟨φ, τ.2⟩ α) (pull ⟨φ, τ.3⟩ α) := by constructor <;>
   simp_all [τ.4, τ.5, ShortComplex.ShortExact.extClass_naturality, comp_assoc (a₃ := 1)]
 
-lemma isCohomEquiv_iff_subsingleton (hS : S.ShortExact) : IsCohomEquiv F S.f ↔ ∀ n, Subsingleton
+lemma cechDescent_isCohomEquiv_iff_subsingleton (hS : S.ShortExact) : IsCohomEquiv F S.f ↔ ∀ n, Subsingleton
   (H S.X₃ F n) := by use fun h n ↦ ⟨fun _ _ ↦ (contravariant hS F).f_injective_of_g_surjective
   (fun _ _ ↦ (h _).2) ((h n).1 ?_)⟩, fun h n ↦ ⟨@f_injective_of_g_surjective n.succ (contravariant
   hS F).rotate.rotate ?_, (exact_g_delta (contravariant hS F) n · |>.1 ?_)⟩ <;> simp [nontriviality]
@@ -173,7 +173,7 @@ structure Devissage extends StepwiseFourLemma f where isClosedClass : IsClosedCl
 /-- For a comparison (φ,β) from F to F', exact functors Φ, Φ' and a natural map η: Φ'N → (ΦN)∘φ,
 the induced maps Ext^n(ΦN,F) → Ext^n(Φ'N,F') have the five- and four-lemma properties
 `Devissage`. -/
-lemma Comparison.devissage {F F'} (c : @Comparison C C' _ _ F F') (Φ : (D ⥤ _) ⥤ _) {Φ'} (η :
+lemma Comparison.comparison_devissage {F F'} (c : @Comparison C C' _ _ F F') (Φ : (D ⥤ _) ⥤ _) {Φ'} (η :
   Φ' ⟶ Φ ⋙ restrictAlong c.φ)
   [IsExactFunctor Φ] [IsExactFunctor Φ'] : Devissage fun N ↦ (c.pull (η N) ·) :=
   let L X e := c.pull_hom_contravariant (.map_of_exact e Φ) (e.map_of_exact _) (mapNatTrans X η)

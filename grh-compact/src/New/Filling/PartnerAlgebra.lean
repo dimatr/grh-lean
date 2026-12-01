@@ -44,7 +44,7 @@ omit [Fintype b] in
 lemma hasLeftInv_invLastRows_transpose : HasLeftInv (invLastRows e k)ᵀ :=
   ⟨_, invFirstRows_mul_firstCols (.trans (.sumComm ..) e) (invTransposeGL k)⟩
 
-lemma IsPrimitiveMatrix.mul_iff {x : Matrix b a R} : IsPrimitiveMatrix O y →
+lemma IsPrimitiveMatrix.isPrimitiveMatrix_mul_iff {x : Matrix b a R} : IsPrimitiveMatrix O y →
   (IsPrimitiveMatrix O (y * x) ↔ IsPrimitiveMatrix O x) := by
   use fun ⟨i, s, r, _⟩ ↦ .and ⟨(cast ?_ <| r.mul ·), i.mul⟩ ⟨.imp' (· * y) ?_, .imp' (· * s)
     ?_⟩ <;> simp +contextual [← s.mul_assoc, IsIntMatrix.mul, *]
@@ -94,7 +94,7 @@ attribute [scoped grind =_] det_fromRows_invLastRows isPrimitiveMatrix_iff_mem_i
 of an element of GL_n(O) exactly when y has entries in O and a left inverse over O. -/
 lemma _root_.IsValuationPair.exists_firstCols_iff (val : IsValuationPair O) : (∃ k ∈ intGL n O, y =
   firstCols e k) ↔ IsPrimitiveMatrix O y := by grind [val.hermite ⟨e ∘ .inl, by aesop_cat⟩ y,
-  Embedding.coeFn_mk, IsPrimitiveMatrix.mul_iff, exists_firstCols_eq_mul e (f := 1)]
+  Embedding.coeFn_mk, IsPrimitiveMatrix.isPrimitiveMatrix_mul_iff, exists_firstCols_eq_mul e (f := 1)]
 
 variable {e χ Φ Ψ F} [CommRing F] (h : IsPartner O e χ Φ Ψ)
 

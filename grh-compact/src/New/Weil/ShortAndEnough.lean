@@ -17,14 +17,14 @@ open Finset ZMod Nat Columns Parameters RingHom Module Real IsLocalization AtPri
 /-- For Λ marked at p, l in Λ and any s, the operator p^{A_l}T_{l,𝔯} (`Data.IsMarked.markOperator`)
 keeps the integral columns and is onto modulo p^s up to an index of exponent at most (128A_l log
 b/(mp) + s/x^14 + x^40)·dim(columns) (`HasType`). -/
-theorem IsMarked.hasType_markOperator {P p} {D : Data P} [h₀ : Fact p.Prime] [PadicPlace p] {Λ}
+theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p.Prime] [PadicPlace p] {Λ}
     (hΛ : D.IsMarked Λ) s {l} (hl : l ∈ Λ) :
   HasType ↑p D.integralColumns s (hΛ.markOperator ⟨l, hl⟩) ((128 * D.markExponent l *
   (D.logB / (D.m * p)) + 1 / D.x ^ 14 * s + D.x ^ 40) * finrank ℂ D.Column) := by
   obtain ⟨hL, -, hd, hx⟩ := hΛ.2 ⟨l, hl⟩; set d := D.o₀ p; let c := D.placeOfInt (-p) ^ d
   obtain ⟨hs, ⟨τ, _, e⟩, ⟨z, hz⟩, hm, h', _, _, _, _, hN, hu : ¬IsUnit (p : embValRing), hW, r0⟩ :=
     (hΛ.2 ⟨l, hl⟩).m_dvd_orderOf, hΛ.3 l hl, (Complex.isSquare p).exists_sq, hΛ.p_mem hl,
-    hΛ.star_ne hl, P.thirteen_le_of_chiK_ne_one h₀.1 (by lia), NeZero.of_pos (orderOf_pos c),
+    hΛ.isMarked_star_ne hl, P.thirteen_le_of_chiK_ne_one h₀.1 (by lia), NeZero.of_pos (orderOf_pos c),
     D.hasLogUpper_of_le hx, D.hasLogUpper_of_le (orderOf_le_card_univ
     (x := c)), (by grind [o₀, orderOf_map_dvd, orderOf_pow_of_dvd, Nat.mul_div_cancel'] : orderOf
     (D.placeOfInt (-p)) = d * orderOf c), (Valuation.mem_maximalIdeal_iff ..).2 (by simpa using!
@@ -133,7 +133,7 @@ lemma Data.IsGoodDatum.exists_hecke_transfer (hΛ : D.IsMarked Λ) l (hl : l ∈
   have Q := l.2.notMem_of_isCoprime_of_mem hQ.cast m
   simp [← l.natCast_mem_iff_dvd m, ← piGBar_mul_star, l.2.mul_mem_iff_mem_or_mem] at N
   have hu {j k} : CharUnramifiedAt (rankTwist (D.chainChar ϑ j) (D.X k)).baseChange.finPart l := by
-    apply D.hasWeight_liftChar.hasWeight_rankTwist.charUnramifiedAt <;> simp_all [liftTamePart, ω,
+    apply D.hasWeight_liftChar.hasWeight_rankTwist.charUnramifiedAt <;> simp_all [liftTamePart, data_ω,
       IsChosen, TameChar.pow, ϑ.1.5, mt (D.levelNorm_mem_and_notMem_of_mem_Q ϑ ∘ .inl)]
   let y e i : ℂ := ((p ^ h) ^ D.n (j + 1) / (p ^ h) ^ D.n e) ^ i * l.q ^ i.choose 2
   have I e : ‖ιₚ ((D.chainChar ϑ e).baseChange.atUnif l)‖ ≤ 1 := by
@@ -157,9 +157,9 @@ lemma Data.IsGoodDatum.exists_hecke_transfer (hΛ : D.IsMarked Λ) l (hl : l ∈
       F (heckePolyOp (smoothFormRep ..) hw (-U * y 0 1) φ) := by
       induction' e with e ih; simp [chain, compUpTo, u]
       refine (hecke_transfer_of_pairing (k := D.t + 1) (by clear * -; grind [card_X, n]) hu hu hw z
-        _ _ (⟨_, rfl, lift_equivariant _ · · _ · |>.symm⟩) ih.1).imp_right fun E U _ o ↦ (E _).trans
+        _ _ (⟨_, rfl, kernel_lift_equivariant _ · · _ · |>.symm⟩) ih.1).imp_right fun E U _ o ↦ (E _).trans
         (.trans (congrArg _ (congrArg _ (ih.2 U _ ?_))) ?_) <;> simp [*, AutChar.frobValue, y, n,
-        ↓spaceChar_rankTwist, ↓card_X, mul_smul, HeckeChar.atUnif, prod_range_succ_comm _ e]
+        ↓data_spaceChar_rankTwist, ↓card_X, mul_smul, HeckeChar.atUnif, prod_range_succ_comm _ e]
       swap; congr! 3; all_goals field [NeZero.ne]
     simp [heckePolyOp, heckePolyEval, mul_smul, mul_pow, -map_prod] at S
     have S := congr((p ^ D.deltaP p / y 0 (D.ceilLogM p)) • $(sum_coeff_invOfUnit_smul_eq (r :=
@@ -223,13 +223,13 @@ lemma Data.IsGoodDatum.exists_move_markOperator j {L : List Λ} (hn : L.Nodup) :
   ∀ x ∈ Ψ.support, let Φ := t (translateDatum x
     j); let k := D.liftKernel ϑ j; let C := chain (D.liftKernel ϑ) (translateDatum x)
       (∀ a, ∀ b ∈ Kf .., k.ω (a, b) Φ = t (k.ω (a, b) (translateDatum x j))) ∧
-        (∀ y, k.lift Φ (C j y.1) = C _ ((L.map hΛ.markOperator).prod y)) ∧ ∀ g, j < D.m →
+        (∀ y, k.kernel_lift Φ (C j y.1) = C _ ((L.map hΛ.markOperator).prod y)) ∧ ∀ g, j < D.m →
         (∀ l, ite (l ∈ L) (g l = 1) (∃ i ≤ D.ceilLogM p, g l ∈ basicDoubleCoset _ l.1 i)) →
         k.ω (1, atSplits hΛ.1 g) Φ ∈ k.raises 1 1 (p ^ ((L.map fun l ↦ (D.deltaP p -
         markExponent l.1 : ℝ)).sum + ∑ l ∈ Λ, markExponent l + liftLoss Λ j)) := by
   induction' hn with l L hl _ ih
   use 1, fun x h ↦ ⟨by simp, by tauto, fun _ _ ↦ by simpa using H.mem_raises hQ hΛ h j⟩
-  choose t e f ih using ih; have z := hΛ.star_ne l.2
+  choose t e f ih using ih; have z := hΛ.isMarked_star_ne l.2
   choose a ha u k using H.exists_hecke_transfer hQ hΛ _ l.2 z j
   let ρ := (D.liftKernel ϑ j).ω.comp (.inr ..); let s : ℂ := p ^ markExponent l.1 / p ^ D.deltaP p
   use (∑ i ≤ D.ceilLogM p, (a i * s) • heckeSplit ρ z i) * t; intro x r
@@ -242,8 +242,8 @@ lemma Data.IsGoodDatum.exists_move_markOperator j {L : List Λ} (hn : L.Nodup) :
   refine .trans ?_ ((k x r _ (levelSpace_anti (hΛ.maxCompactAt_le_columnLevel l.2)
     (s • (L.map hΛ.markOperator).prod y).2)).trans ?_) <;>
     simp [← f x r, smul_smul, s, NeZero.ne, mul_div_cancel₀, IsMarked.markOperator]
-  congr!; exact map_heckeSplit _ _ ((D.liftKernel ϑ j).lift.flip _) (by simp [ρ,
-    ← lift_equivariant _ 1])
+  congr!; exact map_heckeSplit _ _ ((D.liftKernel ϑ j).kernel_lift.flip _) (by simp [ρ,
+    ← kernel_lift_equivariant _ 1])
   simp [heckeSplit, heckeGL, heckeFun_sum, smul_sum]; refine sum_mem fun i c ↦ sum_mem fun k h ↦ ?_
   simp at h; simp [h, Kernel.ω_ω, ρ, ← map_mul,
     ← @id (atSplits hΛ.1 _ = _) (MonoidHom.noncommPiCoprod_mulSingle ..)]
@@ -262,7 +262,7 @@ lemma Data.IsGoodDatum.gaugeLe_markOperator_pow {v} (hv : v ∈ integralColumns)
   have k x (h : x ∈ Ψ.support) j : chain (D.liftKernel ϑ) (fun j ↦ t j (D.translateDatum x j)) j v =
     chain (D.liftKernel ϑ) (D.translateDatum x) j (((Λ.attach.toList.map hΛ.markOperator).prod ^ j)
     v) := j.rec rfl fun j i ↦ by simp [pow_succ', ← B j x h, ← i]; rfl
-  apply GaugeLe.restrictToY D hΛ.not_dvd_gProd_mul_N.2.1
+  apply GaugeLe.gaugeLe_restrictToY D hΛ.not_dvd_gProd_mul_N.2.1
   simpa +contextual [Finsupp.sum, k, -sum_add_distrib] using! H.gaugeLe_chain hQ t (by
     simp +contextual [A, (D.isLevel_columnLevel.1 ·)]) 1 (fun x h j ↦ by
     simpa [← Nat.cast_sum, sum_attach, -List.map_subtype] using C j x h 1) hv.2
@@ -306,8 +306,8 @@ M, and [M : Y^m M + p^{j_p} M] divides p^c (`IndexDvd`) for some natural
 c ≤ 3·loss(p)·dim(columns). -/
 lemma Data.IsMarked.hasType_prod_markOperator_pow : HasType ↑p integralColumns (D.jetCeil p)
   ((Λ.attach.toList.map hΛ.markOperator).prod ^ D.m) (3 * D.loss p * finrank ℂ D.Column) := by
-  obtain ⟨_, _, h⟩ := hp.1.pos, D.hasLogUpper_of_le_of_nonneg hΛ.4.1.le, HasType.prod
-    (List.replicate D.m Λ.attach.toList).flatten fun l _ ↦ hΛ.hasType_markOperator (D.jetCeil p) l.2
+  obtain ⟨_, _, h⟩ := hp.1.pos, D.hasLogUpper_of_le_of_nonneg hΛ.4.1.le, HasType.hasType_prod
+    (List.replicate D.m Λ.attach.toList).flatten fun l _ ↦ hΛ.isMarked_hasType_markOperator (D.jetCeil p) l.2
   simp [← sum_mul, ← mul_assoc, ← mul_sum, ← Nat.cast_sum, sum_attach, -List.map_subtype] at h
   refine ⟨h.1, h.2.imp fun _ ↦ .imp_left (le_trans' ?_)⟩; erw [← mul_sum]
   grw [hΛ.card_le, sum_card_fiberwise_eq_card_filter, ← le_loss, jetCeil, Nat.ceil_lt_add_one]
@@ -318,7 +318,7 @@ include H hQ hv
 /-- Let Ψ be good for ϑ, and p a prime prime to the primes of ϑ, p ≠ N, p ≠ d. If the column v
 is integral at ιₚ, so is B_μ v. -/
 lemma Data.IsGoodDatum.gaugeLe_one (hN : p ≠ D.N) (hd : p ≠ P.d) : GaugeLe 1 1 (Bμ ϑ Ψ v) :=
-  GaugeLe.restrictToY D hN
+  GaugeLe.gaugeLe_restrictToY D hN
   (by simpa using H.gaugeLe_chain hQ 1 (by simp) 1 (r := 0) (fun _ a _ _ ↦ by
   simpa [((p.coprime_primes hp.1 P.4).2 hd).norm_natCast_eq_one] using! P.mem_raises_of_standardData
     (c := star D.piG) (by simp) (H.translateDatum_mem_standardData hQ hN a _ (.inl rfl))) hv.2)
@@ -366,7 +366,7 @@ lemma Data.exists_indexDvd_Bmu_divisible {β : ℤ} (hc : β < ite (p ∈ D.nons
   unfold allowedLoss at *; split_ifs at * with h hN <;> simp [Nat.lt_ceil, hp.1] at h; swap
   · subst hN; have : 1 ≤ D.m * D.f * D.b :=
       D.le_of_hasLogBound; peel D.exists_indexDvd_fourierOp_pow
-    exact ⟨_, this.comap _ le_rfl fun _ _ ↦ mem_comap.2, fun _ _ G _ _ c r ↦
+    exact ⟨_, this.indexDvd_comap _ le_rfl fun _ _ ↦ mem_comap.2, fun _ _ G _ _ c r ↦
       k (D.gaugeLe_Bmu_at_N _ G r c)⟩
   have := D.hasLogUpper_of_le_of_nonneg h.1.le; have :=
     D.le_of_hasLogBound (F := 1).trans (D.le_loss p)
@@ -469,7 +469,7 @@ lemma exists_isAdmissibleComb_unfolding k l {X s} [Fintype X] (Y : Grading (D.sp
   i) → ω w = w) ∧ ∀ (z : (D.spaceY k).Form (star (typeKernel (D.paramY k) _))) (φ :
   D.ramifiedColumns) (L : _ →ₗ[ℂ] _), (∀ ξ y, y (2 * D.ϱ + 2) = 1 → y 0 ∈ D.chosenLevel →
   let F := unfoldStage ϑ φ ξ y k l Y * z; Integrable F Y.ratBessel.qms → Y.ratBessel.qms[F] = a ξ *
-    L (S (y ·))) → (D.spaceY k).quotMeasure[z * (liftChainY ϑ k (D.poincare φ)).1] = κ * L w := by
+    L (S (y ·))) → (D.spaceY k).quotMeasure[z * (liftChainY ϑ k (D.data_poincare φ)).1] = κ * L w := by
   subst hs; induction' k with k ih generalizing X a
   · exact ⟨a 1, fun S ↦ ⟨_, .single 1 trivial, by simp +contextual, fun z φ L H ↦ .trans
       (D.filling_fits.poincareMap.2 _ ▸ (D.filling_fits.integral_poincare _ le_rfl z.2).2 :)
@@ -516,7 +516,7 @@ through the definite spaces X_j with finite datum Ψ, restricted to Y_m.
 
 Seesaw identity for a chain of theta lifts. -/
 lemma seesaw : ∃ c : ℂˣ, ∀ ϑ, ∃ Ψ, IsGoodDatum ϑ Ψ ∧ ∀ φ,
-  ι ϑ (D.poincare ((c.1 • D.ramifiedColumns.subtype) φ)) = Bμ ϑ Ψ φ := by
+  ι ϑ (D.data_poincare ((c.1 • D.ramifiedColumns.subtype) φ)) = Bμ ϑ Ψ φ := by
   choose C hC using D.exists_isAdmissibleComb_reducedVacuum
   choose R B c A using D.exists_last_stage_map D.m_eq_two_mul_varrho_add_two
   choose T H using (unfoldStage_even · _ .refl _ (by simp [pairEvalY]; rfl) 1)
@@ -532,8 +532,8 @@ lemma seesaw : ∃ c : ℂˣ, ∀ ϑ, ∃ Ψ, IsGoodDatum ϑ Ψ ∧ ∀ φ,
     exact fun q ↦ (pure_congr fun i hi ↦ by cases hi <;> simp (disch := lia) only [evaluatedDatum,
       translatedUpsilon, *, smul_eq_mul, ← Prod.mk_mul_mk, map_mul, pairEvalY, Module.End.mul_apply,
       dite_eq_left, dite_eq_right] <;> apply_rules [ArrowPair.finEval_inclXFin, map_one]).symm
-  simpa [inner_smul_right] using! G _ ⟨_, Ξ.2.conj⟩ φ (innerₛₗ ℂ Ξ ∘ₗ R ∘ₗ lift
-    (TensorChain.liftInPairs (D.liftKernel ϑ · |>.lift)) φ (_ + 1)) fun ξ y a b _ ↦
+  simpa [inner_smul_right] using! G _ ⟨_, Ξ.2.isForm_conj⟩ φ (innerₛₗ ℂ Ξ ∘ₗ R ∘ₗ tensorChain_lift
+    (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ (_ + 1)) fun ξ y a b _ ↦
     (A _ Ξ (by simpa [a] using! H ξ ϑ φ y b)).trans (by simp [evaluatedDatum_out, chain₂])
 end Data
 end
@@ -656,7 +656,7 @@ noncomputable def Data.scaledInclusion := D.seesaw.choose.1 • D.ramifiedColumn
 /-- For s in the finite group 𝖦, the linear map |𝖦|·e₀ s P i_N from the ramified columns to the
 rows, P the Poincaré series `Data.poincare`. -/
 noncomputable abbrev Data.projectedPoincare (s : D.G) : D.ramifiedColumns →ₗ[ℂ] D.rows :=
-  D.goodProjTranslate s ∘ₗ D.poincare ∘ₗ D.scaledInclusion
+  D.goodProjTranslate s ∘ₗ D.data_poincare ∘ₗ D.scaledInclusion
 
 /-- The set of ramified columns that are integral (`integralFormsAt` with d = 1) at every place ι
 above l, for every prime l. -/
@@ -693,7 +693,7 @@ lemma Data.short_forms : ∃ q > (0 : ℚ), ∃ B, B = (q : ℂ) • D.projected
     fun U ↦ by grw [← mul_sum, sum_allowedLoss_mul_log_le], fun l _ ι ϑ c ↦
     (exists_indexDvd_Bmu_divisible (Int.ceil_lt_add_one _)).elim fun n a ↦ a.2.elim fun _ b ↦
     (IndexDvd.sup (N' := (integralForms ι).comap ((D.Θ ϑ).restrictScalars embValRing)) (f :=
-    ((q : ℂ) • D.projectedPoincare · |>.restrictScalars embValRing)) (fun s ↦ b.1.comap
+    ((q : ℂ) • D.projectedPoincare · |>.restrictScalars embValRing)) (fun s ↦ b.1.indexDvd_comap
     (D.ramifiedColumns.subtype.restrictScalars _) le_rfl fun φ _ h ↦ congr($((D.Θ ϑ).map_smul ..) ∈
     integralForms ι).mpr (goodProjTranslate_mem_integralForms ι (fun g ↦ by
     erw [weylGauge_smul, congr($(S ..).1 g)]

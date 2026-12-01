@@ -138,16 +138,16 @@ lemma U.existsUnique_isRootQuotient (h : IsUnit (aeval γ.1.1 z)) : ∃! a : U 1
   have := h.invertible; ⟨of isUnit_one _ (by simp [commute_conjTranspose_aeval, Commute.left_comm]),
     invOf_mul_cancel_right .., by aesop (add simp mul_right_eq_iff_eq_mul_invOf)⟩
 
-lemma IsRootQuotient.mul : IsRootQuotient γ z x → IsRootQuotient γ w y → IsRootQuotient γ (z * w)
+lemma IsRootQuotient.isRootQuotient_mul : IsRootQuotient γ z x → IsRootQuotient γ w y → IsRootQuotient γ (z * w)
   (x * y) := by grind [(commute_conjTranspose_aeval γ.1.1).eq, conjTranspose_mul]
 
-lemma IsMatchingPair.mul {A j K L f f' φ φ'} (h : IsMatchingPair (A := A) (n := n) hσ p u D j K f φ)
+lemma IsMatchingPair.isMatchingPair_mul {A j K L f f' φ φ'} (h : IsMatchingPair (A := A) (n := n) hσ p u D j K f φ)
   (h' : IsMatchingPair hσ p v D j L f' φ') : u * v = 0 → u * u = u → v * v = v → star u = u →
   star v = v → IsMatchingPair hσ p (u + v) D j (K ⊓ L) (f * f') (φ *
   φ') := by intros; refine ⟨by simp +contextual [h.1, h'.1, -mul_assoc], fun P H e ↦ match h.2 P ?_
   e, h'.2 P ?_ e with | ⟨z, ⟨a, A⟩, a'⟩, ⟨w, ⟨b, B⟩, b'⟩ => ⟨z * w, ⟨by grind [congr($a * $b),
   smul_mul_smul], fun γ c ↦ ⟨by grind [mul_mem, det_mul], by
-  convert (A γ c).2.mul (B γ c).2 <;> simp [twistedNorm_map_eq_prod, add_mul]
+  convert (A γ c).2.isRootQuotient_mul (B γ c).2 <;> simp [twistedNorm_map_eq_prod, add_mul]
   match_scalars <;> grind⟩⟩, fun γ r
   _ hr ↦ by simp +contextual [a' γ r, b' γ r, *, by simpa [↓smul_smul, mul_sub, mul_comm, *] using
   congr((u • $hr, v • $hr, z * u • $b.symm, v • $a.symm * w))]⟩⟩ <;> revert H <;> gcongr <;> simp
@@ -159,4 +159,4 @@ lemma IsRootQuotient.twistedNorm_eq_mul (h : IsRootQuotient γ (twistedNorm (.ma
   erw [twistedNorm_succ' (mapRingHom σ).1, mul_comm]
   simpa [*, aeval_semiconj (x := γ.1.1.map σ) congr($hc.1.1).symm, twistedNorm_succ']
   using! ih.imp (c.1.isUnit.mul ∘ .map σ.mapMatrix)
-    (isRootQuotient_map hσ · |> isRootQuotient_conj hc |>.mul ha)))
+    (isRootQuotient_map hσ · |> isRootQuotient_conj hc |>.isRootQuotient_mul ha)))

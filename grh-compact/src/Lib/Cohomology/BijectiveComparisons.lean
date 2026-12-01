@@ -9,11 +9,11 @@ open CategoryTheory Abelian.Ext Function Comparison LongExactSeq ShortComplex
 /-- Cohomology turns disjoint unions into products: the map H^n(∐ X_i, F) → ∏ H^n(X_i, F) given
 by pull-back along the inclusions is bijective. -/
 lemma H.sigma_bijective {C} [Category C] {ι} X F n :
-    Bijective fun x i ↦ map F (freeAb.map (@sigma.ι C _ ι X i)) n x := by
+    Bijective fun x i ↦ map F (freeAb.map (@sigma.sigma_ι C _ ι X i)) n x := by
   induction n generalizing F
   have e Y := (homEquiv₀.trans (freeAb.homEquiv Y F)).symm.bijective
   exact (bijective_iff_of_comm_sq (by simp +instances [funext_iff, Adjunction.homEquiv, map,
-    freeAb]) (e _) (.piMap (e ∘' X))).1 (Equiv.mk (swap (sigma.ι X · ≫ ·)) sigma.desc).bijective
+    freeAb]) (e _) (.piMap (e ∘' X))).1 (Equiv.mk (swap (sigma.sigma_ι X · ≫ ·)) sigma.sigma_desc).bijective
   simp_all [← id_pull]
   apply Hom.bijective_succ_family fun _ ↦ pull_hom_covariant (φ := 𝟭 C) ⟨exact_cokernel (Injective.ι
     F)⟩ ⟨exact_cokernel _⟩ (𝟙 _) _ <;> solve_by_elim [(exact_delta_f ..).1, eq_zero_of_injective]
@@ -46,20 +46,20 @@ with kernel K such that the connecting map Ext^n(K,F) → Ext^{n+1}(M,F) is surj
 F and n. -/
 lemma exists_acyclic_cover M : ∃ ι, ∃ (c : ι → C) (g : freeAb (sigma (reprBy <| c ·)) ⟶ M)
     (h : (kerComplex g).ShortExact), ∀ F n, Surjective ((contravariant h F).δ n) :=
-  ⟨Σ _, _, _, (freeAb.homEquiv ..).2 (sigma.desc (pointMap ·.2)),
+  ⟨Σ _, _, _, (freeAb.homEquiv ..).2 (sigma.sigma_desc (pointMap ·.2)),
   kerComplex_shortExact (⟨.of ⟨⟨·, _⟩, _⟩, (homReprEquiv ..).right_inv ·⟩),
   fun _ _ _ ↦ (exact_delta_f ..).1 ((H.sigma_bijective ..).1 (by simp [eq_zero_of_projective]))⟩
 
 /-- Given natural transformations N→F_i for each index i, the natural transformation from N to
 the pointwise product of the functors F_i having these as components. -/
-def piAbFunctor.lift (f : ∀ i, N ⟶ F i) : N ⟶ piAbFunctor F :=
+def piAbFunctor.piAbFunctor_lift (f : ∀ i, N ⟶ F i) : N ⟶ piAbFunctor F :=
   ⟨fun A ↦ ofHom (.pi (f · A |>.hom)), by aesop (add simp piAbFunctor)⟩
 
 /-- Ext commutes with products in the coefficients: the map Ext^n(N, ∏ F_i) → ∏ Ext^n(N,F_i)
 induced by the projections is bijective. -/
-lemma H.pi_bijective n : Bijective fun x i ↦ push N (π F i) n x := by
+lemma H.pi_bijective n : Bijective fun x i ↦ push N (piAbFunctor_π F i) n x := by
   induction n generalizing N; exact (bijective_iff_of_comm_sq (funext <| mk₀_comp_mk₀ · ∘' _)
-    (mk₀_bijective ..) (.piMap (mk₀_bijective _ ∘' F))).1 (Equiv.mk _ lift).bijective
+    (mk₀_bijective ..) (.piMap (mk₀_bijective _ ∘' F))).1 (Equiv.mk _ piAbFunctor_lift).bijective
   choose _ _ _ h s using exists_acyclic_cover N
   simp_all [← pull_id_eq_push]; apply Hom.bijective_succ_family fun _ ↦
     pull_hom_contravariant h h ⟨𝟭 C, _⟩ (𝟙 _) <;> tauto
@@ -73,8 +73,8 @@ lemma IsCohomEquiv.of_bijective {F} (h : AllBijective (p ·)) : IsCohomEquiv F (
     (q B z)) ∧ ∀ B w x, p B x = u B w → ∃! z, q B z = w ∧ v B z = x := by
   simp [IsPullback.iff_app, Types.isPullback_iff, ConcreteCategory.hom_ext_iff, ExistsUnique]; grind
 
-lemma isPullback_fibreProd : IsPullback (snd u p) (fst ..) p u := by
-  simp_all [fibreProd, fst, snd, ExistsUnique]
+lemma isPullback_fibreProd : IsPullback (snd u p) (fibreProd_fst ..) p u := by
+  simp_all [fibreProd, fibreProd_fst, snd, ExistsUnique]
 
 lemma isPullback_cech {m} : IsPullback (proj p _ 0) (Y := cech ..) { app _ := ↾fun e ↦
     ⟨(e.1 ·.succ), by grind⟩ } p (proj p m 0 ≫ p) := by simpa [cech, proj, ExistsUnique]
@@ -170,7 +170,7 @@ lemma bijectiveUpTo_of_cech_pred (hp : IsCover F p) (hp' : IsCover F' p') (hv :
   c.IsBijective (freeAbMap v)) (H : ∀ m, BijectiveUpTo (c.pull (freeAbMap (Y := cech p m) (Y' :=
   cech p' m) ((cechFunctor m).map (homMk' v u w.symm))) ·) (r - 1)) : BijectiveUpTo (c.pull
   (freeAbMap u) ·) r := (congr hp hp' map_pull_eq_pull_map).2 (cech_descent_step leftToRight
-  (c.devissage ((whiskeringLeft ..) (toArrowFunctor (.mk p))) ((whiskeringLeft ..).2
+  (c.comparison_devissage ((whiskeringLeft ..) (toArrowFunctor (.mk p))) ((whiskeringLeft ..).2
   (toArrowFunctor.2 (homMk' v u w.symm)))).1 (forall_bijective_iff_bijectiveUpTo.1 hv r) H)
 
 /-- Let v: E' → E∘φ be the pull-back of u: Y' → Y∘φ along t: E → Y. If for all x ∈ E(A) the
@@ -179,16 +179,16 @@ lemma isBijective_of_fibres t (s : IsPullback v p' (whiskerLeft _ t) u) (h : ∀
   c.IsBijective (freeAbMap (snd u (whiskerLeft _ (pointMap (t A x)))))) :
   c.IsBijective (freeAbMap v) := forall_bijective_iff_bijectiveUpTo.2 (by
   induction' · with r ih generalizing Y Y' E E'; tauto
-  let p := desc (ι := E.Elements) (pointMap ·.2)
+  let p := sigma_desc (ι := E.Elements) (pointMap ·.2)
   have k A x := (pointMap_comp x t ▸ h A x).precomp_of_bijective _
     ((isPullback_fibreProd (p := whiskerLeft _ (pointMap
     x)).paste_vert s).isoIsPullback_hom_fst _ _ isPullback_fibreProd) (app _ · |>.toEquiv.bijective)
-  let q := desc fun x : E.Elements ↦ fst v (whiskerLeft _ (pointMap x.2))
+  let q := sigma_desc fun x : E.Elements ↦ fibreProd_fst v (whiskerLeft _ (pointMap x.2))
   exact bijectiveUpTo_of_cech_pred (by ext _ ⟨_, ⟨⟩⟩; tauto) (isCover p fun _ y ↦ (⟨⟨⟨y⟩, ⟨𝟙 _⟩⟩,
     E.map_id_apply ..⟩)) (isCover q (⟨⟨⟨v · ·⟩, ⟨_, ⟨_⟩⟩, (E.map_id_apply ..).symm⟩, rfl⟩))
     (fun n ↦ (bijective_iff_of_comm_sq (fun _ ↦ funext fun _ ↦ (map_pull_eq_pull_map ..).symm)
-    (sigma_bijective ..) (sigma_bijective ..)).2 (.piMap (k _ ·.2 n))) (v := desc fun x ↦
-    snd .. ≫ whiskerLeft _ (ι _ x)) fun _ ↦ ih (p' := proj .. ≫ q) (proj .. ≫
+    (sigma_bijective ..) (sigma_bijective ..)).2 (.piMap (k _ ·.2 n))) (v := sigma_desc fun x ↦
+    snd .. ≫ whiskerLeft _ (sigma_ι _ x)) fun _ ↦ ih (p' := proj .. ≫ q) (proj .. ≫
     p) (isPullback_iff.2 ⟨fun _ ↦ (·.1 0 |>.2.2.symm), fun _ _ g e ↦ ⟨⟨(⟨_, ⟨_, _⟩, e ▸ g.2 0 ·⟩),
     by tauto⟩, by tauto, by rintro z ⟨⟨⟩, ⟨⟩⟩; congrm ⟨(⟨_, ⟨$(z.2 · 0), _⟩, _⟩), _⟩⟩⟩) (k · ∘' _))
 
@@ -215,11 +215,11 @@ lemma HasUnivPoints.isBijective (h : c.HasUnivPoints u) : c.IsBijective (freeAbM
 /-- If u: Y' → Y∘φ has universal points (`Comparison.HasUnivPoints`), then for every subfunctor U of
 Y the comparison is bijective in all degrees along the restricted map u⁻¹(U∘φ) → U∘φ. -/
 lemma HasUnivPoints.isBijective_subfunctor (h : c.HasUnivPoints u) U : c.IsBijective
-  (freeAbMap (Y := toFunctor U) ((U.whisker _).fromPreimage u)) := h.isBijective_of_isPullback _ U.ι
+  (freeAbMap (Y := toFunctor U) ((U.subfunctor_whisker _).fromPreimage u)) := h.isBijective_of_isPullback _ U.ι
   (isPullback_iff.2 (by aesop (add simp [ExistsUnique, toFunctor])))
 
 lemma HasUnivPoints.isCohomEquiv_incl_iff (h : c.HasUnivPoints u) U {S} (e : S =
-  (whisker U _).preimage u) : IsCohomEquiv F (freeAb.map U.ι) ↔ IsCohomEquiv F' (freeAb.map
+  (subfunctor_whisker U _).preimage u) : IsCohomEquiv F (freeAb.map U.ι) ↔ IsCohomEquiv F' (freeAb.map
   S.ι) := e ▸ forall_congr' (bijective_iff_of_comm_sq (map_pull_eq_pull_map (n := _))
   (h.isBijective _) ∘' h.isBijective_subfunctor U)
 

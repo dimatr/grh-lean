@@ -41,9 +41,9 @@ lemma period_eq_zero {E n n₁ n₂} [Field E] [CMType E] [WeilData E] [Fintype 
   have hm g : mat (E := E) (blockEmb hs g) * y =
     y * g.1.mat := by simp [reindex_equiv o, blockEmb, y]
   have fy {g} : g ∈ i.range ↔ g.mat * y = y := ⟨(·.choose_spec ▸ by simp [i, hm]), fun h ↦
-    ((U.mem_range_sum stdForm_sum (g := (reindex o.symm hs g).toUnitary).2 (by simp)).2 (by
+    ((U.mem_range_sum stdForm_sum (g := (g_reindex o.symm hs g).toUnitary).2 (by simp)).2 (by
     simpa [reindex_equiv o, y] using! h)).imp' toUnitary.symm fun a e ↦
-    (reindex _ hs).symm_apply_eq.2 (ext_mat (by simpa using! congr(($e).1.1)))⟩
+    (g_reindex _ hs).symm_apply_eq.2 (ext_mat (by simpa using! congr(($e).1.1)))⟩
   let η (d : G E (1 : n → _)) := d.mat * y
   let Φ h := ‖vacuumFn ((scaleIdele E).1 • matToVec (η h))‖ ^ 2
   let e g u :=
@@ -91,7 +91,7 @@ lemma period_eq_zero {E n n₁ n₂} [Field E] [CMType E] [WeilData E] [Fintype 
     ← hK _ ⟨componentOn_mem_Kf hd, componentOn_mem_supportedOn⟩ (_ * (_ * (1, _)))] at h
   let A := hyperbolicSplitting E n₁
   have ⟨c', c0, hc⟩ := isAdapted_homSource A V (h :=
-    ⟨isOrthoIntegral_hypSpace.2.of_eq_submatrix_mul (id ⊕ᵥ Empty.elim) .one (by
+    ⟨isOrthoIntegral_hypSpace.2.of_eq_submatrix_mul (id ⊕ᵥ Empty.elim) .isOrthoIntegral_one (by
     simp [lAdelic, kAdelic, A, hyperbolicSplitting])⟩).mixedTerm_omega_vacElem
   simpa [-mulVec_smul, ↓sourceTerm_levi, sourceTerm_eq_adapted_mixedTerm, by simpa [V] using hc, η,
     t, hm, e, Φ, V, c0, centreCoeff, invDifferentIdele, star_mulVec, dotProduct_mulVec,
@@ -160,7 +160,7 @@ lemma descentsVanish_hypSum u : DescentsVanish (hypSum N O.W) (stdSpace E n) (O.
     congrFun (((pairThetaKer ..).swap.lift_omega_left (isAutomorphic_star_algFormCoeff _ Ξ)
     (x⁻¹, 1)).symm.trans (congr(lift _ $(p ..) _).trans (((hO.isEdge.2.lift_isForm_and_eq_realConv _
     (by simp [realPairWeil_polyVector, negCount])).choose_spec _ (by simp [p])
-    (isForm_ofAlgForm O.isHCParam_paramV Ξ.1).conj).2.trans (congrArg _ h0)))) g
+    (isForm_ofAlgForm O.isHCParam_paramV Ξ.1).isForm_conj).2.trans (congrArg _ h0)))) g
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -175,7 +175,7 @@ lemma stdClassSum_period_eq_zero (ε : N ⊕ l ≃ n) {κ Y e'} hY (C : _ →ₗ
   x ∈ supportedOn n (.range O.chosenPlace)) {K} [ho : IsLevel K] {f} (hf : ∀ h, f h =
   inner ℂ (pointForm (Y := Y) (U.block ε (h₁, h) * x) hY e' (C (kernelVector O b 𝔪 Ψ κ g h))) Ξ) {u}
   (he : ⇑e' = ε ∘ inl ∘ u) (hk : ∀ k, k.1 ∈ K → (∀ T, Ψ ((𝔪.reductionK₀ k⁻¹).1 * T) = Ψ T) ∧ ∃ m,
-  ∀ i, (Kf.reduceAt _ ⟨x⁻¹ * U.block ε (1, k) * x, m⟩).1 * Y i = Y i) : stdClassSum K f = 0 := by
+  ∀ i, (Kf.kf_reduceAt _ ⟨x⁻¹ * U.block ε (1, k) * x, m⟩).1 * Y i = Y i) : stdClassSum K f = 0 := by
   obtain ⟨o, s, t⟩ := (exists_reduceAt_mul_incl_eq hY e').choose_spec
   simp_rw [inner_pointForm] at hf; set A := Exists.choose _
   let D : _ →* G E 1 := blockEmb (e := ε) elim_one_one.symm

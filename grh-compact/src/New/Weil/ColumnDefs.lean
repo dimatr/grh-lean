@@ -123,7 +123,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
   grw [← mul_one (seriesToCp Q), ← map_mul_eq_one (rescale fun _ ↦ ϖ) (Θ.inv_mul_cancel
     (by simp [*])), mul_left_comm, coeff_mul, (nonempty_antidiagonal _).norm_sum_le_sup'_norm] at q
   obtain ⟨γ, β, h, le⟩ := by simpa using q
-  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).mul (h0 (β + τ ⊤))).mono ?_⟩
+  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).hasLargeSplit_mul (h0 (β + τ ⊤))).mono ?_⟩
   iterate 3 simp +zetaDelta [Fintype.sum_sigma, mul_add, -single_mul, le_def, h,
     single_apply, ← add_assoc, mul_comm, by simpa [sum_filter, mul_comm] using A.2.2]
   have e := (g (.monomial β 1)).le
@@ -145,7 +145,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
     simp [R, F, *, PowerSeries.subst, add_mul, mul_add, ← map_pderiv, ← smul_eq_C_mul,
       ← PowerSeries.derivative.eq_def, PowerSeries.derivative_exp, ← norm_pos_iff, rpow_pos_of_pos]
     ring_nf]⟩
-  simp [m, R, (residue_eq_zero_iff _).2, k.ne', map_pderiv]; refine .mul ?_ q
+  simp [m, R, (residue_eq_zero_iff _).2, k.ne', map_pderiv]; refine .isLowestTerm_mul ?_ q
   simp +contextual [t, IsLowestTerm, coeff_monomial, eq_ite_iff, (D ..).not_right,
     or_iff_not_imp_left, weight_single, ← pow_add, @forall_comm (_ ≤ _)]
   clear * - A e; grind [IsFrobPacking, Finite.le_ciSup i σ, pow_le_pow_iff_right₀ hp.1.one_lt,
@@ -168,7 +168,7 @@ variable {P : Parameters} {D : Data P}
 instance Data.finite_pair : Finite (@Pair P D) := .of_injective (β := Set.Iic (fun _ ↦ ⌊_⌋₊) ×
   Set.Icc 1 _ × AutChar.tameChars D.finite_isChosen.toFinset) (fun p ↦
   ⟨⟨_, id (Nat.le_floor <| p.9 ·)⟩, ⟨_, p.7⟩, (_, _),
-  id ⟨by simpa [Set.apply_rangeSplitting Pair.c] using p.hasWeight.mul (Set.rangeSplitting
+  id ⟨by simpa [Set.apply_rangeSplitting Pair.c] using p.hasWeight.hasWeight_mul (Set.rangeSplitting
   Pair.c ⟨_, p, rfl⟩).hasWeight.inv, by simp_all [Pair.ψ_eq_one]⟩⟩) (by rintro ⟨⟩ ⟨⟩; aesop)
 
 /-- For a tame character ϑ and a natural number n, the tame character ϑⁿ, with the same set Q
@@ -219,30 +219,30 @@ namespace Data
 variable {P} (D : Data P) (j) {w}
 attribute [local grind] κ keptColumns lastEntry n reducedHalfGap
 
-@[simp] lemma π_ne_zero : D.π ≠ 0 := by grind [π, NeZero.natCast_ne]
+@[simp] lemma π_ne_zero : D.data_π ≠ 0 := by grind [data_π, NeZero.natCast_ne]
 
 /-- The finite set of primes w of E dividing π = `Data.π`, where ππ̄ = N (`Data.π_mul_star`). -/
 def piPlaces : Finset (FinPlace D.E) :=
   (finite_factors (span_singleton_eq_bot.ne.2 D.π_ne_zero)).toFinset
 
-lemma mem_piPlaces : w ∈ D.piPlaces ↔ D.π ∈ w.1 := by simp [piPlaces]
+lemma mem_piPlaces : w ∈ D.piPlaces ↔ D.data_π ∈ w.1 := by simp [piPlaces]
 
 protected lemma isSplitLevel_piPlaces : IsSplitLevel D.piPlaces D.N := by grind [IsSplitLevel,
-  mem_piPlaces, mem_star_place, v_N_eq_exp_neg_one, π, mul_comm, P.q_eq_of_modEq_one D.N_modEq_one,
+  mem_piPlaces, mem_star_place, v_N_eq_exp_neg_one, data_π, mul_comm, P.q_eq_of_modEq_one D.N_modEq_one,
   mul_mem_left, P.star_mem_iff D.N_modEq_one _ ⟨1, by simpa using D.π_mul_star⟩]
 
 /-- The number of primes w of E dividing π equals f, the number of infinite places of E. -/
 lemma card_piPlaces : #D.piPlaces = D.f := by
   simpa [and_iff_left_of_imp (D.isSplitLevel_piPlaces.natCast_mem _), ← mem_piPlaces] using
                 (P.nonempty_infinitePlace_equiv_finPlace D.N_modEq_one (a :=
-    D.π) ⟨1, by simp [π_mul_star]⟩).some.cardinal_eq.symm
+    D.data_π) ⟨1, by simp [π_mul_star]⟩).some.cardinal_eq.symm
 
 /-- The level of stage j: elements of the principal level π̄₀π̄₁ on X_j whose last row is
 congruent to (0, …, 0, 1) modulo π. -/
 def columnLevel :=
-  D.chosenLevel (n := D.X j) ⊓ (congruenceGL (Ô _ ∙ algebraMap _ _ D.π) Sum.inr).subgroupOf _
+  D.chosenLevel (n := D.X j) ⊓ (congruenceGL (Ô _ ∙ algebraMap _ _ D.data_π) Sum.inr).subgroupOf _
 
-lemma principalLevel_le_columnLevel : principalLevel _ (D.piGBar * D.π) ≤ D.columnLevel j :=
+lemma principalLevel_le_columnLevel : principalLevel _ (D.piGBar * D.data_π) ≤ D.columnLevel j :=
   fun _ h ↦ ⟨D.principalLevel_le_chosenLevel (by simp) h,
   (principalLevel_le_of_dvd (dvd_mul_left ..) h).imp id (by simp)⟩
 
@@ -290,10 +290,10 @@ def borderU := (U.block (R := 𝔸f D.E) (D.lastIndexEquiv.sumCongr (.refl Unit)
 seal Finset.univ Finset.sum Finset.prod in
 /-- The restriction of algebraic forms from X_m to Y_m: restrict to points diag(h,1), apply the
 branching matrix, and multiply by ∏_τ τ(π̄)^{−n_τ}. -/
-def restrictToY := (∏ τ, Φ τ (star ↑D.π) ^ (-D.branchExp τ)) •
+def restrictToY := (∏ τ, Φ τ (star ↑D.data_π) ^ (-D.branchExp τ)) •
   ((D.branching.1.map (↑)).mulVecLin.compLeft _ ∘ₗ .funLeft ℂ _ D.borderU).restrict (p :=
   AlgForm ..) (q := AlgForm ..) (id fun ψ ↦ .imp (((rightStab ψ).comap
-  D.borderU).isOpen_mono (fun _ ↦ (by simp [· _])) <| ·.preimage ((U.isClosedEmbedding_mat
+  D.borderU).isOpen_mono (fun _ ↦ (by simp [· _])) <| ·.preimage ((U.u_isClosedEmbedding_mat
   isUnit_one).continuous_iff.2 (.matrix_reindex (by simp [U.sum]; fun_prop) ..))) fun k _ _ ↦ by
   simp [stdSpace_weightRep_apply]
   erw [block_embFin, k, stdSpace_weightRep_apply, mulVec_mulVec, D.branching.2.1 _ _ 1,

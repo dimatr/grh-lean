@@ -23,16 +23,16 @@ open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfuncto
 attribute [local simp] OverMorphism.ext_iff fibreProd
 variable {X Y W : PointFunctor} (u : W ⟶ X) (s : X ⟶ Y)
 
-lemma HV.map_comp {Λ n} x : map Λ (u ≫ s) n x = map Λ u n (map Λ s n x) := by simp [H.map]
+lemma HV.hV_map_comp {Λ n} x : map Λ (u ≫ s) n x = map Λ u n (map Λ s n x) := by simp [H.map]
 
-lemma baseChangeOf.ext {A R s φ B} {x y : @baseChangeOf X R s A φ B} (h : x.1.1 = y.1.1) (e : ∀ a,
+lemma baseChangeOf.baseChangeOf_ext {A R s φ B} {x y : @baseChangeOf X R s A φ B} (h : x.1.1 = y.1.1) (e : ∀ a,
   x.1.2.1.hom a = y.1.2.1.hom a) : x = y := congr(⟨($h, ⟨$(by aesop)⟩), _⟩)
 
 set_option backward.isDefEq.respectTransparency false
 
 /-- For s: X → Y, the base change functor from functors over Y to functors over X, sending E → Y
 to X ×_Y E → X. -/
-def pullbackOver : Over Y ⥤ Over X := .mk (.mk <| fibreProd.fst s ·.3)
+def pullbackOver : Over Y ⥤ Over X := .mk (.mk <| fibreProd.fibreProd_fst s ·.3)
   fun f ↦ homMk (.mk fun _ ↦ ↾(⟨(_, f.1 _ _), congr(($f.w) _ _) ▸ ·.2⟩))
 
 instance : (pullbackOver s).IsRightAdjoint := ⟨_, ⟨(mapPullbackAdj s).ofNatIsoRight
@@ -86,7 +86,7 @@ lemma IsCohomContinuous.isFilteredColimit_adjoin (h : IsCohomContinuous Λ X) T 
   (h (isLimitOfPreserves _ (isLimitOfPreserves (_ ⋙ _ ⋙ pullbackOver s)
   ((reflectsColimit_of_reflectsIsomorphisms _ (Under.forget R ⋙ forget _)).1 (isColimitOf' _ _
   (by exact (⟨{·}, ⟨_, by simp⟩, rfl⟩)) fun _ _ _ ↦ (⟨_, 𝟙 _, SetCoe.ext ·⟩))).some.op)) fun _ ↦
-  .baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
+  .isRelAffine_baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
 
 /-- If q: h_T → Y is relatively representable (affine) with dense image on test rings for
 locally constant Λ-valued functions, then Λ-cohomology turns small filtered limits of
@@ -111,7 +111,7 @@ lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : Has
     ⟨↾(e.1 ·.1), ↾fun _ ↦ _, by ext; apply e.2 _ 0⟩) (by ext; exacts [rfl, congr($(·.w) _)]))⟩⟩
   refine .of_cech (onTests.mapArrow.mapCone a) (K ·.1 (e.app _) |>.isCohomEquiv)
     ((K none ((isLimitOfPreserves _ (isColimit _).op).conePointsIsoOfNatIso (isLimitOfPreserves _
-    (isLimitOfReflects _ hc)) e)).mono ?_).isCohomEquiv (continuousUpTo_locConstCoeff (by tauto) _)
+    (isLimitOfReflects _ hc)) e)).isCohomDense_mono ?_).isCohomEquiv (continuousUpTo_locConstCoeff (by tauto) _)
     fun m ↦ ih (Over.lift (toArrowFunctor (.mk p) ⋙ cechFunctor _) (
     .mk (p · |> (cech.proj · _ 0)) ≫ p ≫ .mk fun _ ↦ hom _)) (raiseCone ((cechFunctor _).mapCone a))
     (evaluationJointlyReflectsLimits _ (let v := (evaluation ..) ·; fstSndJointlyReflectLimit
@@ -120,8 +120,8 @@ lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : Has
   erw [(hc.hom_ext fun _ ↦ ?_ : _ ≫ _ = reprMap (post ..) ≫ _), mapOnTests, whiskerLeft_comp]
   apply range_comp_le
   simp; erw [← ε.2, map_π_assoc, fac, ← map_comp_assoc, ← op_comp, θ.2, ← ι_post]
-  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).baseChange (.flip isPullback_cech),
-    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.baseChange isPullback_fibreProd.flip))]
+  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).isRelAffine_baseChange (.flip isPullback_cech),
+    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.isRelAffine_baseChange isPullback_fibreProd.flip))]
 end
 
 -- part: Lib.General.Algebra.TensorCohomology
@@ -262,7 +262,7 @@ noncomputable def cellPoint B {I} [n : Nonempty I] {W : I → _} [∀ i, CommRin
 
 /-- The product ring of a p-adic test c is a test ring: reduced, absolutely integrally closed,
 and any a, b admit an idempotent e with a ∣ eb and b ∣ (1 − e)a. -/
-lemma PadicTest.isTest : IsTest c.ProdRing := .pi
+lemma PadicTest.isTest : IsTest c.ProdRing := .isTest_pi
 
 instance PadicTest.instIsAICR : IsAIC c.ProdRing := c.isTest.1
 
@@ -328,19 +328,19 @@ lemma PadicTest.thetaIso_hom_one_tmul x : thetaIso.1 c (1 ⊗ₜ x) = x.fontaine
 
 variable {Λ R} [CommRing.{0} R] {X Y : PointFunctor} {U V W : Subfunctor Y} (l : U ≤ W) (l' : V ≤ W)
 
-lemma IsRelAffine.preimage (h : IsRelAffine U.ι) (f : X ⟶ Y) : IsRelAffine (U.preimage f).ι :=
-  h.baseChange (v :=
+lemma IsRelAffine.isRelAffine_preimage (h : IsRelAffine U.ι) (f : X ⟶ Y) : IsRelAffine (U.preimage f).ι :=
+  h.isRelAffine_baseChange (v :=
   fromPreimage ..) (isPullback_iff.2 (by aesop (add simp [ExistsUnique, toFunctor])))
 
 /-- Mayer–Vietoris for Λ-cohomology, with U, V ⊂ W and U ∪ V dense in W. Restriction Hⁿ(W) →
 Hⁿ(U) × Hⁿ(V) is injective if Hᵐ(U) × Hᵐ(V) → Hᵐ(U ∩ V) is onto for all m < n, and bijective
 if U ∩ V has points only in zero rings. -/
 lemma HV.mayer_vietoris_injective (d : IsCohomDense (locConstCoeff Λ) (((U ⊔ V).preimage
-  W.ι).whisker testIncl)) n : ∀ {T} (e : T = U ⊓ V), let P := (map Λ (homOfLe l) n).prod (map Λ
+  W.ι).subfunctor_whisker testIncl)) n : ∀ {T} (e : T = U ⊓ V), let P := (map Λ (homOfLe l) n).prod (map Λ
     (homOfLe l') n); ((∀ m < n, ∀ z, ∃ x y, map Λ (homOfLe (e ▸ inf_le_left)) m x - map Λ (homOfLe
     (e ▸ inf_le_right)) m y = z) → Injective P) ∧ ((∀ B, T.toFunctor B → (0 : B) = 1) → Bijective P)
-  | _, rfl => have r := (isCohomEquiv_iff_range (g := homOfLe (by simp; tauto : U.whisker testIncl ⊔
-      V.whisker _ ≤ W.whisker _)) (by aesop (add simp [homOfLe, toFunctor]))).2 d.isCohomEquiv; by
+  | _, rfl => have r := (isCohomEquiv_iff_range (g := homOfLe (by simp; tauto : U.subfunctor_whisker testIncl ⊔
+      V.subfunctor_whisker _ ≤ W.subfunctor_whisker _)) (by aesop (add simp [homOfLe, toFunctor]))).2 d.isCohomEquiv; by
       constructor <;> intro h <;> [convert! ← (biprodAddEquiv.injective.comp (flip .comp (r n).1
         ((contravariant mayer_vietoris_shortExact.2 _).f_injective_of_g_surjective (h · · ·
         |> Prod.exists'.2 |>.imp' biprodAddEquiv.symm ?_)))) <;> (delta contravariant);
@@ -372,9 +372,9 @@ lemma Components.isCohomEquiv_of_connected (hX : IsCohomContinuous Λ X) (hY : I
   (u : X ⟶ Y) {U : Ideal R → Subfunctor Y} (hU : Antitone U) (r : ∀ a, IsRelAffine (U a).ι) (N :
   ∀ {A}, Y A → AddSubmonoid R) (m : ∀ {A x a}, x ∈ U a A ↔ a.toAddSubmonoid ≤ N x) (t : ∀ {A} {x :
   Y A}, 1 ∈ N x → Subsingleton A) (d : ∀ e, IsIdempotentElem e → IsCohomDense (locConstCoeff Λ)
-  ((U (span {e}) ⊔ U (span {1 - e})).whisker testIncl)) (h : ∀ a ≠ ⊤, (∀ e, IsIdempotentElem e → e ∈
+  ((U (span {e}) ⊔ U (span {1 - e})).subfunctor_whisker testIncl)) (h : ∀ a ≠ ⊤, (∀ e, IsIdempotentElem e → e ∈
   a ∨ 1 - e ∈ a) → Components Λ (fromPreimage (U a) u)) : Components Λ u := (IsCohomDense.of_top_le
-  (U := (U ⊥).whisker _) fun _ _ _ ↦ m.2 bot_le).isCohomEquiv_of_fromPreimage fun n ↦ by
+  (U := (U ⊥).subfunctor_whisker _) fun _ _ _ ↦ m.2 bot_le).isCohomEquiv_of_fromPreimage fun n ↦ by
   have g {X} (p : X ⟶ Y) : Antitone (U · |>.preimage p) := by tauto
   have J {X} p {a e} i := let o e := @g X p _ (a ⊔ span {e}) le_sup_left;
       (HV.mayer_vietoris_injective (o e) (o (1 - e)) ((d e i).of_preimage_le (mapOnTests (_ ≫ p))
@@ -386,9 +386,9 @@ lemma Components.isCohomEquiv_of_connected (hX : IsCohomContinuous Λ X) (hY : I
     exact fun _ x ↦ (t (m.1 x.2 ⟨⟩)).1 ..) n) (h a · g n)
   refine (zorn_injective_and_surjective ?w ⟨⟨_, .mk (⟨⟨le_sSup ·.2⟩⟩)⟩,
     hY.isFilteredColimit_antitoneFamily hU r ?_,
-    hX.isFilteredColimit_antitoneFamily (g u) (r · |>.preimage
+    hX.isFilteredColimit_antitoneFamily (g u) (r · |>.isRelAffine_preimage
     u) ?_⟩).imp (· (fun a x e G ↦ S.elim (·.1 ?_) fun ⟨_, j, _⟩ ↦ (_root_.map_eq_zero_iff _ (J (𝟙 _)
     j).1).1 (Prod.ext (G _ ?_) (G _ ?_))) _) (· (fun a y G ↦ S.elim (·.2 y) fun ⟨_, j, _⟩ ↦ (G _
     ?_).elim fun x _ ↦ (G _ ?_).elim fun z _ ↦ ((J (𝟙 _) j).2 (x, z)).imp fun _ k ↦ (J u j).1 (by
-    cases k; ext <;> use (?w le_sup_left.hom _).trans ‹_›)) _) <;> simp [*, ← HV.map_comp]; tauto
+    cases k; ext <;> use (?w le_sup_left.hom _).trans ‹_›)) _) <;> simp [*, ← HV.hV_map_comp]; tauto
 end

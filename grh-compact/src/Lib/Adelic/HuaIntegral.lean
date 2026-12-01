@@ -165,7 +165,7 @@ lemma principalMinor_submatrix (e : m ≃ n) : principalMinor (x.submatrix e e) 
 /-- For g in U(diag ε), each principal minor of g⁻¹ is the complex conjugate of the same
 principal minor of g. -/
 lemma U.principalMinor_coe_inv : principalMinor ↑g⁻¹ p = conj
-  (principalMinor g p) := by rw [coe_inv, principalMinor_mul, principalMinor_mul, mul_right_comm,
+  (principalMinor g p) := by rw [u_coe_inv, principalMinor_mul, principalMinor_mul, mul_right_comm,
   ← principalMinor_mul] <;> simp [↓signMatrix_mul_self, signMatrix, diagonal] <;> lia
 
 /-- For g in U(diag ε), the principal minor on the complement of p is det g times the conjugate

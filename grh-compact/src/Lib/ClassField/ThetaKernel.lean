@@ -144,7 +144,7 @@ lemma toWittResidue_smul_of_isFrob {m} (h : IsFrob (intQpBar p) (p ^ m) g⁻¹) 
   absurd (@(g • (a.1 n).untilt).1.induction_on _ _ _ (isClosed_imp (isOpen_closedBall 0 (ne 1))
   ((isClosed_ball 0 1).preimage (.fun_sub (continuous_const_smul g⁻¹) (continuous_pow _))))
   (by simpa [↓smul_coe_Cp, coe_eq, ← map_pow, ← map_sub] using! h.2) (by simp [← mem_OC]))
-  (by simpa [untilt_frobGal_smul, OC.dvd_iff_norm_le] using (isUnit_iff_isUnit_constantCoeff.2
+  (by simpa [untilt_frobGal_smul, OC.oC_dvd_iff_norm_le] using (isUnit_iff_isUnit_constantCoeff.2
   ((map_sub _ (teichmuller p _) (teichmuller p _)).symm.subst u)).map theta))
 
 lemma not_p_dvd_tau : ¬↑p ∣ tau := theta_tau_ne_zero ∘ by aesop
@@ -164,7 +164,7 @@ attribute [local simp ←] theta_eq_zero_iff_xi_dvd xi_mul_tau mk_fontaineTheta
 @[simp] lemma not_p_dvd_xi : ¬↑p ∣ xi := constantCoeff_mu_ne_zero ∘ by aesop
 
 lemma OFlat.exists_dvd_pow {u} (h : ¬IsUnit u) (k : t ≠ 0) : ∃ n, t ∣ u ^ n := by
-  simp_all [OFlat, ← zero_dvd_iff, ← untilt_dvd_iff, OC.exists_dvd_pow, ← theta_teichmuller]
+  simp_all [OFlat, ← zero_dvd_iff, ← untilt_dvd_iff, OC.oC_exists_dvd_pow, ← theta_teichmuller]
 
 /-- If t in O^♭ is not a unit, then O^♭ is t-adically separated, and the map (x_j) ↦ (x_j − t
 x_{j+1}) on sequences in O^♭ is surjective. -/

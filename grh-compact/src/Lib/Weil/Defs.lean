@@ -184,7 +184,7 @@ lemma IsAutomorphic.map₂ (h : V.IsAutomorphic F) (h' : V.IsAutomorphic F') (f 
   obtain ⟨⟨_, _, ⟨K⟩⟩, _, _, ⟨L⟩⟩ := h, h'
   use by fun_prop, ?_, K ⊓ L <;> aesop
 
-lemma IsAutomorphic.conj (h : V.IsAutomorphic F) : V.IsAutomorphic (star F) := h.map₂ h fun _ ↦ star
+lemma IsAutomorphic.isAutomorphic_conj (h : V.IsAutomorphic F) : V.IsAutomorphic (star F) := h.map₂ h fun _ ↦ star
 
 lemma IsAutomorphic.comp_mul_right (h : V.IsAutomorphic F) a :
   V.IsAutomorphic (F <| · * a) := have ⟨_, _, K, k⟩ := h
@@ -201,12 +201,12 @@ lemma IsAutomorphic.eq_zero_of_petersson_self (h : V.IsAutomorphic F) (b :
   assumption_mod_cast
 
 lemma IsForm.isBoundedMeasurable {e} {F : G E s → ℂ} (k : V.IsForm e F) : IsBoundedMeasurable F :=
-  .of k.2 k.1.1
+  .isBoundedMeasurable_of k.2 k.1.1
 
-lemma IsForm.memLp {e} (k : V.IsForm e F) : MemLp F 2 V.quotMeasure :=
+lemma IsForm.isForm_memLp {e} (k : V.IsForm e F) : MemLp F 2 V.quotMeasure :=
   k.isBoundedMeasurable.memLp_top.mono_exponent le_top
 
-lemma IsForm.comp_mul_right {e} (k : V.IsForm e F) a :
+lemma IsForm.isForm_comp_mul_right {e} (k : V.IsForm e F) a :
     V.IsForm e (F <| · * (1, a)) := by use k.1.comp_mul_right _ <;> cases k <;> aesop
 
 /-- The complex vector space of forms of type e for the space V, as a type; it carries the
@@ -220,9 +220,9 @@ def Form := ↥(ofLinearComb {F | V'.IsForm e F} ⟨0, isAutomorphic_const .., b
 instance : CoeFun (V'.Form e) fun _ ↦ G E s → ℂ := ⟨(·.1)⟩
 
 instance peterssonCore : InnerProductSpace.Core ℂ (V'.Form e) := have k (F F' : V'.Form e) :=
-       (integral_congr_ae (F.2.memLp.coeFn_toLp.comp₂ (inner ℂ) F'.2.memLp.coeFn_toLp)).symm
+       (integral_congr_ae (F.2.isForm_memLp.coeFn_toLp.comp₂ (inner ℂ) F'.2.isForm_memLp.coeFn_toLp)).symm
   ⟨by use! (V'.petersson · ·) <;> simp_all [↓← L2.inner_def, mul_comm, sq, ← inner_add_left,
-    ← inner_smul_left] <;> bound, fun ⟨_, h⟩ ↦ Subtype.ext ∘ h.eq_zero_of_petersson_self h.memLp⟩
+    ← inner_smul_left] <;> bound, fun ⟨_, h⟩ ↦ Subtype.ext ∘ h.eq_zero_of_petersson_self h.isForm_memLp⟩
 
 instance : NormedAddCommGroup (V'.Form e) := (peterssonCore ..).toNormedAddCommGroup
 
@@ -230,4 +230,4 @@ instance : InnerProductSpace ℂ (V'.Form e) := .ofCore _
 
 /-- The representation of G_f on forms of type e by right translation. -/
 def formRep (V : Space E n s) (e : GInf E s → ℂ) : Representation ℂ (Gf E n) (V.Form e) :=
-  (finRightRep ..).subrepresentation _ fun _ _ ↦ (·.comp_mul_right _)
+  (finRightRep ..).subrepresentation _ fun _ _ ↦ (·.isForm_comp_mul_right _)

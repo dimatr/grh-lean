@@ -73,12 +73,12 @@ lemma Data.fitsParams_auxPair ϑ (j : D.LiftIndex) : (D.auxPair ϑ j).FitsParams
 /-- On a standard space V, with l the parameter of the weight (κ,e), the class sum inner product
 of two algebraic forms is the index of the level in K₀, times the cardinality of `WeylIndex` n
 κ, times the Petersson product of the associated functions. -/
-lemma LevelPlaces.LevelForm.inner_eq_petersson {s} (V : Space E n s) {κ e l} [i : V.IsStd] (h :
+lemma LevelPlaces.LevelForm.levelForm_inner_eq_petersson {s} (V : Space E n s) {κ e l} [i : V.IsStd] (h :
   IsHCParam κ e l) {S : LevelPlaces E} {H χ}
   (φ φ' : S.LevelForm H χ κ e) : inner ℂ φ φ' = (levelOf _ H).relIndex (Kf E n) * Fintype.card
   (WeylIndex n κ) * V.petersson (ofAlgForm l s φ.1) (ofAlgForm l s φ'.1) := by
   erw [petersson,
-    integral_mul_eq_classIntegral h (Kf ..) (isForm_ofAlgForm h _).conj.1 _ (star_ofAlgForm i.1)]
+    integral_mul_eq_classIntegral h (Kf ..) (isForm_ofAlgForm h _).isForm_conj.1 _ (star_ofAlgForm i.1)]
   simp [mul_assoc, -Fintype.card_pi, gramForm_apply, ← toLinearMap₂'_apply']; rfl'
 
 /-- For a non-empty index set n, an embedding of the one-point set into n, chosen once: a choice
@@ -240,16 +240,16 @@ variable {p} {n : Type} [Fintype n] (H : p.HasLiftRank n) (ϑ)
 /-- The data `LValueData` for the pair p = (ν, z) twisted by ϑ: the chosen places of ϑ, jet
 degrees c_τ − z and character νϑ. -/
 noncomputable abbrev lValueData := (⟨D.levelPlaces ϑ, (p.c · - p.z), _,
-  _, by simpa [H, le_c] using p.hasWeight.mul ϑ.hasWeight, by lia, by
+  _, by simpa [H, le_c] using p.hasWeight.hasWeight_mul ϑ.hasWeight, by lia, by
     simp_all [levelPlaces, ϑ.5, ψ_eq_one, range_chosen]⟩ : LValueData _ n)
 
 /-- The lift Ξ_ϑ of the trivial character from the definite U(1) to the definite U(2z) for νϑ, at
 scale (π̄·per)^{Σ_τ (c_τ − z)} (π = `Data.piG`, per = `Parameters.jetScale`), times κ₀^|n|,
 κ₀ = `Parameters.vacuumScale`. -/
-noncomputable def trivialLift := (P.vacuumScale D.s ^ Fintype.card n *
+noncomputable def pair_trivialLift := (P.vacuumScale D.s ^ Fintype.card n *
   (star ↑D.piG * P.jetScale D.s) ^ ∑ τ, (p.c τ - p.z)) • (lValueData H ϑ).trivialLift
 
 /-- The normalised value Mk · den² · ‖Ξ_ϑ‖² / Nm(Q)^(|n|−1), with Q the set of places of ϑ and
 Mk = `Data.chosenGroupOrder`, den = `Data.Pair.denomBound`. -/
-noncomputable def intAlgPart : ℂ := ↑(D.chosenGroupOrder * p.denomBound ^ 2) * ‖trivialLift H
+noncomputable def intAlgPart : ℂ := ↑(D.chosenGroupOrder * p.denomBound ^ 2) * ‖pair_trivialLift H
   ϑ‖ ^ 2 / ϑ.levelNorm ^ (Fintype.card n - 1)

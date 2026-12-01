@@ -41,7 +41,7 @@ lemma finite_isSignedFrame_classes {E n} [Field E] [CMBase E] [Fintype n] {V} (h
   set Y := (star Z * J)⁻¹
   exact (G _ _ ⟨_, (IsFrameFor.conj_iff (toFinGL Y⁻¹ * _) Y).2 (by simpa), rfl⟩).elim fun b e ↦ ⟨_,
     hY, _, ⟨_, ⟨_, hy, rfl⟩, .trans (by simp; tauto) e⟩, (DoubleCoset.eq ..).2 ⟨_, ⟨Y, rfl⟩, _,
-    ⟨⟨1, rfl, b.mul_iff.1 (by simpa [IsFrameFor.conj_iff])⟩, QuotientGroup.eq.1 e⟩, by simp⟩⟩
+    ⟨⟨1, rfl, b.isFrameFor_mul_iff.1 (by simpa [IsFrameFor.conj_iff])⟩, QuotientGroup.eq.1 e⟩, by simp⟩⟩
 
 variable {E n Z : Type} [Field E] [Fintype n] {y : GL n E}
 

@@ -169,7 +169,7 @@ lemma IsTwoFactor.laplace_method {n m X S} [Fintype n] [Fintype m] [Fintype X] [
         dsCoeff_gaussian_shape hg'.neg (by simpa) v t
       set x : ℂ := _ - a; set y : ℂ := _ - c; set E := rexp _
       grw [z.trans (by simp [y, HCParam.laplaceIntegrand, ↓← H.phase_logOneAdd r (by bound)
-        (by bound), phase, ← diagonal_neg,
+        (by bound), hCParam_phase, ← diagonal_neg,
         Complex.exp_sub, Complex.exp_neg]; field : _ = a * c - (-x * c + -x * y + -a * y)), sub_re,
         re_le_norm, norm_sub_le, norm_add₃_le]; clear * - u i o b d t; simp_all [abs_of_nonneg]
       grw [d]; nlinarith [(by bound : 0 < E), (by simp [E]; grind : E ≤ 1)]
@@ -180,7 +180,7 @@ lemma IsTwoFactor.laplace_method {n m X S} [Fintype n] [Fintype m] [Fintype X] [
     simp; grw [← le_log_one_add_of_nonneg, ← hh]
     field; repeat nlinarith only [e1, f, t, o]
   have ⟨I, hw⟩ := integral_decay_le ν (j := .comp (.fst ..) j) hj (by rify [N]; bound : _ < 8 * N) 1
-  have T := I.mono' (by cases funext H.phase_eq; fun_prop [HCParam.laplaceIntegrand, phase] :
+  have T := I.mono' (by cases funext H.phase_eq; fun_prop [HCParam.laplaceIntegrand, hCParam_phase] :
     Continuous _).aestronglyMeasurable (.of_forall (p _ (by omega)))
   grw [((T.re.add (I.const_mul _)).const_mul 8).measure_le_integral (.of_forall (A · |>.trans' ?_))
     fun s o ↦ (A s).trans' (by simp [HCParam.laplaceIntegrand, H.re_phase]; grw
@@ -237,7 +237,7 @@ lemma IsSteep.exists_isTwoFactor_restriction {n X} [Fintype n] [Fintype X] {ε B
       prod_const, card_finset_fin_le] <;> grind : |@r n g s y| ≤ _)]) <;> bound
   · erw [mul_assoc, Units.eq_inv_mul_iff_mul_eq]
     simp [mul_sub, ← sub_one_mul, mul_assoc, ← ext_iff]
-  · rw [HCParam.phase, A, trace_mul_cycle', ← mul_assoc, ← fromRows_toRows (ω.1.1 * _),
+  · rw [HCParam.hCParam_phase, A, trace_mul_cycle', ← mul_assoc, ← fromRows_toRows (ω.1.1 * _),
       ((Matrix.reindex e e').symm.injective (Matrix.ext ?_) : toRows₁ _ = fromCols (intDiagonal
       l.lowestKType) (replicateCol Unit (ofReal ∘ (0 ⊕ᵥ -r (.castAdd _) Finset.univ ∘ .natAdd _) ∘
       e.symm)) * ω.1.1)] <;> simp [Matrix.mul_assoc, trace, mul_apply, Matrix.diagonal]

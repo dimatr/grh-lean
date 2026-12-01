@@ -22,29 +22,29 @@ variable {W : Type _} [AddCommGroup W] [TopologicalSpace W] {H : Heisenberg W} [
 
 /-- For an action B with any cocycle c and multiplier Δ, and g in G, the bounded operator v ↦
 Δ(g) ∫ v(y) ρ(gy)vac dμ(y) on the reproducing space. -/
-def weilOp := B.Δ g • (heisRep.moveBy B g).integrated.flip vacElem
+def weilOp := B.Δ g • (heisRep.moveBy B g).rep_integrated.flip isVacuum_vacElem
 
-lemma integrated_moveBy_integrated : (heisRep.moveBy B g).integrated
-  ((heisRep.moveBy B k).integrated w v) x = (heisRep.moveBy B (g * k)).integrated w ((heisRep.moveBy
-  B g).integrated v x) := by rw [← flip_apply, map_integrated]; rfl; simp [mul_smul]
+lemma integrated_moveBy_integrated : (heisRep.moveBy B g).rep_integrated
+  ((heisRep.moveBy B k).rep_integrated w v) x = (heisRep.moveBy B (g * k)).rep_integrated w ((heisRep.moveBy
+  B g).rep_integrated v x) := by rw [← flip_apply, map_integrated]; rfl; simp [mul_smul]
 
-lemma map_integrated_moveBy (T : _ →L[ℂ] ℂ) : T ((heisRep.moveBy B g).integrated w v) = ∫ y,
+lemma map_integrated_moveBy (T : _ →L[ℂ] ℂ) : T ((heisRep.moveBy B g).rep_integrated w v) = ∫ y,
   w (g⁻¹ • y) * T (heisOp y v) ∂μ
   := .trans (by simp [map_integrated_eq_integral]) ((B.2 g).integral_comp' (f := .smul g) _)
 
 lemma weilOp_triple : weilOp B (g * h)⁻¹ * weilOp B g * weilOp B h =
   c g h • 1 := have := (map_integrated_moveBy B (T := modelEval ·))
-  hom_ext (by simp_all [← B.7, weilOp, integrated_moveBy_integrated, mul_assoc, smul_smul,
+  isVacuum_hom_ext (by simp_all [← B.7, weilOp, integrated_moveBy_integrated, mul_assoc, smul_smul,
     ← neg_add', he.3, -neg_add_rev, mul_left_comm])
 
 omit [μ.IsAddHaarMeasure] in
-lemma norm_integrated_flip_le (R : H.Rep (Model H)) : ‖R.integrated.flip v‖ ≤ ‖v‖ := by
-  grw [le_opNorm, opNorm_flip, integrated, kernelIntegral, LinearMap.mkContinuous₂_norm_le] <;> simp
+lemma norm_integrated_flip_le (R : H.Rep (Model H)) : ‖R.rep_integrated.flip v‖ ≤ ‖v‖ := by
+  grw [le_opNorm, opNorm_flip, rep_integrated, kernelIntegral, LinearMap.mkContinuous₂_norm_le] <;> simp
 
-@[simp] lemma modelInner_vacElem : he.modelInner vacElem v =
+@[simp] lemma modelInner_vacElem : he.modelInner isVacuum_vacElem v =
   v 0 := by simp [← modelInner_heisOp_vacElem]
 
-lemma weilOp_one : weilOp B 1 = 1 := hom_ext (by simp [weilOp, he.2])
+lemma weilOp_one : weilOp B 1 = 1 := isVacuum_hom_ext (by simp [weilOp, he.2])
 
 /-- Cocycle relation for the Weil operators ω attached to a vacuum e and an action with cocycle
 c: if c(g,1) = 1 for all g, then ω(g)ω(h) = c(g,h)·ω(gh). -/
@@ -61,8 +61,8 @@ lemma weilOp_mul (h1 : ∀ g, c g 1 = 1) h : weilOp B g * weilOp B h = c g h •
 /-- For an action with cocycle c satisfying c(g,1)=1 for all g, the subgroup of those s in G
 with c(g,s)=1 for every g. -/
 def cocycleRadical (h1 : ∀ g, c g 1 = 1) : Subgroup G := by
-  have H g h k := congr(modelInner (weilOp B (g * h * k) vacElem)
-    ($(mul_assoc (weilOp B g) (weilOp B h) (weilOp B k)) vacElem))
+  have H g h k := congr(modelInner (weilOp B (g * h * k) isVacuum_vacElem)
+    ($(mul_assoc (weilOp B g) (weilOp B h) (weilOp B k)) isVacuum_vacElem))
   simp_all [weilOp_mul, he.2]; use! {s | ∀ g, c g s = 1}, ?_, h1 <;> grind [inv_mul_cancel]
 
 /-- The Weil representation: for an action A with trivial cocycle, the homomorphism from G to
@@ -77,16 +77,16 @@ attribute [simp] weilOp modelInner_weilRep
 lemma weilRep_heisOp : weilRep A g (heisOp x v) =
   heisOp (g • x) (weilRep A g v) := by simp [weilRep]
 
-lemma weilRep_eq_integral : weilRep A g v = A.Δ g • ∫ y, v (g⁻¹ • y) • heisOp y vacElem ∂μ := by
+lemma weilRep_eq_integral : weilRep A g v = A.Δ g • ∫ y, v (g⁻¹ • y) • heisOp y isVacuum_vacElem ∂μ := by
   rw [← (A.2 g).integral_comp' (f := .smul g)]; aesop
 
-lemma conj_delta_mul_weilRep_vacElem : starRingEnd _ (A.Δ g) * weilRep A g vacElem 0 = 1 := by
-  simpa [integrated_moveBy_integrated, he.2] using! congr($(weilOp_triple A 1 g⁻¹) vacElem 0)
+lemma conj_delta_mul_weilRep_vacElem : starRingEnd _ (A.Δ g) * weilRep A g isVacuum_vacElem 0 = 1 := by
+  simpa [integrated_moveBy_integrated, he.2] using! congr($(weilOp_triple A 1 g⁻¹) isVacuum_vacElem 0)
 
 @[fun_prop] lemma continuous_weilRep [FirstCountableTopology G] : Continuous ↿(weilRep A · ·) := by
   refine A.4.fst'.smul (continuous_prod_of_continuous_lipschitzWith' _ _ (lipschitzWith_of_opNorm_le
     <| norm_integrated_flip_le _ <| moveBy _ A ·) fun v ↦ continuous_of_dominated ?_ ?_
-    (v.2.1.smul_const he.vacElem).norm (.of_forall ?_)) <;> simp [norm_smul] <;> fun_prop
+    (v.2.1.smul_const he.isVacuum_vacElem).norm (.of_forall ?_)) <;> simp [norm_smul] <;> fun_prop
 
 attribute [irreducible] weilRep
 end Heisenberg.IsVacuum
@@ -166,7 +166,7 @@ the same space sending x to R(φ(0,x)). -/
 /-- The bounded bilinear map between reproducing spaces sending (v₁, v₂) to ∫ v₁(x) ϱ(φ(x,0)) (∫
 v₂(y) ϱ(φ(0,y))vac dy) dx, ϱ the Heisenberg representation of the sum. -/
 noncomputable def OrthogonalSum.tmul : Model H₁ →L[ℂ] Model H₂ →L[ℂ] Model H :=
-  ((heisRep.left S).integrated.flip ∘L (heisRep.right S).integrated.flip vacElem).flip
+  ((heisRep.left S).rep_integrated.flip ∘L (heisRep.right S).rep_integrated.flip isVacuum_vacElem).flip
 
 lemma OrthogonalSum.isVacuum : H.IsVacuum ((μ₁.prod μ₂).map S.equiv) e := by
   unhygienic cases_type* IsVacuum OrthogonalSum; cases (equiv.eq_comp_symm ..).2 (funext ‹_›)
@@ -174,7 +174,7 @@ lemma OrthogonalSum.isVacuum : H.IsVacuum ((μ₁.prod μ₂).map S.equiv) e := 
     integrable_map_measure, Function.comp_def, Integrable.mul_prod]
   simp [← twisted_conv, ← twisted_conv_1, mul_mul_mul_comm]
 
-lemma OrthogonalSum.measurePreserving_equiv [LocallyCompactSpace W] :
+lemma OrthogonalSum.orthogonalSum_measurePreserving_equiv [LocallyCompactSpace W] :
     MeasurePreserving S.equiv (μ₁.prod μ₂) μ :=
   ⟨by fun_prop,
   addHaar_eq_of_integral_eq_one he.integral_norm_sq_eq_one S.isVacuum.integral_norm_sq_eq_one⟩
@@ -182,14 +182,14 @@ lemma OrthogonalSum.measurePreserving_equiv [LocallyCompactSpace W] :
 omit [CompleteSpace X] in
 lemma OrthogonalSum.integral_eq_integral_prod [LocallyCompactSpace W]
     (f : W → X) : ∫ x, f x ∂μ = ∫ x, f
-  (S.equiv x) ∂μ₁.prod μ₂ := S.measurePreserving_equiv.2 ▸ S.equiv.isClosedEmbedding.integral_map f
+  (S.equiv x) ∂μ₁.prod μ₂ := S.orthogonalSum_measurePreserving_equiv.2 ▸ S.equiv.isClosedEmbedding.integral_map f
 
 omit [LocallyCompactSpace W₁] [μ₁.IsAddHaarMeasure] [LocallyCompactSpace W₂]
   [μ₂.IsAddHaarMeasure] in
 @[local simp] lemma OrthogonalSum.tmul_apply : S.tmul v w x =
   v (S.equiv.symm x).1 * w (S.equiv.symm x).2 := by
   erw [← valueAt_apply, ← v.2.2, ← w.2.2,
-    map_integrated_eq_integral _ (modelEval _ ∘L integrated _ v)]
+    map_integrated_eq_integral _ (modelEval _ ∘L rep_integrated _ v)]
   revert x; simp [map_integrated_eq_integral, S.equiv.surjective.forall, ← integral_const_mul,
     ← integral_mul_const, S.vac_equiv]; grind
 
@@ -201,15 +201,15 @@ lemma OrthogonalSum.weilRep_tmul [LocallyCompactSpace W]
   x.1, g₂ • x.2)) v w : weilRep A g (S.tmul v w) = S.tmul (weilRep A₁ g₁ v) (weilRep A₂ g₂ w) :=
   by simp_all [S.equiv.surjective.forall, S.integral_eq_integral_prod, S.vac_equiv]; grind
 
-lemma Rep.integrated_tmul [LocallyCompactSpace W] : R.integrated (S.tmul v w) f =
-  (R.left S).integrated v ((R.right S).integrated w f) :=
+lemma Rep.integrated_tmul [LocallyCompactSpace W] : R.rep_integrated (S.tmul v w) f =
+  (R.left S).rep_integrated v ((R.right S).rep_integrated w f) :=
   by simp [↓map_integrated_eq_integral, integrated_apply, S.integral_eq_integral_prod, smul_smul,
        mul_comm]
      exact integral_prod_symm _ ((v.2.1.mul_prod w.2.1).smul_bdd ‖f‖ (by fun_prop) (by simp))
 
 omit [LocallyCompactSpace W₁] [μ₁.IsAddHaarMeasure] [LocallyCompactSpace W₂]
   [μ₂.IsAddHaarMeasure] in
-lemma OrthogonalSum.tmul_vacElem : S.tmul vacElem vacElem = vacElem := by simp [← S.3]
+lemma OrthogonalSum.tmul_vacElem : S.tmul isVacuum_vacElem isVacuum_vacElem = isVacuum_vacElem := by simp [← S.3]
 
 omit [LocallyCompactSpace W₁] [LocallyCompactSpace W₂] in
 lemma OrthogonalSum.heisOp_tmul : heisOp x (S.tmul v w) = S.tmul (heisOp (S.equiv.symm x).1 v)

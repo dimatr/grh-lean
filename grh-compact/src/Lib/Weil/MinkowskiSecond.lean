@@ -93,7 +93,7 @@ variable {E : Type _} [Field E] [NumberField E] [NumberField.IsCMField E] {n : T
 /-- The map sending an element of the adelic unitary group G to its matrix over the adeles is a
 closed embedding. -/
 lemma G.isClosedEmbedding_mat : Topology.IsClosedEmbedding (mat : G E s → _) :=
-  have e := U.isClosedEmbedding_mat (by simp)
+  have e := U.u_isClosedEmbedding_mat (by simp)
   e.comp
     (toUnitary.1.3.isClosedEmbedding (.prodMk (continuous_pi (U.continuous_map <| continuous_apply
     · |>.fst')) (U.continuous_map continuous_snd)) (e.continuous_iff.2 continuous_mat))

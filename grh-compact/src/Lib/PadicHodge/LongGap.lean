@@ -90,20 +90,20 @@ variable {S S' : PairingSide O} {c : S.C} {i : Letter} {c' :
 
 lemma isSafe_sum {u v : _ → _} (h : ∀ i, u i ∈ S.extLattice.letterPart i ∧
   v i ∈ S'.extLattice.letterPart i)
-  (f : ∀ i, P.IsSafe κ (u i) (v i)) : P.IsSafe κ (∑ i, u i) (∑ i, v i) := by
+  (f : ∀ i, P.pairing_IsSafe κ (u i) (v i)) : P.pairing_IsSafe κ (∑ i, u i) (∑ i, v i) := by
   have Z i := Fintype.sum_eq_single i fun l n ↦ show P.wittPairing (wittFst _ (u l))
     (wittFst _ (v i)) = 0 from (isUnit_teichmuller_sub (Units.ext.mt n)).smul_eq_zero.1
     (by simpa [by simpa [mem_letterPart_iff_mulZeta] using h, sub_smul] using!
     (diagTensor_induction fun _ _ ↦ diagTensor_induction (by simp [mulZeta, modPairing]) : ∀ u v,
     P.wittPairing (wittFst _ (S.extLattice.mulZeta.wittMap u)) (wittFst _ v) =
     P.wittPairing (wittFst _ u) (wittFst _ (S'.extLattice.mulZeta.wittMap v))) (u l) (v i))
-  simp_all [IsSafe, smul_sum, sum_mem]
+  simp_all [pairing_IsSafe, smul_sum, sum_mem]
 
 /-- An invariant functional μ on Y with μ(1 ⊗ Y) in a B_dR^+-submodule W of B_dR extends to an
 invariant functional on the extension of C by Y that maps the A_inf-span of the lattice into
 W. -/
-lemma exists_extend_form (W : Submodule BdRPlus _) {μ} (h : μ ∈ S.forms) (m : ∀ t,
-  μ (.mk 1 t) ∈ W) : ∃ ν ∈ S.extLattice.forms, S.extLattice.ainfLattice ≤
+lemma exists_extend_form (W : Submodule BdRPlus _) {μ} (h : μ ∈ S.jumpLattice_forms) (m : ∀ t,
+  μ (.mk 1 t) ∈ W) : ∃ ν ∈ S.extLattice.jumpLattice_forms, S.extLattice.ainfLattice ≤
   (W.restrictScalars _).comap ν ∧ ν ∘ₗ S.inclKer.wittMap = μ := by
   let Λ := (μ.restrictScalars _ ∘ₗ DiagTensor.mk 1).liftBaseChange Bcris
   have H (g : k.Γ') y : Λ (tensorAction _ (toGp g.1) (S.ρ g) y) = toGp g.1 • Λ y := by
@@ -228,7 +228,7 @@ lemma phi_pow_smul_mem_pointsOver (hw : w ∈ S.pointsOver c (i.stepBack l) e o 
 
 lemma wittPairing_constantAt_and_thirdPairing
   i : letI B := JumpLattice.wittPairing (C := S.kerLattice) (.lsmul O _); (∀ w,
-    B (P.thirdSide.constantAt i 1) w = S.letterProj i w) ∧ ∀ n w y, DiagTensor.map (mkQ _ ∘ₗ P.toZp)
+    B (P.thirdSide.constantAt i 1) w = S.letterProj i w) ∧ ∀ n w y, DiagTensor.diagTensor_map (mkQ _ ∘ₗ P.toZp)
     (JumpLattice.wittPairing (C := tateLattice O) P.thirdPairing n (JumpLattice.wittPairing (C :=
     S.tensorLattice S') (TensorProduct.mk ..) w y)) = P.wittPairing (B ((projTriv _).wittMap n) w)
     y := ⟨diagTensor_induction (by simp [constantAt, wittPairing_letterProj_left]),
@@ -241,16 +241,16 @@ include hK hw hy H in
 at σ^{−l}i a point over p^κ with antitone exponents o₂. If o(a,u) + o'(a,u') + [a ≥
 l]·o₂(a−l, −u−u'−1) > 0 for all jumps, then (zτw, y), (w, zτy) are safe for κ
 (`Lift.Pairing.IsSafe`; zτ is the unit `zTauUnit`). -/
-lemma SidePairing.isSafe_of_exponents : IsSafe P κ (zTauUnit • w) y ∧
-  IsSafe P κ w (zTauUnit • y) := by
+lemma SidePairing.isSafe_of_exponents : pairing_IsSafe P κ (zTauUnit • w) y ∧
+  pairing_IsSafe P κ w (zTauUnit • y) := by
   obtain ⟨⟨w, a, ⟨⟨⟩⟩⟩, ⟨⟨-, N, M⟩, A⟩, y, b, ⟨⟨⟩⟩⟩ := exists_inclKer_eq_of_projTriv_eq_zero hw,
     hK.imp phi_pow_smul_mem_pointsOver (· <| · - l), exists_inclKer_eq_of_projTriv_eq_zero hy
   refine (by simpa [smul_comm _ k.zTauUnit, mem_letterPart_iff_letterProj.1 a.1.2,
-    wittPairing_constantAt_and_thirdPairing i, N, IsSafe, smul_smul, -nsmul_eq_mul]
+    wittPairing_constantAt_and_thirdPairing i, N, pairing_IsSafe, smul_smul, -nsmul_eq_mul]
     using! ·) (mem_span.1 ((tateLattice O).tau_pow_smul_mem_ainfLattice_of_chi 1 ((S.tensorLattice
     S').wittPairing_mem_withExponents P.thirdPairing_equivariant M.1 (wittPairing_mem_withExponents
     (b := TensorProduct.mk ..) (c'' := fun a v ↦ 1 - frobExponent l 0 o₂ a (-v - 1)) (by simp) a
-    b ?_) ?_)) (comap (k.z.1 • (DiagTensor.map (mkQ _ ∘ₗ P.toZp)).restrictScalars _)
+    b ?_) ?_)) (comap (k.z.1 • (DiagTensor.diagTensor_map (mkQ _ ∘ₗ P.toZp)).restrictScalars _)
     (smallPart P.m)) fun _ ⟨t, e⟩ ↦ e ▸ ⟨_, smul_of_tower_mem _ (P.toZp t)
     (teichmuller_mem_wittMaxIdeal (k.chart.4 <| k.seriesMap_X ▸ ·.map _)), by
     simp [k.z_eq_teichmuller, mul_smul, ← map_smul, smul_def', smul_comm]⟩)
@@ -262,7 +262,7 @@ include hK hx hy H in
 /-- Under the hypotheses of `Lift.KummerChart.PairingSide.SidePairing.isSafe_of_exponents` on the
 point of the third side, on y and on o, o': if x is a point of S at i with all gx − x of exponents
 o, then (gx − x, gy) is safe for κ, for every g in Γ'. -/
-lemma SidePairing.isSafe_smul_sub : P.IsSafe κ (g • x - x) (g • y) := by simpa using
+lemma SidePairing.isSafe_smul_sub : P.pairing_IsSafe κ (g • x - x) (g • y) := by simpa using
   (P.isSafe_of_exponents hK (smul_sub_mem_kerWithExponents hx g) (add_mem
   ⟨smul_sub_mem_withExponents hy.1 g, by simp_all [kerWithExponents, k.galMonoid.smul_def]⟩ hy) H).1
 
@@ -304,7 +304,7 @@ lemma SidePairing.scaledCupBounds_of_points_at_cuts (cut Q : _ → Prop) (l :
   apply P.isSafe_smul_sub (K _ ((q i).1 ⊤)) (a ..) ⟨smul_sub_mem_withExponents (b ..).2.2.1
     h, by simpa [inv_smul_eq_iff] using (smul_sub_mem_kerWithExponents (b ⊤ i) h).2⟩
   clear * - B f q; grind
-  all_goals by_cases hi : cut i <;> by_cases n : Q i <;> try simp [d, IsSafe, *]; done
+  all_goals by_cases hi : cut i <;> by_cases n : Q i <;> try simp [d, pairing_IsSafe, *]; done
   map_tacs [convert T (t i hi) ⊤ Q ⊤ _; apply G (s i hi); apply G c; convert T c Q ⊥ ⊥ _]
   all_goals clear * - f f' B c hi n; simp [d, *] <;> grind
 
@@ -391,7 +391,7 @@ lemma exists_comb_of_jumpMultiplicity_le {p} [ThePrime p] [Γ : GroupOverGp p] {
     coordRetract_sum (y := ⟨_, (S _).1.1⟩) _ rfl, sub_smul, smul_sub, @sum_comm (Fin (finrank _ U)),
     ← smul_assoc, ← sum_smul, e.resolve_left n.1, S_smul]) (sum_smul_mem _ c (t :=
     univ) fun l _ ↦ have T := sub_mem (X l) (S (FrobGroup.φ ^ b • A l ·)); add_mem_sup
-    (s := k.E • ∑ m, y l m • x (s m)) (t := coordRetract (⟨_, (X l).1.1⟩ - ⟨_, (S _).1.1⟩))
+    (s := k.chart_E • ∑ m, y l m • x (s m)) (t := coordRetract (⟨_, (X l).1.1⟩ - ⟨_, (S _).1.1⟩))
     (by simpa using! frobEUnit_zpow_mem_withExponents 0 1 (S _)) (coordRetract_mem_withExponents _
       (mem_withExponents_of_mem_hodgeFil T fun d v _ e μ m ↦ ?_)))⟩
   obtain ⟨rfl, rfl⟩ := by simpa [raiseExponent] using e.ne
@@ -428,9 +428,9 @@ exponents `Lift.KummerChart.stdExponent` l and all gx − x of exponents sd l A
 (`Lift.KummerChart.JumpLattice.shiftedStd`). If ∑ s_a v_a − f(E)c has exponents sd l o, o ≤ A, then
 ∑ w(tⁿs_a)v_a − f_n c lies in Cs, with exponents sd l o', o'(u) = A if o(u) > n, else 0. -/
 lemma JumpLattice.coeff_mem_constantsModE {l A : ℕ} {i : Letter} {o : ℤ → ℤ} (hl : 0 < l) {w : _ →
-  WittFq k.f} {t} (e : ∀ s, s - w s = k.E * t s) {m} {v : Fin m → _} (hv : ∀ a,
+  WittFq k.f} {t} (e : ∀ s, s - w s = k.chart_E * t s) {m} {v : Fin m → _} (hv : ∀ a,
   v a ∈ L.constantsModE l A i) {c} (hc : c ∈ L.constantsModE l A i) n (s : _ → _) (f : ℤ[X]) (ho :
-  ∀ u, o u ≤ A) (H : ∑ a, s a • v a - aeval k.E f • c ∈ withExponents i (shiftedStd l o)) :
+  ∀ u, o u ≤ A) (H : ∑ a, s a • v a - aeval k.chart_E f • c ∈ withExponents i (shiftedStd l o)) :
   let d := ∑ a, (w (t^[n] (s a)) : k.S) • v a - f.coeff n • c
   d ∈ L.constantsModE l A i ∧ d ∈ withExponents i (shiftedStd l (if o · ≤ n then 0 else A)) := by
   induction' n using Nat.caseStrongRecOn with n ih generalizing s f o <;> have K := by simpa [
@@ -451,7 +451,7 @@ lemma JumpLattice.coeff_mem_constantsModE {l A : ℕ} {i : Letter} {o : ℤ → 
 Then its projection to i lies in φ^{l*}N, with depth A at E and the standard exponents of
 level l elsewhere. -/
 lemma JumpLattice.letterProj_mem_constantsModE {l : ℕ} (hl : 0 < l) i
-    (H : x ∈ L.valueFieldPoints (frobKisinAinf l) ∧ ∀ μ ∈ L.forms, ∀ g : k.Γ', toGp g • μ x - μ x ∈
+    (H : x ∈ L.valueFieldPoints (frobKisinAinf l) ∧ ∀ μ ∈ L.jumpLattice_forms, ∀ g : k.Γ', toGp g • μ x - μ x ∈
   hodgeFil A) : L.letterProj i x ∈ L.constantsModE l A i := (fun y ↦ ⟨y, fun ⟨_, γ, rfl⟩ ↦
   mem_withExponents_of_mem_hodgeFil (smul_sub_mem_withExponents y.2 _) (·.rec (fun _ _ _ _ m ↦ by
   simpa [shiftedStd, stdExponent, hl, ↓valueAt_smul_sub y.1.1 m.1] using!
@@ -466,7 +466,7 @@ lemma PairingSide.pointsOver_nonempty_of_long_gap {l : ℕ} (hl : 0 < l) (hk :
   g) (hA : N < A) (hq : 3 * k.e ≤ p ^ l) (hδ : k.e * A ≤ p ^ l * δ) c : (S.pointsOver c i
   (κ + 4 * δ) (shiftedStd l fun u ↦ min A (-u - N)) (shiftedStd l fun _ ↦ A)).Nonempty := by
   have ⟨y, hy, F, H, _⟩ := pointsOver_nonempty_of_killsCokernel hz c
-  have ⟨f, hf, H⟩ : ∃ f : ℤ[X], f.IsMonicOfDegree N ∧ aeval k.E f • y ∈ withExponents i fun a ↦
+  have ⟨f, hf, H⟩ : ∃ f : ℤ[X], f.IsMonicOfDegree N ∧ aeval k.chart_E f • y ∈ withExponents i fun a ↦
     (ite (a < l) g 0 - ·) := hN ▸ l.rec ⟨_, isMonicOfDegree_X_pow .., by
     simpa [frobEUnit_pow_smul] using! frobEUnit_zpow_mem_withExponents 0 s H⟩ fun l ⟨f, hf, H⟩ ↦ ⟨_,
     Eq.subst (by grind [sum_range_succ]) (((((isMonicOfDegree_X_sub_one ↑p).pow (p ^ l)).add_right

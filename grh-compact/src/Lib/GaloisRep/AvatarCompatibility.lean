@@ -70,7 +70,7 @@ variable [NumberField.IsCMField E] (χ : QZChar Gal(Ω/E))
 
 /-- For a character χ of the absolute Galois group of a CM field, the character g ↦ χ(g) +
 χ(g^c), g^c the conjugate of g by complex conjugation (`conjGal`). -/
-noncomputable abbrev QZChar.symmetrise := χ + comap ⟨_, continuous_conjGal⟩ χ
+noncomputable abbrev QZChar.symmetrise := χ + qZChar_comap ⟨_, continuous_conjGal⟩ χ
 
 /-- For a ℚ/ℤ-valued character χ of Gal(Ω/E), the character exp(2πi χ∘Art) of the finite ideles
 of E. -/
@@ -213,7 +213,7 @@ open Polynomial Units Fintype Matrix Metric Filter Submodule
 
 /-- Base change ω ∘ N to E of an algebraic Hecke character ω of K₀; its exponent at an embedding
 σ of E is that of ω at σ|K₀. -/
-noncomputable def AlgHeckeChar.baseChange [Algebra K₀ E] (ω : AlgHeckeChar K₀) : AlgHeckeChar E :=
+noncomputable def AlgHeckeChar.algHeckeChar_baseChange [Algebra K₀ E] (ω : AlgHeckeChar K₀) : AlgHeckeChar E :=
   ⟨(ω.1.1.comp (Units.map (adeleNorm ..)), .ofAdd (ω.1.2.toAdd <| ·.comp (algebraMap ..))),
   ω.2.1.preimage_of_continuous, fun x ↦ by
   simp [map_adeleNorm_principalIdele, ω.2.2]
@@ -234,7 +234,7 @@ lemma exists_twist_algHeckeChar [PadicIso ℓ] [CMType E] (ω : AlgHeckeChar E) 
     (ω.1.1 (locIdele w (uniformizer w))).1; ∀ {R J q a t}, SphericalClause ρ.rep R J w
     (heckePoly q a fun j ↦ ιℓ (t j * c⁻¹ ^ j)) → SphericalClause ρ'.rep R (fun τ ↦
     (J τ).map (· + -ω.1.2.toAdd τ)) w ((heckePoly q a t).map ιℓ) := by
-  let θ := ω / show IsHeckeOfType 1 _ by simp [IsHeckeOfType, isOpen_iff_nhds].toAlgebraic (m :=
+  let θ := ω / show IsHeckeOfType 1 _ by simp [IsHeckeOfType, isOpen_iff_nhds].isHeckeOfType_toAlgebraic (m :=
     d) (by tauto)
   let ν := cycCharIn _ Ω ℓ ^ d * θ.avatar
   use ⟨twistByChar ν ρ.rep⟩, .of_coeHom_comp (.smul (by fun_prop) (by fun_prop))
@@ -245,7 +245,7 @@ lemma exists_twist_algHeckeChar [PadicIso ℓ] [CMType E] (ω : AlgHeckeChar E) 
   refine (local_clauses_twist A (μ := ν) (by tauto)).2.elim fun T ⟨U, V⟩ ↦ (h hA).imp (T · ⟨by
     simpa +contextual [ν, cycChar_of_mem_inertiaGroup (A := A)] using x.1, x.2.tate_twist d ?_⟩)
     (.imp (U · fun l γ τ t u ↦ (jump_twist_cyclotomicGp (-d) ?_).subst
-    (.trans (by simp [Multiset.count_singleton, θ, IsHeckeOfType.toAlgebraic, ← eq_sub_iff_add_eq])
+    (.trans (by simp [Multiset.count_singleton, θ, IsHeckeOfType.isHeckeOfType_toAlgebraic, ← eq_sub_iff_add_eq])
     (b t _))) fun h s hs ↦ V (c := ιℓ c) ((h s hs).of_dvd ⟨C _,
     by simp +contextual [Polynomial.ext_iff, c, apply_ite, pow_sub₀, field]⟩) (.of_dvd ⟨fun l ↦ by
     obtain := congr(algebraMap _ (PadicAlgCl ℓ) $(hs.cycChar_eq ℓ l)).symm, (p s hs).1
@@ -295,7 +295,7 @@ lemma exists_rep_span_diagonal {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E]
   simpa [jump_eq_zero_iff] using fun h g hg ↦ g.ext fun w ↦ by
     simpa [-mulVec_single, intertwiner_mul_piMatrixUnit, mul_vecMulVec, vecMulVec_mul,
       vecMulVec_mulVec, ← map_mul, ht, ← Finset.sum_mul, ← Pi.single_mul, ← sum_mulVec, ← map_sum,
-      sum_piMatrixUnit, hodgeTateMaps.pull] using congr(∑ i, ∑ c, ∑ x, $(h _ (hodgeTateMaps.pull
+      sum_piMatrixUnit, hodgeTateMaps.hodgeTateMaps_pull] using congr(∑ i, ∑ c, ∑ x, $(h _ (hodgeTateMaps.hodgeTateMaps_pull
       (intertwiner f f' fun _ ↦ vecMulVec (f (piMatrixUnit i 0 c) *ᵥ w) (Pi.single x 1)).toLin'
       (by simp [← a, mul_intertwiner]) ⟨g, hg⟩).2) (f' (piMatrixUnit i c) *ᵥ Pi.single x 1))
 end
@@ -447,7 +447,7 @@ lemma exists_step_of_local_char {E} [Field E] [EmbeddedNumberField E] [CMType E]
 
 open IsDedekindDomain HeightOneSpectrum Nat ZMod decompGroup QuadField algebraMap
 
-attribute [local simp] QZChar.comap mul_mem_right mul_mem_left two_smul neg_eq_self NeZero.ne
+attribute [local simp] QZChar.qZChar_comap mul_mem_right mul_mem_left two_smul neg_eq_self NeZero.ne
 
 /-- For E stably unramified, n ≠ 0, some χ gives a step E' ⊃ ℚ(√−D), split above n. With N =
 G_{E'} ∩ ker χ: G_E = NH if H contains inertia at all x ∤ n of small norm; at w ∣ n, G_w
@@ -537,7 +537,7 @@ lemma IsWeakBaseChange.exists_attached_descent {ℓ} [ThePrime ℓ] [PadicIso �
   P) : let L := QZChar.stepField χ; let N := QZChar.ker (QZChar.symmetrise χ) ⊓ QZChar.ker χ
     let i : N →* _ := L.fixingSubgroupEquiv.toMonoidHom.comp (Subgroup.inclusion (id fun s h ↦
       (·.2 ⟨s, h.1⟩))); N.IsOpen ∧ (∀ {r : GalRep ℓ E n}, Attached P r → ∀ A, (IsFiniteTypeAt r' A →
-    IsFiniteTypeAt r A) ∧ (∀ {κ} m, HasJumpsAt r' A (jumps κ.baseChange m) → HasJumpsAt r A
+    IsFiniteTypeAt r A) ∧ (∀ {κ} m, HasJumpsAt r' A (jumps κ.weight_baseChange m) → HasJumpsAt r A
       (jumps κ m)) ∧ ∀ s, (r s.1).1.det = (r' (i s)).1.det ∧ ∀ Q, PolyKillsAt r' A (i s) Q →
       PolyKillsAt r A s Q) ∧ ∃ ρ : N →* _, Attached P ρ (·.1) ∧ ∀ s, ρ s = r' (i s) := by
   intro L N i
@@ -585,9 +585,9 @@ lemma Attached.exists_det_eq_avatar {E n} [Field E] [Fintype n] [CMType E] {κ �
   have h x c (h : rightRegular ℂ _ _ (z x) f = c • f) : (χ x).1 =
     c := congr($(e ⟨(x, .mk0 c fun _ ↦ by
       simp_all [IsEigenform, ← inv_apply_eq_iff, eq_comm]), h⟩).1)
-  refine ⟨IsHeckeOfType.toAlgebraic (k := -2 * (card n).choose 2) (by simp; lia)
+  refine ⟨IsHeckeOfType.isHeckeOfType_toAlgebraic (k := -2 * (card n).choose 2) (by simp; lia)
     ⟨((rightStab f).comap z).isOpen_mono (e ⟨⟨·, 1⟩, by simpa using! funext ·⟩) (hf.1.preimage
-    ((U.isClosedEmbedding_mat (by simp)).continuous_iff.2 (.matrix_diagonal (by simp; fun_prop)))),
+    ((U.u_isClosedEmbedding_mat (by simp)).continuous_iff.2 (.matrix_diagonal (by simp; fun_prop)))),
     fun x ↦ ?_⟩, congrFun (toAdd_ofAdd _), (and_iff_left_of_imp fun H g ↦ ?_).2 fun w hw x ↦ ?_⟩
   · simp [← prod_mul_distrib, -neg_add_rev, ← two_mul, ← mul_zpow, div_pow, sq (Φ _ _),
       ← Complex.conj_mul', mul_div_mul_right, h (principalIdele x) _ (by simp [funext_iff, fun g ↦
@@ -716,11 +716,11 @@ lemma UniversalFamily.congruence_step {E k d d₀} [Field E] [CMBase E] {D R} [H
     (.mk (𝟙 _)) (𝟙 _)) =≫ _), by simp [absFrobenius_comm, OverMorphism.ext_iff]⟩
   choose g Hg lg G using fun B ↦
     b₀.isGroupBaseChange.exists_hom_baseChange (hp B).isGroupBaseChange (F B) (ψ B)
-  have cg B : pull (g B).1 (ThetaObject.lineBundle _).picClass = μ • _ := (by
+  have cg B : pic_pull (g B).1 (ThetaObject.lineBundle _).picClass = μ • _ := (by
     rw [← hM, mul_nsmul, picClass_pull_absFrobenius _ _ x₀.isProjEmbedding.1,
       (hp B).lineBundle_eq_pull, b₀.lineBundle_eq_pull]
     simpa [← pull_picClass, pull_comp,
-      p] using! congr(pull $(Hg B (𝟙 _)).1 (ThetaObject.lineBundle _).picClass))
+      p] using! congr(pic_pull $(Hg B (𝟙 _)).1 (ThetaObject.lineBundle _).picClass))
   have _ B := finite_flat_of_quasiFinite _ (locallyQuasiFinite_of_pull_picClass (isProjEmbedding _)
     NeZero.out (cg B)) ⟨fun z ↦ ((ψ B).1.surjective _).elim fun a e ↦
     (Scheme.exists_preimage_of_isPullback b₀.isGroupBaseChange.1 a _
@@ -825,24 +825,24 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
     (a.act (⟨_, mem_GUPlus_of_mem_levelGU k.2⟩ * x.1.2))) (datumPoint_eq_iff.2 ⟨1, by
     simpa using! hM i _ x.2 _ (QuotientGroup.eq.1 (k : Q i).out_eq.symm 1)⟩)
   choose p P pp using fun {i} (κ : levelGU _ D.𝔑) ↦
-    (C i).exists_lift (·.act ⟨_, mem_GUPlus_of_mem_levelGU κ⁻¹.2⟩)
-    (fun j ↦ (C i).proj (κ⁻¹ * j.1, j.2)) fun _ ↦ (·.1.out_eq ▸ (L _).trans (by simp [γ]))
+    (C i).reducedClosure_exists_lift (·.act ⟨_, mem_GUPlus_of_mem_levelGU κ⁻¹.2⟩)
+    (fun j ↦ (C i).reducedClosure_proj (κ⁻¹ * j.1, j.2)) fun _ ↦ (·.1.out_eq ▸ (L _).trans (by simp [γ]))
   choose u hu using fun i ↦ (@factorsThrough_iff (Σ' g f, ∀ a, (C i).point a ≫ f = U.datumPoint 1
-    (a.act g)) (_ ⧸ levelGU D.Index D.𝔑) _ (·.1) (·.2.1) ⟨(C i).proj ⟨1, 1, by simp⟩⟩).1 fun p q e ↦
-    (isSeparatingFamily _).hom_ext fun a ↦ by simpa [p.2.2, q.2.2] using ⟨1, by simpa using e.symm⟩
+    (a.act g)) (_ ⧸ levelGU D.Index D.𝔑) _ (·.1) (·.2.1) ⟨(C i).reducedClosure_proj ⟨1, 1, by simp⟩⟩).1 fun p q e ↦
+    (isSeparatingFamily _).isSeparatingFamily_hom_ext fun a ↦ by simpa [p.2.2, q.2.2] using ⟨1, by simpa using e.symm⟩
   let s i := {g | ∃ h, ∀ a, point _ a ≫ u i ⟦g⟧ = datumPoint 1 (a.act ⟨g, h⟩)}
   have o i : 1 ∈ s i := ⟨one_mem _, fun _ ↦ congr(_ ≫ $(hu i)
-    ⟨1, (C i).proj ⟨⟦1⟧, 1, by simp⟩, by simp [↓L]⟩).symm.trans (by simp [↓L])⟩
+    ⟨1, (C i).reducedClosure_proj ⟨⟦1⟧, 1, by simp⟩, by simp [↓L]⟩).symm.trans (by simp [↓L])⟩
   have hc {i} := by simpa using (o i).2
   have T {g k i j f} (h : ∀ a, (C i).point a ≫ f = (C j).point (a.act ⟨g, k⟩)) ⦃q⦄ (H : q ∈ s j) : f
     ≫ u j ⟦q⟧ = u i ⟦g * q⟧ := congr($(hu i) ⟨⟨_, mul_mem k H.1⟩, _, by simp [reassoc_of% h, H.2]⟩)
   refine ⟨_, _, s, u, o, fun j hg ↦ (eventually_all.2 fun x ↦ eventually_finset_mem_atTop ((γ j
-    x).1, (⟨_, hg⟩ * (γ j x).2 :))).mono fun i h ↦ ((C j).exists_lift (·.act ⟨_, hg⟩) ((C i).proj
+    x).1, (⟨_, hg⟩ * (γ j x).2 :))).mono fun i h ↦ ((C j).reducedClosure_exists_lift (·.act ⟨_, hg⟩) ((C i).reducedClosure_proj
     ⟨⟦1⟧, _, mem_insert_of_mem <| mem_insert_of_mem <| h ·⟩ :) (by simp [↓L])).elim fun f h ↦
     ⟨⟨hg, by simp [← by simpa using T h.2 (o j), ← assoc, *]⟩, f, T h.2⟩, (.of <| Q ·), fun _ ↦
-    lift _ ⟨⟨(.of <| p ·), End.ext ((isSeparatingFamily _).hom_ext (by simp [pp]))⟩, fun _ _ ↦
-    End.ext ((isSeparatingFamily _).hom_ext (by simp [pp, ← assoc]))⟩ fun κ h ↦ End.ext <|
-    hom_ext _ fun j ↦ by erw [P,
+    lift _ ⟨⟨(.of <| p ·), End.ext ((isSeparatingFamily _).isSeparatingFamily_hom_ext (by simp [pp]))⟩, fun _ _ ↦
+    End.ext ((isSeparatingFamily _).isSeparatingFamily_hom_ext (by simp [pp, ← assoc]))⟩ fun κ h ↦ End.ext <|
+    reducedClosure_hom_ext _ fun j ↦ by erw [P,
     mul_eq_right.2] <;> simp [h], fun _ ↦ Quot.ind (⟨·⁻¹, T (pp _)⟩), m, _, (C · |>.point_surjective
     hc), by simp [*], fun g α a h ↦ by simp [reassoc_of% h.2, *, -ModuliPoint.act], _,
     hs, fun i ↦ isGaloisCovering_of_complex_points (fun k _ _ f ↦ let := f.toAlgebra
@@ -853,7 +853,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
     ⟨⟦⟨_, r.mem_level.1⟩⟧, (pp ..).trans ((C i).exists_level_point_eq.choose_spec ⟨by simp,
     r.reflection_eq, by simpa using r.sub_mem_lattice⟩)⟩) (mk_surjective.forall₂.2 fun κ κ' e e' ↦
     QuotientGroup.eq.2 fun q ↦ (datumPoint_eq_iff.1 (L _ ▸ L _ ▸ (pp
-    ..).symm.trans (e ▸ e' ▸ pp ..) =≫ (C i).proj ⟨⟦κ * q⁻¹⟧, _, mem_insert_self
+    ..).symm.trans (e ▸ e' ▸ pp ..) =≫ (C i).reducedClosure_proj ⟨⟦κ * q⁻¹⟧, _, mem_insert_self
     ..⟩)).elim fun z r ↦ ?_)), fun i g α a _ _ h x y z ↦ ?_, fun w H i _ N h l m _ f k _ _ x X ↦ ?_⟩
   · cases hN.2 x.isSignedFrame
       (by simpa [mul_mem_cancel_left] using mul_mem r.mem_level.1 q.2) r.reflection_eq
@@ -863,7 +863,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
     have T x :
       IsJet (f.ballPoint a.P · |> (C i).point |>.left) 0 (.applyₗ x) (specMap (TrivSqZeroExt.map
       (.applyₗ x)).1 ≫ σ) := (by simp [PointFn.isRegularOn_ofSection _ _, hσ · · ·, LandsIn.comp])
-    have S x := ((T x).comp_hom _).congr (.of_forall fun _ ↦ congr($(hc _).1))
+    have S x := ((T x).comp_hom _).isJet_congr (.of_forall fun _ ↦ congr($(hc _).1))
     exact ⟨.of ℂ _, ⟨Over.homMk _ ((hσ.comp_base_eq fun _ ↦ Over.w _).trans (map_comp ..).symm)⟩,
       K, by simp [(f.torus 0).isPeriodMap.finrank_eq_abelianDim], congr(⟨$(Over.OverMorphism.ext
       (e ▸ hσ.fst_comp :))⟩), fun x y e ↦
@@ -871,7 +871,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
       by simpa using! congr($((S x U f i).2.symm.trans (congr(PointFn.ofSection f _ $e.1.1).trans (S
       y U f i).2)).snd))), fun x ↦ ULift.up_inj.2 (Over.OverMorphism.ext (((isJet_comp_iff
       (ContinuousLinearMap.mk K).hasFDerivAt (U.isHolImmersionAt_datumPoint _ (by simpa)).1).2
-      (K.map_zero ▸ S _)).unique (((T x).comp_hom _).congr (k.1.mono fun q r ↦ congr($(((reassoc_of%
+      (K.map_zero ▸ S _)).isJet_unique (((T x).comp_hom _).isJet_congr (k.1.mono fun q r ↦ congr($(((reassoc_of%
       h.2) _ _).trans ((hm ..).trans (datumPoint_eq_iff.2 ⟨_, by simpa using r⟩))).1)))).symm), k.2⟩
   obtain ⟨z, ρ, ⟨⟩, -⟩ := exists_countable_residue_point (Over.hom _) x
   choose V α b ρ' r S using (C i).exists_arc z
@@ -1424,7 +1424,7 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
     erw [asAlgebraHom_tau (w, j) hF.2, ← h₃ _ (w.2.2.2 _ (below_star ..)),
       ← map_heckeFun _ (isBiInvariant_basicDoubleCoset
       j).1 fun g ↦ by erw [h₃, hL], ht', map_smul, h₃, map_smul, cen]; simp [smul_smul]
-  refine (exists_twist_algHeckeChar (.baseChange ⟨_, hω⟩) μ hρ).imp fun _ ⟨c, H₂⟩ ↦ ⟨c,
+  refine (exists_twist_algHeckeChar (.algHeckeChar_baseChange ⟨_, hω⟩) μ hρ).imp fun _ ⟨c, H₂⟩ ↦ ⟨c,
     .mono ⟨eventually_mostFrobenii (ev w₁) fun y ⟨a, k⟩ ↦ ?_, gv⟩ fun w g A hA ↦ ?_⟩
   -- modulo a prime of degree one prime to `d`, `QuadField.c₀ d` is an integer multiple of `d`
   have g : IsSplitPrimeToDisc (y.w.below (QuadField d)) := (mem_zmultiples_of_prime_card (hp :=
@@ -1442,14 +1442,14 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
     (coe_idelesUnitOff_empty.le (locIdele_mem_idelesUnitOff
     r)).imp adeleNorm_mem_Ohat adeleNorm_mem_Ohat) fun v h ↦
     ⟨1, by simpa using! evalAt_centralScalar_of_ne (g.2.2 v · h) x⟩)) (H₁ ⟨⟨w, _⟩,
-    g⟩) hA).imp_right (.imp_left (·.congr hA ?_)) <;> simp +contextual [*, AlgHeckeChar.baseChange,
+    g⟩) hA).imp_right (.imp_left (·.jumpsRelAt_congr hA ?_)) <;> simp +contextual [*, AlgHeckeChar.algHeckeChar_baseChange,
     apply_ite, RingHom.algebraMap_toAlgebra]
   clear * -; grind
   obtain ⟨⟨j, hj⟩, z, q, -⟩ := exists_inducesPlace E Gal(Ω/E) (ι := ε) rfl,
     gv (hσ ▸ isPlaceOver_placeOfEmb ε)
   let := PadicPlaceEmbedding.mk (toOverGp := ⟨_, ⟨hj.2.1.2⟩⟩) _ hj
   choose T k hT hk _ using
-    z.2.isPotCrys.exists_isHodgeTateFrame (Pi.basisFun ..) (IsScalarTower.toAlgHom ..)
+    z.2.isCrystalline_isPotCrys.exists_isHodgeTateFrame (Pi.basisFun ..) (IsScalarTower.toAlgHom ..)
   obtain ⟨rfl, u⟩ := by simpa using (rank_eq_and_charpoly_eq r hr hd (.mp h₁ <|
     eventually_mostFrobenii (eventually_notMem_star_notMem ℓ S)
     fun y ⟨o, p, l⟩ g ↦ ⟨((g y.isPlaceOver).2.2 _ y.isFrob).1
@@ -1461,7 +1461,7 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
       congr!; erw [← inv_mul_apply_of_isHodgeTateFrame f]; simp [Matrix.mul_apply]) h)))
        simp)
   use r, hr, u, fun p A h ↦ (gc ⟨rfl, p⟩ h).rec fun u ↦ (⟨u, ·.imp_left fun k o γ τ t x ↦ ?_⟩)
-  choose K c d using u.2.isPotCrys.exists_hasJumps γ
+  choose K c d using u.2.isCrystalline_isPotCrys.exists_hasJumps γ
   rw [d, Multiset.eq_of_le_of_card_le ((Multiset.le_iff_subset (κ.nodup_jumps ..)).2
     (by simpa [d _, OccursIn] using! k t ·)) (by simp [c, jumps])]
 end
@@ -1556,7 +1556,7 @@ lemma sphericalCompat_of_split {ℓ E a D} [ThePrime ℓ] [PadicIso ℓ] [Field 
     simp [*, k.le, coeff_eq_zero_of_natDegree_lt,
     (e.isMonicOfDegree he.1).1])⟩ |> fun e ↦ ⟨⟨R, e⟩, fun _ c k A hA ↦ And.elim (fun e M ↦ by
     choose g j p using (hw ⟨·, ·⟩ M hA)
-    replace j η i := (j η i).congr (J' :=
+    replace j η i := (j η i).jumpsRelAt_congr (J' :=
       jumps κ a) hA fun _ _ ↦ by simp [*, jumps, inducesPlacePair_mk]
     exact (local_clauses_of_trace_limit c.1 c.2.1 _ _ _ _ (⟨r ⟨·, ·⟩⟩) (hr ⟨·, ·⟩) g j (.inr j) (by
     simpa [e] using! H.2.comp (⟨_, hT ·⟩)) fun _ _ _ _ h ↦ cast_inj.1 ∘ tendsto_nhds_unique
@@ -1636,7 +1636,7 @@ lemma avatarCompatAt_of_stablyUnram {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Fie
     have k := (hA.split_completely a u rfl).1
     refine have T :=
         local_clauses_of_retract 1 _ (by simp) (by tauto) c Filter.univ_mem ?_ (one_mul 1)
-      (this θ.baseChange hu (S u (k ▸ u.1.absNorm_mem)).star_ne).imp T.1 (.imp (T.2.1 (by simp))
+      (this θ.algHeckeChar_baseChange hu (S u (k ▸ u.1.absNorm_mem)).star_ne).imp T.1 (.imp (T.2.1 (by simp))
         fun c s m l t ↦ (c (.ofRingEquiv (·.2 ⟨_, a (inv_mem t.1)⟩)) m l (by rwa [k])).elim fun y
         ⟨o, e, p⟩ ↦ ⟨_, by simp [v_localNorm (f := 1), *], (hu.localArtin_adeleNorm j).1 e,
       by simpa [← adeleNorm_locIdele] using! T.2.2 _ ⟨⟩ p⟩)

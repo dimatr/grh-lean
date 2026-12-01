@@ -158,7 +158,7 @@ lemma Gauge.lintegral_selfNorm_le [F.groupMeasure.IsHaarMeasure] {k d c} (hK :
     with_unfolding_all fun_prop) [W, ascConv] using z)).trans zero_le else ?_]
   any_goals fun_prop
   simp +contextual only [Φ, ← V (ascConv_heisenbergMeasure_dirac_comm _ _), top_mul z]; split
-  grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
+  grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.isPairingKernel_mono (by lia)) g y
     (fun s c ↦ by simp [hK.3 _ (floorGroup_anti ‹_› c.1), simpleRootSum_eq_zero_of_mem_besselH])
     (fun n a H ↦ ⟨And.intro a (by simp at H; simpa using And.imp (exists_ne_zero_of_ae
     ae_ascConv_mem_unipotentBelow) hK.isNear_of_upperPairing_ne_zero H), by simp⟩) (by
@@ -413,7 +413,7 @@ lemma Gauge.formModulus_sq_le_of_char {η} (hφ : ∀ z ∈ Γ.ofSize (200 * �
   simp [ψ.map_neg_eq_inv, inv_eq_conj, mul_left_comm _ (ψ _), -mulVec_mulVec, U.form_mulVec_mulVec]
   exact or_iff_not_imp_right.2 fun n ↦ hφ _ (U.form_mulVec_mulVec t .. ▸ Γ.mem_ofSize_mono
     (Γ.dotProduct_mem_ofSize (fun a _ ↦ Γ.neg_star_mem_ofSize.2.2
-    (s (n ∘ .inl) a)) (Size.HasMatSize.mulVec Γ.gram_mem_ofSize.1 (s' (n ∘ .inr)))))
+    (s (n ∘ .inl) a)) (Size.HasMatSize.hasMatSize_mulVec Γ.gram_mem_ofSize.1 (s' (n ∘ .inr)))))
 
 /-- Local theorem, unequal heads. Let 𝖬 be Haar, W cut, p a head of length j, 1 ≤ j ≤ ϱ, x a
 position. If the unit ξ equals (1/p_j − 1/q_j)/g for the last entries, then 𝖥_j(x; 1)² ≤
@@ -446,7 +446,7 @@ lemma Gauge.formModulus_sq_le_of_heads {i} (hi : j = i + 1) (h : ξ =
     exact fun _ ⟨⟨τ, t, _, h⟩, a, L⟩ ↦ ⟨τ, by simp; grind, _, a.2, by simpa using h,
       fun _ ⟨⟨_, s, _, e⟩, _⟩ ↦ ⟨1, one_mem _, fun c ↦ Γ.mul_mem_ofSize L (by
       rw [← inv_mem_iff, mem_floorGroup] at s t; simp at s t
-      simpa [mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
+      simpa [mul_apply, s, t] using (h.hasMatSize_mul e.hasMatSize_inv).hasMatSize_sub .hasMatSize_one c (eStar ⟨i, hj⟩))⟩⟩),
     lintegral_upperPairing_sq_le hj, mul_left_comm, mul_right_comm (F.floorWeight ..),
     ENNReal.mul_div_cancel] <;> simp, lintegral_const_mul, Γ.lintegral_mul_invWeight_le (by lia)
     (hp · ·.step) hx i.le_succ (k'.weightedSquareSum_invariant_support x)] <;> try fun_prop

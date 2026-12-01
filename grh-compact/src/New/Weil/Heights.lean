@@ -44,20 +44,20 @@ lemma HeightLe.of_le {e : ℕ → ℝ} (he : ∀ T, (∀ l ∈ T, l.Prime) → �
 
 /-- Subadditivity of the height: if the families y and y' have heights at most c and c', then their
 pointwise product yy' has height at most c + c'. -/
-lemma HeightLe.mul : HeightLe c y → HeightLe c' y' → HeightLe (c + c') (y * y') :=
+lemma HeightLe.heightLe_mul : HeightLe c y → HeightLe c' y' → HeightLe (c + c') (y * y') :=
   fun ⟨H, α, e, a⟩ ⟨K, β, f, b⟩ ↦
   ⟨H * K, α + β, e + f, by simp_all [exp_add, mul_le_mul, exp_nonneg, mul_mul_mul_comm H K]
                            use a.2.2.2.choose + b.2.2.2.choose; grind⟩
 
 /-- Height bounds add in finite products: if y_i has height at most c_i for each i in a finite
 set s, then ∏_{i∈s} y_i has height at most ∑_{i∈s} c_i. -/
-lemma HeightLe.prod {ι s} {c y : ι → _} (h : ∀ i ∈ s, HeightLe (c i) (y i)) : HeightLe (∑ i ∈ s,
-  c i) (∏ i ∈ s, y i) := by induction s using cons_induction <;> simp_all [mul, @of_le _ _ 0]
+lemma HeightLe.heightLe_prod {ι s} {c y : ι → _} (h : ∀ i ∈ s, HeightLe (c i) (y i)) : HeightLe (∑ i ∈ s,
+  c i) (∏ i ∈ s, y i) := by induction s using cons_induction <;> simp_all [heightLe_mul, @of_le _ _ 0]
 
 /-- If the family y has height at most c, then for every natural number n the family yⁿ, with
 terms y_ι^n, has height at most n·c. -/
-lemma HeightLe.pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
-  simpa using prod (s := Iio n) fun _ _ ↦ h
+lemma HeightLe.heightLe_pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
+  simpa using heightLe_prod (s := Iio n) fun _ _ ↦ h
 
 /-- Product formula: if the constant family 1 has height at most c, then c ≥ 0.
 

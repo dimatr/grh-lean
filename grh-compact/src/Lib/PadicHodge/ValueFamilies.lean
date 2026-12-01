@@ -40,15 +40,15 @@ lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F
     introv _ _ _ _
     obtain ⟨⟨_, ⟨⟩⟩⟩ := p.intAlgPart_eq_mul_L ⟨card_fin _, hz⟩, ϑ'.6 v,
       @levelNorm_mem_and_notMem_of_mem_Q _ D ϑ' v, @levelNorm_mem_and_notMem_of_mem_Q _ D ϑ'
-      (star v), (p.hasWeight.mul ϑ.hasWeight).atUnif_star (w := v)
+      (star v), (p.hasWeight.hasWeight_mul ϑ.hasWeight).atUnif_star (w := v)
     simp [mul_assoc, L, *]
-    convert (eulerProd_erase (p.hasWeight.mul ϑ.hasWeight).inv.isHeckeOfType.norm_heckeCoeff_le {v,
+    convert (eulerProd_erase (p.hasWeight.hasWeight_mul ϑ.hasWeight).inv.isHeckeOfType.norm_heckeCoeff_le {v,
       star v}).2.2 p.z (mod_cast hz)
     · simp [funext_iff, heckeCoeff, Set.indicator]; grind [star_star]
     repeat simp_all [atUnif, heckeCoeff, cpow_neg, Ne.symm, places_modulus_eq_union,
       IsChosen] <;> grind
   let c := (p.c · - 1)
-  have h ϑ := ((p.hasWeight.mul (TameChar.hasWeight ϑ)).mul_upsilonU1_pow 1).of_weight_eq (e' :=
+  have h ϑ := ((p.hasWeight.hasWeight_mul (TameChar.hasWeight ϑ)).mul_upsilonU1_pow 1).of_weight_eq (e' :=
     (-c ·)) (by grind [le_c, add_zero])
   obtain ⟨⟨N, _, J⟩, C, K⟩ := exists_modKernel_integral_bound (Fin 2) (Fin 2) D (univ.sum c * 2),
     stdClassSum_det_modKernel_eq _ even_two c
@@ -92,7 +92,7 @@ tame character (`Data.TameChar`) for D with set of places Q = I. -/
 lemma invAvatar_eq_of_artinMap_eq [PadicIso ℓ] {τ : D.TameChar} {x} {g : AbsGal D} (H :
   artinMap (AbsGal D) x = g) : τ.invAvatar g = ιℓ
   (τ.toAutChar.baseChange.finPart x)⁻¹ := ((exists_avatar.choose_spec _).2 x g H).trans
-  (by simp [HasWeight.toAlgebraic, IsHeckeOfType.toAlgebraic])
+  (by simp [HasWeight.toAlgebraic, IsHeckeOfType.isHeckeOfType_toAlgebraic])
 
 lemma exists_tameChar_invAvatar_eq [PadicIso ℓ] {I} (hI : IsAuxiliary (badPlaces D ℓ) I) {ψ} (h :
   IsFromU1 (placesDividing _ ℓ) I ψ) : ∃ τ :

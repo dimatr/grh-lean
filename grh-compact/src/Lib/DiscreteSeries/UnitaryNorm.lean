@@ -19,7 +19,7 @@ instance (ε : n → _) : IsHermInvolution (signMatrix ε) :=
 
 instance : @IsHermInvolution n _ 1 := ⟨by simp, by simp⟩
 
-lemma IsHermInvolution.det_ne_zero (J : Matrix n n ℂ) [IsHermInvolution J] : J.det ≠ 0 :=
+lemma IsHermInvolution.isHermInvolution_det_ne_zero (J : Matrix n n ℂ) [IsHermInvolution J] : J.det ≠ 0 :=
   Matrix.det_ne_zero_of_left_inverse mul_self
 
 /-- The real linear map sending a real matrix y to the skew-hermitian matrix with entries i·y_aa
@@ -39,11 +39,11 @@ lemma IsHermInvolution.mem_unitary :
   J ∈ _root_.unitary _ := by simp [Unitary.mem_iff, isHermitian.star_eq, mul_self]
 
 @[simp] lemma U.norm_det : ‖g.1.1.det‖ = 1 :=
-  CStarRing.norm_coe_unitary (det (IsHermInvolution.det_ne_zero J).isUnit g)
+  CStarRing.norm_coe_unitary (u_det (IsHermInvolution.isHermInvolution_det_ne_zero J).isUnit g)
 
 open CStarRing Matrix.Norms.L2Operator
 
-lemma U.norm_inv : ‖g⁻¹.1.1‖ = ‖g.1.1‖ := by simp [↓coe_inv IsHermInvolution.mul_self,
+lemma U.norm_inv : ‖g⁻¹.1.1‖ = ‖g.1.1‖ := by simp [↓u_coe_inv IsHermInvolution.mul_self,
   norm_mul_mem_unitary,
   norm_mem_unitary_mul, IsHermInvolution.mem_unitary, Matrix.l2_opNorm_conjTranspose]
 

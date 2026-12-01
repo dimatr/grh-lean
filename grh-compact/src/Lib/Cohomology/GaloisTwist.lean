@@ -62,8 +62,8 @@ variable {a b} [HasFlatValues N] {M L : AbFunctor HodgeTatePair} [HasFlatValues 
 /-- For y in total Ext(L,F), the k-linear map x ↦ x × y from total Ext(M,F) to total Ext(M ⊗
 L,F): external product followed by multiplication in F. -/
 noncomputable def HodgeTatePair.cross (y : TotalH L scalarCoeff) :
-  TotalH M scalarCoeff →ₗ[k] TotalH (abTensor M L) scalarCoeff := ⟨⟨(·.cup y |>.comp (.homClass
-  (toTest.whiskerLeft (PadicTest.genericAlg ⋙ forget₂ ..).mulPairing))), by simp [TotalH.cup]⟩,
+  TotalH M scalarCoeff →ₗ[k] TotalH (abTensor M L) scalarCoeff := ⟨⟨(·.totalH_cup y |>.comp (.homClass
+  (toTest.whiskerLeft (PadicTest.genericAlg ⋙ forget₂ ..).mulPairing))), by simp [TotalH.totalH_cup]⟩,
   by simp [smul_eq_comp]; intros; repeat erw [← homClass_comp]
      congr 2; exact abTensor_hom_ext fun _ _ _ ↦ congrArg _ (smul_mul_assoc ..)⟩
 
@@ -72,7 +72,7 @@ set_option backward.isDefEq.respectTransparency false
 /-- Binomial rule: for x in Ext^a(M,Λ) and y in total Ext(L,Λ), the wedge product x × y followed
 by u_l = `contractionPow` l equals ∑_{h ≤ l} C(l,h)(−1)^{(a+h)(l−h)} (x·u_h) × (y·u_{l−h}). -/
 lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
-  comp (.cup x.toTotalH y) (pullbackAlong wedgePairing (contractionPow l)) = ∑ h ∈ range (l +
+  comp (.totalH_cup x.toTotalH y) (pullbackAlong wedgePairing (contractionPow l)) = ∑ h ∈ range (l +
   1), l.choose h • (-1 : k) ^ ((a + h) * (l - h)) • cross (comp y (contractionPow (l - h)))
   (comp x.toTotalH (contractionPow h)) := by
   induction l generalizing a y
@@ -84,20 +84,20 @@ lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
     (formCoeff.map f)) (abTensorMap (formCoeff.map f) (contractionCocycle.component f)) |>.hom)),
     fun _ _ ↦ addCommGrp_tensor_hom_ext (by simp [funext_iff, contractionCocycle.cocycle_comp,
     add_tmul, tmul_add, piAbFunctor, abTensor])⟩
-  have h b : (comp (.cup x.toTotalH y) E.cohomClass).comp (.homClass (piAbFunctor.π _ b)) =
-    cond b (.cup (x.toTotalH.comp contractionCocycle.cohomClass) y)
-    ((-1) ^ a • .cup x.toTotalH (y.comp contractionCocycle.cohomClass)) := by
-    simp_rw [TotalH.cup, TotalH.map_comp, comp_assoc]
+  have h b : (comp (.totalH_cup x.toTotalH y) E.cohomClass).comp (.homClass (piAbFunctor.piAbFunctor_π _ b)) =
+    cond b (.totalH_cup (x.toTotalH.comp contractionCocycle.cohomClass) y)
+    ((-1) ^ a • .totalH_cup x.toTotalH (y.comp contractionCocycle.cohomClass)) := by
+    simp_rw [TotalH.totalH_cup, TotalH.totalH_map_comp, comp_assoc]
     erw [← map_zsmul, map_extClass contractionCocycle.shortExact_extension,
       map_extClass contractionCocycle.shortExact_extension,
       ← extClass_sign_comm (abTensor_shortExact contractionCocycle.shortExact_extension)]
     cases b <;> refine congrArg (_ ∘ _) (.trans (E.cohomClass_comp_eq_extClass (S := ⟨_, _, _⟩) _ _
       _ (fun _ ↦ by apply abTensorMap <;> first | apply 𝟙 | exact ofHom (.inr _ (formCoeff _))) ?_
       ?_) id_comp) <;> intros <;> apply addCommGrp_tensor_hom_ext <;> simp [Cocycle.extension,
-      abTensor, piAbFunctor, E, piAbFunctor.π, ← add_tmul, ← tmul_add]
+      abTensor, piAbFunctor, E, piAbFunctor.piAbFunctor_π, ← add_tmul, ← tmul_add]
   rw [sum_choose_succ_nsmul fun _ _ ↦ _, contractionPow, ← TotalH.comp_assoc_of_sq
-    (E.cohomClass_naturality _ _ ((piAbFunctor.π _ false ≫ abTensor.map (toHodgeTest.whiskerLeft
-    (HodgeTest.scaleModule ..)) _ + piAbFunctor.π _ true) ≫ wedgePairing) fun _ _ _ ↦
+    (E.cohomClass_naturality _ _ ((piAbFunctor.piAbFunctor_π _ false ≫ abTensor.map (toHodgeTest.whiskerLeft
+    (HodgeTest.scaleModule ..)) _ + piAbFunctor.piAbFunctor_π _ true) ≫ wedgePairing) fun _ _ _ ↦
     addCommGrp_tensor_hom_ext (congrArg _ <| contraction_mul _ (neg_one_smul k) ·.1 ·.1))]
   simp [TotalH.homClass, Abelian.Ext.mk₀_add, homClass_comp, ← comp_assoc, h,
     ← cup_comp_homClass_left]
@@ -162,7 +162,7 @@ lemma IsChartCovered.pairRestrictBijective {n X} [h : IsChartCovered n X] : Pair
   have d := isLocallyEverything_of_open_cover (Θ := 𝟭 _)
     (h.1 · · · |>.elim (⟨_, ·.isOpenSub, ·, le_iSup locus _⟩))
   ((Comparison.of ..).isBijective_congr (p :=
-    ((iSup locus).whisker genericOver).ι) (((iSup locus).whisker _).fromPreimage_ι
+    ((iSup locus).subfunctor_whisker genericOver).ι) (((iSup locus).subfunctor_whisker _).fromPreimage_ι
   (Functor.whiskerRight toGeneric X)).symm (hasZariskiDescent_genericOver (𝟭 _) a (d.whisker
     _)).isCohomEquiv ((hasZariskiDescent_genericOver _ ⟨fun A ↦ (a.1 _ · · · |>.elim fun d ⟨f, a, b,
     c⟩ ↦ ⟨_, (A.existsUnique_hom ⟨d, _⟩ f (0, single · 1)).exists.imp fun | l, ⟨_, rfl⟩ => ⟨a, fun D

@@ -81,13 +81,13 @@ lemma bind {e C} d' B' (H : ∀ x ∈ A, IsAdmissibleComb v' A' n d' p B' (v x))
 
 lemma map (L : Z →ₗ[ℂ] Z') : IsAdmissibleComb (L ∘ v) A n d p B (L z) := h.imp (by simp_all [sum])
 
-lemma smul {c} (hc : c ∈ integralAway n) (hc' : p → ∀ σ : ℂ ≃+* ℂ, ‖σ c‖ ≤ 1) :
+lemma isAdmissibleComb_smul {c} (hc : c ∈ integralAway n) (hc' : p → ∀ σ : ℂ ≃+* ℂ, ‖σ c‖ ≤ 1) :
   IsAdmissibleComb v A n d p B (c • z) := (h.map (c • 1)).bind 1 1
   (fun _ ↦ ⟨.single · c, by simp_all [apply_ite]⟩)
 
 lemma smul_of_eq_zero_or_isOfFinOrder {ζ : ℂ} (o : ζ = 0 ∨ IsOfFinOrder ζ) : IsAdmissibleComb v A n
   d p B (ζ • z) := have {R} [NormedField R] (f : ℂ →+* R) := o.elim (by aesop) (f.1.isOfFinOrder ·
-    |>.norm_eq_one.le); h.smul (by tauto) fun _ σ ↦ this σ.toRingHom
+    |>.norm_eq_one.le); h.isAdmissibleComb_smul (by tauto) fun _ σ ↦ this σ.toRingHom
 
 lemma of_eq_isOfFinOrder_smul : (∀ x ∈ A, ∃ ζ : ℂ, IsOfFinOrder ζ ∧ ∃ y ∈ A', v x = ζ • v' y) →
     IsAdmissibleComb v' A' n d p B z :=
@@ -101,14 +101,14 @@ lemma map_bilinear {W} [AddCommGroup W] [Module ℂ W] (b : Z →ₗ[ℂ] Z' →
 /-- Let z be a combination (`IsAdmissibleComb`) of the v x, x ∈ A, with coefficients integral
 away from n up to the denominator d; l a prime not dividing n, ι : ℂ → ℂ_l. Then dz lies in
 every module over ι⁻¹(𝒪_{ℂ_l}) containing all v x. -/
-lemma smul_mem {l} [Fact l.Prime] [PadicPlace l] (hq : l.Coprime n) {M : Submodule embValRing Z}
+lemma isAdmissibleComb_smul_mem {l} [Fact l.Prime] [PadicPlace l] (hq : l.Coprime n) {M : Submodule embValRing Z}
     (hv : ∀ x ∈ A, v x ∈ M) : (d : ℂ) • z ∈ M := by
   obtain ⟨r, h, ⟨⟩⟩ := h
   simpa using! sum_mem (M.smul_mem ⟨_, h.2 _ l hq _⟩ ∘ hv · ∘ h.1 _)
 
 omit h
 
-lemma pure {α F : ℕ → _} [∀ j, AddGroup (α j)] [∀ j, AddCommGroup (F j)] [∀ j, Module ℂ (F j)] {v :
+lemma isAdmissibleComb_pure {α F : ℕ → _} [∀ j, AddGroup (α j)] [∀ j, AddCommGroup (F j)] [∀ j, Module ℂ (F j)] {v :
   ∀ i, α (2 * i) × α (2 * i + 1) → F i} {A : ∀ _, AddSubgroup _} {f} d B m :
   (∀ i < m, IsAdmissibleComb (v i) (A _ ×ˢ A _) n d p B (f i)) → IsAdmissibleComb (fun y : ∀ _, _ ↦
   TensorChain.pure (v · (y _, y _)) m) {y | ∀ j, y j ∈ A j} n (d ^ m) p (|B| ^ m) (TensorChain.pure

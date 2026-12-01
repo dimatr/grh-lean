@@ -56,7 +56,7 @@ variable (g) in
 def tateGen : freeAb (pointFunctor C) ⟶ tateModule g := freeAb.desc (fun c _ ↦
   ⟨.comp (.mk' .up (by tauto)) ((Units.map (algebraMap A (g c).1).1).comp _).toAdditiveRight,
   congrArg _ (congr(Units.map _ $(cyclotomicRootSystem.2.1)).trans
-  (map_one _))⟩) (by intros; congr; ext; exact Gm.ext.2 ((g.map _).1.hom.2 _).symm)
+  (map_one _))⟩) (by intros; congr; ext; exact Gm.gm_ext.2 ((g.map _).1.hom.2 _).symm)
 
 /-- Let ℓ be invertible in A. If ℓ kills S' and F satisfies Zariski descent along g, then the map
 S' → S'⊗T, x ↦ x⊗ε (T the Tate module, ε = `tateGen`), induces bijections on all Ext^n(−, F). -/
@@ -64,7 +64,7 @@ lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZaris
   IsCohomEquiv F (tensorPoint (tateGen g) S') := by
   have D {c} (t : tateModule g c) : ℓ • t.1.comp (.mulRight ℓ⁻¹) = t.1 := by
     ext; simp [← map_nsmul, mul_left_comm]
-  refine LocalIso.isCohomEquiv ⟨fun c (s : S' c) e ↦ hF fun d f m M ↦ ?_,
+  refine LocalIso.localIso_isCohomEquiv ⟨fun c (s : S' c) e ↦ hF fun d f m M ↦ ?_,
     fun c t ↦ t.inductionOn (fun s t ↦ hF fun d f m M ↦ ?_) fun _ _ ↦ add_mem⟩
   all_goals
     let ε := tateGen g c (.of ⟨⟩)
@@ -85,7 +85,7 @@ lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZaris
     congr($(x.sub_mem_ker_iff.2 ((x.map_zsmul ..).trans (Subtype.ext e)).symm).1.1) (map_one
     _).symm)).elim fun a k ↦ ⟨a, a.2, fun _ _ w ↦ (congrArg ((abCoker _).map _)
     (QuotientAddGroup.eq_iff_sub_mem.2 ⟨i • s, (by simp [tmul_sub]; rfl : _ = _ - s ⊗ₜ (t - i •
-    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (D _).symm : _ = ℓ • ⟨_, Gm.ext.2 (by
+    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (D _).symm : _ = ℓ • ⟨_, Gm.gm_ext.2 (by
     erw [((ringOf g).map_comp_apply ..).congr_left, ← w.mul_eq_left, ← map_mul, k,
       mul_one])⟩)).trans (by rw [← smul_tmul, hS, zero_tmul])))⟩
 
@@ -99,7 +99,7 @@ variable {C'} [Category C'] (K : TorsionCoeff g) (φ : C' ⥤ C) (M' : TorsionCo
 
 lemma TorsionCoeff.tateGen_comp_tateAction y : pullbackAlong (tensorPoint (tateGen g) S') (.comp
   (.map _ y) K.tateAction.toTotalH) = y := by erw [← TotalH.comp_assoc_of_sq (y.naturality _),
-  y.map_id, homClass_comp_of, Function.surjInv_eq (f := H.map ..), y.comp_id]
+  y.totalH_map_id, homClass_comp_of, Function.surjInv_eq (f := H.map ..), y.comp_id]
 
 /-- For coefficients K along g and M' along g∘φ, every class T in total Ext(K∘φ, M') commutes
 with the actions `TorsionCoeff.tateAction` of the Tate module: T∘μ_K = μ_{M'}∘(T⊗1). -/
@@ -132,7 +132,7 @@ lemma Theory.mulClass_congr_of_eq_on_zeros {S S' : AbFunctor C} [HasFlatValues S
   pullbackAlong (abTensor.map a' _) (Θ.mulClass ξ.toTotalH y) :=
   have r {N} [HasFlatValues N] ξ : ∃ w, ∀ S [HasFlatValues S] z, (z.map (abTensor.flip N)).comp w =
     Θ.mulClass (S := S) (.of _ 2 ξ) z := (exists_tensor_class ξ).imp' _ fun _ k S _ z ↦ by
-    erw [comp_assoc_of_sq ((k C (𝟭 C) S).1 ..), (k ..).2.1, TotalH.map_id]; rfl
+    erw [comp_assoc_of_sq ((k C (𝟭 C) S).1 ..), (k ..).2.1, TotalH.totalH_map_id]; rfl
   have ⟨w, r⟩ := (isCohomEquiv_quotient_of_acyclic ((kerComplex_shortExact fun _ ↦
     Quot.mk_surjective).map_of_exact (abTensor.flip _)) (cohomology_eq_zero_of_locallyZero fun c t ↦
     t.induction_on (by simp) (fun s p ↦ (Θ.zariski_descent (Θ.isLocallyEverything_ker_toZerosCoeff
@@ -268,14 +268,14 @@ lemma map_etaClass_eq_zero_of_coboundary (b : freeAb Y ⟶ _) (u : ∀ _ _, _) (
 lemma comp_etaClass_eq_zero_of_isUnit (b : Y ⟶ projLineAlong g) (h : ∀ c x,
   IsUnit (projLine.unimodularRow (b c x)).1) :
   pullbackAlong (freeAb.map b) (etaClass g).toTotalH = 0 := by rw [homClass_comp_of,
-  map_etaClass_eq_zero_of_coboundary _ (⟨h · · |>.unit⟩) fun _ _ _ _ ↦ Gm.ext.2
+  map_etaClass_eq_zero_of_coboundary _ (⟨h · · |>.unit⟩) fun _ _ _ _ ↦ Gm.gm_ext.2
   (congr($(projLine.unimodularRow_map ..).1).trans (b.naturality_apply .. ▸ rfl)), map_zero]
 
 /-- For sections q, q' of P¹ along g there are compatible ideals J_c, with q = q' wherever J_c =
 0, such that q^*η + q'^*η (η = `etaClass`) comes from H² relative to the locus where
 J is the unit ideal. -/
 lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : ∃ J : IdealFamily
-  (ringOf g), (∀ c, J.I c = ⊥ → q.1 c = q'.1 c) ∧ ∃ ξ, pullbackAlong (relFreeAb.π J.topLocus)
+  (ringOf g), (∀ c, J.I c = ⊥ → q.1 c = q'.1 c) ∧ ∃ ξ, pullbackAlong (relFreeAb.relFreeAb_π J.topLocus)
   (.of _ 2 ξ) = pullbackAlong (freeAbSectionMap q + freeAbSectionMap q') (etaClass g).toTotalH :=
   let D c :=
     (· - ·).uncurry (projLine.unimodularRow (q.1 c) * (projLine.unimodularRow (q'.1 c)).swap)
@@ -288,7 +288,7 @@ lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : �
     congr(⟨$(Quotient.out_equiv_out.1 (sub_eq_zero.1 (span_singleton_eq_bot.1 k)))⟩), .imp
     (by simp [homClass_comp_of]; tauto) (((LongExactSeq.contravariant (relFreeAb.shortExact _).2
     _).exact_f_g 2 _).1 ((H.map_comp ..).symm.trans (map_etaClass_eq_zero_of_coboundary _ (fun _ x ↦
-    ⟨(span_singleton_eq_top.1 x.2).unit⟩) (by simp [Gm.ext]; tauto))))⟩
+    ⟨(span_singleton_eq_top.1 x.2).unit⟩) (by simp [Gm.gm_ext]; tauto))))⟩
 
 /-- The homomorphism sending b: ℤ[pt] → ℤ[P¹] to the class in Ext²(M, M) given by M ⊗ b, then M
 ⊗ η, then the action `TorsionCoeff.tateAction` of the Tate module. -/
@@ -300,7 +300,7 @@ lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : �
 lemma TorsionCoeff.comp_etaAt b y : TotalH.comp y (M.etaAt b).toTotalH = pullbackAlong
   (tensorPoint b S') (TotalH.comp (etaHomClass g S').toTotalH (mapThenComp (abTensor.flip _)
   M.tateAction.toTotalH y)) := by erw [etaAt, ← TotalH.comp_assoc_of_sq ((etaTensor.2 ..).1 ..),
-  ← TotalH.comp_assoc_of_sq (y.naturality _), y.map_id, comp_of, homClass_comp_of]; rfl
+  ← TotalH.comp_assoc_of_sq (y.naturality _), y.totalH_map_id, comp_of, homClass_comp_of]; rfl
 
 lemma TorsionCoeff.etaAt_naturality (M' : TorsionCoeff (φ ⋙ g)) (T : TotalH (φ ⋙ M.F) M'.F) b :
     mapThenComp (restrictAlong φ) T (M.etaAt b).toTotalH =
@@ -325,7 +325,7 @@ lemma TorsionCoeff.comp_etaAt_basePt y :
 
 /-- On the category of points of P¹ along g, the class in Ext²(M, M) of multiplication by η =
 `etaClass` at the tautological point. -/
-abbrev TorsionCoeff.cupClass := M.onElements.etaAt (freeAb.map (tautSection (X := projLineAlong g)))
+abbrev TorsionCoeff.cupClass := M.torsionCoeff_onElements.etaAt (freeAb.map (tautSection (X := projLineAlong g)))
 
 /-- The two self-Ext classes of M pulled back to the category of points of P¹: the identity in
 degree 0 and the operator η of the tautological section in degree 2. -/
@@ -337,5 +337,5 @@ total Ext(S, M) to total Ext of the pull-backs to P¹ is bijective. -/
 def TorsionCoeff.HasLineFormula := ∀ S, IsLerayHirschBasis M.lineBasis S
 
 lemma TorsionCoeff.map_etaAt_onElements X b : TotalH.map (restrictAlong (elementsProj X))
-  (M.etaAt b).toTotalH = (M.onElements.etaAt ((elementsProj X).whiskerLeft b)).toTotalH :=
-  (comp_id.congr id_comp).1 (etaAt_naturality _ _ (.onElements _) ..)
+  (M.etaAt b).toTotalH = (M.torsionCoeff_onElements.etaAt ((elementsProj X).whiskerLeft b)).toTotalH :=
+  (comp_id.congr id_comp).1 (etaAt_naturality _ _ (.torsionCoeff_onElements _) ..)

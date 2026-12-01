@@ -58,11 +58,11 @@ lemma Modulus.stdLevelIndex_levelOfSubgroup {H : Subgroup (GL n 𝔪.ResRing)} :
   stdLevelIndex (𝔪.levelOfSubgroup H) = H.index := by
   simp [relIndex, subgroupOf, comap_map_eq, index_comap_of_surjective]
 
-attribute [local simp] Kf.reduceAt reductionK₀ inv_apply_eq_inv finprod_eq_prod_of_fintype
+attribute [local simp] Kf.kf_reduceAt reductionK₀ inv_apply_eq_inv finprod_eq_prod_of_fintype
 
 variable {a : NumberField.RingOfIntegers E} in
 lemma Modulus.mem_principalLevel_iff (e : 𝔪.ideal = span {a}) k : k.1 ∈ principalLevel n a ↔
-  𝔪.reductionK₀ k = 1 := by simpa [principalLevel, *, Kf.map_eq_one, ↓reduction_eq_zero_iff,
+  𝔪.reductionK₀ k = 1 := by simpa [principalLevel, *, Kf.kf_map_eq_one, ↓reduction_eq_zero_iff,
   mem_span_singleton, dvd_def, Subtype.ext_iff] using .rfl
 
 /-- The multiplicative character x ↦ ∏_{w∣𝔪} ψ_w(x mod w) of O_E/𝔪, for characters ψ_w of the
@@ -85,13 +85,13 @@ lemma AutChar.HasWeight.apply_det_eq_charOfTamePart {E : Type} [Field E] [CMType
   ν.1 (detFin s k.1) = 𝔪.charOfTamePart ψ (𝔪.reductionK₀ k).1.det := by
     simp [a.apply_det_eq_prod Subtype.val_injective (by simpa), charOfTamePart, det_apply]
 
-lemma IsTameFor.inv {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
+lemma IsTameFor.isTameFor_inv {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν e χ} (h : IsTameFor 𝔪 ν e χ) : IsTameFor 𝔪 ν⁻¹ (-e)
   χ⁻¹ := by aesop (add simp [IsTameFor, charOfTamePart_apply], safe HasWeight.inv)
 
-lemma IsTameFor.mul {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
+lemma IsTameFor.isTameFor_mul {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν e χ} (h : IsTameFor 𝔪 ν e χ) {μ d} (a : μ.HasWeight d 1) :
-    IsTameFor 𝔪 (ν * μ) (e + d) χ := by grind [IsTameFor, HasWeight.mul]
+    IsTameFor 𝔪 (ν * μ) (e + d) χ := by grind [IsTameFor, HasWeight.hasWeight_mul]
 
 lemma IsTameFor.apply_det {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν : AutChar E} {e : InfinitePlace E → ℤ} {χ :

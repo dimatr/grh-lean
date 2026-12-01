@@ -42,7 +42,7 @@ lemma card_le_finrank_translatesIn {s G B} (h : ∀ j ∈ s, ∀ i, (R * Q) i j 
 /-- Let RQ = 1, w be a non-unit and βM ≡ a mod aw. If Qu − Mv = aw·F forces each F(x, ·) into
 `TwistingData.translatesIn` n G 𝔪 B, then im(βQ) + z·O^E has index (`IndexDvd`) dividing a^{|E|}z^l,
 with |E| + l ≤ |X|·dim of that condition over the residue field. -/
-lemma of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h : ∀ i j, a * w ∣
+lemma twistingData_of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h : ∀ i j, a * w ∣
     (β * M - a • 1 :) i j) (hn : ∀ u v F, Q *ᵥ u - M *ᵥ v = (a * w) • F → ∀ x, F ∘ (x, ·) ∈
     T.translatesIn n G (maximalIdeal O) B) : ∃ l, card E + l ≤
   finrank (ResidueField O) (X → (map (residue O) T).translatesIn n G ⊥ B) ∧
@@ -55,7 +55,7 @@ lemma of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h : ∀ i j, a 
   refine ⟨_, (T.card_le_finrank_translatesIn (Q.fromCols U) (R.fromRows (V - V * Q * R))
     (by simp_all [V.mul_apply, Q.mul_apply, one_apply, by
     simpa [← ext_iff, ← Matrix.mul_assoc, hR, or_iff_not_imp_right] using
-      congr(R * $e)]) ?_).trans_eq' (card_disjSum _ {i | t i ∣ a * w ∧ t i ≠ 0}), .trans
+      congr(R * $e)]) ?_).trans_eq' (card_disjSum _ {i | t i ∣ a * w ∧ t i ≠ 0}), .indexDvd_trans
     (.of_det_dvd (A := A * G.1 * Q + β * Q * R * M) ?_ ?_) (.map (.of_det_dvd (by rw [det_diagonal,
     ← prod_const, prod_filter]) le_rfl) A.mulVecLin le_rfl (le_sup_of_le_right ?_))⟩
   simpa using ⟨fun j ↦ hn (Pi.single j _) 0 _ (by aesop), fun _ _ ⟨c, h⟩ _ ↦ hn _ _ _ (by
@@ -233,7 +233,7 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
     hp ha y e h1, T.exists_depth_factorization c ha.le hm _ _ ((prodAssoc H ..).symm.surjective.comp
     (surjective_id.prodMap hs.bijective_of_finite.2)), T.exists_depth_factorization c ha.le hm (.map
     id (·.1)) (·.2.2.out⁻¹) (⟨prodAssoc H X _ ·, by simp⟩)
-  obtain ⟨l, L, key⟩ := T.of_pairing Q (blockDiagonal (u · |>.2) ⊗ₖ Z * R'ᵀ) R
+  obtain ⟨l, L, key⟩ := T.twistingData_of_pairing Q (blockDiagonal (u · |>.2) ⊗ₖ Z * R'ᵀ) R
     (Q'ᵀ * blockDiagonal (u · |>.1) ⊗ₖ diagonal b) (T.w ^ _) (T.p ^ m) hR hu (fun i j ↦ by
     grw [← pow_succ, one_le_two]
     convert univ.dvd_sum fun y _ ↦ hZ' _ (hQ' (Pi.single i 1) y (by bound)) (R' j ⟨y, ·⟩)
@@ -246,8 +246,8 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
       simp; rfl)) (sub_mem (hQ v x (by bound)) (hZ _)) γ hγ β hβ)
   let ε := .funCongrLeft O O ((((prodComm ..).trans (J.prodCongr (.refl X))).trans
     (prodAssoc ..)).trans (prodComm ..)) ≪≫ₗ .curry ..
-  have := (IndexDvd.of_det_dvd (d'.det_transpose ▸ h₁) le_sup_left).comp le_top
-    (key.comp le_top (.of_det_dvd h₀ le_sup_left))
+  have := (IndexDvd.of_det_dvd (d'.det_transpose ▸ h₁) le_sup_left).indexDvd_comp le_top
+    (key.indexDvd_comp le_top (.of_det_dvd h₀ le_sup_left))
   simp_rw [mul_left_comm, ← mul_pow, ← sq, pow_mul, w_sq, ← pow_mul, ← pow_add] at this
   refine ⟨by simp [hY], _, ?_, this.map (f ∘ₗ ε) (by simp) ?_⟩
   grw [← (by bound : c / 2 ≤ y)]

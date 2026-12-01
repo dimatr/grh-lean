@@ -22,12 +22,12 @@ include h
 lemma isRelAffine_pointMap y : @IsRelAffine (reprBy T) Z (pointMap y) :=
   .of_diag (F := uliftCoyoneda) ((isRelAffine_of_zero_unit_locus fun _ ↦
   (h.1 ..).imp' _ fun _ H ↦ ⟨∅, fun _ _ ↦ (Set.ext_iff.1 Set.range_diag _).trans (by
-    simpa using! H ..)⟩).baseChange (v := Subfunctor.toRange (lift (𝟙 _) (𝟙 _))) (u :=
+    simpa using! H ..)⟩).isRelAffine_baseChange (v := Subfunctor.toRange (lift (𝟙 _) (𝟙 _))) (u :=
   (tensorLeftIsoProd Z).inv Z) (.of_horiz_isIso ⟨(Iso.eq_comp_inv _).2 (prod.comp_lift ..)⟩)) _
 
 /-- Let Z be a functor proper over D, W proper over T, Y → W with Y proper over T, and Z → W
 compatible with a ring map ψ: T → D. Then the fibre product V = Z ×_W Y is proper over D. -/
-lemma of_isPullback {V W b v q p u} (hb : @IsProperOver W T b) (H : @IsPullback _ _ V Z Y W q v u p)
+lemma isProperOver_of_isPullback {V W b v q p u} (hb : @IsProperOver W T b) (H : @IsPullback _ _ V Z Y W q v u p)
   (ht : IsProperOver (p ≫ b)) ψ (w : u ≫ b = s ≫ reprMap ψ) : IsProperOver (q ≫ s) := by
   obtain ⟨⟨e, H⟩, ⟨S, _, a, A⟩, R, _, c, B⟩ := isPullback_iff.1 H, h, ht
   have i C x y : x = y ↔ _ := ⟨by lia, ((H C _ _ (e ..)).unique · ⟨rfl, rfl⟩)⟩
@@ -42,8 +42,8 @@ lemma of_isPullback {V W b v q p u} (hb : @IsProperOver W T b) (H : @IsPullback 
 
 /-- Properness is stable under base change: if Z is proper over D via s: Z → h_D and φ: D → T is
 a ring homomorphism, then Z ×_{h_D} h_T is proper over T via its second projection to h_T. -/
-lemma baseChange φ : IsProperOver (fibreProd.snd s (@reprMap _ _ D T φ)) := (fun p : ∀ {D},
-  IsProperOver (𝟙 (reprBy D)) ↦ p.of_isPullback p isPullback_fibreProd h φ rfl) ⟨fun _ x y ↦
+lemma isProperOver_baseChange φ : IsProperOver (fibreProd.snd s (@reprMap _ _ D T φ)) := (fun p : ∀ {D},
+  IsProperOver (𝟙 (reprBy D)) ↦ p.isProperOver_of_isPullback p isPullback_fibreProd h φ rfl) ⟨fun _ x y ↦
   ⟨⨆ d, .span {x.1.hom d - y.1.hom d}, fun _ _ ↦ ULift.up_inj.trans (by
   simp [ConcreteCategory.hom_ext_iff])⟩, _, ⟨𝟙 _⟩, fun O ↦ (⟨ofHom <| ·.1.1.codRestrict O ·, rfl⟩)⟩
 
@@ -52,7 +52,7 @@ is onto on points in every algebraically closed field, its image is dense for co
 in locally constant Λ-valued functions. -/
 lemma hasCohomDenseImage_of_surjective (h' : @IsProperOver Y D (c ≫ s)) (H : ∀ k [Field k]
   [IsAlgClosed k], (⇑(c ⟨k⟩)).Surjective) : HasCohomDenseImage Λ c := h'.2.elim fun _ ⟨a, ha⟩ ↦
-  .mono ((h.isRelAffine_pointMap _).hasCohomDenseImage_of_lifts fun O y ↦ (H ..).elim fun x e ↦
+  .isCohomDense_mono ((h.isRelAffine_pointMap _).hasCohomDenseImage_of_lifts fun O y ↦ (H ..).elim fun x e ↦
   (ha O x (congr(baseRingMap s $e ·) ▸ by simp)).imp' _ fun _ _ ↦ h.injective_map_valuationSubring O
   (.trans (by aesop) e)) fun _ _ ⟨u, e⟩ ↦ e ▸ ⟨_, c.naturality_apply _ a⟩
 
@@ -62,7 +62,7 @@ space of places `ResiduePlace.placeSpace` has dense image in Z for Λ. -/
 lemma exists_placeSpace_cover : ∃ P ξ z, HasCohomDenseImage Λ (@placeSpaceMap Z D P s ξ z) := by
   obtain ⟨T, a, ha⟩ := h.2
   let K (j : PrimeSpectrum T) := AlgebraicClosure j.1.ResidueField
-  have (q) i := (@IsTest.exists_valuationSubring_atPrime (∀ j, K j) _ .pi q i).1
+  have (q) i := (@IsTest.exists_valuationSubring_atPrime (∀ j, K j) _ .isTest_pi q i).1
   refine (Classical.skolem.1 fun j ↦ ha (valSubring j) (Z.map (ofHom (algebraMap ..)) a)
     (by simpa using! j.base_mem)).elim fun u e ↦ ⟨⟨∀ j, K j⟩, Z.map (ofHom (algebraMap ..)) a,
     ⟨Z.map (ofHom (.pi (u · |>.1))) a, ?z, h, (⟨·⁻¹, by aesop⟩), inferInstance⟩,
@@ -379,14 +379,14 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
     bijectiveUpTo_of_cech_pred (p' := mapOnTests (fromPreimage _ (placeSpaceMap z))) (v :=
       mapOnTests (ι _)) rfl d.isCohomEquiv (d.of_preimage_le (mapOnTests (ι _)) (by
                rintro _ ⟨⟩ ⟨_, ⟨⟩⟩; tauto)).isCohomEquiv ?_ fun m ↦ (bijectiveUpTo_congr (p := 𝟙 _)
-      ((whisker (zeroPoints ..) testIncl).lift_ι _ fun _ _ ⟨x, e⟩ ↦ e ▸ (x.1 0).2) (.of_isIso _)
+      ((subfunctor_whisker (zeroPoints ..) testIncl).lift_ι _ fun _ _ ⟨x, e⟩ ↦ e ▸ (x.1 0).2) (.of_isIso _)
       (.of_bijective fun _ ↦ (Equiv.mk _ fun x ↦ ⟨fun i ↦ ⟨_, (x.1.2 0 i ▸ x.2 : _ ∈ zeroPoints s _
       _)⟩, (congr(⟨$(x.1.2 · ·), _⟩))⟩).bijective)).1 (@ih _ (cech.proj (placeSpaceMap z) m 0 ≫ _ ≫
-      s) (m.rec (isProperOver_placeSpace.of_isPullback isProperOver_placeSpace (.of_vert_isIso
+      s) (m.rec (isProperOver_placeSpace.isProperOver_of_isPullback isProperOver_placeSpace (.of_vert_isIso
       (g := 𝟙 _) ⟨rfl⟩) isProperOver_placeSpace (𝟙 _) rfl) fun _ ↦
-      (isProperOver_placeSpace.of_isPullback h isPullback_cech · (𝟙 _) rfl)))
+      (isProperOver_placeSpace.isProperOver_of_isPullback h isPullback_cech · (𝟙 _) rfl)))
   refine (Components.isCohomEquiv_of_connected
-    (isProperOver_placeSpace.isCohomContinuous.of_isRelAffine ((isRelAffine_zeroPoints ..).preimage
+    (isProperOver_placeSpace.isCohomContinuous.of_isRelAffine ((isRelAffine_zeroPoints ..).isRelAffine_preimage
     _)) isProperOver_placeSpace.isCohomContinuous _ (by tauto) isRelAffine_killingPlaces (placeGraph
     · |>.toAddSubmonoid.comap (.inl .. : _ →+ _)) .rfl (⟨eq_of_zero_eq_one <| placeGraph_unique ·
     (one_mem _)⟩) (fun e i ↦ .of_affine_cover (isRelAffine_killingPlaces <|
@@ -406,7 +406,7 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
     ker _) fun a ↦ (hφ ⟨_, baseRingMap_mem_placeGraph a⟩).trans ∘ x.2.1 a))⟩, by
     intros; ext x; congrm ⟨?_⟩; ext ⟨_, h⟩; obtain ⟨v, rfl⟩ := x.2.2 h
     exact hφ ⟨(_, _), placeGraph_map (hφ v ▸ v.2)⟩⟩
-  let σ {J} B : ((placesFiniteOn ..).whisker testIncl).toFunctor ⟶ _ := mapOnTests (@ς J B)
+  let σ {J} B : ((placesFiniteOn ..).subfunctor_whisker testIncl).toFunctor ⟶ _ := mapOnTests (@ς J B)
   have G J [p : IsPrime J] B : IsAcyclicOver (@σ J B) _
   have a : Antitone (placesFiniteOn z J ·.1 : aicSubrings γ → _) := antitone_const.inf (by tauto)
   have hκ n {B B'} l x : (HV.antitoneFamily a ..).map l (locConstClass (σ B) n x) =
@@ -453,7 +453,7 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
   refine ⟨i B, (·.strongRecOn (fun m ih ↦ (K m).2 fun B y g ↦ (V B).rec ?_ (·.2 ..)) B)⟩
   rintro ⟨B₁, B₂, C, l₁, l₂, _, _, u, v, _, k, o⟩; obtain ⟨⟨x₁, e₁⟩, x₂, e₂⟩ := g _ l₁, g _ l₂
   have t := (HV.mayer_vietoris_injective (a l₁.le) (a l₂.le) (.of_affine_cover
-    (isRelAffine_placesFiniteOn (B := cond · B₁.1 B₂.1) |>.preimage (placesFiniteOn ..).ι) fun _ ⟨_,
+    (isRelAffine_placesFiniteOn (B := cond · B₁.1 B₂.1) |>.isRelAffine_preimage (placesFiniteOn ..).ι) fun _ ⟨_,
     i, j⟩ ↦ (v ⟨_, (finiteSubring_total_and_exists_place _).1⟩ j).elim (⟨⊤, by tauto, i, ·⟩) (⟨⊥, by
     tauto, i, ·⟩)) m (T := placesFiniteOn z J C) (by ext; simp [placesFiniteOn, u]; tauto)).1
     (ih · · _ |>.forall.2 (o · |>.rec fun _ ⟨_, e⟩ ↦ by erw [e, _root_.map_sub, ← hκ, ← hκ]; tauto))
@@ -465,8 +465,8 @@ lemma IsProperOver.proper_base_change {ℓ} [ThePrime ℓ] {Y A} [CommRing A] [I
   have T A x : x ∈ placesFiniteOn z ⊥ B.1 A := ⟨by simp [zeroPoints], fun _ ⟨a, e⟩ ↦
     ⟨⟨_, baseRingMap_mem_placeGraph a⟩, e⟩⟩
   exact (isCohomEquiv_iff_range (hg := mono_of_app_injective (by rintro _ ⟨⟨⟩⟩ ⟨⟩ ⟨⟩; rfl)) (U :=
-    (placesFiniteOn ..).whisker _) (by ext _ ⟨⟩; exact ⟨fun ⟨y, e⟩ ↦ ⟨e ▸ y.1.2, (T ..).2⟩, (⟨⟨⟨_,
-    ·.1⟩, ‹_›⟩, rfl⟩)⟩)).2 (by simpa [← map_comp] using! (((G ⊥ B).isCohomEquiv (isDomain (hI := by
+    (placesFiniteOn ..).subfunctor_whisker _) (by ext _ ⟨⟩; exact ⟨fun ⟨y, e⟩ ↦ ⟨e ▸ y.1.2, (T ..).2⟩, (⟨⟨⟨_,
+    ·.1⟩, ‹_›⟩, rfl⟩)⟩)).2 (by simpa [← map_comp] using! (((G ⊥ B).isAcyclicOver_isCohomEquiv (isDomain (hI := by
     simp [isPrime_bot])) (isDomain (hI := map_isPrime_of_surjective S (le_maximalIdeal (ker_ne_top
     _)))) (homOfLe (by tauto)) (G _ B)).comp_iff.2 (IsCohomDense.isCohomEquiv .of_top_le))))).eqv
 end

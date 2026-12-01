@@ -32,7 +32,7 @@ lemma IsHomogSolution.of_ker {D} [CommRing D] [Algebra k D] (ψ : A →ₐ[k] D)
 lemma IsHomogSolution.map : IsHomogSolution k g v → IsHomogSolution k g (φ ∘ v) :=
   of_ker 1 φ (by simp)
 
-lemma IsHomogSolution.smul (u : C) : IsHomogSolution k g v → IsHomogSolution k g (u • φ ∘ v) :=
+lemma IsHomogSolution.isHomogSolution_smul (u : C) : IsHomogSolution k g v → IsHomogSolution k g (u • φ ∘ v) :=
   (by grind [IsHomogSolution]) ∘ map φ
 
 @[simp] lemma evalForms_map v : evalForms Λ (φ ∘ v) =
@@ -141,21 +141,21 @@ lemma IsNoetherNormalization.exists_galois_closure (h : IsNoetherNormalization �
   algebraize [(aeval (R := k) (evalForms Λ (t • φ ∘ g))).1]
   have := (faithfulSMul_iff_algebraMap_injective A Ω).2 (algebraicIndependent_iff.2 fun _ ↦
     by simpa using! h.1.aeval_eq_zero_of_transcendental ht)
-  choose B _ J x Γ Z hj e using exists_galois_hull (h.2 (aeval _) X _ (.smul φ t .refl) (by aesop))
+  choose B _ J x Γ Z hj e using exists_galois_hull (h.2 (aeval _) X _ (.isHomogSolution_smul φ t .refl) (by aesop))
   algebraize [(algebraMap A B).comp C]
   let j := J.restrictScalars k
   have c := congr($(funext J.2) ∘ X).trans (funext (aeval_X _))
   let b (σ : Gal(B/A)) := σ.toAlgHom.restrictScalars k ∘ x
-  have hb σ : IsHomogSolution k g (b σ) := .of_ker j _ (by aesop) (e ▸ .smul φ t .refl)
+  have hb σ : IsHomogSolution k g (b σ) := .of_ker j _ (by aesop) (e ▸ .isHomogSolution_smul φ t .refl)
   have y σ : evalForms Λ (b σ) = toAlgHom k A B ∘ X := (evalForms_map ..).trans
     (hj.comp_left (c ▸ e ▸ evalForms_map Λ j x) ▸ funext (σ.4 <| X ·))
   have e : t • toAlgHom k (integralClosure L Ω) Ω ∘ (fun (σ, i) ↦ ⟨_, h.2 φ (evalForms Λ g) _ ((hb
-    σ).smul j t⁻¹) (by erw [evalForms_smul, evalForms_map, y, c]; simp_all) i⟩) = j ∘ ↿b := by aesop
+    σ).isHomogSolution_smul j t⁻¹) (by erw [evalForms_smul, evalForms_map, y, c]; simp_all) i⟩) = j ∘ ↿b := by aesop
   refine ⟨.of _, .of .., ‹_›, _, b, (⟨hb ·, y _⟩), Z, .of_comp (funext J.2 ▸ algebraMap_injective
     ..), fun φ ψ u E ↦ (exists_algHom_comp_eq_of_integral (aeval ↿b) _ (.tower_top (bind₁ (rename
     (.mk 1) <| Λ ·)).1 _ ((ringHom_ext (by aesop)
     (by simpa [aeval_rename] using! congrFun (y 1))).symm.subst Z.to_isIntegral)) fun _ m ↦ (((e ▸
-    IsHomogSolution.refl.smul _ t).of_ker j 1 (by aesop)).smul φ u).aeval_eq_zero_of_transcendental
+    IsHomogSolution.refl.isHomogSolution_smul _ t).of_ker j 1 (by aesop)).isHomogSolution_smul φ u).aeval_eq_zero_of_transcendental
     ht.integralClosure (by erw [e, ← comp_aeval_apply, m, map_zero])).elim fun χ H ↦ ?_⟩
   have H σ : u • φ ∘ b σ = χ ∘ b σ := by ext; simpa using! congr($H (X (σ, _))).symm
   refine .imp (by aesop) (Subspace.exists_eq_top_of_iUnion_eq_univ
@@ -200,12 +200,12 @@ omit [Finite ι]
 
 lemma IsUnimodCoords.map_unit_smul (h : IsUnimodCoords L x v) (φ : A ⟶ B) (u : Bˣ) :
   IsUnimodCoords L (x.map φ) (u • φ ∘ v) :=
-  ⟨(h.1.map hL.1.1 h.2.choose_spec _).smul u.isUnit, h.2.imp (by simp_all [IsUnit.map])⟩
+  ⟨(h.1.map hL.1.1 h.2.choose_spec _).isHomogCoords_smul u.isUnit, h.2.imp (by simp_all [IsUnit.map])⟩
 
 lemma IsUnimodCoords.comp (h : IsUnimodCoords L x v) (φ : A ⟶ B) :
   IsUnimodCoords L (x.map φ) (φ ∘ v) := by simpa using h.map_unit_smul φ 1
 
-lemma IsUnimodCoords.ext (h : IsUnimodCoords L x v) (H : IsUnimodCoords L x' v) : x =
+lemma IsUnimodCoords.isUnimodCoords_ext (h : IsUnimodCoords L x v) (H : IsUnimodCoords L x' v) : x =
   x' := congr(⟨$(OverMorphism.ext
   (hL.1.eq_of_isHomogCoords (by erw [w, w]) h.1 H.1 (by grind [LineBundle.IsHomogCoords])))⟩)
 
@@ -222,8 +222,8 @@ lemma IsUnimodCoords.exists_descend_of_injective (φ : A ⟶ _) (I : Injective �
   obtain ⟨x, rfl⟩ := (exists_ideal_le_ker_iff_factors j t).elim fun _ H ↦ by simpa using ((H.2
     (.id _)).1 (.trans ((H.2 φ.1.1).2 ⟨_, isProjEmbedding_projSpace.eq_of_isHomogCoords
     (by erw [assoc, a, assoc, b, w, ((specAlg ..).map φ).1.w]) hξ.1
-    (e ▸ (ht.map (isLinearSystem_hyperplaneBundle.pull _) hv _).smul hi)⟩) (by aesop_cat)))
-  exact ⟨⟨homMk x⟩, by tauto, hξ.ext (e ▸ map_unit_smul (by tauto) _ hi.unit)⟩
+    (e ▸ (ht.map (isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) hv _).isHomogCoords_smul hi)⟩) (by aesop_cat)))
+  exact ⟨⟨homMk x⟩, by tauto, hξ.isUnimodCoords_ext (e ▸ map_unit_smul (by tauto) _ hi.unit)⟩
 
 lemma IsUnimodCoords.exists_universal_chart (hv : IsHomogSolution k g v) (h : v i ≠ 0) : ∃ D y,
   ∃ (j : D ⟶ of k F) (G : D → MvPolynomial ι k), (Injective j ∧ ξ = .map j y) ∧ ∀ {C w},
@@ -251,12 +251,12 @@ lemma IsUnimodCoords.exists_function_const [IsAlgClosed k] (f : _ ⟶ affineSpac
       (.trans (mul_comm ..) (funext hw))
     simpa using! Subtype.prop _)).imp fun c e ↦ fun h@⟨_, _, u⟩ hv ↦ by
                           choose _ y j _ I φ _ H using hξ.exists_universal_chart hv u.ne_zero
-                          simp_all [h.ext (H ..)]
+                          simp_all [h.isUnimodCoords_ext (H ..)]
                           exact (I.1 ((j.1.2 c).trans e) ▸ (φ _ u).1.2 c :)
 
 lemma IsUnimodCoords.exists_mem_open_of_isUnit {V} (hV : IsOpenSub V) (hx : ξ ∈ V _) : ∃ b,
   aeval (R := k) g b ≠ 0 ∧ ∀ {C w}, IsHomogSolution k g w → IsUnit (aeval w b) → ∃ z ∈ V C,
   IsUnimodCoords L z w := hξ.2.elim fun i hi ↦ by
   choose _ z _ G _ _ _ H using hξ.exists_universal_chart .refl hi.ne_zero
-  have ⟨b, _, _⟩ := hV.exists_basicOpen _ z (Field.toIsField _) ((H .refl hi).ext hξ ▸ hx)
+  have ⟨b, _, _⟩ := hV.exists_basicOpen _ z (Field.toIsField _) ((H .refl hi).isUnimodCoords_ext hξ ▸ hx)
   use G b * X i; simp_all [← isUnit_iff_ne_zero]; grind [Associated.isUnit_iff]

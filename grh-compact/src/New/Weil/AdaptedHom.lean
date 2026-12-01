@@ -66,7 +66,7 @@ lemma iwasawa g (wt : p → ℕ := 0) : ∃ κ ∈ maxCompact E s, ∃ b, b.1.Bl
     H.ActsOnFrame (g * κ) b.1 ∧ ∃ c z u, g * κ = H.radicalElt c z * H.levi (b, u) := by
   choose a _ b _ _ using fun w ↦ H.iwasawa_of_witt (evalInf w) (g.1 w) (exists_orthonormal_mul wt)
     fun {A B} (_ : Aᴴ * A = 1) _ _
-    _ ↦ let F (x : Matrix n p ℂ) := x.fromCols (signMatrix s * x); by refine ((witt ⟨.I, ?_⟩ ?_
+    _ ↦ let F (x : Matrix n p ℂ) := x.fromCols (signMatrix s * x); by refine ((frameAction_witt ⟨.I, ?_⟩ ?_
       IsHermInvolution.isUnit ⟨(F A)ᴴ, ?_⟩ ⟨(F B)ᴴ, ?_⟩ ?_).elim fun (g : USign s) (e : _ * F A =
       F B) ↦ (exists_polar g).elim fun κ ⟨z, p@⟨(_ : _ = _), _⟩, _⟩ ↦ have := congr($g.prop * F A)
       ⟨κ, κ.2, mul_right_injective_of_inv _ _ ((p.add .one).isUnit.unit * κ⁻¹).4 ?_⟩) <;> simp_all
@@ -106,7 +106,7 @@ lemma centreCoeff_radicalCentre_mul M g : stdAddChar E (T.map toAdele * M).trace
 
 lemma centreCoeff_rat_mul T {γ} (hγ : γ ∈ W.Γ) c (h : H.ActsOnFrame γ (c.map toAdele)) g :
   H.centreCoeff T D (γ * g) =
-  H.centreCoeff (cᴴ * T * c) D g := h.isUnit.rec fun a e ↦ .trans (quotMean_comp _
+  H.centreCoeff (cᴴ * T * c) D g := h.actsOnFrame_isUnit.rec fun a e ↦ .trans (quotMean_comp _
   (.comp (.mulLeft ↑a) (.mulRight aᴴ)) (isContPeriodic_mul (H.isContPeriodic_radicalCentre hD _) T)
   (by simp_all [ratMatrices, ← Matrix.map_mul]) (⟨a.2 * · * aᴴ⁻¹, by simp⟩)).symm (congrArg _ (by
   simp [← hD.2 _ hγ (_ * g), ← mul_assoc γ, H.mul_radicalCentre h, (_ᴴ.map _).trace_mul_comm, e]))
@@ -179,6 +179,6 @@ lemma IsOrthoIntegral.kronecker {B : Matrix r p _} : IsOrthoIntegral M → IsOrt
   simp_all [mul_mem, map_kronecker, B.conjTranspose_map (evalInf _) (by tauto), star_mem_Ô]
 
 lemma isAdapted_homSource [h : IsBaseAdapted A] : (A.homSource T).IsAdapted 1
-  (adaptedHomBasis p T) := .of_eq_submatrix_mul (.mul (.of_stdForm (s' ·.2)) (.kronecker .one h.1))
+  (adaptedHomBasis p T) := .of_eq_submatrix_mul (.isOrthoIntegral_mul (.of_stdForm (s' ·.2)) (.kronecker .isOrthoIntegral_one h.1))
   ((prodSumDistrib ..).2 ∘ .map (prodSumDistrib ..).2 id) (.of_stdForm (1 ⊕ᵥ (t ·.1) ⊕ᵥ (s ·.2)))
   (Matrix.ext (by simp [↓frameAt_homSource, kCoord, lCoord, iCoord, ← Pi.one_def]; grind))

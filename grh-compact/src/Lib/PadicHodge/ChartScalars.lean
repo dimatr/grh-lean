@@ -74,7 +74,7 @@ lemma eventually_exists_coeff_eq_of_fixed {y : OFlat} (h : ∀ g : Gp p, (∀ s 
     (one_mem _) a).elim fun α v ↦ (c.exists_frobE_dvd_sub_of_dvd n c.coord₀ α s ⟨thetaPhiInv N t -
     ⟨_, mem_OC.2 (e.trans norm_p_lt_one).le⟩, by aesop⟩).imp fun s d ↦ mk_thetaPhiInv_eq_coeff N
     t ▸ by simp_all [↓← mk_thetaPhiInv_eq_coeff, coord₀_coe, dvd_iff_coe_dvd, frobE_dvd_iff,
-    mk_span_eq_iff_dvd_sub, e.le, ne_zero, OC.dvd_iff_norm_le, ← algebraMap_smul ℚ_[p] a])
+    mk_span_eq_iff_dvd_sub, e.le, ne_zero, OC.oC_dvd_iff_norm_le, ← algebraMap_smul ℚ_[p] a])
 
 attribute [-instance] NormedAlgebra.toAlgebra NormedSpace.toModule Subalgebra.isScalarTower_left
 
@@ -114,7 +114,7 @@ lemma exists_extendToBPlus (f : _ →ₗ[c.S] _) : ∃ G :
   let i := (IsScalarTower.toAlgHom c.S Ainf Amax).toLinearMap
   have K {n a} := p_pow_dvd_of_mem_pow ∘
     (by simpa [span_singleton_eq_span_singleton.2 c.associated_E_xi, span_insert,
-    Ideal.map_pow, Ideal.map_sup] using ((span {↑p, c.E} ^ n).smul_top_le_comap_smul_top f ·)) ∘
+    Ideal.map_pow, Ideal.map_sup] using ((span {↑p, c.chart_E} ^ n).smul_top_le_comap_smul_top f ·)) ∘
     @Amax.mem_span_pow_of_p_pow_dvd _ _ a n
   let F := ((primaryComponent _ (span {↑p})).comap (i.prod (i ∘ₗ f)).range.mkQ).subtype
   choose G₀ h₀ using (by simpa [span_singleton_pow, F, i, LE.le, primaryComponent_mem,
@@ -194,7 +194,7 @@ lemma frobEnd_mem_bicommutant : y ∈ c.bicommutant → frobEnd y ∈ c.bicommut
   (extendedCoord_oneIndex_eq_self _ · ▸ smul_extendToBPlus_mem_bicommutant _ fun _ ↦ («φ» _ _).2)
 
 lemma exists_bicommutant_mul_phi_E_eq_one : ∃ u ∈ c.bicommutant, u * ainfToBPlus
-  (c.φ c.E) = 1 := have h : IsUnit (ainfToBPlus (c.φ _)) := ((associated_p_frobEnd_xi.trans
+  (c.φ c.chart_E) = 1 := have h : IsUnit (ainfToBPlus (c.φ _)) := ((associated_p_frobEnd_xi.trans
     ((c.associated_E_xi.map _).map _).symm).map (algebraMap ..)).isUnit (by simp)
   ⟨↑h.unit⁻¹, by simp [c.mem_bicommutant_of_mul _ h.ne_zero]⟩
 
@@ -222,15 +222,15 @@ lemma z_dvd_sub {g} (h : FixesLambda c.f g) (hy : y ∈ c.bicommutant) :
   ainfToBPlus c.z ∣ g • y - y := by
   obtain ⟨⟨_, _, _, _, f⟩, _, e⟩ := (c.eventually_exists_pow_mul_eq_add_z_mul
     hy).exists, show c.z.1 ∣ g • c.z by erw [z_eq_teichmuller, smul_teichmuller]; simp [map_dvd,
-    untilt_dvd_iff.1, OC.dvd_iff_norm_le, untilt_frobGal_smul]
+    untilt_dvd_iff.1, OC.oC_dvd_iff_norm_le, untilt_frobGal_smul]
   simpa [← mul_sub, h, e] using congr(ainfToBPlus c.z ∣ g • $f - $f)
 
 lemma eq_zero_of_z_pow_dvd (h : ∀ n, ainfToBPlus c.z ^ n ∣ y) : y = 0 := c.7.rec fun a e ↦
-  BPlus.eq_zero_of_forall_pow_dvd a (by
+  BPlus.bPlus_eq_zero_of_forall_pow_dvd a (by
   simp_all (maxDischargeDepth := 4) [← e, add_mul, ← pow_mul, mul_pow, IsUnit.map, z])
 
 /-- For a chart and a in A_inf: if z divides E^k a in B^+, then z divides a in A_inf. -/
-lemma z_dvd_of_dvd_E_pow_mul {k a} (h : ainfToBPlus c.z ∣ ainfToBPlus (c.E ^ k * a)) : ↑c.z ∣ a :=
+lemma z_dvd_of_dvd_E_pow_mul {k a} (h : ainfToBPlus c.z ∣ ainfToBPlus (c.chart_E ^ k * a)) : ↑c.z ∣ a :=
   dvd_of_mem_of_constantCoeff_dvd
   (I := (span {ainfToBPlus c.z}).comap ainfToBPlus) (by simp) (by simp) (fun _ h ↦
   mem_span_pair_iff.1 (by simpa [image_pair, -smul_def] using
@@ -238,4 +238,4 @@ lemma z_dvd_of_dvd_E_pow_mul {k a} (h : ainfToBPlus c.z ∣ ainfToBPlus (c.E ^ k
   (c.seriesEquiv.isLocalRing.eq_maximalIdeal inferInstance)).ge fun u ↦ one_ne_zero
   (c.eq_zero_of_z_pow_dvd (by simp [isUnit_of_dvd_unit ((mem_span_singleton.1 h).imp' _ fun _ e ↦ by
   simpa using! congr(c.extendedCoord i $e)) (u.map (algebraMap ..))]))) ⟨⟩)) a (by induction k <;>
-                             simp_all [pow_succ', E, add_mul, dvd_add_right, Dvd.dvd.mul_right])
+                             simp_all [pow_succ', chart_E, add_mul, dvd_add_right, Dvd.dvd.mul_right])

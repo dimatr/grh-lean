@@ -62,7 +62,7 @@ lemma IsIntMatrix.add : IsIntMatrix R M → IsIntMatrix R N → IsIntMatrix R (M
 
 lemma IsIntMatrix.sub : IsIntMatrix R M → IsIntMatrix R N → IsIntMatrix R (M - N) := by aesop
 
-lemma IsIntMatrix.smul {a} : a ∈ R → IsIntMatrix R M → IsIntMatrix R (a • M) := by aesop
+lemma IsIntMatrix.isIntMatrix_smul {a} : a ∈ R → IsIntMatrix R M → IsIntMatrix R (a • M) := by aesop
 
 lemma IsIntMatrix.isInt_transpose : IsIntMatrix R M → IsIntMatrix R Mᵀ := by aesop
 

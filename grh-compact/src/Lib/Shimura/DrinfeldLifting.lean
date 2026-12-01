@@ -119,9 +119,9 @@ lemma exists_lie_line {R} [CommRing R] [IsLocalRing R] [Algebra R k] (x : ThetaO
     r ≫ v = 0 → ∃ m,
     (star D.β - b) • v = Z m := (X.signature b x).rec fun V ⟨z, m, ⟨J, M⟩, Y, ξ, l, u, E₁, E₂⟩ ↦ by
   intro r
-  let p := x.isGroupBaseChange.pointEquiv (T := specOver R k[ε])
+  let p := x.thetaObject_isGroupBaseChange.pointEquiv (T := specOver R k[ε])
   have T {v} : IsInfinitesimal (ofHom (fstHom k k k).1) (p v) ↔ r ≫ v = 0 := .trans
-    (x.isGroupBaseChange.pointEquiv.map_eq_zero_iff : _ ↔ IsInfinitesimal _ v)
+    (x.thetaObject_isGroupBaseChange.pointEquiv.map_eq_zero_iff : _ ↔ IsInfinitesimal _ v)
     (eq_zero_iff_factors_zero_section.trans (.symm eq_zero_iff_factors_zero_section))
   let ⟨i, M⟩ := (M (φ := ofHom (algebraMap R k[ε])) rfl).imp_right (@· _ _ isSqZeroExt_fstHom)
   choose Z N e Q using by simpa [↓T, ExistsUnique, funext_iff, and_assoc] using fun a ↦
@@ -363,7 +363,7 @@ lemma absFrobenius_apply x : absFrobenius f X x = x := by simpa [X.1.fromSpecRes
 
 lemma picClass_pull_absFrobenius {ι L} (h : @IsLinearSystem _ ι L) : l ^ f • L.picClass =
   (L.pull (absFrobenius f X)).picClass := picClass_pow
-  _ ▸ by apply picClass_eq_of_le (fun _ ↦ ·) <;> simp_all [LineBundle.pow, comp_absFrobenius,
+  _ ▸ by apply picClass_eq_of_le (fun _ ↦ ·) <;> simp_all [LineBundle.lineBundle_pow, comp_absFrobenius,
   IsLinearSystem, PointFn.IsRegularOn, of_carrier, LandsIn, LE.le, absFrobenius_apply]
 
 open Over Ideal.Quotient Scheme DualNumber NumberField ThetaObject Obj IsGroupBaseChange
@@ -374,8 +374,8 @@ variable {E k : _} [Field E] [CMBase E] {D : PEL E} [Field k] {Z σ : _} {Y :
 /-- The T-points y, y' of the lifts x, x' of x₀ to k[ε] have equal images in the abelian scheme
 of Y on affine T-schemes where ε = 0. -/
 @[local simp] def AgreeModEps T y y' := ∀ B (b : Spec B ⟶ _) (t :
-  (Over.mk b).map (sqZeroReduction ..) ⟶ T), x.isGroupBaseChange.pointEquiv (t ≫ y) =
-  homMk (𝟙 (Spec B)) ≫ x'.isGroupBaseChange.pointEquiv (t ≫ y')
+  (Over.mk b).map (sqZeroReduction ..) ⟶ T), x.thetaObject_isGroupBaseChange.pointEquiv (t ≫ y) =
+  homMk (𝟙 (Spec B)) ≫ x'.thetaObject_isGroupBaseChange.pointEquiv (t ≫ y')
 
 lemma exists_isSqZeroExt_mod_eps {C} (s : Spec C ⟶ _) : ∃ B ψ b, Spec.map ψ ≫ s =
   b ≫ sqZeroReduction k k ∧ @IsSqZeroExt C B ψ ∧ (∀ a, ψ a = 0 ↔ preimage s ε ∣ a) ∧ ∀ {B t b},
@@ -392,7 +392,7 @@ lemma AgreeModEps.ringChar_smul_and_smul_eq_zero {T y} (h : AgreeModEps hq hq T 
     (Over.mk s).homMk t <;> have v : IsInfinitesimal ψ (τ ≫ y) :=
     (by simpa [IsInfinitesimal, eq_zero_iff_factors_zero_section] using h _ _ (homMk _ w ≫ τ))
     <;> exact congr($((by simp [v.nsmul_injective_and_eq_zero x.smoothOfRelativeDimension
-    (mkIdTerminal.from _), mul_smul, v.smul, *, natCast_eq_zero_of_over_charP
+    (mkIdTerminal.from _), mul_smul, v.isInfinitesimal_smul, *, natCast_eq_zero_of_over_charP
     (s ≫ (specOver k _).hom), (x.exists_tangent_log _).choose_spec (ψ := ψ)] : τ ≫ _ = τ ≫ 0)).1)
 
 /-- Drinfeld's lifting lemma. Let x, x' deform x₀ over k[ε], and let c in O_E kill all
@@ -408,7 +408,7 @@ lemma drinfeld_lift {c : 𝓞 E} (hc : ∀ T y, AgreeModEps hq' hq' T y 0 → c 
     (h · · <| · ≫ a)) (by aesop) (by aesop) (.ofArrows _ j) (zariskiPrecoverage_le_fpqcPrecoverage _
     (by aesop)) fun _ _ ⟨a⟩ ↦ (exists_isSqZeroExt_mod_eps (j a ≫ _)).elim fun _ ⟨ψ, _, e, hψ, _,
     H⟩ ↦ (hV _ (Spec.map ψ ≫ j a ≫ x.toFamily.1) _ (fun _ _ ↦ hj a ⟨_, rfl⟩) (by simp [reassoc_of%
-    e, *]) (hψ.1.1.comp_left _).choose_spec).imp' x'.isGroupBaseChange.pointEquiv.2
+    e, *]) (hψ.1.1.comp_left _).choose_spec).imp' x'.thetaObject_isGroupBaseChange.pointEquiv.2
     fun _ w _ _ t ↦ (H t.w).rec fun _ ↦ (by ext; simp [pointEquiv, ← ·, w.1]))
   use F, h, K _ _ _ fun _ _ _ ↦ by ext; simp [pointEquiv, IsPullbackAlong.comp_toFamily], K
 end
