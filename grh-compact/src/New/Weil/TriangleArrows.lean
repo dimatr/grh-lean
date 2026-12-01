@@ -24,10 +24,10 @@ variable {E N N'} [Field E] [CMType E] [WeilData E] [Fintype N] [Fintype N'] {s 
 
 /-- The linear isometry from forms of parameter l on S to forms of parameter l on the opposite
 space, by the identification of the two unitary groups. -/
-def formNegEquiv l : S.Form (typeKernel l s) ≃ₗᵢ[ℂ] S.neg.Form (typeKernel l _) := .symm
+def formNegEquiv l : S.space_Form (typeKernel l s) ≃ₗᵢ[ℂ] S.neg.space_Form (typeKernel l _) := .symm
   (LinearEquiv.isometryOfInner
   (.ofEq _ _ (.symm (SetLike.ext ((isForm_neg_iff_and_integral_neg S _).1 _))) ≪≫ₗ .ofSubmodule'
-  (.funCongrLeft ℂ ℂ G.neg.1) _) fun _ _ ↦ .symm ((isForm_neg_iff_and_integral_neg S _).2 _))
+  (.funCongrLeft ℂ ℂ G.g_neg.1) _) fun _ _ ↦ .symm ((isForm_neg_iff_and_integral_neg S _).2 _))
 
 /-- Given an edge from S to T and an edge from the opposite space of S with characters a⁻¹υ^{rk S},
 a⁻¹υ^{rk T} (that is, b = a⁻¹υ^{card n} at S and at T), the lift along the first with datum Ψ is the
@@ -49,7 +49,7 @@ seal U w Int.add instInv
 
 /-- The space of forms on the hermitian space at position (i, n) of the triangle whose type has
 the doubled parameter `Data.gridParam` z i 0 n. -/
-abbrev TriForm := (D.gridSpace i ..).Form (typeKernel (D.gridParam z i 0 n) _)
+abbrev TriForm := (D.gridSpace i ..).space_Form (typeKernel (D.gridParam z i 0 n) _)
 
 /-- The theta lift from forms at node (0, n) to node (0, n+1) of grid z, offset i, with
 characters `Data.gridChar` of index n+i, harmonic `Data.gridHarmonic`, and indicator of the standard
@@ -87,7 +87,7 @@ lemma hasSum_inner_triLift (h : i < D.m) : ∃ C,
   have r u := by simpa [triNegEquiv_formRep] using congr(D.triNegEquiv z i $(y.2 u))
   specialize H (gridChar ϑ ..) (gridChar ϑ ..) (isSharp_modDatum (F := Pi.single
     (inclMatrix (triangleModulus z ϑ).ResRing .inl) 1) _ _ (.inr nonempty_modulus_places) _ (by
-    simp; exact inclMatrix_transpose_mul_self .inl) (by cases z <;> exact ((auxPair ..).tame_eq_one
+    simp; exact inclMatrix_transpose_mul_self .inl) (by cases z <;> exact ((data_auxPair ..).tame_eq_one
     · <| places_levelModulus.ge.mt ·)) (by simp)) _ fun k ⟨u, a, e⟩ g ↦ congr($(r ⟨k, e ▸ by
     cases z; exacts [D.levelY_le_chosenLevel ϑ 0 ⟨u, (LevelPlaces.ker_reductionK₀_eq _).le a, rfl⟩,
       (mem_principalLevel_iff gridModulus_one_ideal _).2 a]⟩).1 g)

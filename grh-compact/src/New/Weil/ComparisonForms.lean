@@ -109,11 +109,11 @@ variable (ϑ : D.Twist)
 
 /-- The splitting V_j = V″ ⊕ V° as a datum `DividedSplitting` for the pair (W_j, V_j) twisted by ϑ,
 with 3m chosen coordinates of V″. -/
-def splittingV : DividedSplitting (BigIndex j) D.SmallIndex D.CarrierIndex (D.auxPair ϑ j)
+def splittingV : DividedSplitting (BigIndex j) D.SmallIndex D.CarrierIndex (D.data_auxPair ϑ j)
   inl := have := rank_bounds_card_bigIndex j; ⟨.trans (.sumComm ..) (.trans
     (.sumAssoc ..) (.sumCongr 1 (equivFinOfCardEq (by simp [*]; lia)))), by tauto, inl.trans inl,
     (nonempty_of_card_le (by simp; lia)).some, by
-    simp [HasColumnsBelow, schurDetExp, FitsRanks, funext_iff, *]; grind [auxPair]⟩
+    simp [HasColumnsBelow, schurDetExp, FitsRanks, funext_iff, *]; grind [data_auxPair]⟩
 
 /-- The level J_s (`rowFixingLevel`, rows s and ϖ·1) on V″ is free: the stabiliser in the rational
 unitary group of every coset gJ_s is trivial. -/
@@ -141,7 +141,7 @@ set_option backward.isDefEq.respectTransparency false in
 (β₁ = `lineScale`, yQ_i = `Data.lineMultiplier` ϑ j i, g = `Data.gProd`, loss =
 `DividedSplitting.loss`) at
 (h, c). -/
-@[simps -isSimp] def comparisonForm : Tables j →ₗ[ℂ] (D.auxPair ϑ j).FormV where
+@[simps -isSimp] def comparisonForm : Tables j →ₗ[ℂ] (D.data_auxPair ϑ j).FormV where
   toFun ζ := (D.gProd ^ (splittingV j ϑ).dividedSplitting_loss : ℂ) • ∑ b, stdClassSum (rowFixingLevel _ ((splittingV
     j ϑ).stackOverGenScalar b.1.1) (splittingV j ϑ).fixedEmb) fun h ↦ (splittingV j ϑ).productForm
     (glueLattice j ϑ b.1) (h, b.2.out) (star ((lineScale j).1 • lineMultiplier ϑ j b.1 h)) (ζ b)
@@ -208,7 +208,7 @@ lemma normSqAt_comparisonForm_le ζ σ : smallHookNumber j * (comparisonForm j 1
   obtain ⟨_, M, g, this⟩ := (by simp [S, exp_pos, Finset.sum_nonneg] : 0 ≤ S),
     NeZero.pos D.chosenGroupOrder, NeZero.pos D.gProd, rank_bounds_card_bigIndex j
   have hm τ i : (untwistedAuxPair j).colsMinus τ i ≤
-    D.h := by grind [add_mul, auxPair, rowParameter]
+    D.h := by grind [add_mul, data_auxPair, rowParameter]
   have c {n} [Fintype n] {K} (h : principalLevel n (D.piGBar ^ 2) ≤ K) hn :=
     (D.card_stdClasses_le_exp_mul_log (D.gProd ^ 2) hn ((principalLevel_le_of_dvd
     (by simp [← piGBar_mul_star])).trans h)).trans (exp_le_exp.2 (D.le_of_hasLogBound (G := D.b)))
@@ -242,7 +242,7 @@ evaluated at `AuxPair.testValue` w, and
 orthogonal to the lifts of good forms, then the functions θ°ζ_i (`Data.tableTheta`) of the table
 ζ = gl* Ξ, gl = `comparisonForm`, all vanish. -/
 lemma tableTheta_adjoint_eq_zero {w} {hw : _ ≠ w} {hS Ξ} (h : Ξ ∈ (groupAlgAction _ D.e₀).range ⊓
-  ((D.auxPair ϑ j).heckePolyOnForms hw hS ((D.auxPair ϑ j).testValue w)).ker ⊓
+  ((D.data_auxPair ϑ j).heckePolyOnForms hw hS ((D.data_auxPair ϑ j).testValue w)).ker ⊓
   (D.goodLift ϑ j).rangeᗮ) i g : tableTheta j ((comparisonForm j ϑ).adjoint Ξ ⟨i, ·⟩) g = 0 := by
   obtain ⟨⟨⟨x, a⟩, z⟩, N, _⟩ := h, rank_bounds_card_bigIndex j, D.card_V
   have H := (splittingV j ϑ).stdClassSum_inner_productForm_eq_zero (D.fitsParams_auxPair _ j)

@@ -32,13 +32,13 @@ lemma IsJointHarmonic.swap (h : IsJointHarmonic T l l' P) : IsJointHarmonic T.sw
 
 namespace Fischer
 
-attribute [scoped simp] raiseOp lowerOp GlModule.E units_ne_iff_eq_neg DFunLike.ite_apply
+attribute [scoped simp] raiseOp lowerOp GlModule.glModule_E units_ne_iff_eq_neg DFunLike.ite_apply
   HCParam.IsKHighest IsHarmonic
   mem_restrictSupport_iff Set.subset_def coeff_pderiv pairSign coeff_X_mul' ite_and fockLaplacian
 
 /-- For ε_a = ε_b, the row operator E_ab sends P to Σ X_ac ∂_bc P over the columns c of sign +1,
 minus Σ X_bc ∂_ac P over those of sign −1, plus δ_ab times the vacuum weight times P. -/
-lemma oscRows_E_eq_polarisation_sub (q : ε a = ε b) : T.oscRows.E a b P =
+lemma oscRows_E_eq_polarisation_sub (q : ε a = ε b) : T.oscRows.glModule_E a b P =
   T.polarisation P a b 1 - T.polarisation P b a (-1) + ite (a =
   b) (T.vacuumWeight (ε a) : ℂ) 0 • P := by simp [q, oscRows]; split <;> simp +contextual [glOp,
   *, sum_ite, vacuumWeight, polarisation, ← C_mul'] <;> ring
@@ -76,7 +76,7 @@ lemma eq_zero_of_mem_perpInDegree (h : P ∈ perpInDegree j N) : P ∈ N → P =
 of those of degree ≤ j−2. If P of degree ≤ j is orthogonal to G in degree ≤ j, then the Laplacian
 `FockDualPair.fockLaplacian` a b of P vanishes whenever ε_a ≠ ε_b. -/
 lemma fockLaplacian_eq_zero (ih : ∀ k < j, polyDegreeLE k ≤ G) (h : P ∈ perpInDegree j G) (o :
-  ε a ≠ ε b) (s : Q = T.fockLaplacian a b P) (g : Q ∈ G → T.oscRows.E b a Q ∈ G) : Q = 0 := by
+  ε a ≠ ε b) (s : Q = T.fockLaplacian a b P) (g : Q ∈ G → T.oscRows.glModule_E b a Q ∈ G) : Q = 0 := by
   simp [-pairSign] at s
   have q : Q ∈ polyDegreeLE (j - 2) := s ▸ sum_mem fun _ _ ↦
     glOp_mem_polyDegreeLE h.2 (by simp_all; lia)
@@ -92,15 +92,15 @@ e_b, all these Q_ab vanish. -/
 lemma fockLaplacian_eq_zero_of_isKHighest (W : l.IsKHighest T.oscRows ν P) (H : ∀ a b, ε a ≠ ε b →
   l.IsKHighest T.oscRows (ν + single a 1 - single b 1) (T.fockLaplacian a b P) →
   T.fockLaplacian a b P = 0) : T.IsRowHarmonic P :=
-  have C x z a b (h : ε x = ε z) : T.oscRows.E x z (T.fockLaplacian a b P) = T.fockLaplacian a b
-    (T.oscRows.E x z P) + ite (z = a) (T.fockLaplacian x b P) 0 - ite (b = x) (T.fockLaplacian a z
+  have C x z a b (h : ε x = ε z) : T.oscRows.glModule_E x z (T.fockLaplacian a b P) = T.fockLaplacian a b
+    (T.oscRows.glModule_E x z P) + ite (z = a) (T.fockLaplacian x b P) 0 - ite (b = x) (T.fockLaplacian a z
     P) 0 := by simp +contextual [oscRows, h, glOp, canonical_commutation, -raiseOp, -lowerOp,
     -zsmul_eq_mul, apply_ite (raiseOp ..), apply_ite (lowerOp ..), sum_comm (t := univ)]; abel
   Prod.forall'.1 (Finite.int_weight_induction (fun i ↦ l i.2 - l i.1) fun i m o ↦
     H _ _ o (by simp_all [add_smul, sub_smul, -fockLaplacian, -H]; grind))
 
-lemma mapsTo_perpInDegree (h : ε a = ε b) (S : N ≤ G.comap (T.oscRows.E b a)) :
-  Set.MapsTo (T.oscRows.E a b) (perpInDegree j G) (perpInDegree j N) :=
+lemma mapsTo_perpInDegree (h : ε a = ε b) (S : N ≤ G.comap (T.oscRows.glModule_E b a)) :
+  Set.MapsTo (T.oscRows.glModule_E a b) (perpInDegree j G) (perpInDegree j N) :=
   fun y k ↦ by use fun z p ↦ .trans (by by_cases a = b <;> simp [oscRows_E_eq_polarisation_sub,
   polarisation, *, eq_comm, mul_comm]) (k.1 _ ⟨?_, S p.2⟩) <;> simp_all [oscRows,
   ← cast_smul_eq_zsmul ℂ] <;> grind [sum_mem, smul_mem, glOp_mem_polyDegreeLE, pairSign, add_mem]
@@ -135,7 +135,7 @@ omit [Fintype ι] in
 lemma polarisation_eq_of_isCompactPrimitive {P} (hl : l.Injective) (h :
   T.oscRows.IsCompactPrimitive l P) (hP : T.swap.IsRowHarmonic P) a (s : ℤˣ) :
   (∀ b, ε a = ε b → s * l b < s * l a → T.polarisation P a b s = 0) ∧
-  (T.oscRows.E a a P = (l.lowestKType a : ℂ) • P → let k := s * T.relWeight l a
+  (T.oscRows.glModule_E a a P = (l.lowestKType a : ℂ) • P → let k := s * T.relWeight l a
   0 ≤ k → T.polarisation P a a s = (k : ℂ) • P ∧ ∀ c, T.varSign (a, c) = -s →
     pderiv (T.varEquiv (a, c)) P = 0) := by
   let u a p := -pderiv (T.varEquiv (a, Prod.fst p)) (pderiv (T.varEquiv (a, p.2)) P)

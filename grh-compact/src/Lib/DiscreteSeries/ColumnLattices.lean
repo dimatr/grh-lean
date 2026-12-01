@@ -178,7 +178,7 @@ lemma mem_besselU : x ∈ T.besselU ↔ ∀ i j, FI.level j ≤ FI.level i → x
 attribute [local simp] IsIntMatrix splitGram IsUnimodular unitaryLevel mem_intGL
 
 omit [StarRing A] in
-lemma IsIntMatrix.neg : IsIntMatrix R M → IsIntMatrix R (-M) := by simp
+lemma IsIntMatrix.isIntMatrix_neg : IsIntMatrix R M → IsIntMatrix R (-M) := by simp
 
 omit [StarRing A] in
 lemma splitGram_mul {T'} : T * T' = 1 → T.splitGram * T'.splitGram = 1 := by aesop

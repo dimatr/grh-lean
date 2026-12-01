@@ -95,7 +95,7 @@ lemma IsHCParam.paramsCorrespond_iff [NumberField E] [Fintype n] [Fintype n'] {�
   have z w p := (Finset.sum_subset (f :=
     κ w) (Finset.Ioc_subset_Ioo_right (a := p) F.2.1) (by grind [IsLiftWeight])).symm
   use fun m w ↦ ⟨?_, fun r ↦ ((m w).3 r).elim (fun ⟨c, _⟩ ↦ ((h w).2 c).imp ?_) fun _ ↦ ⟨(ea w +
-    (card n' - l' w r) / 2).toNat, ?_⟩⟩, fun h' w ↦ ⟨h'.hasGap .., (h.hasGap ..).neg, fun r ↦
+    (card n' - l' w r) / 2).toNat, ?_⟩⟩, fun h' w ↦ ⟨h'.hasGap .., (h.hasGap ..).hasGap_neg, fun r ↦
     ((h' w).2 r).elim fun p _ ↦ (lt_or_ge p _).imp (h.exists_decrPosition_eq w · |>.imp ?_) ?_,
     fun c ↦ .inl (((h w).2 c).elim fun _ a ↦ (h'.exists_decrPosition_eq w (a.1.trans F.2.1)).imp
     ?_)⟩ <;> simp_all only [pairSign, hcParameter, IsMatchedPair, FockDualPair.centredParam,
@@ -179,14 +179,14 @@ lemma Space.height_reindex e he g : (S.reindex e he).height (.g_reindex (t := t)
   ← map_inv, PiLp.norm_eq_of_L2, sum_prod_type, mulVec_eq_sum, reindex_equiv e, funext_iff]
 
 lemma Space.integrable_moderate_mul_forms {k d e r} (h : IsConjKernelPair k) (w :
-  S.ModerateWeight T) (f : S.Form (k d)) (y : T.Form e) : Integrable (fun z ↦ w.weightFn z * f z * y
+  S.ModerateWeight T) (f : S.space_Form (k d)) (y : T.space_Form e) : Integrable (fun z ↦ w.weightFn z * f z * y
   (w.groupMap z * r)) S.quotMeasure := y.2.isBoundedMeasurable.integrable_mul_comp
   (((h.form_mem_rapidFunctions f).2.isRapid_mul w.3).isRapid_integrable (w.weightFn.2.mul f.2.continuous)) _
 
 /-- The bilinear form (f, y) ↦ ∫ M(z) f(z) y(j(z)r) dz over [U(S)], for forms f on S, y on T,
 continuous moderate M, continuous j and a real point r. -/
 noncomputable def Space.periodPairing {k d e} (h : IsConjKernelPair k) (w : S.ModerateWeight T) (r :
-  GInf E t) : S.Form (k d) →ₗ[ℂ] T.Form
+  GInf E t) : S.space_Form (k d) →ₗ[ℂ] T.space_Form
   e →ₗ[ℂ] ℂ := by apply LinearMap.mk₂ ℂ (∫ z, w.weightFn z * · z * · (w.groupMap z *
   (r, 1)) ∂S.quotMeasure) <;> simp_intro .. [integrable_moderate_mul_forms h w, ← integral_add,
   ← integral_const_mul, ← mul_add, ← add_mul] <;> congr! 2 <;> erw [coe_smul] <;> simp [field]
@@ -221,7 +221,7 @@ lemma seesaw_periods [WeilData E]
     modDatum, ← Prod.mk_one_one, pairWeil_integrated, ← integral_const_mul (_ * _)]
   refine (H _ (fun p Q Ψ M β hM ↦ ?_) _).imp fun _ ↦ (· · |>.symm)
   choose β H using β; choose α e using h.exists_lift_eq_realConv Q
-  have K o i (U : T.Form (l d)) := U.2.isBoundedMeasurable.integrable_mul_comp (α.integrable (μ :=
+  have K o i (U : T.space_Form (l d)) := U.2.isBoundedMeasurable.integrable_mul_comp (α.integrable (μ :=
     volume).mul_prod (((hf o i).2.isRapid_mul (M o i).3).isRapid_integrable ((hf ..).1.rec (by fun_prop)))) fun (r,
     x) ↦ (M o i).groupMap x * (r, 1)
   use ∫ r, α r * β r
@@ -238,7 +238,7 @@ attribute [local simp] measureReal_univ_ne_zero indicator partialIntegral mem_lo
 variable [WeilData E]
 
 variable {a b S₀ J c} {T : Space E m t} {F γ' ψ y} (hF : IsSharp b S₀ F J c) [hb : b.HasWeight γ' ψ]
-  (v : PairFock E s t) (hJ : HasLevel y J) (hy : y ∈ S.rapidFunctions) (hM : 2 * card n < card m)
+  (v : PairFock E s t) (hJ : spaceDefs_HasLevel y J) (hy : y ∈ S.rapidFunctions) (hM : 2 * card n < card m)
   (h0 : lift (pairThetaKer S T a b) (((S.hom T).integrated v) F) y = 0)
 
 include ψ hF hJ in
@@ -301,7 +301,7 @@ and ⟨Ly', Ly⟩ = Ac∑ρ(γ)⟨y', R(γ)y⟩ over cosets off S₀ (`cosetTerm
 Known result: Rallis inner product formula by doubling. -/
 lemma rallis_inner_product_euler {γ v e e'} (K : IsEdge (realPairWeil γ γ') e e' v) (hM : 2 * card
   n < card m) : ∃ A ≠ 0, ∀ (a b : AutChar E) {ψ ψ' S₀ J F c} [a.HasWeight γ ψ] [b.HasWeight γ' ψ'],
-  IsSharp b S₀ F J c → ∀ y : S.Form e, HasLevel y
+  IsSharp b S₀ F J c → ∀ y : S.space_Form e, spaceDefs_HasLevel y
   J → let L := formLift (pairThetaKer S T a b) e e' (integrated _ v F); (L y = 0 → y = 0) ∧ ∀ y',
     HasSum (A * c * cosetTerm (card m) b S₀ᶜ y' y ·) (T.petersson (L y') (L y)) :=
   ⟨T.quotMeasure.real univ * _, by simpa using K.inner_ne_zero, fun a b ↦

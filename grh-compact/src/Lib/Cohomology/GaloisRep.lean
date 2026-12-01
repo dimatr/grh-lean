@@ -46,8 +46,8 @@ lemma exists_diagonal_class {k} [Field k] [CharZero k] {X d} : @HasAtlas k _ d X
     (V i).locus} (fun _ ⟨i, c, e, h⟩ _ ⟨_, b, E, _⟩ ↦ (c.exists_locus_eq_inf b).elim (⟨i, ·, · ▸
     ⟨congr($e ⊓ $E), by order⟩⟩)) (fun _ ⟨i, c, E, h⟩ m n ↦ E ▸ (h _ c.point_mem_locus).elim fun _
     e ↦ ⟨fun _ _ ↦ ((c.isCohomEquiv_univPoint.choose_spec.2 ((G e).1.preimage_fieldLocus_not.trans
-    (by simp [EtaleChart.restrict, Pi.sub_def, away, EtaleChart.etaleChart_prod, ← map_sub]
-        rfl))).2.comp_iff.2 (Q rfl) _).1 ((hodge_vanishing_along_diagonal (EtaleChart.restrict _ e
+    (by simp [EtaleChart.etaleChart_restrict, Pi.sub_def, away, EtaleChart.etaleChart_prod, ← map_sub]
+        rfl))).2.comp_iff.2 (Q rfl) _).1 ((hodge_vanishing_along_diagonal (EtaleChart.etaleChart_restrict _ e
     c.injective c.isOpenSub).etale n).1 ..)⟩) _ (⟨·, _, rfl, le_rfl⟩)
     (hasZariskiDescent_hodgeCoeff (isLocallyEverything_of_open_cover fun _ k ⟨z, _⟩ ↦ by_cases
     (· ▸ (N k z).elim (⟨_, isOpenSub <| V ·, ·, le_sup_of_le_left (le_sSup ⟨_, rfl⟩)⟩)) (⟨_,
@@ -59,7 +59,7 @@ lemma exists_diagonal_class {k} [Field k] [CharZero k] {X d} : @HasAtlas k _ d X
     ← δ.hodgeH_map_comp _ (relFreeAb.map _ le_rfl), relFreeAb.relFreeAb_map_comp] at this; tauto⟩
   obtain ⟨⟨D, _, u⟩, F, _, v⟩ := G m, G n
   refine (Q e _).1 (.trans ?_ (u.trans (c.symbolClass_eq_of_cutsOutLocus D F ▸ v ▸ ?_))) <;>
-    erw [← (x _).hodgeH_map_comp _ (relFreeAb.restrict _ (by simp)), relFreeAb.relFreeAb_map_comp] <;> rfl
+    erw [← (x _).hodgeH_map_comp _ (relFreeAb.relFreeAb_restrict _ (by simp)), relFreeAb.relFreeAb_map_comp] <;> rfl
 end
 
 -- part: Lib.Cohomology.Hodge.FixedPointFormula
@@ -215,12 +215,12 @@ noncomputable def Gm.ofCoord : freeAb (@unimodular k _ 1).toFunctor ⟶ forget�
 W(R^♭)[1/p]/(ker θ)², on p-adic tests with ring R; μ = [ε] − 1. -/
 noncomputable def thickeningOver.oneSubMu : genericCoeff ⟶ thickeningOver ⋙ forget₂ .. ⋙ Gm :=
   ⟨fun c ↦ AddCommGrpCat.uliftFunctor.map
-  (AddCommGrpCat.ofHom (MonoidHom.toAdditiveRight (.toHomUnits ⟨⟨(1 - mulMu c ·.toAdd), by simp⟩, by
+  (AddCommGrpCat.ofHom (MonoidHom.toAdditiveRight (.toHomUnits ⟨⟨(1 - thickeningOver_mulMu c ·.toAdd), by simp⟩, by
     simp [mul_sub, ← mulMu_proj_mul, proj_mulMu, sub_sub]⟩))), fun _ _ _ ↦ AddCommGrpCat.ext fun _ ↦
   Gm.gm_ext.2 ((_root_.map_sub ..).trans (congrArg₂ _ (map_one _) (map_mulMu ..))).symm⟩
 
 lemma thickeningOver.shortExact_oneSubMu : ∃ w,
-  ShortComplex.ShortExact ⟨oneSubMu, whiskerRight proj _, w⟩ := by
+  ShortComplex.ShortExact ⟨oneSubMu, whiskerRight thickeningOver_proj _, w⟩ := by
   choose s i e using exact_mulMu_proj
   exact shortExact_of_app (fun c _ _ h ↦ congr(⟨$(i c (sub_right_inj.1 (Gm.gm_ext.1 h)))⟩)) (fun c
     ⟨u⟩ ↦ .trans (by simpa [Gm.gm_ext,
@@ -247,14 +247,14 @@ lemma hodgeTateMap_symbolClass : hodgeTateMap 1 symbolClass =
       unimodular.map (X.toSqZero) u⟩).elim fun m ⟨h, e⟩ ↦ ?_) <;> simp [← Functor.map_comp]
     congr with ⟨⟩; tauto
     erw [e, ← sub_eq_iff_eq_add', desc_of, Gm.gm_ext]
-    show _ * (1 - (thickeningOver.mulMu ..) (-(contraction f.2 (.ι _ m)).algebraMapInv)) = _ + _
-    erw [mul_one_sub, ← mulMu_proj_mul, proj.naturality_apply, (v 0).2, ← h, map_smulₛₗ]
+    show _ * (1 - (thickeningOver.thickeningOver_mulMu ..) (-(contraction f.2 (.ι _ m)).algebraMapInv)) = _ + _
+    erw [mul_one_sub, ← mulMu_proj_mul, thickeningOver_proj.naturality_apply, (v 0).2, ← h, map_smulₛₗ]
     simp [contraction]; rfl
     simp [Cocycle.cocycle_comp, ↓NatTrans.naturality_assoc])).trans
     (Comparison.pull_comp_restrictAlong (relFreeAb.shortExact _).2.extClass ..))
 
 lemma thickeningOver.teichmullerLift_epsTilt c : teichmullerLift c (algebraMap _ _ epsTilt) = 1 +
-  mulMu c 1 := by simp [map_one c.thickeningProj ▸ mulMu_thickeningProj c 1, mu]; erw
+  thickeningOver_mulMu c 1 := by simp [map_one c.thickeningProj ▸ mulMu_thickeningProj c 1, mu]; erw
   [MonoidHom.comp_apply, ← map_teichmuller]; rfl
 
 seal genericAlg thickeningOver
@@ -281,10 +281,10 @@ lemma projSpace.exists_hodgeTateMap_pointClass_line : ∃ η, hodgeTateMap 1 (po
     ⟨(↾fun t ↦ ⟨fun _ ↦ teichmullerLift · (t.1.hom (.single 1 1))⟩),
     by intros; ext; with_unfolding_all exact congr(⟨fun _ ↦ .mk _ $(.symm ((IsLocalization.map_eq
     (powers_le_comap_powers ..) _).trans (congrArg _ (map_teichmuller ..))))⟩)⟩
-  let b := A ≫ whiskerRight proj _
+  let b := A ≫ whiskerRight thickeningOver_proj _
   have g c i t : b c ⟨charTwist epsPow (cond i coeHom (-coeHom)) ≫ t.1⟩ = b c t := by
     simp [b, A, affineSpace, charTwist, funext_iff, -AddMonoidAlgebra.coe_algebraMap]
-    erw [((proj c).hom.1.1.comp
+    erw [((thickeningOver_proj c).hom.1.1.comp
       ((teichmullerLift ..).comp ((algebraMap ..).1.comp epsPow))).mem_ker.1, one_mul]
     cases i <;> simp [teichmullerLift_epsTilt, proj_mulMu]
   let T : affineSpace k 1 ⟶ reprBy (stdChart k 1 0).R := ⟨fun _ ↦ ↾(⟨ofHom <| aeval ·.1⟩), by
@@ -302,9 +302,9 @@ lemma projSpace.exists_hodgeTateMap_pointClass_line : ∃ η, hodgeTateMap 1 (po
     apply toda_squares (oneSub_comp_gluing epsPow) (origin ⟨true⟩) (hom_ext (by simp -dsimp))
       ((relFreeAb.shortExact unimodular).2.map_of_exact (restrictAlong _)) shortExact_oneSubMu.2
       (projFirst ≫ freeAb.map b) (-W ≫ whiskerLeft _ Gm.ofCoord) (projFirst ≫ ε) (whiskerLeft
-      _ Gm.ofCoord) (-W ≫ whiskerRight proj _) <;> apply freeAb.hom_ext <;> rintro c
+      _ Gm.ofCoord) (-W ≫ whiskerRight thickeningOver_proj _) <;> apply freeAb.hom_ext <;> rintro c
       ⟨⟨⟨⟩⟩⟩ <;> simp [W]
-    exacts [rfl, congr(.of $((g _ true _).symm)), sub_eq_of_eq_add (Gm.gm_ext.2 (.symm (show (1 - mulMu
+    exacts [rfl, congr(.of $((g _ true _).symm)), sub_eq_of_eq_add (Gm.gm_ext.2 (.symm (show (1 - thickeningOver_mulMu
       c _) * _ = _ by
       erw [desc_of, desc_of, desc_of, IsUnit.unit_spec]
       simp [A, charTwist, pointOrTorus, AddEquiv.ulift, -AddMonoidAlgebra.coe_algebraMap,
@@ -322,7 +322,7 @@ lemma projSpace.exists_hodgeTateMap_pointClass_line : ∃ η, hodgeTateMap 1 (po
       (hom_ext (by simp [-Bool.cond_eq_ite]; simp [freeAb, φ, sigma.sigma_desc, g, -Bool.cond_eq_ite]))
         (hom_ext ?_) <;> rintro c ⟨⟨⟨⟩⟩⟩ <;> simp
     exacts [congr(.of $(mk_eq_mk_iff_cross_mul.2 (by
-      simp; erw [aeval_X, aeval_X, mul_comm, ← map_mul (proj c).1, U]; simp))),
+      simp; erw [aeval_X, aeval_X, mul_comm, ← map_mul (thickeningOver_proj c).1, U]; simp))),
       (m ..).trans (m ..).symm, sub_eq_self.2 (m ..)]
   have q := congr(pullbackAlong $hj ξT.toTotalH).symm
   erw [← homClass_comp_homClass_comp, homClass_comp_of, whiskerLeft_comp, H.map_comp, (@D _ _

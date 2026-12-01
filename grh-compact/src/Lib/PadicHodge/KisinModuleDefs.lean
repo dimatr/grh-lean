@@ -204,7 +204,7 @@ abbrev Ambient := DiagTensor (.of (overZp L.ρ))
 
 /-- For an O-linear map F between the lattices underlying L and L', the W(C^♭)-linear map 1 ⊗ F
 from W(C^♭) ⊗ L to W(C^♭) ⊗ L'. -/
-abbrev wittMap (F : L.Carrier →ₗ[O] L'.Carrier) : L.Ambient →ₗ[WittCFlat] L'.Ambient :=
+abbrev jumpLattice_wittMap (F : L.Carrier →ₗ[O] L'.Carrier) : L.Ambient →ₗ[WittCFlat] L'.Ambient :=
   DiagTensor.diagTensor_map F
 
 /-- The A_inf-submodule of W(C^♭) ⊗ L spanned by the elements 1 ⊗ y, y in L. -/
@@ -261,7 +261,7 @@ abbrev Hom := L.ρ.IntertwiningMap L'.ρ
 
 /-- For an equivariant map F : L → L', the W(C^♭)-linear map W(C^♭)⊗L → W(C^♭)⊗L' obtained by
 extension of scalars. -/
-abbrev Hom.wittMap {L'} (F : Hom L') := L.wittMap _ F.1
+abbrev Hom.wittMap {L'} (F : Hom L') := L.jumpLattice_wittMap _ F.1
 
 /-- Scalar multiplication on L by the root of unity ζ of the coefficient ring O, as an
 equivariant map from L to itself. -/

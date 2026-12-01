@@ -133,7 +133,7 @@ of degrees m_σ with |ι(κ₀^12·∏m_σ!·a/t)| ≥ p^{−F(p)}. Here w = `Da
 
 Some jet is no more divisible than predicted. -/
 lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.nominalWeight σ ≤ m σ ∧
-  m σ ≤ D.nominalWeight σ + D.x ^ 42) : ∃ t ≠ 0, (∀ σ : ℂ ≃+* ℂ, ‖σ t‖ ≤ exp (D.f * D.m / D.k *
+  m σ ≤ D.nominalWeight σ + D.x ^ 42) : ∃ t ≠ 0, (∀ σ : ℂ ≃+* ℂ, ‖σ t‖ ≤ exp (D.f * D.m / D.data_k *
   D.b)) ∧ ∀ 𝔪, 𝔪.ideal = .span {D.piGBar} → ∀ p [Fact p.Prime] [PadicPlace p], ∃ α x₀,
   (∀ σ, ∑ i, α (σ, i, ()) = m σ) ∧ p ^ (-D.forcedPart p) ≤ ‖ιₚ (P.vacuumScale D.s ^ 12 / t * (∏ σ,
   (m σ)!) * coeff α (Space.jetSeries _ (conj ↑D.piG * P.jetScale D.s)
@@ -361,7 +361,7 @@ lemma DividedSplitting.exists_congruenceGroup_inv_eq_one_sub {Y} (h : V.genResid
 lemma DividedSplitting.exists_isGlued : ∃ L, V.IsGlued s L := by
   choose t hs using (reduction_surjective _ <| s · ·)
   obtain ⟨U, -, D, -, P, Q⟩ :=
-    isValuationPair_Ohat.top.hermite .inr ((of t).fromRows (O.genIntAdele • 1))
+    isValuationPair_Ohat.top_2.hermite .inr ((of t).fromRows (O.genIntAdele • 1))
   obtain ⟨L, e⟩ := DividedLattice.exists_reducedInverse_eq (O := O) ((fromBlocks U.1.toBlocks₂₂
     (inclMatrix (Ô E) V.fixedEmb * (inclMatrix (Ô E) z)ᵀ) 0 (.diagonal (if · ∈ Set.range z then 1
     else O.genIntAdele))).reindex V.ε V.ε) ((fromBlocks D (-D.submatrix id V.fixedEmb *
@@ -400,7 +400,7 @@ end
 attribute [-simp] coe_units_inv Set.Sum.elim_range Sum.elim_inl Sum.elim_inr
 
 variable {L : DividedLattice O} {s : Matrix a N O.chosenModulusSq.ResRing} {b b'} (H :
-  V.IsGlued s L) (hb : b * b' = O.b)
+  V.IsGlued s L) (hb : b * b' = O.auxPair_b)
 
 omit [Fintype a] in
 /-- The theta lift of the point form of v at hγ is conj(β_L·K), β_L = `DividedLattice.weilScalar`,
@@ -409,7 +409,7 @@ with polynomial P_v̄ and datum ∏_Q ψ(det S_e) where GS = ϖ·inc mod ϖ², e
 `DividedLattice.reducedInverse`. -/
 lemma DividedSplitting.dividedSplitting_theta_pointForm e v g h :
   O.θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
-  (L.weilScalar * modKernelI O.W O.a O.b (O.levelModulus 2) (fun S ↦
+  (L.weilScalar * modKernelI O.W O.a O.auxPair_b (O.levelModulus 2) (fun S ↦
   ite (L.reducedInverse * S.map reduceToR₀ = V.genResidue • inclMatrix _ O.incl) (∏ i, O.ψ _
   ((S.map (levelResidueAt (inr i))).submatrix e id).det) 0) (O.harmonicPoly (star v)) g h) := by
   erw [_root_.theta_pointForm, ← mul_one g, ← Prod.one_mk_mul_one_mk, modKernel, ← Prod.mk_mul_mk,
@@ -497,7 +497,7 @@ noncomputable def LValueData.centralRep : Representation ℂ (Gf D.E Unit) Y.aux
 
 /-- The operator on forms on V equal to `LValueData.centralRep` z multiplied by the value of the
 character `AuxPair.b` at det(1, z), for z in the finite adelic U(1). -/
-noncomputable def LValueData.twistedCentralOp := (Y.auxPair.b.1 (detFin 1 z)).1 • Y.centralRep z
+noncomputable def LValueData.twistedCentralOp := (Y.auxPair.auxPair_b.1 (detFin 1 z)).1 • Y.centralRep z
 
 lemma LValueData.inner_twistedCentralOp x y : inner ℂ x (Y.twistedCentralOp z y) =
   inner ℂ (Y.twistedCentralOp z⁻¹ x) y := by with_unfolding_all simpa [twistedCentralOp,
@@ -511,7 +511,7 @@ lemma LValueData.twistedCentralOp_kernelForm g : Y.twistedCentralOp z⁻¹ (Y.ke
   Y.kernelForm (g * z) := Subtype.ext
   (by ext k : 2; let ν := U.u_det (by simp) z⁻¹; simpa [kernelValue, ← mul_apply_eq_comp, ← map_mul,
   eq_inv_smul_iff₀, show scalarFin _ ν = z⁻¹ by ext; simp [ν, Gf.atPlace, scalarFin, U.u_det]] using!
-  congr(Y.kernelValue 1 ($(pairWeilFinite_scalarFin Y.auxPair.a Y.auxPair.b ν ν) _).1 (g * z) k))
+  congr(Y.kernelValue 1 ($(pairWeilFinite_scalarFin Y.auxPair.a Y.auxPair.auxPair_b ν ν) _).1 (g * z) k))
 
 lemma LValueData.twistedCentralOp_trivialLift : Y.twistedCentralOp z Y.trivialLift =
   Y.trivialLift := (map_classSum ..).trans (by simp [Y.trivialLift_eq_stdClassSum_translate z⁻¹,
@@ -524,11 +524,11 @@ have trivial stabilisers and h' classes at principal level at the chosen places.
 ℓ satisfy ‖ι(h'⟨Ξ, pr Ξ'⟩)‖ ≤ e^β, pr projecting orthogonally onto that line. -/
 lemma DenominatorLe.rank_one_bound {l : PrimePadicIso} {β} (h :
   DenominatorLe l.2 Y.auxPair (tupleIdem _ fun _ ↦ .X - 1) (ℂ ∙ Y.trivialLift) β)
-  (hA : ∀ g, classAut stdRatPoints Y.chosenLevel g = ⊥) {Ξ Ξ'} (hΞ :
+  (hA : ∀ g, classAut stdRatPoints Y.lValueData_chosenLevel g = ⊥) {Ξ Ξ'} (hΞ :
   Y.auxPair.IsTestForm l.1 Ξ) (hΞ' : Y.auxPair.IsTestForm l.1 Ξ') : ‖l.2 (Nat.card
-  (StdClasses Y.chosenLevel) * inner ℂ Ξ ((ℂ ∙ Y.trivialLift).starProjection Ξ'))‖ ≤ .exp β := by
+  (StdClasses Y.lValueData_chosenLevel) * inner ℂ Ξ ((ℂ ∙ Y.trivialLift).starProjection Ξ'))‖ ≤ .exp β := by
   by_cases Y.trivialLift = 0; simp [*, Real.exp_nonneg]
-  choose s hs _ using exists_reps_integralAbove (K := Y.chosenLevel) l.1
+  choose s hs _ using exists_reps_integralAbove (K := Y.lValueData_chosenLevel) l.1
   simpa [inner_sum, inner_twistedCentralOp, twistedCentralOp_trivialLift,
     Submodule.starProjection_singleton ℂ, field] using h _ (finrank_span_singleton ‹_›) _ ![∑ i,
     Y.twistedCentralOp (s i)⁻¹ Ξ'] (fun _ ↦ hΞ.1) fun 0 ↦ ⟨sum_mem fun _ _ _ ↦ by
@@ -583,7 +583,7 @@ lemma Data.Pair.norm_conj_intAlgPart_le {P} {D} {p : @Pair P D} {n} [Fintype n] 
   simpa [denomBound, H, log_mul, NeZero.ne] using D.le_of_hasLogBound
 
 lemma Data.iota_goodProjTranslate_apply {P} {D : Data P} ϑ s z g : (ι ϑ (D.goodProjTranslate s
-  z).1).1 g = ∑ t, (Nat.card D.G * D.e₀.coeff t) • (ι ϑ z).1 (g * groupLift ϑ (t * s)) := by
+  z).1).1 g = ∑ t, (Nat.card D.data_G * D.e₀.coeff t) • (ι ϑ z).1 (g * groupLift ϑ (t * s)) := by
   simp [asAlgebraHom_eq_sum, ← Module.End.mul_apply, ← map_mul, iota_principalRep, Finset.smul_sum,
     mul_smul]
 

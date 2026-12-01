@@ -376,7 +376,7 @@ attribute [local simp] classBasis coe_termPosition besselLatticeBasis frameGram 
   toBesselH in
 lemma termPosition_floorGroup_spec {σ} (u :
   σ ∈ GT 𝔰.ϱ) c c' : let L := S.termPosition c c' σ; let φ := algebraMap E (𝔸f E)
-    let ω j := σ.1.1 (𝔰.indexX₀ j) 𝔰.z
+    let ω j := σ.1.1 (𝔰.indexX₀ j) 𝔰.shape_z
     let t := S.frameProducts σ 𝔰.top 𝔰.top; L ∈ GT 𝔰.ϱ ∧ orbitPoint 𝔰.top L⁻¹ = tailVector S.piBar
       (φ t) (c.out⁻¹.1.1 *ᵥ φ ∘ ω) ∧ S.N * star ω ⬝ᵥ ω = t * star t - S.N ^ 2 ∧ ∀ p,
       S.termPosition c c' (weylElem 𝔰.ϱ p * σ) = weylElem 𝔰.ϱ (Units.map φ ∘ p) * L := by
@@ -385,7 +385,7 @@ lemma termPosition_floorGroup_spec {σ} (u :
   · simp [orbitPoint, tailVector, ← mulVec_mulVec, -mulVec_single, -besselLatticeBasis]
     congr; simp [funext_iff, Sum.forall, splitGram, middleGram, mulVec, ← piBar_mul_star,
       ← mul_assoc, ← star_mul, this]
-  · have := congr(diag $(σ.2) 𝔰.z)
+  · have := congr(diag $(σ.2) 𝔰.shape_z)
     simp_all [middleGram, splitGram]; grind
   simp [Subtype.ext_iff, ← mul_assoc, Units.ext_iff, Sum.forall, weylElem, weylOn]
   bound

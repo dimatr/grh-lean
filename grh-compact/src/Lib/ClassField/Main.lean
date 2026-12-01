@@ -188,8 +188,8 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
   have ⟨i, j, ne, α, hα⟩ := exists_mul_principal (⟨_, eJ · |>.symm⟩)
   let M := P.N₀ * 3 ^ (Nat.log 3 s + 5)
   have := @Parameters.placeClass_placeOfInt P s (M + 1) (mod_cast by simp [M])
-  have ⟨T, t1, t2, t⟩ := exists_three_term_free (P.placeClass P.two_pow_dvd_N₁) (P.placeOfInt s
-    (-1)) (P.placeOfInt s (M + 1)) n (2 ^ k) (324 * s) (by lia) (le_of_mul_le_mul_left (.trans (by
+  have ⟨T, t1, t2, t⟩ := exists_three_term_free (P.placeClass P.two_pow_dvd_N₁) (P.parameters_placeOfInt s
+    (-1)) (P.parameters_placeOfInt s (M + 1)) n (2 ^ k) (324 * s) (by lia) (le_of_mul_le_mul_left (.trans (by
     unfold M; norm_cast; grw [pow_add, Nat.pow_log_le_add_one]; rify
     grw [← (le_div_iff₀ W0).1 k1, lx, ← hL, s8, s8]; ring; rfl)
     (@two_pow_le_of_pow_eq_one (M + 1) (mod_cast by

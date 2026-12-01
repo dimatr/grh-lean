@@ -150,7 +150,7 @@ attribute [local simp] forall_fin_succ' level frameMatrix mem_besselU Matrix.mul
 
 @[simp] lemma besselFrame_castSucc a : 𝔰.besselFrame a.castSucc = inl a := by simp [besselFrame]
 
-@[simp] lemma besselFrame_last : 𝔰.besselFrame 𝔰.top = 𝔰.z := snoc_last ..
+@[simp] lemma besselFrame_last : 𝔰.besselFrame 𝔰.top = 𝔰.shape_z := snoc_last ..
 
 lemma level_besselFrame : ∀ a, level (𝔰.besselFrame a) = a := by simp
 

@@ -132,7 +132,7 @@ def placeMulEquiv := (P.galOfPlace s).trans (autEquivPow _ (P.irreducible_cyclot
 
 /-- The infinite place of E named by the class of the integer ν modulo N₁ if ν is prime to N₁,
 and the identity place otherwise. -/
-def placeOfInt ν := if h : IsUnit (Int.cast ν) then (P.placeMulEquiv s).symm h.unit else 1
+def parameters_placeOfInt ν := if h : IsUnit (Int.cast ν) then (P.placeMulEquiv s).symm h.unit else 1
 
 /-- For a divisor m of N₁, the homomorphism from the group of infinite places of E, identified
 with (ℤ/N₁)^×, to (ℤ/m)^× given by reduction modulo m. -/
@@ -193,18 +193,18 @@ lemma Parameters.galOfPlace_zeta v : P.galOfPlace s v (P.ζ s) =
 lemma Parameters.two_pow_dvd_N₁ : 2 ^ (s + 1) ∣ P.N₁ s := by grind [Parameters, towerDeg,
   mul_dvd_mul, dvd_mul_left]
 
-lemma Parameters.placeOfInt_pow i : P.placeOfInt s ν ^ i =
-  P.placeOfInt s (ν ^ i) := by cases i <;> simp [placeOfInt, ← map_pow]; rfl
+lemma Parameters.placeOfInt_pow i : P.parameters_placeOfInt s ν ^ i =
+  P.parameters_placeOfInt s (ν ^ i) := by cases i <;> simp [parameters_placeOfInt, ← map_pow]; rfl
 
 lemma Parameters.placeClass_placeOfInt (h : IsCoprime ν P.N₀) {m d} :
-  (@placeClass P s m d (P.placeOfInt s ν)).1 = ν := by
-  simp (disch := grind [Parameters, h.symm.of_isCoprime_of_dvd_left]) [placeClass, placeOfInt,
+  (@placeClass P s m d (P.parameters_placeOfInt s ν)).1 = ν := by
+  simp (disch := grind [Parameters, h.symm.of_isCoprime_of_dvd_left]) [placeClass, parameters_placeOfInt,
     unitsMap_val, towerDeg, coe_int_isUnit_iff_isCoprime, mul_left_iff, IsCoprime.pow_left, h.symm]
 
 /-- For an integer ν prime to N₀, the element of Gal(E/K) attached to the infinite place named
 by ν (`Parameters.placeOfInt`) sends the chosen primitive N₁-th root of unity ζ to ζ^ν. -/
 lemma Parameters.galOfPlace_placeOfInt_zeta (h : IsCoprime ν P.N₀) :
-  P.galOfPlace s (P.placeOfInt s ν) (P.ζ s) = P.ζ s ^ ν := by simp [galOfPlace_zeta,
+  P.galOfPlace s (P.parameters_placeOfInt s ν) (P.ζ s) = P.ζ s ^ ν := by simp [galOfPlace_zeta,
   placeClass_placeOfInt h, ← zpow_natCast, coe_intCast, Int.emod_def, zpow_sub₀,
   isPrimitiveRoot_zeta.ne_zero out, (isPrimitiveRoot_zeta.zpow_eq_one_iff_dvd _).2]
 
@@ -215,8 +215,8 @@ lemma Parameters.pow_d_ne_neg_one n : (P.d : ZMod P.N₀) ^ n ≠ -1 := by
   induction n using Nat.twoStepInduction <;> grind
 
 @[simp] lemma Parameters.placeClass_placeOfInt_eq_neg_one d :
-  @placeClass P s P.N₀ d (P.placeOfInt s ν) = -1 ↔ (ν : ZMod P.N₀) = -1 := Units.ext_iff.trans
-  ⟨by simp [placeOfInt, apply_dite, placeClass, unitsMap_val]; grind [P.pow_d_ne_neg_one 0], by
+  @placeClass P s P.N₀ d (P.parameters_placeOfInt s ν) = -1 ↔ (ν : ZMod P.N₀) = -1 := Units.ext_iff.trans
+  ⟨by simp [parameters_placeOfInt, apply_dite, placeClass, unitsMap_val]; grind [P.pow_d_ne_neg_one 0], by
     simp_all [placeClass_placeOfInt (.symm _), ← coe_int_isUnit_iff_isCoprime]⟩
 
 /-- For an automorphism σ of ℂ fixing K pointwise, the permutation of the infinite places of E given

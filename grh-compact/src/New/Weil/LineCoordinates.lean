@@ -97,7 +97,7 @@ variable {D}
 
 /-- The character χ^j·ϑ of [U(1)], for the fixed weight-zero character χ of tame part ω and a
 tame character ϑ. -/
-def twistedChi := D.χ ^ j.1 * ϑ.toAutChar
+def twistedChi := D.data_χ ^ j.1 * ϑ.toAutChar
 
 lemma twistedChi_hasWeight : (twistedChi ϑ j).HasWeight 0 (D.liftTamePart ϑ j) :=
   (D.chi_hasWeight.zpow j).hasWeight_mul ϑ.hasWeight
@@ -124,7 +124,7 @@ def posRowIndex i :=
   ite (h + i.1 < D.posRank j) (@inl _ (PadIndex j) (D.basisVec (h + ↑i))) (inr (inr (.castAdd _ i)))
 
 /-- The j-th auxiliary pair `Data.auxPair` at the trivial twist. -/
-abbrev untwistedAuxPair := D.auxPair .one j
+abbrev untwistedAuxPair := D.data_auxPair .one j
 
 /-- The index set of determinants at τ: one for each column of length h < k+j−1 of the weight k⁺
 of `Data.untwistedAuxPair`, and h′ (`Data.reducedHalfGap`) further ones. -/
@@ -141,7 +141,7 @@ def linePoly := ∏ τ, letterMinor τ (negIndex j) inr ^
 /-- The natural number j + ⌊(t + k − 1)/2⌋, the exponent of υ = `upsilonU1` in the character on V″
 for the
 j-th lift. -/
-abbrev bigCharExp := j + (D.t + D.k - 1) / 2
+abbrev bigCharExp := j + (D.t + D.data_k - 1) / 2
 
 /-- The character μ♭·υ^{m + j + ⌊(t+k−1)/2⌋ − j𝗁} of [U(1)], with μ♭ = `Data.muFlat` and 𝗁 the
 gap. -/
@@ -161,14 +161,14 @@ abbrev MemberIndex :=
 /-- F♮(g) on U(W_j): the integral over [U(2m,m)] of the carrier times the theta kernel at (g, 1,
 h_i) with datum y ↦ ψ′(tr yu) mod ϖ², polynomial `Data.linePoly`·(minors of i). -/
 def fNatural (i : MemberIndex j) g := ∫ x, carrierForm _ _ x * modKernel (signedSpace ..)
-    (((D.spaceW j).sum ((stdSpace ..).neg.sum (stdSpace ..))).sum (stdSpace ..)) (upsilonU1 ^ D.m)
+    (((D.spaceW j).space_sum ((stdSpace ..).neg.space_sum (stdSpace ..))).space_sum (stdSpace ..)) (upsilonU1 ^ D.m)
   (carrierChar j) _ (traceChar i.1) (renameRowsCols inl id (linePoly j) * renameRowsCols inr id
   (pairedDetProd (.X ⟨·, ·, inl ·⟩) fun w k ↦ ((D.shortRows i.2).map (Φ w)).submatrix (i.2.2 w k)
   id)) x (.sum (.sum (g, 1), i.2.1.out)) ∂(signedSpace ..).quotMeasure
 
 lemma card_detIndex_add_bigCharExp τ : Fintype.card (DetIndex j τ) + bigCharExp j = D.w j τ := by
     open Finset in simp [← sum_range]; zify; rw [Finset.sum_congr rfl, sum_range_sub'
-  fun l ↦ D.rowParameter τ (l - 1) + l ⊔ 1] <;> grind [rowParameter, reducedHalfGap, auxPair]
+  fun l ↦ D.rowParameter τ (l - 1) + l ⊔ 1] <;> grind [rowParameter, reducedHalfGap, data_auxPair]
 
 /-- The index set of the definite space L⁺ = I_{3m−j} ⊕ I_{6m+1} ⊕ I_{3m}. -/
 abbrev LPlusIndex := Fin (2 * D.m + (D.m - j)) ⊕ D.FlatIndex ⊕ D.CarrierIndex
@@ -215,7 +215,7 @@ def lineMultiplier (i : MemberIndex j) h l :=
   (twistedChi ϑ j) c * modKernelI (stdSpace ..) (bigChar ϑ j) (bigChar ϑ j) _ (lPlusDatum ϑ j i.1)
   ((linePolyCoords j i.2) l) (1, U.blockSumOne (1, U.blockSumOne (i.2.1.out, c))) h
 
-attribute [local grind .] reducedHalfGap auxPair rowParameter
+attribute [local grind .] reducedHalfGap data_auxPair rowParameter
 
 attribute [local simp↓] card_rowIndex detRows Matrix.mul_apply inclMatrix ite_apply
 

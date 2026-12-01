@@ -24,7 +24,7 @@ attribute [local simp] word wordWeight map_single_mul_single add_smul HCParam.Is
 local add_aesop_rules 1% (by rw [apply_apply_eq_swap_add_bracket])
 
 lemma HCParam.exists_highest_vector (W : Submodule ℂ H) [Module.Finite ℂ W] (h0 : W ≠ ⊥) (hW : ∀ a
-  b, ε a = ε b → W ∈ (ρ.E a b).invtSubmodule) : ∃ μ : n → ℂ, ∃ v ∈ W, v ≠ 0 ∧ (∀ a, ρ.E a a v = μ
+  b, ε a = ε b → W ∈ (ρ.glModule_E a b).invtSubmodule) : ∃ μ : n → ℂ, ∃ v ∈ W, v ≠ 0 ∧ (∀ a, ρ.glModule_E a a v = μ
   a • v) ∧ ρ.IsCompactPrimitive l v := ({μ | _}.exists_max_image ((↑) ∘ l ⬝ᵥ · |>.re) (.subset (.pi'
   (finite_hasEigenvalue <| restrict _ <| hW · _ rfl)) (by simp; bound))
   (.right (exists_eigenvector_of_commute _ (hW · _ rfl) (by aesop) (U := ⊥) (.symm (by aesop))))
@@ -33,7 +33,7 @@ lemma HCParam.exists_highest_vector (W : Submodule ℂ H) [Module.Finite ℂ W] 
 
 include hx
 
-lemma HCParam.IsKHighest.E_word_eq_wordWeight_smul w a : ρ.E a a (ρ.word w x) =
+lemma HCParam.IsKHighest.E_word_eq_wordWeight_smul w a : ρ.glModule_E a a (ρ.word w x) =
   (wordWeight ν w a : ℂ) • ρ.word w x ∧
   |wordWeight ν w a - ν a| ≤ w.length := by
   induction w <;> constructor <;> [aesop; aesop; aesop; (simp_all; grind)]
@@ -44,10 +44,10 @@ include hg
 lowering operators and contains all words of length ≤ s in the E_ab applied to x contains
 M_s, where M_0 = U(𝔨)x, M_{s+1} = M_s + 𝔤M_s. -/
 lemma HCParam.IsKHighest.filtration_le_of_word_mem : let Q T := ∀ a b, ε a = ε b → l a < l b →
-    T ∈ (ρ.E a b).invtSubmodule
+    T ∈ (ρ.glModule_E a b).invtSubmodule
   ∀ T, Q T → (∀ w, w.length ≤ s → ρ.word w x ∈ T) → ρ.filtration ε x s ≤ T := by
   intro Q T o g
-  have k r {T} : Q T → Q ((pi (Prod.map ε ε ⁻¹' r) fun _ ↦ T).comap (.pi ρ.E.uncurry)) := by aesop
+  have k r {T} : Q T → Q ((pi (Prod.map ε ε ⁻¹' r) fun _ ↦ T).comap (.pi ρ.glModule_E.uncurry)) := by aesop
   induction' s with s i generalizing T
   apply sInf_le_of_le _ (sInf_le (s := {T | Q T ∧ x ∈ T}) (by simp_all))
   simpa using fun a b e y u T o t ↦ u _ (k (.diagonal _) o)

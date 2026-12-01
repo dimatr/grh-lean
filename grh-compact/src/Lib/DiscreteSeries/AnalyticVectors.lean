@@ -23,18 +23,18 @@ variable {n} [Fintype n] {H I} [NormedAddCommGroup H] [InnerProductSpace ℂ H] 
 
 /-- For finitely many endomorphisms J_i of H: some operator D commuting with all E_cd, ε_c =
 ε_d, has Σ_i⟨J_i u, J_i v⟩ = ⟨u, Dv⟩ for all u, v. -/
-def IsKInvariantForm := ∃ D, (∀ c d, ε c = ε d → Commute (ρ.E c d) D) ∧ ∀ u v, ∑ i, ⟪J i u,
+def IsKInvariantForm := ∃ D, (∀ c d, ε c = ε d → Commute (ρ.glModule_E c d) D) ∧ ∀ u v, ∑ i, ⟪J i u,
   J i v⟫_ℂ = ⟪u, D v⟫_ℂ
 
 variable {ε} {ρ : GlModule n H} {J : I → End ℂ H} {x : H} {y : _} {s : ℕ} {A : ℝ}
 
 lemma IsKInvariantForm.mul_E (h : IsUnitaryCasimirGe l ρ) : IsKInvariantForm ε ρ J →
-  IsKInvariantForm ε ρ fun (p, q, i) ↦ J i * ρ.E q p := fun ⟨_, k, i⟩ ↦ ⟨_,
+  IsKInvariantForm ε ρ fun (p, q, i) ↦ J i * ρ.glModule_E q p := fun ⟨_, k, i⟩ ↦ ⟨_,
   (ρ.commute_E_sum_E_mul_mul_E (· * ·) ‹_› <| k · · ·), by simp_all [sum_prod_type, h.1, mul_comm]⟩
 
 lemma IsKInvariantForm.sum_inner_casimirK (h : IsUnitaryCasimirGe l ρ) : IsKInvariantForm ε ρ J →
   ∀ u v, ∑ i, ⟪J i u, J i (ρ.casimirK ε v)⟫_ℂ = ∑ i, ∑ c, ∑ d with
-  ε c = ε d, ⟪J i (ρ.E d c u), J i (ρ.E d c v)⟫_ℂ := fun ⟨D, k, i⟩ ↦ by
+  ε c = ε d, ⟪J i (ρ.glModule_E d c u), J i (ρ.glModule_E d c v)⟫_ℂ := fun ⟨D, k, i⟩ ↦ by
   simp [@sum_comm _ _ I, GlModule.casimir]; congr! 2; simp_all [h.1, ← (k ..).eq, ← D.mul_apply]
 
 /-- Assume a gap, `IsUnitaryCasimirGe`, `IsKInvariantForm`, x K-highest, U ⊆ M_s finite-dimensional,
@@ -42,7 +42,7 @@ lemma IsKInvariantForm.sum_inner_casimirK (h : IsUnitaryCasimirGe l ρ) : IsKInv
 orthogonal to some K-highest z ∈ U of that weight, then βΣ‖J_i y‖² ≤ α·ReΣ⟨J_i y, J_iΩ_K y⟩ on U. -/
 lemma HCParam.IsKHighest.casimirK_bound_of_highest {J : I → End ℂ H} (hx : l.IsKHighest ρ ν x) (h :
   IsUnitaryCasimirGe l ρ) [hg : l.HasGap A] (α β : ℝ) {U} (hs : U ≤ ρ.filtration ε x s)
-  [Module.Finite ℂ U] (hU : ∀ a b, ε a = ε b → U ∈ (ρ.E a b).invtSubmodule) (hJ :
+  [Module.Finite ℂ U] (hU : ∀ a b, ε a = ε b → U ∈ (ρ.glModule_E a b).invtSubmodule) (hJ :
   IsKInvariantForm ε ρ J) (hy : y ∈ U) (H : ∀ w, (∃ z ∈ U, l.IsKHighest ρ (wordWeight ν w)
   z ∧ ⟪ρ.word w x, z⟫_ℂ ≠ 0) → w.length ≤ s → β ≤ α * l.casimirKValue (wordWeight ν w)) :
   β * ∑ i, ‖J i y‖ ^ 2 ≤ α * re (∑ i, ⟪J i y, J i (ρ.casimirK ε y)⟫_ℂ) := hJ.elim fun D ⟨k, i⟩ ↦ by
@@ -103,7 +103,7 @@ lemma mem_orthogonal_filtration_of_casimirK {n} [Fintype n] {H} [NormedAddCommGr
   have r {s a X} : a ∈ (F (s + 1))ᗮ → ρ X a ∈ (F s)ᗮ := by simp_all [F, ρ.apply_eq_sum X,
     mem_orthogonal', h.1, E_mem_filtration_succ]
   have := hx.finite_filtration h; let P := (F 0).starProjection.1
-  have pc c d (e : ε c = ε d) v : P (ρ.E c d v) = ρ.E c d (P v) := by
+  have pc c d (e : ε c = ε d) v : P (ρ.glModule_E c d v) = ρ.glModule_E c d (P v) := by
     apply eq_starProjection_of_mem_of_inner_eq_zero <;>
       simp_all [P, F, ← map_sub, h.1, ↓starProjection_inner_eq_zero]
   have pk {a} : P a = 0 ↔ _ := starProjection_apply_eq_zero_iff _
@@ -112,14 +112,14 @@ lemma mem_orthogonal_filtration_of_casimirK {n} [Fintype n] {H} [NormedAddCommGr
   have g a := by simpa +contextual [h.inner_casimir, sum_filter, -Units.val_mul] using (congr(re
     ⟪P a, $(casimirK_eq_smul_of_mem_filtration (y := P a) (coe_mem _) hx.casimirK_eq_smul)⟫_ℂ))
   have w k : ∃ I, ∃ _ : Fintype I, ∃ J : I → _, IsKInvariantForm ε ρ J ∧ (∀ a ∈ (F k)ᗮ, ∀ i,
-    J i a = 0 ∧ ∑ p, ∑ q, 2 * ‖J i (ρ.E q p a)‖ ^ 2 ≤ ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, 2 * re ⟪ρ.E
-    d c (J i (ρ.E q p a)), J i (⁅ρ.E q p, ρ.E d c⁆ a)⟫_ℂ) ∧ ∀ a, (∀ m < k, a ∈ (F m)ᗮ) → (¬0 <
+    J i a = 0 ∧ ∑ p, ∑ q, 2 * ‖J i (ρ.glModule_E q p a)‖ ^ 2 ≤ ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, 2 * re ⟪ρ.glModule_E
+    d c (J i (ρ.glModule_E q p a)), J i (⁅ρ.glModule_E q p, ρ.glModule_E d c⁆ a)⟫_ℂ) ∧ ∀ a, (∀ m < k, a ∈ (F m)ᗮ) → (¬0 <
     ∑ i, ‖J i a‖ ^ 2 → a ∈ (F k)ᗮ) ∧ (l.casimirKValue l.lowestKType + 2 * k) * ∑ i, ‖J i a‖ ^ 2 ≤
-    ∑ i, ∑ c, ∑ d with ε c = ε d, (‖J i (ρ.E d c a)‖ ^ 2 - ‖⁅ρ.E d c, J i⁆ a‖ ^ 2)
+    ∑ i, ∑ c, ∑ d with ε c = ε d, (‖J i (ρ.glModule_E d c a)‖ ^ 2 - ‖⁅ρ.glModule_E d c, J i⁆ a‖ ^ 2)
   refine k.rec ⟨_, _, _, hj, fun a h0 0 ↦ ⟨pk.2 h0, ?_⟩, by simp_all [sum_filter]⟩ fun k ⟨I, _, J,
     h1, h2, h3⟩ ↦ ⟨_, _, _, h1.mul_E h,
     fun a o (p, q, i) ↦ by simpa [r o, ρ.apply_apply_eq_swap_add_bracket (.single q p 1), h2,
-    ← map_bracket] using (h2 _ (r o) i), fun a o ↦ have v p q := h3 (ρ.E q p a) (by bound); ⟨by
+    ← map_bracket] using (h2 _ (r o) i), fun a o ↦ have v p q := h3 (ρ.glModule_E q p a) (by bound); ⟨by
       simp! +contextual [o, h.1, (v ..).1 _ _, F, ← inf_orthogonal, ← iInf_orthogonal,
         mem_orthogonal,
       ↓Finset.sum_pos_iff_of_nonneg], by simpa [↓@sum_comm I, add_assoc, @norm_sub_sq ℂ] using (
@@ -129,7 +129,7 @@ lemma mem_orthogonal_filtration_of_casimirK {n} [Fintype n] {H} [NormedAddCommGr
   have := hx.casimirK_bound_of_highest h 1 (l.casimirKValue l.lowestKType + 4 * card n + 2)
     inf_le_left (by simp_all [← pk])
     (hj.mul_E h) ⟨u, (add_mem_cancel_right (orthogonal_le le_sup_left q)).1 h0⟩ ?_
-  have := show ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, ‖P (⁅ρ.E d c, ρ.E q p⁆ y)‖ ^ 2 ≤ _ by
+  have := show ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, ‖P (⁅ρ.glModule_E d c, ρ.glModule_E q p⁆ y)‖ ^ 2 ≤ _ by
     simp [← map_bracket, map_single_mul_single]; grw [filter_subset, norm_sub_le, add_sq_le]
   rw [(hj.mul_E h).sum_inner_casimirK h] at *; simp +contextual [pc, g, ↓re_sum, @norm_sub_sq ℂ,
     map_bracket, sum_filter, DFunLike.ite_apply, apply_ite (‖P ·‖)] at *
@@ -203,8 +203,8 @@ lemma IsUnitaryRep.form_apply_eq_form_inv_apply g x y : B x (ϖ g y) =
 
 include hd
 
-lemma IsDerivedAction.form_E_eq_sign_mul a b v w : B (ι (ρ.E a b v)) (ι w) =
-  (ε a * ε b).1 * B (ι v) (ι (ρ.E b a w)) := have k Y := ((hd Y v).map_clm (B _)).star.unique (by
+lemma IsDerivedAction.form_E_eq_sign_mul a b v w : B (ι (ρ.glModule_E a b v)) (ι w) =
+  (ε a * ε b).1 * B (ι v) (ι (ρ.glModule_E b a w)) := have k Y := ((hd Y v).map_clm (B _)).star.unique (by
     convert (hd (-Y) w).map_clm (B (ι v)); simp [hp.form_apply_eq_form_inv_apply,
       hp.3]; rcongr; simp [← Matrix.exp_neg])
   have m z := k ⟨(z * ε b : ℂ) • single a b 1 - (star z * ε a) • single b a 1,

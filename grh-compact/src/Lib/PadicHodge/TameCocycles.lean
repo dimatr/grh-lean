@@ -510,7 +510,7 @@ lemma SplitPlaces.hasFewCocycles_of_central {K R ι} [Field K] [EmbeddedNumberFi
     _⟩ H ↦ by simp [S.card_trivialised_of_isHigmanProjective t H fun y x ↦ (d x · · (x.2 _)), *])))
     ⟨by simp [t.1], le_rfl⟩) (fun s _ ↦ (card_le_of_isShortExact s · · |>.1)) V c
   have T (c : (V.restrictTo B).FiniteKilledFixedInj .. := k.imp_right (by tauto)) (k := p c (_ ⧸
-    Z)) := let ι : Hom _ _ := ⟨.const .., by tauto⟩; X (o.restrictAlong _) c (X ⟨const_injective,
+    Z)) := let ι : Hom _ _ := ⟨.const .., by tauto⟩; X (o.isShortExact_restrictAlong _) c (X ⟨const_injective,
     ι.1.exact_map_mkQ_range,
       (isShortExact_submodule _ _ ι.range.2).2.2⟩ k.1 ((hn _ le_rfl (S.cyc_eq_one ·) k.1 (k.2
     (Pi.single 1 1) (by simp [inv_mul_eq_one]))).2 e (isTotallyComplex_of_algebra K _)).ge).2

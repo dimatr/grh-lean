@@ -29,7 +29,7 @@ variable {ε} (F : USign ε → E) (α : Bumps ε) (hF : Continuous F := by fun_
 
 /-- The gl_n(ℂ)-module of compactly supported smooth complex functions on U(diag ε) under right
 derivatives, a submodule of `rightDeriv`. -/
-def bumpDeriv := (rightDeriv ..).restrictTo (Bumps ε) fun _ f ↦ (.intro · fun _ h ↦
+def bumpDeriv := (rightDeriv ..).glModule_restrictTo (Bumps ε) fun _ f ↦ (.intro · fun _ h ↦
   (rightDeriv_comp_clm (f := f) 0 (notMem_tsupport_iff_eventuallyEq.1 h)).eq_of_nhds)
 
 include hF
@@ -118,8 +118,8 @@ lemma dsCoeff_inv : l.dsCoeff ↑g⁻¹ = conj (l.dsCoeff g) := by
 /-- For a parameter λ of gap h and g in U(diag ε), ψ_{−λ}(g) is the complex conjugate of ψ_λ(g). -/
 @[simp] lemma dsCoeff_neg : (-l).dsCoeff g = conj (l.dsCoeff g) := by
   obtain ⟨k, z, ⟨b⟩⟩ := exists_polar g
-  obtain ⟨⟩ := dsCoeff_polar hg k 1 b, dsCoeff_polar hg.neg k 1 b
-  simp_all [kTypeNormSq, (by grind [two_mul_paramAddRho, hg.neg, twoRho_neg, Pi.neg_def] :
+  obtain ⟨⟩ := dsCoeff_polar hg k 1 b, dsCoeff_polar hg.hasGap_neg k 1 b
+  simp_all [kTypeNormSq, (by grind [two_mul_paramAddRho, hg.hasGap_neg, twoRho_neg, Pi.neg_def] :
     paramAddRho (-l) = -paramAddRho l)]
   norm_cast; simp [↓weightMinors_neg, ↓weightMinors_unitary_inv]
 
@@ -127,8 +127,8 @@ lemma dsCoeff_inv : l.dsCoeff ↑g⁻¹ = conj (l.dsCoeff g) := by
 principal minors of weight Λ = λ + ρ − 2ρ_c. -/
 lemma dsCoeff_of_mem_maxCompactU {k} (hk : k ∈ maxCompactU ε) : l.dsCoeff k =
   weightMinors l.lowestKType k := by simp_all [mem_maxCompactU,
-  by simpa using (isHolOfWeight_weightMinors hg.neg.1 k fun () ↦
-  hg.isKDominant_lowestKType).integral_mul_conj_weightMinors hg.neg.1 hg.isKDominant_lowestKType]
+  by simpa using (isHolOfWeight_weightMinors hg.hasGap_neg.1 k fun () ↦
+  hg.isKDominant_lowestKType).integral_mul_conj_weightMinors hg.hasGap_neg.1 hg.isKDominant_lowestKType]
 end
 
 -- part: Lib.DiscreteSeries.FlenstedJensen.KTypeProjection
@@ -251,7 +251,7 @@ lemma casimir_dsCoeffSmooth {l : @HCParam n ε} [hg : l.HasGap h] :
   (rightDeriv ε ℂ).casimirK 1 l.dsCoeffSmooth = (l.casimirValue : ℂ) • l.dsCoeffSmooth := by
   ext g; have ⟨_, hF, e⟩ := isAnalyticFamily_flenstedJensen g l analyticAt_const rfl
   obtain ⟨⟨_, d, e'⟩, _⟩ :=
-    exists_contDiff_eventuallyEq hF.restrictScalars.contDiffAt, hg.neg.signs_one
+    exists_contDiff_eventuallyEq hF.restrictScalars.contDiffAt, hg.hasGap_neg.signs_one
   let f : SmoothU ε _ := ⟨_, ⟨_, d⟩, rfl⟩
   have ⟨L, ψ⟩ : ∃ L : StrongDual ℂ _, l.dsCoeffSmooth.1 =ᶠ[_] L ∘ f.1 :=
     ⟨l.lowestKType.kTypeNormSq⁻¹ • strongIntegral (haarK ε)
@@ -398,11 +398,11 @@ attribute [local simp] integral_complex_ofReal inner_smul_right_eq_smul conj_mul
 lemma isKHighest_dsGenerator (hg : l.HasGap h) :
   l.IsKHighest l.dsAction l.lowestKType l.dsGenerator := .of_E_eq_smul fun a b q k ↦ by
   ext g; obtain ⟨d, e⟩ := (((-l).analyticAt_dsCoeff g⁻¹).comp_of_eq (analyticAt_matrix_inv
-    g.1.det_ne_zero) (by simp)).differentiableAt.hasFDerivAt, by simpa using dsCoeff_inv hg.neg
+    g.1.det_ne_zero) (by simp)).differentiableAt.hasFDerivAt, by simpa using dsCoeff_inv hg.hasGap_neg
   erw [rightDeriv_eq_fderiv d (by simpa), fderiv_eq_of_borel_equivariant ε d k q (g * ·) (.of_forall
     fun _ x m t _ ↦ by simp [*, t.2, by simpa using isAccretive_blockDiagPart_inv_mul g⁻¹, dsCoeff,
     flenstedJensen, ← mul_assoc, weightMinors_neg, hg.isKDominant_lowestKType.weightMinors_mul_borel
-    hg.neg.1, ← integral_const_mul, mul_div]; ac_rfl)]
+    hg.hasGap_neg.1, ← integral_const_mul, mul_div]; ac_rfl)]
   aesop
 
 /-- For a parameter l = 2λ of any gap h for the signs ε, |ψ_λ(g)| ≤ 1 for every g in U(diag ε). -/
@@ -472,7 +472,7 @@ lemma memLp (f : l.DsModule) : MemLp f.1.1 2 := (memLp_two_iff_integrable_sq_nor
 function g ↦ ‖g‖^C e_λ(g) is integrable on U(diag ε), ‖g‖ the operator norm. -/
 lemma integrable_norm_pow_smul_dsKernel (C := A) (h : (C : ℝ) ≤ A + 1 := by grind) :
   Integrable fun g ↦ l.dsKernel g * ‖g.1.1‖ ^ C := by simpa [dsKernel] using
-  (integrable_norm_pow_smul hg.neg dsGenerator C).const_mul _
+  (integrable_norm_pow_smul hg.hasGap_neg dsGenerator C).const_mul _
 
 /-- Product formula (Schur orthogonality): for n ≥ 1, a parameter λ of gap 500n³ + A and x, a in
 G = U(diag ε), deg_λ ∫_G ψ_λ(xya) · conj(ψ_λ(y)) dy = ψ_λ(x) ψ_λ(a). -/

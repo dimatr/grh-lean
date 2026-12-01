@@ -127,7 +127,7 @@ lemma modKernel_embFin_mul [WeilData E]
 lemma sum_mem_integralAbove γ g {p γ' g'} (h : (stdSpace E L).embFin γ * g ∈ integralAbove L p)
   (h' : stdEmbFin γ' * g' ∈ integralAbove N p) : stdEmbFin (U.blockSumOne (γ, γ')) * U.blockSumOne
   (g, g') ∈ integralAbove _ p := have := stdSpace_embFin (U.blockSumOne (γ, γ'))
-  by simp_all [mem_localLevel, Gf.atPlace, mem_intGL, mul_apply, U.sum, ← map_inv]
+  by simp_all [mem_localLevel, Gf.atPlace, mem_intGL, mul_apply, U.u_sum, ← map_inv]
 
 variable {E : Type} {r n} [Field E] [CMType E] [Fintype r]
   [Fintype n] {O : AuxPair E r n} (h : Gf E n) {Y : ∀ i,
@@ -145,7 +145,7 @@ lemma exists_modKernel_integral_bound {P} (D : Data P) d : ∃ c ≠ 0, ∀ {a b
   (∀ x, Ψ x ∈ integralAway q) → ∀ Q g h, (∀ c ≠ (0 : ℂ), Q.aeval (c • X ·) = c ^ d • Q) →
   let v := c * modKernelI (stdSpace D.E L) a b 𝔪 Ψ Q (1, g) h; (∀ p [Fact p.Prime] [PadicPlace p],
   p.Coprime q → g ∈ integralAbove L p → h ∈ integralAbove N p → Q ∈ (MvPolynomial.map
-  embValRing.subtype).range → ‖ιₚ v‖ ≤ 1) ∧ (card L ≤ 40 * D.k → card N ≤ 40 * D.k → d ≤ D.gProd →
+  embValRing.subtype).range → ‖ιₚ v‖ ≤ 1) ∧ (card L ≤ 40 * D.data_k → card N ≤ 40 * D.data_k → d ≤ D.gProd →
   q = 1 → ∀ (σ : ℂ ≃+* ℂ) (M : ℕ) B, (∀ (σ : ℂ ≃+* ℂ) x, ‖σ (Ψ x)‖ ≤ M) → (∀ z, (∀ i, ‖σ (z i)‖ ≤
   D.gProd ^ 4) → ‖σ (Q.eval z)‖ ≤ B) → ‖σ v‖ ≤ exp D.x₁ * M * B) := by
   repeat constructor
@@ -192,7 +192,7 @@ lemma inner_pointForm φ v : inner ℂ (pointForm h hY e v) φ =
 
 set_option backward.isDefEq.respectTransparency false in
 lemma theta_pointForm [WeilData E]
-    v g : O.θ (pointForm h hY e v) g = conj (modKernel O.W (stdSpace ..) O.a O.b
+    v g : O.θ (pointForm h hY e v) g = conj (modKernel O.W (stdSpace ..) O.a O.auxPair_b
   (O.levelModulus 2) (fun T ↦ if ∀ i, T.map (levelResidueAt _) = Y i then ∏ i,
   O.ψ _ ((T.map (levelResidueAt (.inr i))).submatrix e _root_.id).det else 0)
   (O.harmonicPoly (star v)) g h) := (classSum_deltaForm (O.conjKernel g · |>.toAddMonoidHom)

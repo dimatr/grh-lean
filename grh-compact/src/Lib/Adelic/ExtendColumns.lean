@@ -57,7 +57,7 @@ abbrev Shape.n := 𝔰.ϱ + 1
 abbrev Shape.indexX₀ (j : 𝔰.κ) : 𝔰.BesselIndex := .inr (.inl (.inl j))
 
 /-- The index of z in the basis of the whole space. -/
-abbrev Shape.z : 𝔰.BesselIndex := .inr (.inl (.inr ()))
+abbrev Shape.shape_z : 𝔰.BesselIndex := .inr (.inl (.inr ()))
 
 /-- The last position in the frame (e_1, …, e_ϱ, z), that of z. -/
 abbrev Shape.top := last 𝔰.ϱ
@@ -85,7 +85,7 @@ abbrev hyperbolicGram σ (T : Matrix μ μ R) : Matrix (σ ⊕ μ ⊕ σ) (σ �
   fromBlocks 0 (fromCols 0 1) (fromRows 0 1) (T.fromBlocks 0 0 0)
 
 /-- The indices of the frame (f_1, …, f_n) = (e_1, …, e_ϱ, z) in the basis of the whole space. -/
-def Shape.besselFrame : Fin (𝔰.ϱ + 1) → 𝔰.BesselIndex := snoc .inl 𝔰.z
+def Shape.besselFrame : Fin (𝔰.ϱ + 1) → 𝔰.BesselIndex := snoc .inl 𝔰.shape_z
 
 variable {n : Type*} [Fintype n] {α : Type*} [LinearOrder α] (lev : n → α) {r : n → n → Prop}
 

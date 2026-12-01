@@ -18,7 +18,7 @@ lemma IsJointHarmonic.howe_argument {R C ι} [Fintype R] [Fintype C] [Fintype ι
     {T : @FockDualPair R C ε ε' ι} (hΦ : IsJointHarmonic T l l' y) G (hG : ∀ X,
   G ∈ (T.swap.oscRows X).invtSubmodule) (h0 : y ∈ G) (hc : ∀ {ν} P X, l.IsKHighest T.oscRows ν P →
   ν - l.lowestKType ∉ l.rootCone → T.oscRows X P ∈ G) (K : ∀ a b {P}, ε a = ε b → l b < l a →
-  T.oscRows.E b a P ∈ G) (L : ∀ a {P}, T.oscRows.E a a P - (l.lowestKType a : ℂ)
+  T.oscRows.glModule_E b a P ∈ G) (L : ∀ a {P}, T.oscRows.glModule_E a a P - (l.lowestKType a : ℂ)
   • P ∈ G) : G = ⊤ := eq_top_iff'.2 fun _ ↦ (@Int.strongRec 0 (polyDegreeLE · ≤ G) (by
   grind [polyDegreeLE, restrictSupport_eq_span, span_le]) (fun j _ ih ↦ by
   by_contra; choose _ y hy o _ k using l'.exists_highest_vector (perpInDegree j G) (by grind
@@ -82,7 +82,7 @@ lemma isDerivedAction_integratedRep :
 variable [Nonempty C]
 
 attribute [-simp] nsmul_eq_mul zsmul_eq_mul ite_smul in
-attribute [local simp] E smul_smul glOp DFunLike.ite_apply in
+attribute [local simp] glModule_E smul_smul glOp DFunLike.ite_apply in
 /-- Let π, π′ be an oscillator pair of ranks n, n′ ≥ 1, Φ a joint harmonic for matching λ, λ′.
 If ‖g‖^{nn′}f(g) is integrable on U(diag ε′) and ∫ f(y)e_{λ′}(y⁻¹g) dy = e_{λ′}(g) for all
 g, then π′(f) fixes π(e_λ)Φ. -/
@@ -112,7 +112,7 @@ lemma exists_bump_integratedRep_eq P : ∃ α : Bumps ε', integratedRep π l.ds
   integratedRep π' (α.1.1 ·⁻¹) (integratedRep π l.dsKernel Φ) := by
   obtain ⟨d, v, ⟨⟩, ⟨⟩⟩ := hp.isDerivedAction_integratedRep hΦ, hp.column_rep.unitary_rep,
     exists_integration_by_parts hΦ.hasLargeGap hp.unitary_rep hp.derives,
-    isKHighest_dsGenerator hΦ.gap.neg, hΦ.gap
+    isKHighest_dsGenerator hΦ.gap.hasGap_neg, hΦ.gap
   set ι := (integratedRep π _).1 ∘ₗ polyVector η
   let G := .proj 1 ∘ₗ smear _ (v.1 (ι Φ))
   have a α : _ = G α :=

@@ -17,8 +17,8 @@ variable {W : Type _} [AddCommGroup W] [TopologicalSpace W] {H : Heisenberg W} [
   [IsTopologicalAddGroup W] [BorelSpace W] [SecondCountableTopology W] {μ : Measure W}
   [μ.IsAddHaarMeasure] {e : W → ℂ} [he : IsVacuum H μ e] {G : Type _} [Group G] [TopologicalSpace G]
   [DistribMulAction G W] [ContinuousSMul G W] {c : G → G → ℂ} (B : H.MultiplierAction μ e G c)
-  (A : H.MultiplierAction μ e G) (g : G) (h : G) (k : G) (x) (v : Heisenberg.IsVacuum.Model H)
-  (w : Heisenberg.IsVacuum.Model H)
+  (A : H.MultiplierAction μ e G) (g : G) (h : G) (k : G) (x) (v : Heisenberg.IsVacuum.isVacuum_Model H)
+  (w : Heisenberg.IsVacuum.isVacuum_Model H)
 
 /-- For an action B with any cocycle c and multiplier Δ, and g in G, the bounded operator v ↦
 Δ(g) ∫ v(y) ρ(gy)vac dμ(y) on the reproducing space. -/
@@ -38,7 +38,7 @@ lemma weilOp_triple : weilOp B (g * h)⁻¹ * weilOp B g * weilOp B h =
     ← neg_add', he.3, -neg_add_rev, mul_left_comm])
 
 omit [μ.IsAddHaarMeasure] in
-lemma norm_integrated_flip_le (R : H.Rep (Model H)) : ‖R.rep_integrated.flip v‖ ≤ ‖v‖ := by
+lemma norm_integrated_flip_le (R : H.Rep (isVacuum_Model H)) : ‖R.rep_integrated.flip v‖ ≤ ‖v‖ := by
   grw [le_opNorm, opNorm_flip, rep_integrated, kernelIntegral, LinearMap.mkContinuous₂_norm_le] <;> simp
 
 @[simp] lemma modelInner_vacElem : he.modelInner isVacuum_vacElem v =
@@ -121,7 +121,7 @@ structure OrthogonalSum H H₁ H₂ (e : W → ℂ) [IsVacuum H₁ μ₁ e₁] [
   vac_equiv x : e (equiv x) = e₁ x.1 * e₂ x.2
 
 variable (R : Rep H X) [IsVacuum H₁ μ₁ e₁] [IsVacuum H₂ μ₂ e₂] (S : H.OrthogonalSum H₁ H₂ e)
-  [he : H.IsVacuum μ e] (v : Heisenberg.IsVacuum.Model H₁) (w : Heisenberg.IsVacuum.Model H₂)
+  [he : H.IsVacuum μ e] (v : Heisenberg.IsVacuum.isVacuum_Model H₁) (w : Heisenberg.IsVacuum.isVacuum_Model H₂)
   (x : W) (f : X)
 attribute [local simp] IsVacuum.ext_iff OrthogonalSum.beta_equiv weilRep
   integrated_apply_eq_integral
@@ -130,7 +130,7 @@ attribute [local simp] IsVacuum.ext_iff OrthogonalSum.beta_equiv weilRep
 ‖g(t(z)+x)‖, g integrable. Some compact B ⊆ W₁ and M give ∑_i ‖Tρ(κφ(i))v‖ ≤ #φ⁻¹(B)·M·‖v‖
 for all homomorphisms φ: I → W₁ and all v. -/
 lemma IsVacuum.wiener_bound [LocallyCompactSpace W]
-    [T2Space W₁] (T : Model H →L[ℂ] X) {u} (hu : u 0 ≠ 0) (κ : _ →ₜ+ W) {g :
+    [T2Space W₁] (T : isVacuum_Model H →L[ℂ] X) {u} (hu : u 0 ≠ 0) (κ : _ →ₜ+ W) {g :
   _ → X} (hg : Integrable g μ₁) (t : W → _) (h : ∀ z x, ‖T (heisOp (z + κ x) u)‖ₑ = ‖g
   (t z + x)‖ₑ) : ∃ B, IsCompact B ∧ ∃ M : NNReal, ∀ {I} [AddGroup I] (φ : I →+ _) v,
   ∑' i, ‖T (heisOp (κ (φ i)) v)‖ₑ ≤ (φ ⁻¹' B).encard * M * ‖v‖ₑ := by
@@ -165,7 +165,7 @@ the same space sending x to R(φ(0,x)). -/
 
 /-- The bounded bilinear map between reproducing spaces sending (v₁, v₂) to ∫ v₁(x) ϱ(φ(x,0)) (∫
 v₂(y) ϱ(φ(0,y))vac dy) dx, ϱ the Heisenberg representation of the sum. -/
-noncomputable def OrthogonalSum.tmul : Model H₁ →L[ℂ] Model H₂ →L[ℂ] Model H :=
+noncomputable def OrthogonalSum.tmul : isVacuum_Model H₁ →L[ℂ] isVacuum_Model H₂ →L[ℂ] isVacuum_Model H :=
   ((heisRep.left S).rep_integrated.flip ∘L (heisRep.right S).rep_integrated.flip isVacuum_vacElem).flip
 
 lemma OrthogonalSum.isVacuum : H.IsVacuum ((μ₁.prod μ₂).map S.equiv) e := by

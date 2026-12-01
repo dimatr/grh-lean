@@ -209,7 +209,7 @@ lemma exists_eq_sub_centralGen {φ} : φ ∈ D.ramifiedColumns → ∃ ψ : D.Co
   ⟨_, by simp [← h, ramifyingOp, ↓prod_eq_mul_prod_compl w]; rfl⟩
 
 lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.κ τ h ≤ D.a := by
-  grind [sum_eq_ite 1, card_X, n, κ]
+  grind [sum_eq_ite 1, card_X, data_n, κ]
 
 lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.data_centralRep (D.centralGen w)).ker ≤
   (D.N - 1 : ℝ)⁻¹ * finrank ℂ D.Column :=
@@ -229,7 +229,7 @@ lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.data_centralRep (D.
     ((D.mem_columnLevel.1 e).2 _ w.2 (.inr ())).trans_lt (by decide))), b]
   rify [finrank_levelSpace_smoothFormRep, classAut_columnLevel_eq_bot, card_classes_eq_classSum,
     classSum_one_of_le (K := K) le_sup_left, implies_true,
-    D.classAut_eq_bot_of_le_chosenLevel a (by grind [card_X, n]), mul_assoc, le_rfl]
+    D.classAut_eq_bot_of_le_chosenLevel a (by grind [card_X, data_n]), mul_assoc, le_rfl]
 
 /-- Let T = ∏_{w∈s}(1 − z_w) (`Data.ramifyingOp`), s a set of primes dividing π. For a subspace p of
 columns, dim T⁻¹p ≤ dim p + |s|·dim(columns)/(N − 1), and T makes B-short columns 4^{|s|}B-short. -/
@@ -254,7 +254,7 @@ lemma span_short_ramifiedColumns : span ℂ {φ : D.ramifiedColumns | IsShort D.
   (D.ramifyingOp_finrank_comap_and_short univ ⊥).2 _ φ h))
   (span_isShort_eq_top D.classAut_columnLevel_eq_bot P.cycloConductor_mem_different (by grw [boxes,
   sum_height_mul_kappa_le]) (B := _ / 4 ^ D.f)
-  (by simpa [le_div_iff₀', ↓card_X, n] using Real.le_exp_of_log_le D.le_of_hasLogBound)))
+  (by simpa [le_div_iff₀', ↓card_X, data_n] using Real.le_exp_of_log_le D.le_of_hasLogBound)))
 
 variable [Fact j.Prime] {Ψ : Data.Translations (P := P) (D := D) →₀ ℂ} (D' : Data P) {D : Data P}
   {p : ℕ} [Fact p.Prime] [PadicPlace p] {ϑ : D.Twist} {Ψ : Data.Translations (P := P) (D := D) →₀ ℂ}
@@ -276,7 +276,7 @@ structure IsGoodDatum (ϑ : D.Twist) (Ψ) extends IsAdmissibleCoeffs
   (admissibleTranslations (ϑ.levelNorm * D.N)) ϑ.levelNorm 1 (ϑ.Q = ∅) (.exp (D.x ^ 60)) Ψ where
   joint_invariant : IsJointlyInvariant (D.liftKernel ϑ) D.m Ψ.support (Ψ · • .id) translateDatum
   chain_at_N φ : chainComb ϑ Ψ translateDatum _ φ = Ψ.sum fun x ↦ (· • chain₂ (D.liftKernel ϑ)
-    (D.pairTranslates (projOnFinPart _ D.piPlaces <| D.translateDatum x ·)) (D.ϱ + 1) φ)
+    (D.pairTranslates (projOnFinPart _ D.piPlaces <| D.translateDatum x ·)) (D.data_ϱ + 1) φ)
 
 lemma notMem_piPlaces_of_ne (hp : j ≠ D'.N) {w} (hw : ↑j ∈ w.1) : ↑D'.N ∉ w.1 ∧
   star w ∉ D'.piPlaces := by simp_all [(D'.isSplitLevel_piPlaces.natCast_mem _).mt,

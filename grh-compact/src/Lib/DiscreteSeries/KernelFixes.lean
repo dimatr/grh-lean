@@ -44,8 +44,8 @@ every continuous linear functional φ. -/
 lemma HCParam.IsKHighest.integral_conj_weightMinors_smul {h} {ν : HCParam ε} (hx :
   l.IsKHighest ρ ν v) [hg : l.HasGap h] (hν : IsKDominant ε (-l) ν) (φ :
   _ →L[ℂ] ℂ) : ∫ k, conj (weightMinors ν k) * φ (π k (ι v)) ∂haarK ε = ν.kTypeNormSq * φ (ι v) := by
-  simpa [mul_comm] using (isHolOfWeight_coeffMap hg.neg.1 (fun _ ↦ by simpa) (fun _ ↦
-    hd.isCoeffMap φ) (.mkPiAlgebra ..)).integral_mul_conj_weightMinors hg.neg.1 hν
+  simpa [mul_comm] using (isHolOfWeight_coeffMap hg.hasGap_neg.1 (fun _ ↦ by simpa) (fun _ ↦
+    hd.isCoeffMap φ) (.mkPiAlgebra ..)).integral_mul_conj_weightMinors hg.hasGap_neg.1 hν
 
 include hu hf in
 lemma integrable_smul_rep x : Integrable fun g ↦ f g • π g x := by simpa [Pi.smul_def', smul_smul]
@@ -79,7 +79,7 @@ some linear P from U(𝔤)ψ_{−λ} to bounded operators has P(ψ_{−λ}) = π
 −P(Yf)ι(v) for all Y in gl_n(ℂ), f, v. -/
 lemma exists_integration_by_parts : ∃ P : _ →ₗ[ℂ] _, integratedRep π l.dsKernel = P dsGenerator ∧
     ∀ Y f v, P f (ι (ρ Y v)) = -P ((-l).dsAction Y f) (ι v) := by
-  have i f := integrable_smul_rep hu (HasLargeGap.integrable_norm_pow_smul hg.neg f)
+  have i f := integrable_smul_rep hu (HasLargeGap.integrable_norm_pow_smul hg.hasGap_neg f)
   let P : (-l).DsModule →ₗ[ℂ] _ := by use! (integratedRep π ·.1) <;> simp [DFunLike.ext_iff,
     integratedRep, i, add_smul, mul_smul, Integrable.fun_smul]
   have k Y (f : (-l).DsModule) v := by simpa [i, add_eq_zero_iff_eq_neg, -map_mul, integral_sub,
@@ -95,7 +95,7 @@ lemma exists_integration_by_parts : ∃ P : _ →ₗ[ℂ] _, integratedRep π l.
 lemma integratedRep_dsKernel_casimir : integratedRep π l.dsKernel (ι (ρ.casimirK 1 v)) =
   ofReal l.casimirValue • integratedRep π l.dsKernel (ι v) := by
   obtain ⟨⟨P⟩, _⟩ := exists_integration_by_parts hg hu hd,
-    hg.neg; simp [*, casimirValue]; rw [Finset.sum_comm]
+    hg.hasGap_neg; simp [*, casimirValue]; rw [Finset.sum_comm]
   simpa [twoRho_neg, casimirValue] using! congr(P $(casimirK_generatedBy casimir_dsCoeffSmooth _) _)
 
 lemma integratedRep_eq_zero_of_notMem_rootCone {ν} (hv : l.IsKHighest ρ ν v) (q :

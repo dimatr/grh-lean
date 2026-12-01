@@ -420,7 +420,7 @@ lemma isSplitLevel_liftFn_eq_residueDatum : h.liftFn f ∘ (vecToMat · |>.map (
     fun T ↦ f (of fun i j w ↦ residueEquiv w (T w i j)) := funext fun x ↦ .symm (dite_congr
   (by simp; tauto) (by congr!; exact congrArg _ (dite_eq_left _)) (by simp))
 
-instance isSchwartzBruhat_liftFn : IsSchwartzBruhat P (h.liftFn f ∘ (vecToMat · |>.map
+instance isSplitLevel_isSchwartzBruhat_liftFn : IsSchwartzBruhat P (h.liftFn f ∘ (vecToMat · |>.map
   (evalPlaces _))) := by simpa [isSplitLevel_liftFn_eq_residueDatum] using
   isSchwartzBruhat_residueDatum (w := fun w : P ↦ w.1) _ (by grind [star_notMem])
 

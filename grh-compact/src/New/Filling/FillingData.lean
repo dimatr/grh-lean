@@ -86,7 +86,7 @@ open Equiv Grading Matrix
 namespace Filling.Fits
 
 attribute [local simp] adelicEquiv adelicToFin inclHFin basisScale inclX Shape.besselIndexEquiv
-  U.map U.u_reindex U.sum Units.ext_iff toBesselH
+  U.map U.u_reindex U.u_sum Units.ext_iff toBesselH
 
 variable {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε l kw V Y η} [Frame 𝔰 ε]
   (h : S.Fits V l kw Y η)
@@ -804,14 +804,14 @@ lemma Data.stdClassSum_carrierXi_eq_lineMultiplier {P} {D : Data P} j i {n} (f g
   simpa [← toPoly_linePolyCoords, toPoly, letterPoly, entrywise, nablaBasis, tableauPoly, minor,
     smul_eq_C_mul, AlgHom.map_det, Matrix.map,
     Fintype.linearCombination_apply, sum_mul, mul_right_comm _ (rename _ _)] using! sum_comm
-  ext1 ⟨τ, a, s | s⟩ <;> simp [inFirstCols, fockLetters, auxPair]
+  ext1 ⟨τ, a, s | s⟩ <;> simp [inFirstCols, fockLetters, data_auxPair]
   rw [sum_eq_single] <;> grind [basisVec, D.basisNumber.eq_symm_apply, signsW]
 
 attribute [local simp] ConjAct.units_smul_def
 
 variable {P} (D : Data P)
 
-lemma Data.card_X₀ : Fintype.card (D.X 0) = D.k := by grind [card_X, n]
+lemma Data.card_X₀ : Fintype.card (D.X 0) = D.data_k := by grind [card_X, data_n]
 
 /-- An orthonormal frame with the signs of Y₀ (`Data.signsY` 0). -/
 noncomputable instance Data.unitarySignFrameY : Frame _ (D.signsY 0 ·) := Nonempty.some <|
@@ -828,7 +828,7 @@ Real-place Bessel integrals: band limits, energy and open-cell bound. -/
 lemma Data.exists_besselSystem v : ∃ B : BesselSystem _ D.b D.f,
   IsBessel B (D.paramW v) (D.κ v) := by
   let w (_ : Unit) := D.κ v
-  obtain ⟨ck : Fintype.card D.shape.κ = _, _, _ : D.k ≤ D.a, b1 : 1 ≤ D.b, u, h⟩ := D.card_X₀,
+  obtain ⟨ck : Fintype.card D.shape.κ = _, _, _ : D.data_k ≤ D.a, b1 : 1 ≤ D.b, u, h⟩ := D.card_X₀,
     @isHermInvolution_J₁ D.shape, D.nat_le_of_hasLogBound, D.le_of_hasLogBound,
     Exists.intro _ (isHCParam_hcParameter D.shape.κ w 0)
   have hL i : |D.paramW v i| ≤ ↑(3 * D.a) :=
@@ -891,7 +891,7 @@ lemma Data.exists_besselSystem v : ∃ B : BesselSystem _ D.b D.f,
 
 variable {P : _} (D : Data P)
 
-instance Data.instLbHPowRealNatOfNatϱHMulLb : D.HasLogLower (ofNat(2) ^ D.ϱ) (10 * D.logB) := ⟨by
+instance Data.instLbHPowRealNatOfNatϱHMulLb : D.HasLogLower (ofNat(2) ^ D.data_ϱ) (10 * D.logB) := ⟨by
   simp [← Real.le_log_iff_exp_le]; grw [← Real.log_two_gt_d9]; norm_num; use D.le_of_hasLogBound⟩
 
 /-- The filling data `Filling` attached to the admissible data D: its level N with π̄, primes

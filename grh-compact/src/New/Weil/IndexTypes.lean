@@ -91,10 +91,10 @@ lemma exists_char_hasWeight : ∃ μ, HasWeight μ (-a * D.w 0 ·) (D.data_ω ^ 
   obtain ⟨_, -, rfl⟩ := exists_zeta_pow_eq
     (.of_pow ((pow_torsionOrder_eq_one _ (algebraMap_mem_Ô.1 U)).substr .one) out)
   simp_all [↓← map_pow, w, b₁, b₂, data_ω, prod_eq_one, ↓zpow_mul, ↓zpow_natCast, pow_add, roundUp,
-    pow_mul, pow_right_comm, ← Submonoid.one_def, pow_apply', ne, pow_right_comm _ _ D.N₁,
+    pow_mul, pow_right_comm, ← Submonoid.one_def, pow_apply', ne, pow_right_comm _ _ D.data_N₁,
     isPrimitiveRoot_zeta.1, ↓inv_pow, pow_eq_pow_of_modEq N₁_mul_d_dvd_M_omega.modEq_zero_nat]
   simp [↓prod_phi_eq_norm,
-    isPrimitiveRoot_zeta.norm_eq_one (by grind [Parameters] : D.N₁ ≠ 2) (irreducible_cyclotomic ..)]
+    isPrimitiveRoot_zeta.norm_eq_one (by grind [Parameters] : D.data_N₁ ≠ 2) (irreducible_cyclotomic ..)]
 
 /-- A fixed character of U(1)(𝔸), trivial on rational points, of weight −w₀ (`Data.w` at j =
 0) and trivial tame part. -/
@@ -102,13 +102,13 @@ def muFlat := (D.exists_char_hasWeight 1 0).choose
 
 /-- A fixed character of U(1)(𝔸), trivial on rational points, of weight 0 and tame part ω
 (`Data.ω`). -/
-def χ := (D.exists_char_hasWeight 0 1).choose
+def data_χ := (D.exists_char_hasWeight 0 1).choose
 
 /-- The character μ♭ = `Data.muFlat` of U(1)(𝔸) has weight σ ↦ −w₀(σ) and trivial tame part. -/
 lemma muFlat_hasWeight : D.muFlat.HasWeight (-D.w 0 ·) 1 := by grind [muFlat, pow_zero]
 
 /-- The character χ = `Data.χ` of U(1)(𝔸) has weight 0 and tame part ω = `Data.ω`. -/
-lemma chi_hasWeight : D.χ.HasWeight 0 D.data_ω := by rw [Pi.zero_def]; grind [χ, pow_one]
+lemma chi_hasWeight : D.data_χ.HasWeight 0 D.data_ω := by rw [Pi.zero_def]; grind [data_χ, pow_one]
 
 /-- A pair: an integer 1 ≤ z ≤ t and a character ν of U(1)(𝔸) of weight −c, z ≤ c(v) ≤ 4b, with
 tame part supported on the chosen places. -/
@@ -123,7 +123,7 @@ structure Pair where
 
 /-- The entry i (from 0) of the row parameter at v: k/2 − 1 − i for i < k − 1, and
 −w⁻_{i+2−k}(v) otherwise, where w⁻_j = `Data.w` j − h₂. -/
-def rowParameter v i := ite (i + 1 < D.k) (D.k / 2 - 1 - i : ℤ) (D.h₂ - D.w (i + 2 - D.k) v)
+def rowParameter v i := ite (i + 1 < D.data_k) (D.data_k / 2 - 1 - i : ℤ) (D.h₂ - D.w (i + 2 - D.data_k) v)
 
 instance {u} : D.HasLogBound u (P.bigOmega D.s) (ite u 0 (-13 * D.logX)) :=
   bigOmega.eq_1 .. ▸ .of_mem_Icc (a := by grind [Data, c, sum_nonneg])
@@ -207,7 +207,7 @@ abbrev TameChar.one {D} : @TameChar P D := Twist.toTameChar 1
 
 /-- The character μ_j⁰ = μ♭(υ^{−h}χ)^j of U(1)(𝔸), with μ♭ = `Data.muFlat`, χ = `Data.χ`, υ
 the restricted splitting character and h the gap. -/
-def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.h : ℤ) * D.χ) ^ j
+def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.h : ℤ) * D.data_χ) ^ j
 
 /-- For every natural number j, the character μ_j⁰ of U(1)(𝔸) has weight −w_j and tame part ω^j. -/
 lemma mu₀_hasWeight : (D.μ₀ j).HasWeight (-D.w j ·) (D.data_ω ^ (j : ℤ)) := by
@@ -249,10 +249,10 @@ instance _root_.instFintypeYT :
   Fintype.card T := by simp [Fintype.card_congr (BlockIndex.equivSum (.refl _) j)]
 
 /-- The natural number ⌊m/2⌋ − 1 (truncated at zero), where m is the number of lifts. -/
-def ϱ := D.m / 2 - 1
+def data_ϱ := D.m / 2 - 1
 
 /-- The basis indices of X_j other than the last: a set with n_j − 1 elements. -/
-abbrev InitIndex := Fin (D.n j - 1)
+abbrev InitIndex := Fin (D.data_n j - 1)
 
 /-- The basis index set of X_j: n_j − 1 indices together with one extra point for the last basis
 vector e. -/
@@ -260,7 +260,7 @@ abbrev X := D.InitIndex j ⊕ Unit
 
 /-- The shape of Y₀: ϱ = `Data.ϱ` hyperbolic planes, the basis indices of X₀, and the last
 of them as distinguished index. -/
-abbrev shape : Shape := ⟨D.ϱ, D.X 0, .inr ()⟩
+abbrev shape : Shape := ⟨D.data_ϱ, D.X 0, .inr ()⟩
 
 /-- The basis index set of Y₀: e₁, …, e_ϱ, the indices of X₀, the middle vector z, and e*₁, …,
 e*_ϱ. -/
@@ -271,7 +271,7 @@ abbrev Y := BlockIndex D.RowIndex (Fin D.t) j
 
 /-- The basis index set `Data.RowIndex` of Y₀ has exactly r elements, r the rank parameter of the
 data. -/
-lemma card_rowIndex : Fintype.card D.RowIndex = D.r := by simp; grind [ϱ, n]
+lemma card_rowIndex : Fintype.card D.RowIndex = D.r := by simp; grind [data_ϱ, data_n]
 
 instance {u l} [D.HasLogBound u D.r l] : D.HasLogBound u (Fintype.card D.RowIndex) l :=
   D.card_rowIndex ▸ ‹_›
@@ -299,7 +299,7 @@ underlying finite place w of E. -/
 def chosen (x : Σ i, D.ChosenPlace i) := x.2.1
 
 /-- The finite group 𝖦 = ∏ GL_r(𝔽_w), over the chosen places w above g₀ and g₁. -/
-abbrev G := ∀ x, GL D.RowIndex (ResField (D.chosen x))
+abbrev data_G := ∀ x, GL D.RowIndex (ResField (D.chosen x))
 
 instance (i) : Fintype (D.ChosenPlace i) := (D.finite_isChosen.sep _).fintype
 

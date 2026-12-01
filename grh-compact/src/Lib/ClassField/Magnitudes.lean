@@ -136,12 +136,12 @@ instance : D.HasLogUpper P.c D.logB.log := by grind [scale]
 
 lemma le_m : 10000 ≤ D.m := D.nat_le_of_hasLogBound
 
-@[grind! .] lemma r_add : D.r + 1 = D.k + D.m := (Nat.sub_add_cancel D.nat_le_of_hasLogBound).symm
+@[grind! .] lemma r_add : D.r + 1 = D.data_k + D.m := (Nat.sub_add_cancel D.nat_le_of_hasLogBound).symm
 
-lemma k_le_r : D.k ≤ D.r := by grind [le_m]
+lemma k_le_r : D.data_k ≤ D.r := by grind [le_m]
 
-instance : HasLogBound D u D.k (5 * D.logX + ite u 3 (-2)) := .of_mem_Icc (D.r / 2) D.r
-  (by grind [le_m, k, cast_sub, (D.le_of_hasLogBound : D.m ≤ (D.r / 2 : ℝ))])
+instance : HasLogBound D u D.data_k (5 * D.logX + ite u 3 (-2)) := .of_mem_Icc (D.r / 2) D.r
+  (by grind [le_m, data_k, cast_sub, (D.le_of_hasLogBound : D.m ≤ (D.r / 2 : ℝ))])
 
 instance : HasLogBound D u D.t (5 * D.logX + ite u 8 0) := t.eq_1 D ▸ .of_mem_Icc
 
@@ -158,7 +158,7 @@ instance hasLogBound_f : HasLogBound D u D.f (11 * D.logX + ite u (D.logB.log / 
 instance {S : Finset D.Φ} [D.HasLogUpper D.f l] : D.HasLogUpper #S l :=
   D.hasLogUpper_of_le (card_le_univ _)
 
-instance : HasLogBound D u (D.n D.m) (5.5 * D.logX + ite u 12 0) := n.eq_1 .. ▸ .of_mem_Icc
+instance : HasLogBound D u (D.data_n D.m) (5.5 * D.logX + ite u 12 0) := data_n.eq_1 .. ▸ .of_mem_Icc
 
 instance (i) : HasLogBound D u (D.g i) (ite u 11 10 * D.logB) := .of_mem_Icc _ _ (g_mem ..)
 
@@ -166,7 +166,7 @@ instance : HasLogBound D u D.gProd (ite u 22 20 * D.logB) := gProd.eq_1 D ▸ .o
 
 /-- If the real number F satisfies exp(l) ≤ F for some real l, so that F > 0, then the rounded
 value N₁⌈F/N₁⌉ (`Data.roundUp`) lies in the closed interval [F, F + N₁]. -/
-lemma roundUp_mem_Icc [D.HasLogLower F l] : ↑(D.roundUp F) ∈ Icc F (F + D.N₁) := by
+lemma roundUp_mem_Icc [D.HasLogLower F l] : ↑(D.roundUp F) ∈ Icc F (F + D.data_N₁) := by
   simp [roundUp]; grw [ceil_lt_add_one (HasLogBound.pos D).le, ← le_ceil]
   simp [mul_add, mul_div_cancel₀, ne]
 
@@ -192,13 +192,13 @@ instance [D.HasLogUpper (A * log F) l] : D.HasLogUpper (F ^ A).log l := by simpa
 instance [D.HasLogUpper (A * .log A) l] : D.HasLogUpper (log A !) l :=
   hasLogUpper_of_le_of_nonneg (by grw [factorial_le_pow, cast_pow])
 
-lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k := D.nat_le_of_hasLogBound
+lemma hundred_mul_m_le_k : 100 * D.m ≤ D.data_k := D.nat_le_of_hasLogBound
 
-@[simp] lemma k_pos : 0 < D.k := D.nat_le_of_hasLogBound
+@[simp] lemma k_pos : 0 < D.data_k := D.nat_le_of_hasLogBound
 
-lemma n_mono : Monotone D.n := mul_left_mono.const_add _
+lemma n_mono : Monotone D.data_n := mul_left_mono.const_add _
 
-lemma k_even : Even D.k := by grind
+lemma k_even : Even D.data_k := by grind
 
 attribute [grind] t h w
 
@@ -207,7 +207,7 @@ lemma t_odd : Odd D.t := by grind
 lemma r_add_six_le_t : D.r + 6 ≤ D.t := by grind [D.r_pow]
 
 /-- The number k + t + 1 is at most the half-gap h₂ = r⁸. -/
-lemma k_add_t_add_one_le_h₂ : D.k + D.t + 1 ≤ D.h₂ := D.nat_le_of_hasLogBound
+lemma k_add_t_add_one_le_h₂ : D.data_k + D.t + 1 ≤ D.h₂ := D.nat_le_of_hasLogBound
 
 attribute [grind! .] k_add_t_add_one_le_h₂ k_pos hundred_mul_m_le_k k_even t_odd k_le_r
   r_add_six_le_t

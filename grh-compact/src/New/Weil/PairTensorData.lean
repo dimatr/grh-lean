@@ -76,7 +76,7 @@ lemma exists_branching_pairing [Nonempty n] {l l' s t r} {σ : _ ⊕ Unit ≃ n'
   classIntegral stdRatPoints K fun h ↦ η.1 h ⬝ᵥ B.map (↑) *ᵥ φ.1 (U.block σ (h, u)) := by
   obtain ⟨hn, ⟨⟩, κ₀, e₀, k⟩ := by simpa using card_congr σ.symm, (by simp_all [funext_iff,
     reindex_equiv σ] : (s, r, t) = 1),
-    exists_isHCParam_of_hasGap (by simpa using h'.hasGap · 0 |>.neg)
+    exists_isHCParam_of_hasGap (by simpa using h'.hasGap · 0 |>.hasGap_neg)
   let d τ q := (hcParameter κ₀ e₀ (card n) τ q - hcParameter κ e (card n') τ q.succ) / 2
   have J w q (o : q.succ ≤ card n) : d w q ∈ Icc 0 ↑(κ w q.succ) := by
     obtain ⟨⟨i, a⟩, ⟨j, _⟩, _, c⟩ := k.exists_decrPosition_eq w o,
@@ -110,7 +110,7 @@ variable {P} {D : Data P} (ϑ : D.MFoldTwist) {z : Bool} {i j a b} (c :
 ⊕ ⟨1⟩ at (0, 0) in Z; for o > 0, at (0, 0) the opposite of that for o − 1; otherwise
 `signedSpace`. -/
 def gridSpace : ∀ o z i j, Space D.E _ (D.gridSigns z o i j)
-  | 0, true, 0, 0 => ((D.spaceY 0).sum (signedSpace ..)).reindex (.refl _) D.gridSigns_zero.symm
+  | 0, true, 0, 0 => ((D.spaceY 0).space_sum (signedSpace ..)).reindex (.refl _) D.gridSigns_zero.symm
   | 0, false, 0, j => D.spaceY j | _ + 1, _, 0, 0 => (gridSpace ..).neg | _, _, _, _ =>
     signedSpace ..
 
@@ -120,7 +120,7 @@ def gridKernel z i j := kernelPair (D.gridParam z 0 i j) (D.gridSigns z 0 i j)
 
 /-- The forms on the unitary group of the node (a, b) of grid z whose type has the doubled
 parameter −`Data.gridParam`. -/
-abbrev GridForm z a b := (gridSpace ..).Form (D.gridKernel z a b true)
+abbrev GridForm z a b := (gridSpace ..).space_Form (D.gridKernel z a b true)
 
 /-- The character μ⁰_{l+1} ϑ^{l+1} υ^⌊|n|/2⌋ if c is true, and the untwisted μ⁰_{l+1} υ^⌈|n|/2⌉
 if c is false. -/
@@ -174,7 +174,7 @@ lemma isEdgeFamily_grid {I} (ϑ : I → _) d {c l i' j'} (e : (c, l, i', j') = b
 /-- For j ≤ m, the space Z_{j,j} equals the orthogonal sum of V_{j,j} and the standard line of
 sign (−1)^j, with the basis relabelled by the bijection `Data.gridDiagEquiv`. -/
 lemma gridSpace_diag h : D.gridSpace 0 _ j j =
-  ((gridSpace ..).sum (signedSpace ..)).reindex _ (D.gridDiagEquiv_spec h) := by
+  ((gridSpace ..).space_sum (signedSpace ..)).reindex _ (D.gridDiagEquiv_spec h) := by
   cases j; rfl
   exact signedSpace_eq_reindex _
     (Units.ext ((fromBlocks_diagonal ..).trans (by simp; congr with ⟨⟩ <;> rfl)))
@@ -257,6 +257,6 @@ end Data
 /-- The pure tensor over i ≤ ϱ of τ_N (at the places dividing π) applied to the tensor of the
 translated vacua `Data.translateDatum` t of lifts 2i + 1 and 2i + 2. -/
 def Data.reducedVacuum {P} (D : Data P) t :=
-  TensorChain.pure (D.pairTranslates (D.translateDatum t)) (D.ϱ + 1)
+  TensorChain.pure (D.pairTranslates (D.translateDatum t)) (D.data_ϱ + 1)
 end
 end

@@ -101,11 +101,11 @@ abbrev CMLattice.twistedTranslate y f := (m • C.hermitianForm).thetaShift y f
 
 /-- The multiplier l ↦ ±exp(2πi E(l,t)), with sign + exactly when l/2 ∈ Λ, and E the Riemann
 form of H. -/
-def CMLattice.multiplier l := sigmaSign C.1 l * C.hermitianForm.riemannPhase l C.t
+def CMLattice.cMLattice_multiplier l := sigmaSign C.1 l * C.hermitianForm.riemannPhase l C.t
 
 /-- The sections of degree m: theta functions for the lattice Λ with hermitian form mH and
 multiplier χ^m, with H = `PeriodPair.hermitianForm` and χ = `CMLattice.multiplier`. -/
-abbrev CMLattice.sections := (m • C.hermitianForm).thetaSpace (C.multiplier ^ m)
+abbrev CMLattice.sections := (m • C.hermitianForm).thetaSpace (C.cMLattice_multiplier ^ m)
 
 /-- The function z ↦ (U_tσ)(z)/(U_tσ)(0): the twisted translate of the sigma function by the
 2-torsion point t, normalised to 1 at 0. -/
@@ -259,12 +259,12 @@ lemma QuadField.area_eq_of_eq_scaledIdeal (h : C.latticeModule = scaledIdeal d x
 
 namespace CMLattice
 
-instance isAppellHumbert_multiplier : IsAppellHumbert C'.hermitianForm C'.multiplier := .shift _
+instance isAppellHumbert_multiplier : IsAppellHumbert C'.hermitianForm C'.cMLattice_multiplier := .isAppellHumbert_shift _
 
 /-- The function θ of a CM lattice is a section of degree one: a theta function for Λ with
 hermitian form H and multiplier χ. -/
 lemma θ_mem : C'.cMLattice_θ ∈ C'.sections 1 := ⟨by fun_prop [cMLattice_θ], by
-  simp_all [cMLattice_θ, twistedTranslate, (thetaShift_mem sigma_mem_thetaSpace _).2, multiplier, field]⟩
+  simp_all [cMLattice_θ, twistedTranslate, (thetaShift_mem sigma_mem_thetaSpace _).2, cMLattice_multiplier, field]⟩
 
 @[fun_prop] lemma differentiable_θ : Differentiable ℂ C'.cMLattice_θ := C'.θ_mem.1
 
@@ -281,8 +281,8 @@ variable {d : ℕ} (C : CMLattice d) {z : ℂ} (z' : ℂ)
 
 /-- For z in the lattice Λ of a CM datum, the multiplier `CMLattice.multiplier` of sections of
 degree one is −1 at z if (2t + z)/2 ∈ Λ, and 1 otherwise. -/
-lemma multiplier_eq_neg_sigmaSign : z ∈ C.Λ → C.multiplier z = -sigmaSign C.1 (C.t + C.t + z) := by
-  simp_all [↓isAppellHumbert_hermitianForm.3, multiplier, -fieldEq]; grind
+lemma multiplier_eq_neg_sigmaSign : z ∈ C.Λ → C.cMLattice_multiplier z = -sigmaSign C.1 (C.t + C.t + z) := by
+  simp_all [↓isAppellHumbert_hermitianForm.3, cMLattice_multiplier, -fieldEq]; grind
 
 /-- The theta function θ of a CM lattice is even: θ(−z) = θ(z) for all complex z. -/
 @[simp] lemma θ_neg : C.cMLattice_θ (-z') = C.cMLattice_θ z' := by simp [-hermitianForm_apply, ← sigma_neg,
@@ -361,7 +361,7 @@ complex z. -/
   grind [phiThetaCube_spec, theta_add_mul_theta_sub, θ_zero, two_mul])
 
 lemma multiplier_quadGen_mul [PrimeSevenModEight d] {a} (h : a = quadGen d ∨ a = conj (quadGen d))
-  (hl : z ∈ C.Λ) : C.multiplier (a * z) = 1 := @C.5 _ a (by grind [quadGen_mem_quadInt,
+  (hl : z ∈ C.Λ) : C.cMLattice_multiplier (a * z) = 1 := @C.5 _ a (by grind [quadGen_mem_quadInt,
   conj_mem_quadInt]) |> fun e ↦ by grind [multiplier_eq_neg_sigmaSign, sigmaSign, conj_quadGen,
   mul_conj, → fun k ↦ sub_mem (sub_mem k (e k)) (nsmul_mem hl (d / 8).succ), show (quadGen d).normSq
   = (2 * (d / 8).succ : ℂ) by simp [quadGen, normSq]; norm_cast; grind [PrimeSevenModEight]]
@@ -370,11 +370,11 @@ lemma mul_mem_or_mul_sub_t_mem [PrimeSevenModEight d] (hc : z = quadGen d ∨
   z = conj (quadGen d)) x (hx : x + x ∈ C.Λ) : z * x ∈ C.Λ ∨ z * (x - C.t) ∈ C.Λ := by
   rcases C.multiplier_quadGen_mul hc hx, C.multiplier_quadGen_mul hc C.two_t_mem,
     C.multiplier_quadGen_mul hc (sub_mem hx C.two_t_mem)
-  simp [multiplier, mul_sub] at *; grind
+  simp [cMLattice_multiplier, mul_sub] at *; grind
 
 /-- For z in Λ, the multiplier χ(z) of a CM lattice is the canonical one for multiplication by
 ω̄: χ(z) = exp(πi E(ω̄z, z)), with ω = (1 + √−d)/2 and E the Riemann form of H. -/
-lemma multiplier_eq_canonicalMultiplier [PrimeSevenModEight d] (hl : z ∈ C.Λ) : C.multiplier z =
+lemma multiplier_eq_canonicalMultiplier [PrimeSevenModEight d] (hl : z ∈ C.Λ) : C.cMLattice_multiplier z =
   canonicalMultiplier C.hermitianForm (conj (quadGen d) • 1) z := by
   simpa [↓multiplier_quadGen_mul, *, conj_quadGen, sub_mul, ↓riemannForm_def] using
     C.isAppellHumbert_multiplier.3 _ (C.5 quadGen_mem_quadInt hl) _

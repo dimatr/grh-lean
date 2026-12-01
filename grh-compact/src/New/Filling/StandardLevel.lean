@@ -27,7 +27,7 @@ variable {A ι : Type} {𝔰 : Shape} [CommRing A] [StarRing A] [TopologicalSpac
 omit [TopologicalSpace A] [MeasureSpace A] [Place A] in
 lemma form_tailVector (hN : π * star ↑π = N) : let J :=
     (latMiddleGram 𝔰 N).splitGram; let e := tailVector π t x; star e ⬝ᵥ
-      J *ᵥ e = star x ⬝ᵥ x - (π * star π)⁻¹.1 * t * star t ∧ (J *ᵥ e) 𝔰.z = t := by
+      J *ᵥ e = star x ⬝ᵥ x - (π * star π)⁻¹.1 * t * star t ∧ (J *ᵥ e) 𝔰.shape_z = t := by
   simp [← gram_besselLatticeBasis π N hN, ← mulVec_mulVec, ← star_mulVec_dotProduct, tailVector]
   simp [besselLatticeBasis, splitGram, middleGram, entrywise]; grind [π.mul_inv, star_mul, star_one]
 
@@ -108,7 +108,7 @@ lemma IntegralPlace.exists_isLatticeLevel {N} [IsHermUnit (latMiddleGram 𝔰 N)
   let l := 𝔰.besselFrame 𝔰.top; let x : 𝔰.BesselIndex → A := Pi.single (𝔰.indexX₀ 𝔰.k₀) (-1)
   let J := (latMiddleGram 𝔰 N).splitGram; let φ p :=
     F.floorBasis 𝔰.top *ᵥ flatChart (hyperbolicGram _ 1) (P.skewUnitMul (J l l)) p
-  obtain ⟨t, hx⟩ : (∀ p, φ p 𝔰.z = p.1.1) ∧ star x ᵥ* J = Pi.single l 1 ∧ x l = 0 :=
+  obtain ⟨t, hx⟩ : (∀ p, φ p 𝔰.shape_z = p.1.1) ∧ star x ᵥ* J = Pi.single l 1 ∧ x l = 0 :=
     by simp +zetaDelta [entrywise, splitGram, latMiddleGram, diagonal]
   have M := measurable_unitary_of_coe (f := fun p ↦
     U.of IsHermUnit.isUnit _ (exists_eichler_orbitPoint_eq (e := φ p) hx).1) (by fun_prop)
@@ -173,7 +173,7 @@ R, and Λ = 2/md(α). -/
         fun a ↦ show (N * Y) (eStar a) j = 0 from z (inr (inl a)) j])
     simp [N] at this
     simpa [*, W, ← smul_neg, (Matrix.ext (z <| inl ·) : v * Y = 0), -fromRows_mulVec] using!
-      And.intro (r.mulVec a) (((inv_mem hk).2.mul r).neg.mulVec a)
+      And.intro (r.mulVec a) (((inv_mem hk).2.mul r).isIntMatrix_neg.mulVec a)
   refine ⟨P.contentIndex 0 ∘ Yᴴ.mulVec, by fun_prop, fun u ↦ ⟨le_iInf (exists_content · |>.elim
     fun t ⟨r, a, b, f⟩ ↦ .trans_eq (ENNReal.inv_le_inv.2 (md_le_volume (u := star t) fun x k ↦
     ⟨_, w (x • star r) (by simp [k, a _]), by simp [← b, ← star_dotProduct_star, dotProduct_mulVec,

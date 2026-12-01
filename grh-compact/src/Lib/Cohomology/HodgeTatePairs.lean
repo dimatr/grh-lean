@@ -45,13 +45,13 @@ seal thickeningOver PadicTest.genericAlg
 variable {p k} [Field k] [EmbeddedInQpBar p k] (X : HodgeTatePair) (t : k)
 
 /-- For a pair (S,M), the k-algebra T = S[1/p]. -/
-abbrev HodgeTatePair.GenericRing := genericOver X.test
+abbrev HodgeTatePair.hodgeTatePair_GenericRing := genericOver X.test
 
 @[simps] instance HodgeTatePair.instCategory :
   Category HodgeTatePair := by refine' @.mk _ {
   Hom X Y := Σ f : X.test ⟶ Y.test,
-    (Fin X.rank → X.GenericRing) →ₛₗ[((genericOver.map f).hom : X.GenericRing →+* Y.GenericRing)]
-    Y.GenericRing × (Fin Y.rank → Y.GenericRing), id _ := ⟨𝟙 _, ⟨(0, ·), by simp⟩, by simp⟩
+    (Fin X.rank → X.hodgeTatePair_GenericRing) →ₛₗ[((genericOver.map f).hom : X.hodgeTatePair_GenericRing →+* Y.hodgeTatePair_GenericRing)]
+    Y.hodgeTatePair_GenericRing × (Fin Y.rank → Y.hodgeTatePair_GenericRing), id _ := ⟨𝟙 _, ⟨(0, ·), by simp⟩, by simp⟩
   comp f g := ⟨f.1 ≫ g.1, ⟨fun m ↦ (genericOver.map g.1 (f.2 m).1, 0) + g.2 (f.2 m).2, by simp [
     add_add_add_comm]⟩, by simp⟩} .. <;> intros <;> exact congr(⟨_, $(by ext <;> simp [add_assoc])⟩)
 
@@ -60,25 +60,25 @@ def HodgeTatePair.toTest : HodgeTatePair ⥤ PadicTest := .mk test (·.1)
 
 /-- The functor (S,M) ↦ (T,M) to the tests of Hodge cohomology, sending (f,φ) to the ring map
 induced by f and the second component of φ. -/
-def HodgeTatePair.toHodgeTest : HodgeTatePair ⥤ HodgeTest k := by refine ⟨(⟨·.GenericRing, _⟩),
+def HodgeTatePair.toHodgeTest : HodgeTatePair ⥤ HodgeTest k := by refine ⟨(⟨·.hodgeTatePair_GenericRing, _⟩),
   (⟨_, .snd .. ∘ₛₗ ·.2⟩), ?_, ?_⟩ <;> intros <;> apply HodgeTest.hom_ext <;> aesop
 
 /-- For a pair (S,M), the k-algebra B_S ×_T (T ⊕ M), with B_S as in `thickeningOver` and T ⊕ M the
 trivial square-zero extension. -/
 abbrev HodgeTatePair.PairRing :=
-  (thickeningOver.proj X.test).1.pullback (TrivSqZeroExt.fstHom k _ (Fin X.rank → X.GenericRing))
+  (thickeningOver.thickeningOver_proj X.test).1.pullback (TrivSqZeroExt.fstHom k _ (Fin X.rank → X.hodgeTatePair_GenericRing))
 
 /-- The functor (S,M) ↦ B_{S,M} = B_S ×_T (T ⊕ M) to k-algebras; a morphism (f,(φ₀,φ₁)) acts by
 (b,m) ↦ (f(b) + μφ₀(m), φ₁(m)). -/
 def HodgeTatePair.pairAlg :
   HodgeTatePair ⥤ CommAlg k := by refine ⟨(.of k ·.PairRing), @fun X _ f ↦ CommAlgCat.ofHom (by
-  have e (x : X.PairRing) := x.2 ▸ thickeningOver.proj.naturality_apply f.1 x.1.1
+  have e (x : X.PairRing) := x.2 ▸ thickeningOver.thickeningOver_proj.naturality_apply f.1 x.1.1
   refine' .codRestrict (.prod { toFun (x :
-    X.PairRing) := thickeningOver.map f.1 x.1.1 + thickeningOver.mulMu _ (f.2 x.1.2.snd).1, .. }
+    X.PairRing) := thickeningOver.map f.1 x.1.1 + thickeningOver.thickeningOver_mulMu _ (f.2 x.1.2.snd).1, .. }
     (((toHodgeTest ⋙ sqZeroExt).map f).1.comp (.pullbackSnd ..))) _ fun x ↦ (map_add ..).trans
     ((add_eq_left.2 (proj_mulMu ..)).trans (e x)) <;> as_aux_lemma => intros; simp [*, add_mul,
     mul_add, ← mulMu_proj_mul _, proj_mulMu, TrivSqZeroExt.algebraMap_eq_inl',
-    mul_comm (mulMu _ _)] <;> abel), ?_, ?_⟩ <;> intros <;> ext : 4 <;>
+    mul_comm (thickeningOver_mulMu _ _)] <;> abel), ?_, ?_⟩ <;> intros <;> ext : 4 <;>
   (try show _ = thickeningOver.map _ (_ + _) + _) <;> simp [← map_mulMu, add_assoc] <;> rfl
 
 /-- The natural projection of k-algebras B_S ×_T (T ⊕ M) → T ⊕ M. -/
@@ -114,7 +114,7 @@ def HodgeTatePair.contractionCocycle : Cocycle formCoeff formCoeff :=
 contraction cocycle, followed by the projection ε to degree zero. -/
 def HodgeTatePair.contractionPow : ℕ → TotalH formCoeff scalarCoeff
   | 0 => .homClass ⟨fun X ↦ AddCommGrpCat.uliftFunctor.map (ofHom (@algebraMapInv _ _ (_ →
-    X.GenericRing) ..).toAddMonoidHom), fun _ _ f ↦ ext (congr(⟨$(algebraMapInv_exteriorMap
+    X.hodgeTatePair_GenericRing) ..).toAddMonoidHom), fun _ _ f ↦ ext (congr(⟨$(algebraMapInv_exteriorMap
     (toHodgeTest.map f).2 ·.1)⟩))⟩ | h + 1 => .comp contractionCocycle.cohomClass (contractionPow h)
 
 /-- The natural map Λ ⊗ Λ → Λ given by the wedge product in ⋀_T M. -/
@@ -125,7 +125,7 @@ lemma HodgeTatePair.act_comp_contractionPow h : comp (.homClass
   (toHodgeTest.whiskerLeft (End.asHom (CoeffAction.act t))))
   (contractionPow h) = t • contractionPow h := by
   induction' h with _ e; simp [smul_eq_comp, contractionPow, ← homClass_comp]; congr 1 with X
-  exact congr(⟨$((@algebraMapInv X.GenericRing ..).map_smul_of_tower t _)⟩)
+  exact congr(⟨$((@algebraMapInv X.hodgeTatePair_GenericRing ..).map_smul_of_tower t _)⟩)
   rw [contractionPow, ← TotalH.comp_assoc_of_sq (contractionCocycle.cohomClass_naturality ..), e,
     comp_smul]
   intro _ _ f; ext; exact congr(⟨$(by simpa using! (contraction f.2).2 (t • 1) _)⟩)

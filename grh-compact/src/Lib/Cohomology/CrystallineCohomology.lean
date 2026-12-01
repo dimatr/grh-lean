@@ -125,7 +125,7 @@ theorem hodgeTateMap_galois_twist {N : AbFunctor (CommAlg E)} {q h n} {x : Hodge
     _).trans (smul_coe_Cp g _ ▸ X.test.structMap_twist ..).symm⟩).1 _)) ((S X).1.2 z)), fun X Y
     f ↦ by ext; exact Subtype.ext (Prod.ext (congrArg (_ + ·) ((thickeningOver.mulMu_twist g Y.test
     _).trans (congrArg _ (show _ = (f.2 (t • _)).1 by
-    erw [← ht, ← algebraMap_smul X.GenericRing, map_smulₛₗ, RingHom.coe_coe, AlgHom.commutes]
+    erw [← ht, ← algebraMap_smul X.hodgeTatePair_GenericRing, map_smulₛₗ, RingHom.coe_coe, AlgHom.commutes]
     rfl)))) congr($(S.2 f) _))⟩, by tauto⟩
   rw [restrictToPairs.map_smul]; erw [← hξ, ← comp_smul, ← scaleModule_comp_contractionPow,
     ← contractionPow_galTwist g, homClass_comp_homClass_comp]

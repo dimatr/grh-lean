@@ -112,7 +112,7 @@ noncomputable def Data.IsMarked.markOperator (h : D.IsMarked Λ) (l : Λ) :
 
 /-- The number (1/(p−1) − ρ_p)L − ((1 − (p/d))/2)·C − fn³(⌊log_p L⌋ + 1), L the boxes in columns
 of height below n, C a sum of coupling counts `couplingCount`; compare `norm_schurJet_le`. -/
-noncomputable def Data.jetExponent p j ev := let n := D.n (j + 1); let N := boxes D.κ n
+noncomputable def Data.jetExponent p j ev := let n := D.data_n (j + 1); let N := boxes D.κ n
     (1 / (p - 1) - nonsplitWeight P.d p) * N + (chiK P.d p - 1) / 2 * ∑ e ≤ p.log N with Odd e ∨ p =
       P.d,
       ∑ σ, couplingCount p D.κ n ev σ (D.placeOfInt (-p ^ e) * σ) e - D.f * n ^ 3 * (p.log N + 1)
@@ -152,10 +152,10 @@ lemma Data.IsFullMark.collisionSum_evenPlaces_eq_zero [PadicPlace p] (h : IsFull
 
 /-- For j < m and every infinite place σ, with w = `Data.nominalWeight` σ: kw ≤ `Data.lowBoxes` j σ
 ≤ kw + x^60, and `Data.lowColumns` j σ ≤ w + x^60. -/
-lemma Data.lowColumns_lowBoxes_bounds (hj : j < D.m) σ : D.k * D.nominalWeight σ ≤ D.lowBoxes j σ ∧
+lemma Data.lowColumns_lowBoxes_bounds (hj : j < D.m) σ : D.data_k * D.nominalWeight σ ≤ D.lowBoxes j σ ∧
   D.lowColumns j σ ≤ D.nominalWeight σ + D.x ^ 60 ∧
-  D.lowBoxes j σ ≤ D.k * D.nominalWeight σ + D.x ^ 60 := by
-  obtain ⟨k : D.k ∈ range (D.n (j + 1)), _⟩ := by simp [n], D.hasLogUpper_of_le (D.n_mono hj)
+  D.lowBoxes j σ ≤ D.data_k * D.nominalWeight σ + D.x ^ 60 := by
+  obtain ⟨k : D.data_k ∈ range (D.data_n (j + 1)), _⟩ := by simp [data_n], D.hasLogUpper_of_le (D.n_mono hj)
   use by grw [lowBoxes, ← single_le_sum (by simp) k,
     nominalWeight_le_w_sub _ 1]; rify; gcongr; norm_cast; grind [κ]
   grw [lowColumns, lowBoxes, κ_le, κ_le]; simp [k, mul_add, ← sum_mul, sum_range_id]
@@ -172,17 +172,17 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
   rw [gain, mul_div_cancel_left₀ _ (mod_cast by lia), jetExponent, mul_div_assoc]; set N :=
     boxes D.κ _
   generalize v : (D.a / p / _ : ℝ) = u; have z : N = #D.tops * D.a + ∑ σ, (D.lowBoxes j σ : ℝ) := by
-    simp [N, lowBoxes, sum_ite, filter_ne', (by grind [n] : 1 < D.n (j + 1))]; simp [κ]
+    simp [N, lowBoxes, sum_ite, filter_ne', (by grind [data_n] : 1 < D.data_n (j + 1))]; simp [κ]
   have ⟨h3, _⟩ : D.x ^ 60 ≤ u ∧ 0 ≤ u := by grw [← v, H.1]; use D.le_of_hasLogBound; bound
-  grw [h3.trans' (D.le_of_hasLogBound (F := D.n _ ^ 3)), ← show 5 * p.log N + 5 ≤ D.logB ^ 2 by
+  grw [h3.trans' (D.le_of_hasLogBound (F := D.data_n _ ^ 3)), ← show 5 * p.log N + 5 ≤ D.logB ^ 2 by
     grw [N.le_succ, natLog_le_logb, logb, ← o, ← one_sub_inv_le_log_of_pos, cast_succ, z, (hs
     _).2.2.trans (D.le_of_hasLogBound (G := D.gProd)),
       card_le_univ] <;> norm_num; use D.le_of_hasLogBound]
   have := Fintype.sum_mono fun σ ↦ hasSum_le (fun e ↦ ?_) ((((hasSum_sum (s := Iic (p.log N)) fun e
     _ ↦ hasSum_ite_eq e (ite (Odd e ∨ p =
-    P.d) (couplingCount p D.κ (D.n (j + 1)) ev σ (D.placeOfInt (-p ^ e) * σ)
+    P.d) (couplingCount p D.κ (D.data_n (j + 1)) ev σ (D.placeOfInt (-p ^ e) * σ)
     e) 0 - 4 * u)).add ((D.summable_localAsk H.2 D.a σ).hasSum.mul_left (ite (σ ∈ D.tops) 1 0))).add
-    ((D.summable_localAsk H.2 (D.nominalWeight σ) σ).hasSum.mul_left ↑D.k)).add (hasSum_ite_eq 1
+    ((D.summable_localAsk H.2 (D.nominalWeight σ) σ).hasSum.mul_left ↑D.data_k)).add (hasSum_ite_eq 1
     (ite (σ ∈ D.tops ∩ ev) (D.a / D.x₁) 0))) ((hasSum_live_inv_pow H.2 (D.κ σ 1 + D.lowBoxes j
     σ)).add ((hasSum_live_inv_pow H.2 D.a).summable.indicator {e | D.IsCollision p ev σ e}).hasSum)
   have : 0 ≤ 4 * D.f * u * (p.log N + 1) + D.collisionSum p ev := by rw [collisionSum]; positivity
@@ -200,7 +200,7 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
   have d := monotone_div_right_of_nonneg (α := ℝ) (p ^ e.succ).cast_nonneg
   grind [d D.a.cast_nonneg, min_le_left, min_le_right, nominalWeight_nonneg, d (hs σ).1,
     D.nominalWeight_mem_Icc σ', d (D.lowBoxes j σ).cast_nonneg,
-    (by bound : 0 ≤ D.k * D.nominalWeight σ'), show D.lowColumns _ σ /
+    (by bound : 0 ≤ D.data_k * D.nominalWeight σ'), show D.lowColumns _ σ /
     p ^ e.succ ≤ u by grw [← v, (hs σ).2.1, div_right_comm]; gcongr; use D.le_of_hasLogBound; bound]
 
 /-- For marked Λ and j < m: #Λ·δ_p + 𝔯·∑_σ `Data.lowColumns` j σ ≤ loss(p)/m + #(even tops)·a/x₁,

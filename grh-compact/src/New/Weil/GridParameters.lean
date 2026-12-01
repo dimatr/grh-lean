@@ -35,7 +35,7 @@ lemma entrySign_eq j a : entrySign o j a = ite ((o + a + min (a - o) j) % 2 = 1)
 /-- The signs at node (i, j) of grid z with offset o: `Data.entrySign` o j on the r (in Z, r+1)
 base indices, and +1 on all added blocks. -/
 def gridSigns j (x : D.GridIndex z i j) :=
-  (D.gridBlockEquiv x).elim (Sum.elim (entrySign o j <| ·.1 + 1 - D.k) 1) 1
+  (D.gridBlockEquiv x).elim (Sum.elim (entrySign o j <| ·.1 + 1 - D.data_k) 1) 1
 
 /-- Doubled parameter at node (i, j), offset o. V: ς, blocks at w_l (l ≤ i), −w_{o+l} (l ≤ j),
 lowered by ½ if i+j is odd. Z: ς + ½, blocks at w_l, −w_{o+l}. Here ς = `Data.rowParameter`,
@@ -71,7 +71,7 @@ lemma card_gridIndex : card (D.GridIndex z i j) =
   D.r + z.toNat + i * (D.t + z.toNat) + j * (D.t - z.toNat) := by simp [card_congr D.gridBlockEquiv]
 
 lemma card_neg_gridSigns_eq_sum : negCount (D.gridSigns z o i j) = ∑ n ∈ range (D.r + z.toNat), ite
-  (entrySign o j (n + 1 - D.k) = -1) 1 0 := by simp [negCount, ↓Fintype.card_subtype, ↓card_filter,
+  (entrySign o j (n + 1 - D.data_k) = -1) 1 0 := by simp [negCount, ↓Fintype.card_subtype, ↓card_filter,
   reindex_equiv D.gridBlockEquiv.symm, gridSigns, sum_range, -sum_boole]; rfl
 
 attribute [local grind] Bool rowParameter sum_range_zero sum_range_succ
@@ -79,7 +79,7 @@ attribute [local grind] Bool rowParameter sum_range_zero sum_range_succ
 /-- For offset 0, the number of signs −1 at the node (i, j) is ⌊(m − j + 1)/2⌋ in the grid Z and
 ⌊(m − j)/2⌋ in the grid V, with m − j truncated at 0. -/
 lemma card_neg_gridSigns z i j : negCount (D.gridSigns z 0 i j) = (D.m - j + z.toNat) / 2 := by
-  rw [card_neg_gridSigns_eq_sum]; trans (D.r + z.toNat + 1 - D.k - j) / 2; induction D.r + _
+  rw [card_neg_gridSigns_eq_sum]; trans (D.r + z.toNat + 1 - D.data_k - j) / 2; induction D.r + _
   repeat grind [entrySign_eq, units_ne_neg_self]
 
 /-- For offset 0, the signs of Z_{0,0} are those of Y₀ followed by +1 on the extra index. -/
@@ -134,7 +134,7 @@ lemma gridParam_interlace x : (#{j | x < -D.gridParam true 0 D.m D.m τ j} - #{i
   push_cast [card_filter]; show ∑ _, φ _ - ∑ _, φ _ ∈ _
   simp [reindex_equiv D.gridBlockEquiv.symm, gridParam, sum_prod_type,
     sum_fin_eq_sum_range, ↓← mem_range, sum_range_succ, -neg_sub, ← two_mul, C]
-  rw [(by grind : D.r = D.k - 1 + D.m)]; induction D.m
+  rw [(by grind : D.r = D.data_k - 1 + D.m)]; induction D.m
   · simp +contextual [rowParameter, ↓← Nat.lt_sub_iff_add_lt, ← mem_range, mul_sub, -neg_sub,
       C]; grind
   grind -ring -funext (splits := 40)
@@ -143,8 +143,8 @@ lemma abs_gridParam_le : i ≤ D.m → j ≤ D.m → ∀ x, |D.gridParam z 0 i j
   have : 10 * D.w (2 * D.m) τ ≤ ⌈20 * D.b⌉₊ := by rify; grind [Nat.le_ceil, w_le_two_mul_b]
   simp [gridParam, reindex_equiv D.gridBlockEquiv.symm]; grind
 
-lemma card_gridIndex_le (h : i ≤ D.m ∧ j ≤ D.m) : card (D.GridIndex z i j) ≤ 2 * D.n D.m := by
-  grw [card_gridIndex, h.1, h.2, n]; grind [mul_tsub]
+lemma card_gridIndex_le (h : i ≤ D.m ∧ j ≤ D.m) : card (D.GridIndex z i j) ≤ 2 * D.data_n D.m := by
+  grw [card_gridIndex, h.1, h.2, data_n]; grind [mul_tsub]
 
 instance : Nonempty (D.GridIndex z i j) := card_pos_iff.1 (by grind)
 
@@ -156,8 +156,8 @@ lemma paramsCorrespond_grid d z o i j {c l i' j'} (e : (c, l, i', j') = bif d th
   i' = 0 := by lia) : ParamsCorrespond (D.gridWeight c l (D.GridIndex z i j))
   (D.gridWeight c l (D.GridIndex z i' j')) (negIf d (D.gridParam z o i j))
   (negIf d (D.gridParam z o i' j')) (D.gridSigns z o i j) (D.gridSigns z o i' j') := fun τ ↦ by
-  refine ⟨?_, .neg ?_, ?_, ?_⟩
-  iterate 2 exact .mono (d.rec id .neg (D.hasGap_gridParam τ _ _ _ _ (by lia))) (by
+  refine ⟨?_, .hasGap_neg ?_, ?_, ?_⟩
+  iterate 2 exact .mono (d.rec id .hasGap_neg (D.hasGap_gridParam τ _ _ _ _ (by lia))) (by
     grw [card_gridIndex_le, card_gridIndex_le] <;> first | lia | use D.le_of_hasLogBound)
   all_goals cases d <;> cases e <;> simp_rw [reindex_equiv D.gridBlockEquiv.symm] <;> use Sum.rec
               (Sum.rec (.inl ⟨.inl <| .inl ·, ?_⟩) fun (l, y) ↦ (em _).imp (⟨.inl <| .inr
@@ -170,7 +170,7 @@ lemma paramsCorrespond_first_arrow z (h : i + j < D.m) :
       (D.gridSigns z o 0 j)
       (D.gridSigns z o' 0 j'); P (i + 1) j i (j + 1) ∧ P i (j + 1) (i + 1) j := by
   have g o := D.paramsCorrespond_grid false z o 0 j rfl
-  use fun _ ↦ ⟨(g ..).1.neg, (g ..).2.neg, ?_, ?_⟩, fun _ ↦ ⟨(g ..).2, (g ..).1.neg.neg, ?_, ?_⟩
+  use fun _ ↦ ⟨(g ..).1.hasGap_neg, (g ..).2.hasGap_neg, ?_, ?_⟩, fun _ ↦ ⟨(g ..).2, (g ..).1.hasGap_neg.hasGap_neg, ?_, ?_⟩
     <;> simp_rw [reindex_equiv D.gridBlockEquiv.symm] <;> use Sum.rec (Sum.rec (.inl ⟨.inl <|
     .inl ·, ?_⟩) nofun) (fun (l, y) ↦ (em _).imp (⟨.inr ⟨.rev ⟨l.rev, ·⟩, y⟩, ?_⟩) ?_) <;> push_cast
     [typevec, apply_ite Units.val] <;> grind -linarith [D.card_gridIndex_mod_two z 0 j]

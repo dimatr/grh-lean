@@ -30,11 +30,11 @@ structure LongExactSeq.Hom (L L' : LongExactSeq) (a : ∀ n, L.A n →+ L'.A n) 
 
 /-- The sequence L moved by one place, 0 → 0 → A⁰ → B⁰ → C⁰ → ⋯: its terms in degree n are
 C^(n-1), Aⁿ, Bⁿ, with C^(-1) = 0. -/
-abbrev LongExactSeq.rotate (L : LongExactSeq) := @mk (·.casesOn (.of PUnit) L.C) _ _
+abbrev LongExactSeq.longExactSeq_rotate (L : LongExactSeq) := @mk (·.casesOn (.of PUnit) L.C) _ _
   (·.casesOn 0 L.δ) _ _ (by tauto) (·.casesOn (by simp [Function.Exact, ← L.injective_f.eq_iff,
   eq_comm]) L.exact_delta_f) L.exact_f_g L.exact_g_delta
 
-lemma LongExactSeq.Hom.rotate {L L' a b c} (h : Hom L L' a b c) : L.rotate.Hom L'.rotate
+lemma LongExactSeq.Hom.rotate {L L' a b c} (h : Hom L L' a b c) : L.longExactSeq_rotate.Hom L'.longExactSeq_rotate
   (·.casesOn 0 c) a b := ⟨(·.casesOn (by simp) h.comm_delta), h.comm_f, h.comm_g⟩
 
 open CategoryTheory Function LongExactSeq Abelian.Ext
@@ -135,7 +135,7 @@ lemma Comparison.pull_hom_covariant {φ} (τ : S.map (restrictAlong φ) ⟶ _) �
 lemma cechDescent_isCohomEquiv_iff_subsingleton (hS : S.ShortExact) : IsCohomEquiv F S.f ↔ ∀ n, Subsingleton
   (H S.X₃ F n) := by use fun h n ↦ ⟨fun _ _ ↦ (contravariant hS F).f_injective_of_g_surjective
   (fun _ _ ↦ (h _).2) ((h n).1 ?_)⟩, fun h n ↦ ⟨@f_injective_of_g_surjective n.succ (contravariant
-  hS F).rotate.rotate ?_, (exact_g_delta (contravariant hS F) n · |>.1 ?_)⟩ <;> simp [nontriviality]
+  hS F).longExactSeq_rotate.longExactSeq_rotate ?_, (exact_g_delta (contravariant hS F) n · |>.1 ?_)⟩ <;> simp [nontriviality]
 
 /-- For a short exact sequence 0 → X₁ → X₂ → X₃ → 0 of functors with Extⁿ(X₁,F) = 0 for all n,
 the pull-back Extⁿ(X₃,F) → Extⁿ(X₂,F) is bijective for all n. -/

@@ -13,7 +13,7 @@ open CategoryTheory Subfunctor CartesianMonoidalCategory Fin Comparison LongExac
 variable {C} [Category C] {V X : C ⥤ Type 1} (U : Subfunctor V) {A B : Subfunctor V} (h : A ≤ B)
 
 /-- For subfunctors U and W' ⊂ W of V, the map ℤ[W']/ℤ[U ∩ W'] → ℤ[W]/ℤ[U ∩ W]. -/
-abbrev relFreeAb.restrict : relFreeAb (U.preimage A.ι) ⟶ relFreeAb (U.preimage B.ι) :=
+abbrev relFreeAb.relFreeAb_restrict : relFreeAb (U.preimage A.ι) ⟶ relFreeAb (U.preimage B.ι) :=
   map (homOfLe h) (id le_rfl)
 
 attribute [local simp ←] H.map_comp
@@ -24,21 +24,21 @@ H^n(A, U ∩ A) = 0 for n < d, with U ∪ ⋃ W_i dense. Then classes in H^d(W_i
 agreeing on overlaps come from H^d(V,U). -/
 lemma relFreeAb.exists_glued_class {r F d} S (hS : InfClosed S) (h : ∀ A ∈ S, ∀ n < d,
   Subsingleton (H (relFreeAb (U.preimage A.ι)) F n)) (W : Fin r → _) (hW : ∀ i, W i ∈ S) (hd :
-  IsCohomDense F (iSup W ⊔ U)) (x : ∀ _, _) (hx : ∀ i j, .map F (restrict U inf_le_left) d (x i) =
-  H.map F (restrict U inf_le_right) d (x j)) : ∃ y, ∀ i, .map F (map (W i).ι le_rfl) d y = x i :=
+  IsCohomDense F (iSup W ⊔ U)) (x : ∀ _, _) (hx : ∀ i j, .map F (relFreeAb_restrict U inf_le_left) d (x i) =
+  H.map F (relFreeAb_restrict U inf_le_right) d (x j)) : ∃ y, ∀ i, .map F (map (W i).ι le_rfl) d y = x i :=
   have t {A B D : Subfunctor V} (e : A ⊓ B = D) : ∃ w,
-    ShortComplex.ShortExact ⟨restrict U _, _, w⟩ := (by
+    ShortComplex.ShortExact ⟨relFreeAb_restrict U _, _, w⟩ := (by
    delta toFunctor homOfLe; aesop : range (homOfLe (e ▸ inf_le_right)) =
     A.preimage B.ι) ▸ shortExact_triple ..
-  have : (∀ n ≤ d, ∀ {z}, (∀ i, H.map F (restrict U (le_iSup W i)) n z = 0) → z = 0) ∧
-      ∃ y, ∀ i, .map F (restrict U (le_iSup ..)) d y = x i := by
+  have : (∀ n ≤ d, ∀ {z}, (∀ i, H.map F (relFreeAb_restrict U (le_iSup W i)) n z = 0) → z = 0) ∧
+      ∃ y, ∀ i, .map F (relFreeAb_restrict U (le_iSup ..)) d y = x i := by
     clear hd; induction' r with _ ih
     simp; intros; apply (H.subsingleton_of_id_eq_zero (relFreeAb_hom_ext nofun) ..).1
     obtain ⟨J, I, y, hy⟩ := (ih (W ·.succ ⊓ W 0) (by tauto) 0 (by simp)).1,
       ih _ (by tauto) _ (hx ·.succ ·.succ)
     have m := by simpa [-contravariant] using (pull_hom_contravariant (t (inf_of_le_left
-      (iSup_comp_le W succ))).2 (t (iSup_min ..)).2 (.id F) ⟨restrict U (iSup_mono (by simp)),
-      restrict U (le_iSup W 0), map (homOfLe (le_iSup ..)) le_rfl, relFreeAb_hom_ext, relFreeAb_hom_ext⟩)
+      (iSup_comp_le W succ))).2 (t (iSup_min ..)).2 (.id F) ⟨relFreeAb_restrict U (iSup_mono (by simp)),
+      relFreeAb_restrict U (le_iSup W 0), map (homOfLe (le_iSup ..)) le_rfl, relFreeAb_hom_ext, relFreeAb_hom_ext⟩)
     exact have := excision _ (.of_top_le fun _ x _ ↦
         (by simpa using x.2 :).imp (⟨⟨_, ·⟩, rfl⟩) (by aesop)) rfl
       ⟨fun n hn z hz ↦ m.rotate.eq_zero_of_delta_eq_zero (fun _ ↦ ⟨0, sub_eq_zero.1 (by
@@ -133,7 +133,7 @@ lemma EtaleChart.lift_unique {π : B ⟶ A} (h : IsSquareZero π) {s t} (e : s �
 
 /-- For a chart a and φ from its ring to a finite-type algebra R, the chart on R with
 transported point and coordinates, provided Spec R embeds as an open subfunctor. -/
-def EtaleChart.restrict [FiniteType k R] {φ y} (e : X.map φ a.point = y) i h :=
+def EtaleChart.etaleChart_restrict [FiniteType k R] {φ y} (e : X.map φ a.point = y) i h :=
   mk R y (φ ∘ _) (etale_polyEval_iff.2
   fun _ _ _ S _ _ l ↦ have ⟨s, hs, H⟩ := etale_polyEval_iff.1 a.etale _ S (_ ≫ _) _ l
   by obtain ⟨⟨⟩, ⟨t⟩, ht⟩ := e,
@@ -143,7 +143,7 @@ def EtaleChart.restrict [FiniteType k R] {φ y} (e : X.map φ a.point = y) i h :
 
 /-- For a chart a of X and an element g of its ring R, the chart on R[1/g] with the images of
 the point and coordinates of a. -/
-def EtaleChart.away g := a.restrict (φ := CommAlg.toAway g) rfl (fun _ _ _ e ↦ by
+def EtaleChart.away g := a.etaleChart_restrict (φ := CommAlg.toAway g) rfl (fun _ _ _ e ↦ by
   ext; congrm $(a.eq_comp_of_map_point_eq _ ((map_comp_apply ..).trans e)) _) (a.isOpenSub_of_le_locus
   (fun | _, _, ⟨_, rfl⟩ => a.locus.2 _ ⟨_, rfl⟩) fun | _, ⟨_, _, rfl⟩ => ⟨span {_}, fun _ φ ↦
       ULift.exists.trans (by simpa [← (injective ..).eq_iff] using! CommAlg.exists_toAway_comp_iff g (_ ≫ φ))⟩)
@@ -192,7 +192,7 @@ def EtaleChart.etaleChart_prod := mk _ _
 instance HasAtlas.isChartCovered [h : HasAtlas d X] : IsChartCovered d X :=
   ⟨by choose _ _ _ _ using h.2; tauto⟩
 
-instance IsChartCovered.prod [IsChartCovered d X] [IsChartCovered n Y] :
+instance IsChartCovered.isChartCovered_prod [IsChartCovered d X] [IsChartCovered n Y] :
   IsChartCovered (d + n) (X ⊗ Y) := ⟨fun _ k _ ↦ ⟨.etaleChart_prod .., (range_pointMap_prod ..).ge _
   ⟨(exists_chart _ k _).choose_spec, (exists_chart _ k _).choose_spec⟩⟩⟩
 
@@ -200,7 +200,7 @@ lemma EtaleChart.exists_locus_eq_inf [IsSepFunctor X] (b : EtaleChart n X) : ∃
   c.locus = a.locus ⊓ b.locus := (IsSepFunctor.exists_ideal (a.etaleChart_prod b).R ..).rec fun J
   h ↦ have e {B} χ := ((X ⊗ X).map_comp_apply ..).trans (congr(
     (X ⊗ X).map (Y := B) χ ($((h _ (ofHom (mkₐ k J))).2 mk_ker.ge), _)))
-  suffices _ = _ from ⟨b.restrict (map_comp_apply ..) (fun _ _ _ H ↦ hom_ext
+  suffices _ = _ from ⟨b.etaleChart_restrict (map_comp_apply ..) (fun _ _ _ H ↦ hom_ext
     (algHom_ext _ congr($(injective _ _ ((e _).trans ((Prod.ext H H).trans (e _).symm))).1)))
     (this.symm.subst (a.isOpenSub.isOpenSub_inf b.isOpenSub)), this⟩
   by ext B x; exact .trans ⟨(·.choose_spec ▸ ⟨_, e _⟩), fun ⟨_, H⟩ ↦ ⟨⟨ofHom (liftₐ J _ ((h ..).1 (H
@@ -258,7 +258,7 @@ lemma HasAtlas.exists_isCharting : HasAtlas d X → ∃ V, @IsCharting k _ X V
     ⟨_, isOpenSub _, l ▸ (mem_locus_away ..).2 (by simp; let := IsField.toField ‹_›; aesop),
     le_iSup (locus ∘ u) (i, φ.hom ∘ (a i).coordinate ⁻¹' {0})⟩), fun _ p h ↦ p.freeAb_iSup (locus ''
     {b | ∃ i, b.locus ≤ (u i).locus}) (fun | _, ⟨b, ⟨_, e⟩, rfl⟩ => ((e _ b.point_mem_locus).rec
-    fun ⟨φ⟩ l ↦ ⟨(p.iff_of_isIso (freeAb.map (Subfunctor.toRange _))).1 (h (EtaleChart.restrict _ l
+    fun ⟨φ⟩ l ↦ ⟨(p.iff_of_isIso (freeAb.map (Subfunctor.toRange _))).1 (h (EtaleChart.etaleChart_restrict _ l
     b.injective b.isOpenSub) (by simpa using! (CommAlg.exists_toAway_comp_iff ..).1 ⟨φ, rfl⟩)),
     fun _ ⟨c, _⟩ ↦ by grind [b.exists_locus_eq_inf c, inf_le_left]⟩)) (⟨_, ⟨·, le_rfl⟩, rfl⟩)⟩
 end

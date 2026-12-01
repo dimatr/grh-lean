@@ -431,7 +431,7 @@ abbrev ThetaFamily.fibrePower κ [Finite.{1} κ] := ∏ᶜ fun _ : κ ↦ X.A
 
 /-- The i-th projection from the fibre power `ThetaFamily.fibrePower` of the family X to its abelian
 scheme, as a morphism of the underlying schemes. -/
-abbrev ThetaFamily.proj i := (Pi.π _ i : X.fibrePower κ ⟶ _).left
+abbrev ThetaFamily.thetaFamily_proj i := (Pi.π _ i : X.fibrePower κ ⟶ _).left
 
 /-- The T-point of the fibre power `ThetaFamily.fibrePower` lying over the object y whose i-th
 component is the section Q_i of the abelian scheme of y. -/
@@ -450,7 +450,7 @@ images of the non-zero 𝔪-torsion classes and of the P_i under the model. -/
 @[reassoc (attr := simp)] lemma ThetaObject.pointOf_hom : y.pointOf Q ≫ hom _ =
   y := by simp [pointOf]
 
-@[reassoc (attr := simp)] lemma ThetaObject.pointOf_proj i : y.pointOf Q ≫ proj i =
+@[reassoc (attr := simp)] lemma ThetaObject.pointOf_proj i : y.pointOf Q ≫ thetaFamily_proj i =
   (Q i).left ≫ y.toFamily.left := congrArg Hom.left (Pi.lift_comp_π ..)
 
 /-- For a = (x, ℓ, P), a chosen complex point over R of the fibre power of the family: an object
@@ -459,7 +459,7 @@ def UniversalFamily.datumPoint := ((exists_ball_family a).elim fun f h ↦ h.2.1
   (f, 0), rfl⟩ : ∃ t : specOver R ℂ ⟶ (Over.map U.base.hom) _, U.family.IsPointOf 𝔪 a t.1).choose
 
 lemma fibrePower_ext_iff {t t' : T ⟶ _} : t = t' ↔ t ≫ (X.fibrePower κ).hom = t' ≫ hom _ ∧ ∀ i, t ≫
-  proj i = t' ≫ proj i := ⟨by lia, (congr($(show homMk (U := .mk _) t ·.1 = homMk t' by aesop).1))⟩
+  thetaFamily_proj i = t' ≫ thetaFamily_proj i := ⟨by lia, (congr($(show homMk (U := .mk _) t ·.1 = homMk t' by aesop).1))⟩
 
 variable {𝔪} {a} {b : ModuliPoint E D.Index ν} {t} {J : Type} [Finite J]
   (γ : J → (𝓞 E)⁰ × GUPlus E D.Index) {s u : Spec ⟨ℂ⟩ ⟶ _}
@@ -552,7 +552,7 @@ lemma fibrePower_spec ν : let Z := (Over.map U.base.hom) (fibrePower (_ ⊕ Fin
     c (a.act g α) := suffices _ from ⟨Nat.add_comm .. ▸ smoothOfRelativeDimension_comp (hf := this)
     (hg := U.smooth) .., U.dense.of_fibres _ (s := this.smooth) fun a y h ↦ ⟨a.1.ballPoint 0 (_,
     fun i ↦ surjInv (U.model a).uniformisation.surjective ((ThetaObject.thetaObject_isGroupBaseChange
-    _).pointEquiv.2 (homMk (y ≫ U.family.proj (.inr i))))), (IsPt.eq_datumPoint ⟨U.model a,
+    _).pointEquiv.2 (homMk (y ≫ U.family.thetaFamily_proj (.inr i))))), (IsPt.eq_datumPoint ⟨U.model a,
     fibrePower_ext_iff.2 (by simp_all [torusModel_π, IsGroupBaseChange.pointEquiv, surjInv_eq])⟩).symm⟩,
     fun α ↦ (Over.map _).map (Limits.Pi.map (·.swap.elim α 1 • 𝟙 _)), fun g α a ↦
     isPointOf_datumPoint.rec fun m h ↦ by ext; exact IsPt.eq_datumPoint ⟨by exact m,

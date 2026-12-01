@@ -46,7 +46,7 @@ lemma isPrimitiveMatrix_of_liftFn_ne_zero {ι Ψ} (e : Matrix n' n ι) (l : ∀ 
   fun j ↦ ⟨_, mem_Ô.1 (i j) w⟩) (by simpa [comp_def, surjInv_eq] using! congr(IsUnit (Matrix.map $l
   (modulusResidue _ o))))).val_inv_mul) (LocInt w).subtype), by simp [IsIntMatrix]⟩⟩
 
-lemma Space.height_sum_le g h : (S.sum T).height (.sum (g, h)) ≤ S.height g * T.height h := by
+lemma Space.height_sum_le g h : (S.space_sum T).height (.sum (g, h)) ≤ S.height g * T.height h := by
   simp [height, field, firstMinimum_pos, inf_le_firstMinimum_sum.trans']
 
 lemma modDatum_eq_sum [WeilData E] Ψ v : modDatum S T 𝔪 Ψ v = ∑ x,

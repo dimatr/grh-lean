@@ -23,8 +23,8 @@ the Levi independent of the torus, then D is constant.
 Known result: Strong approximation for isotropic unitary groups. -/
 lemma IsAutFunction.apply_eq_apply_one {E n m : Type} [Field E] [CMType E] [WeilData E] [Fintype n]
   [Fintype m] {s s₀} {W : Space E n s} {W₀ : Space E m s₀} (H : W.Splitting W₀ Unit) {S D} (hD :
-  IsAutFunction W D) (hS : S.Nonempty) (on : HasLevel D (supportedOn n S)) (hK :
-  HasLevel D (Kf E n ⊓ Gf.trivialOn n S)) (h : (∀ c z g,
+  IsAutFunction W D) (hS : S.Nonempty) (on : spaceDefs_HasLevel D (supportedOn n S)) (hK :
+  spaceDefs_HasLevel D (Kf E n ⊓ Gf.trivialOn n S)) (h : (∀ c z g,
   D (H.radicalElt c z * g) = D g) → ∃ F : _ → ℂ, ∀ t g, D (H.levi (t, g)) = F g) : ∀ g, D g = D 1 :=
   have o a b e := (congrArg D (ext_mat (by simpa [-map_mul, ← mul_assoc, ← mat_mul b]) :
     a = b * closurePart S (b⁻¹ * a))).trans (on _ componentOn_mem_supportedOn b)
@@ -218,11 +218,11 @@ lemma ReadsAt.sourceTerm_localDatum {E} [Field E] [CMType E] [WeilData E] {n a b
 variable {E : Type} [Field E] [CMType E] {μ : NumberField.InfinitePlace E → ℤ} (𝔠 :
   SplitTameChar E μ)
 
-lemma SplitTameChar.invOnUnits_mul_div_star {u} (hu : u ∈ idelesUnitOff ∅) : invOnUnits 𝔠.χ
-  (evalPlaces _ u) * 𝔠.ν.baseChange.finPart u / invOnUnits 𝔠.χ (evalPlaces _ (star u)) = 1 :=
+lemma SplitTameChar.invOnUnits_mul_div_star {u} (hu : u ∈ idelesUnitOff ∅) : invOnUnits 𝔠.splitTameChar_χ
+  (evalPlaces _ u) * 𝔠.ν.baseChange.finPart u / invOnUnits 𝔠.splitTameChar_χ (evalPlaces _ (star u)) = 1 :=
   congr(_ * $(𝔠.nu_apply_of_integral _ ((coe_idelesUnitOff_empty.le hu).elim (mul_mem · <|
   star_mem_Ô ·))) / _).trans (by simp [coe_divStar, invOnUnits, isIntegralUnit_iff_v_eq_one,
-  mem_idelesUnitOff.1 hu, mul_assoc, ← map_mul, ← star_mul, 𝔠.χ.apply_eq_zero_iff, IsUnit.map])
+  mem_idelesUnitOff.1 hu, mul_assoc, ← map_mul, ← star_mul, 𝔠.splitTameChar_χ.apply_eq_zero_iff, IsUnit.map])
 
 lemma exists_idele_star_eq_unif : ∃ c, (∀ v, star v ∉ 𝔠.S → c.1 v = 1) ∧ evalPlaces 𝔠.S (star c.1) =
   ϖ.1 ∧ finIdeleAbs c⁻¹ = ∏ i : 𝔠.S, ↑i.1.q := by

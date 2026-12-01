@@ -95,7 +95,7 @@ lemma exists_permModule_isHigmanProjective : ∃ S : Subgroup (G ⧸ U.1.1), ∃
   ∀ {A : DiscreteModule R G}, A.FiniteKilledFixedInj l U z 1 →
   ∀ Y [Finite Y] [MulAction (_ ⧸ S) Y], let := compHom Y (mk' S)
   let B :=
-    (A.permModule Y).restrictAlong ⟨.prod (.id G) (mk' U.1), .prodMk continuous_id continuous_mk⟩
+    (A.permModule Y).discreteModule_restrictAlong ⟨.prod (.id G) (mk' U.1), .prodMk continuous_id continuous_mk⟩
   B.FiniteKilledFixedInj l U z 1 ∧ ∀ a : Y → ZMod l, (∀ y, ∑ g : _ ⧸ S, a (g⁻¹ • y) = 1) →
     B.IsHigmanProjective U :=
   have ⟨j, n, _⟩ := WfDvdMonoid.max_power_factor (orderOf_pos (@mk _ _ U z)).ne' F.1
@@ -153,13 +153,13 @@ lemma IsMultiplicative.eq_one_of_isHigmanProjective :
       z)}, by simp_all [-Subtype.forall]⟩, by simp⟩, (by simp [eq_inv_smul_iff, ← · _])⟩
     let s e : G →ₜ* H := .mk (.mk' (fun g ↦ ⟨(g, (act e).toPerm ↑↑g), fun _ _ ↦
       by (repeat erw [add_sub_add_left_eq_sub]); rfl⟩) (by simp [← toPermHom_apply]))
-    have tw e B a : ∀ b, φ (restrictAlong B (s 0)) a = φ (restrictAlong B (s e)) b :=
+    have tw e B a : ∀ b, φ (discreteModule_restrictAlong B (s 0)) a = φ (discreteModule_restrictAlong B (s e)) b :=
       devissage_induction (z := 1) (m := 0) l.pow_one
       ((MonoidHom.fst ..).domRestrict H).ker ⊥ (fun g (a : g.1.1 = 1) ↦ ⟨1, by
       ext <;> simp [a, congr($(ext (g := .addLeft (g.1.2 0)) (by simpa [a, Subtype.ext_iff,
         sub_eq_iff_eq_add'] using (g.2 · 0))) ^ l)]⟩) (fun B _ t _ _ ↦ I (.mk 1 fun g ↦ B.ρ.eq_iff.2
-      (LinearMap.ext (t.2.2.1 _ (inv_mul_cancel g))))) (fun S ↦ by simp_all [h (S.restrictAlong _),
-      FiniteKilledFixedInj.of_isShortExact (S.restrictAlong _)]) B (a.imp_right (by simp; tauto)) a
+      (LinearMap.ext (t.2.2.1 _ (inv_mul_cancel g))))) (fun S ↦ by simp_all [h (S.isShortExact_restrictAlong _),
+      FiniteKilledFixedInj.of_isShortExact (S.isShortExact_restrictAlong _)]) B (a.imp_right (by simp; tauto)) a
     exact .trans (I (.mk (.symm (.funUnique ..)) (by tauto))) (eq_one_of_prod_quotient Δ (fun Y ↦
       φ _ (P c Y).1) ⟨0, fun _ ↦ one_smul Δ 0⟩ (fun Y ↦ ⟨fun _ ↦ k _ ⟨0, by simp [funext_iff]⟩,
       fun y ↦ let E := .funCongrLeft R A (((orbitEquivQuotientStabilizer ..).symm.sumCongr
@@ -286,7 +286,7 @@ lemma IsProGalois.of_fixingSubgroup_eq [IsScalarTower K L Ω] {U} (h :
     commutes.1 := by simp +contextual [Algebra.smul_def, ← h, mem_fixingSubgroup_iff]
     isInvariant.1 := h ▸ (fixedFieldOf_fixingSubgroup (algHom ..).fieldRange).le }
 
-attribute [local simp] DiscreteModule.sum Finset.smul_sum mul_eq_one_iff_inv_eq smul_sub sub_smul
+attribute [local simp] DiscreteModule.discreteModule_sum Finset.smul_sum mul_eq_one_iff_inv_eq smul_sub sub_smul
 
 /-- Let χ : Γ → ℚ/ℤ have open kernel U. A class in H²(Γ, Ω^×) restricts to zero on U exactly
 when it is a symbol (χ, w), w ∈ K^×; and (χ, w) = 0 exactly when w is a norm from the fixed
@@ -311,10 +311,10 @@ lemma QZChar.cyclicClass_spec χ : let U := OpenSubgroup.mk _ (isOpen_ker χ); (
       ⟨Quot.ind fun x ↦
         ⟨(have ⟨a, _, e⟩ := (ker_mkQ _).le <| shapiroH2_injective U · (a₁ := (M.const _).mapH2 ⟦x⟧)
         (H ⟨D ∘ a, ?_, (eq_of_eq congr(D $(e · ·)) ?_)⟩).rec fun ε t ↦ have P (v : Γ ⧸ U.1 → ℤ) l :=
-            (congr($(S (v • a l)) - M.sum _
+            (congr($(S (v • a l)) - M.discreteModule_sum _
             (v • $(t l)) + $((mulLeft_bijective ↑l).sum_comp (v • ρ _ l ε))))
-          ((ofBase_bijective _).2 ⟨M.sum _ ε, (eq_of_eq congr($(P 1 ·)) ?_)⟩).imp fun _ ↦
-            (·.substr <| (Submodule.Quotient.eq _).2 ⟨fun g ↦ a g γ - M.ρ g (M.sum _ (c g • ε)), ?_,
+          ((ofBase_bijective _).2 ⟨M.discreteModule_sum _ ε, (eq_of_eq congr($(P 1 ·)) ?_)⟩).imp fun _ ↦
+            (·.substr <| (Submodule.Quotient.eq _).2 ⟨fun g ↦ a g γ - M.ρ g (M.discreteModule_sum _ (c g • ε)), ?_,
             fun g l ↦ eq_of_eq congr($(e g l) γ + c g l • $(P 1 (g * l)) - M.ρ
             g $(by simpa [*] using P (c g) l)) ?_⟩)), (·.choose_spec ▸ resH2_cyclicClass_eq_zero
         (one_smul ..) ?_)⟩, fun w ↦ ⟨(have ⟨a, _, e⟩ := (ker_mkQ _).le ·
@@ -528,11 +528,11 @@ lemma DiscreteModule.HoldsCorestrictions.pairingAnnihilator_le {U X X' Y Y'} {i 
   F))).elim fun _ s ↦ (s.trans congr(⟦⟨fun _ ↦ b _ $(f ▸ funModule_apply_one ..), _⟩⟧)).symm.trans
   (resH2_classOfInv_eq_zero U (isClassOfInv_classOfInv.1 (by
     rw [map_zero, ← hz _ o, map_nsmul, ← mapH2_sum_eq_index_smul U _ _ s]
-    exact congr(⟦$(by simp [← (sum ..).isIntertwining]; simp [sum])⟧)))))).rec fun F ⟨f, o⟩ ↦ by
+    exact congr(⟦$(by simp [← (discreteModule_sum ..).isIntertwining]; simp [discreteModule_sum])⟧)))))).rec fun F ⟨f, o⟩ ↦ by
   have ⟨n, e⟩ := shapiro_H1 U (F - (const ..).mapZ1 z) 0 (by simpa using! congr($f.1 ·))
-  convert zsmul_mem (sub_mem o (g.1 (M.sum _ n))) i
+  convert zsmul_mem (sub_mem o (g.1 (M.discreteModule_sum _ n))) i
   ext g; rw [← c (z.1 g), index_smul_eq_sum_const]
-  simpa [← (sum ..).isIntertwining] using! congr(i • M.sum _ (F.1 g - $(e g)))
+  simpa [← (discreteModule_sum ..).isIntertwining] using! congr(i • M.discreteModule_sum _ (F.1 g - $(e g)))
 
 /-- Let k be local, #(O/l) = l^d, and M finite, killed by l^r and fixed by Q, every g having
 some g^(l^i) in Q. Then groups X ⊂ Z¹(Hom(M, Ω^×)) and W ⊂ Z¹(M), orthogonal under the cup

@@ -69,7 +69,7 @@ lemma second_inequality L [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
   v.q.Prime ∧ locIdele v (uniformizer v) / a ∈ W := by
   choose _ m hm using
     And.intro (finiteIndex_idele_subgroup_of_isOpen W h h') (exists_hasPrimeDensity_ray_char h h')
-  have := (hasPrimeDensity_card_degree_one L W.index).re_le_re (.sum (finrank K L) hm)
+  have := (hasPrimeDensity_card_degree_one L W.index).re_le_re (.hasPrimeDensity_sum (finrank K L) hm)
     ((eventually_unramified (mk' W)
     (by simpa)).mono fun v h _ ↦ (Set.ofPred _).eq_empty_or_nonempty.elim
     (· ▸ by simp [← mul_sum, sum_apply_eq_ite, apply_ite, mul_nonneg]) (by
@@ -79,7 +79,7 @@ lemma second_inequality L [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
     grw [(Finite.card_range_le _).trans' (Set.ncard_le_ncard fun _ ↦
       (w.exists_gal_comap_eq ·.1.symm)), card_aut_eq_finrank]))
   have := (Nat.cast_pos.2 Nat.card_pos).trans_le this
-  use ‹_›, ?_, fun c H ↦ ((HasPrimeDensity.sum (· (.ofMul c⁻¹)) hm).re_le_re
+  use ‹_›, ?_, fun c H ↦ ((HasPrimeDensity.hasPrimeDensity_sum (· (.ofMul c⁻¹)) hm).re_le_re
     (hasPrimeDensity_const 0) (H.mono ?_)).not_gt ?_ <;> simp_all [← Nat.cast_sum, ← mul_sum,
     finrank_pos, ← map_add_eq_mul, sum_apply_eq_ite, neg_add_eq_sub, eq_iff_div_mem]
 

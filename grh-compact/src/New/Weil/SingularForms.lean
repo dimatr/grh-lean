@@ -44,7 +44,7 @@ lemma exists_isBaseAdapted_stage (e : _ ≃ p) : ∃ A₁ : V'.Splitting _ n₁,
   by refine' ⟨splittingOfGram _ (congr(submatrix $D.gram_eq_hypSum ε _).trans _) _,
     ⟨h.1.of_eq_submatrix_mul ε (.block_diag .isOrthoIntegral_one (isOrthoIntegral_hypSpace.1.block_diag .isOrthoIntegral_one)) _⟩,
     _⟩ <;> simp +arith [D.card_eq, entrywise, ε, ← card_congr e, removePlanes,
-    sum, splittingOfGram, toCols₁, toCols₂]
+    space_sum, splittingOfGram, toCols₁, toCols₂]
 
 open MatMul
 
@@ -168,7 +168,7 @@ open AddSubgroup Matrix Circle RingHom NumberField WeilData G Gf Space Splitting
 variable {E n n₁ n₂ p : Type} [Field E] [CMType E]
   [Fintype n] [Fintype n₁] [Fintype n₂] [Fintype p] {s : n → ℤˣ} {s₁ : n₁ → ℤˣ}
   (S : Set (FinPlace E)) {W : Space E n s} {W₁ : Space E n₁ s₁} {f : G E s → ℂ}
-  {D : W.Splitting W₁ p} (hK : HasLevel f (Kf E n ⊓ supportedOn n S)) (hf : IsAutFunction W f)
+  {D : W.Splitting W₁ p} (hK : spaceDefs_HasLevel f (Kf E n ⊓ supportedOn n S)) (hf : IsAutFunction W f)
 
 attribute [-instance] Prod.instNonAssocRing
 

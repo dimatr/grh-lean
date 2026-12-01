@@ -27,7 +27,7 @@ period ∫Y(h₁u)du over [U(I_{n₂})] vanishes for every h₁ in the first blo
 
 Known result: Fourier coefficients of theta lifts as periods over stabilisers. -/
 lemma period_eq_zero {E n n₁ n₂} [Field E] [CMType E] [WeilData E] [Fintype n] [Fintype n₁]
-    [Fintype n₂] {T Y} (c : Continuous Y) (hY : (stdSpace E n).Γ.FixesLeft Y) (hK : HasLevel Y
+    [Fintype n₂] {T Y} (c : Continuous Y) (hY : (stdSpace E n).Γ.FixesLeft Y) (hK : spaceDefs_HasLevel Y
     (Kf E n ⊓ supportedOn n T)) (o : n₁ ⊕ n₂ ≃ n) hs (h :
   DescentsVanish (hypSpace E n₁) (stdSpace ..) (1 * upsilonU1 ^ Fintype.card
   n₁) T Y) h₁ : ∫ u, Y (blockEmb (s₁ := 1) (e := o) hs (h₁, u)) ∂(stdSpace ..).quotMeasure = 0 := by
@@ -144,7 +144,7 @@ lift zero to W ⊕ H^N (character aυ^N) for data that are the vacuum off the le
 Non-lifts sharing one Hecke root have zero theta periods. -/
 lemma descentsVanish_hypSum u : DescentsVanish (hypSum N O.W) (stdSpace E n) (O.a *
   WeilData.upsilonU1 ^ card N) O.places.conjClosureᶜ (star (algFormCoeff 1 (gramForm u) Ξ.1)) := by
-  have p := pairWeil_integrated O.W (stdSpace E n) O.a O.b
+  have p := pairWeil_integrated O.W (stdSpace E n) O.a O.auxPair_b
   simp [theta_eq_smul_star_lift_swap, -card_pi] at h0
   refine' descentsVanish_add_planes (descentsVanish_of_reflectionSum _ hQ hM fun P ↦ funext fun g ↦
     highestVector_cyclic (O.isHCParam_paramV · |>.1) O.detExp (.proj g ∘ₗ liftBilin _ _ ∘ₗ ⟨⟨fun u ↦

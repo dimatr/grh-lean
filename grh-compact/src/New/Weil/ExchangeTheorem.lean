@@ -273,7 +273,7 @@ lemma rankTwist_eq_mul_of_splitting (A : W'.Splitting W b) : rankTwist ν n' = r
 vacuum elsewhere is fixed by the integral finite points k of U(V), when the character on
 U(V) is ν⁻¹υ^⌊rk W/2⌋. -/
 lemma pairWeil_stdRowDatum_eq_self {𝔠 : SplitTameChar E μ} {c v z k f} (σ : r' ⊕ r ≃ n) (hz :
-  IsIntMatrix O z) (hk : k ∈ Kf E r) (e : localDatum W V v (stdRowDatum σ 𝔠.χ z) 𝔠.readsAt = f) :
+  IsIntMatrix O z) (hk : k ∈ Kf E r) (e : localDatum W V v (stdRowDatum σ 𝔠.splitTameChar_χ z) 𝔠.readsAt = f) :
   pairWeil W V (rankTwist 𝔠.ν⁻¹ n) c (1, k) f = f := by
   erw [← e, 𝔠.readsAt.pairWeil_localDatum_of_mem_Kf (stdRowDatum_mem ..) (by simp) hk, ← map_smul,
     smul_name]
@@ -293,9 +293,9 @@ Known result: Tower property: constant term of a theta lift along an isotropic l
 lemma exists_constant_term_thetaLarge {b} [Fintype b] σ' (σ : b ⊕ r ≃ n) (hn : 2 ∣ card n) μ : ∃ β,
   ∃ z ≥ 1, ∃ C, ∀ 𝔠 : SplitTameChar E μ, ∃ γ ≠ 0, ‖γ‖ ^ 2 * lValueProdInt 𝔠 (card r - card n / 2) =
   C * lValueProdInt 𝔠 (card r - card n / 2 + 1) ∧ ∀ v', IsRapidDatum v' → ∀ s, IsIntMatrix O s →
-  ∀ u g, u = 1 ∨ card r = card n → ∫ q, thetaLarge W' V' 𝔠 v' (stdRowDatum σ' 𝔠.χ (s *
+  ∀ u g, u = 1 ∨ card r = card n → ∫ q, thetaLarge W' V' 𝔠 v' (stdRowDatum σ' 𝔠.splitTameChar_χ (s *
   (adaptedFrame 𝔠.readsAt A).I')) (lineRadical A q * A.levi (.scalar _ u, g)) ∂radicalMeasure = γ
-  * thetaLarge W V 𝔠 (haar.prod haar)[coneIntegrand A X μ β z v'] (stdRowDatum σ 𝔠.χ s) g := by
+  * thetaLarge W V 𝔠 (haar.prod haar)[coneIntegrand A X μ β z v'] (stdRowDatum σ 𝔠.splitTameChar_χ s) g := by
   obtain ⟨a, ⟨d, hc⟩, β, z, hz⟩ := @measurePreserving_prodAssoc, id hn, (Int.rec (⟨true, ·, rfl⟩)
     (⟨false, ·, by lia⟩) : ∀ e, ∃ β, ∃ z : ℕ, e = _root_.cond β ↑z (-↑z - 1)) (card r - card n / 2)
   let τ (β : Bool) x : ℝ := d - card r + ite β (x - 1) (-x)
@@ -317,7 +317,7 @@ lemma exists_constant_term_thetaLarge {b} [Fintype b] σ' (σ : b ⊕ r ≃ n) (
   let K := finIdeleIncl c⁻¹ * scaleIdele E
   let R β (s : ℝ) := l β * γ * 𝔠.ν.baseChange.1 K * (ideleAbs K ^ s :)
   let f p a := ite (idem (conjClosure 𝔠.S)ᶜ * a ∈ Ô E)
-    (invOnUnits 𝔠.χ (evalPlaces _ a) / invOnUnits 𝔠.χ (evalPlaces _ (star a) * p)) 0
+    (invOnUnits 𝔠.splitTameChar_χ (evalPlaces _ a) / invOnUnits 𝔠.splitTameChar_χ (evalPlaces _ (star a) * p)) 0
   -- Tate's integral at the finite places
   choose U M Y using fun β ↦ i.tate_integral (conjClosure 𝔠.S) (f 1 ·) _ (ρ β) isOpen_univ ⟨⟩ (by
     unfold f; simp +contextual [invOnUnits, ↓isIntegralUnit_iff_v_eq_one, or_imp, idem_mul_mem_Ô,
@@ -330,13 +330,13 @@ lemma exists_constant_term_thetaLarge {b} [Fintype b] σ' (σ : b ⊕ r ≃ n) (
     (q.isTargetBounded hv (stdRowDatum_mem ..)) _) (H₁ _ _ _ _ |> fun H ↦ And.elim
     (H (by simp [rankTwist_eq_mul_of_splitting A, constTermAt_zero, A.sourceTerm_levi,
     (by simpa [localDatum, ← Pi.zero_def] using (q.sourceTerm_localDatum A V' (G := 0)
-    (stdRowDatum_mem σ' 𝔠.χ (s := s * N.I')) 0 v fun w k ↦ by_contra fun h ↦ by
+    (stdRowDatum_mem σ' 𝔠.splitTameChar_χ (s := s * N.I')) 0 v fun w k ↦ by_contra fun h ↦ by
     simpa [k, IntegralFrame.blocks_spec, N] using congr(N.K' *
       $((isPrimitiveMatrix_of_stdColDatum_ne_zero .one _ (.trans_eq h (ite_self
     0))).2.choose_spec.2) * N.K)) :)]) · |>.trans) ?_), ?_⟩)
   extract_lets F T Θ₀ m at H
   let L h := θ _ ∘L pairWeil W V (rankTwist 𝔠.ν⁻¹ n) (rankTwist 𝔠.ν⁻¹ n) (g,
-    h) ∘L (integrated _).flip (namedVector W V (stdRowDatum σ 𝔠.χ s) q)
+    h) ∘L (integrated _).flip (namedVector W V (stdRowDatum σ 𝔠.splitTameChar_χ s) q)
   have key β ξ p : T β ξ p = θ _ _ := rfl
   simp_rw [F, (by simp : ∀ (x : G E s') (y k : G E t'), (x, y * k) = (x, y) * ((1, k.1, 1) * (1,
     ↑k.2))), ← rep_apply_apply, pairWeil_stdRowDatum_eq_self _ (hs.mul N.blocks_spec.2.1) (_ :
@@ -350,7 +350,7 @@ lemma exists_constant_term_thetaLarge {b} [Fintype b] σ' (σ : b ⊕ r ≃ n) (
   let Z β x := (L · <| coneIntegrand A X μ β x v ·).uncurry
   have o β : Z β = _ := funext₂ fun x p ↦ (map_smul ..).trans (mul_rotate ..).symm
   have hI β x h : Integrable (Z β x) (V.quotMeasure.prod _)
-  · obtain ⟨m, i, -, H⟩ := stdRowDatum_mem σ 𝔠.χ, integrable_coneIntegrand A X μ β h hv
+  · obtain ⟨m, i, -, H⟩ := stdRowDatum_mem σ 𝔠.splitTameChar_χ, integrable_coneIntegrand A X μ β h hv
     exact (pairTheta_decay_of_onto W V _ _ _ q.1 (q.isSchwartzBruhat m) (fun _ ↦
       @m.2.2 _) 0).elim fun N ⟨Q, D, b⟩ ↦ (H
       Q).elim fun _ ⟨j, H⟩ ↦ ((j.comp_snd _).norm.const_mul _).mono' ((by simp [L]; fun_prop :
@@ -721,7 +721,7 @@ satisfying `IsEquivariantLift` such that for integral partners Φ, Ψ with Ψ lo
 lemma exists_isEquivariantLift σ (hn : 2 ∣ card n) {v v'} (hv : IsRapidDatum v) (hv' :
   IsRapidDatum v') (c : ℂ) : ∃ M 𝒟, IsEquivariantLift
   𝔠 W (localChar _ (υ ^ card b) (card b))⁻¹ M 𝒟 ∧ ∀ {Φ Ψ}, IsLocallyConstant Ψ →
-  IsPartner O σ 𝔠.χ Φ Ψ → Ψ ∈ M ∧ 𝒟 Ψ = thetaLarge W V 𝔠 v Φ - c • thetaSmall W V' 𝔠 v' Ψ := by
+  IsPartner O σ 𝔠.splitTameChar_χ Φ Ψ → Ψ ∈ M ∧ 𝒟 Ψ = thetaLarge W V 𝔠 v Φ - c • thetaSmall W V' 𝔠 v' Ψ := by
   obtain ⟨⟨Λ, H⟩, ⟨Λ', H'⟩, r, r'⟩ := exists_linear_thetaIntegral W V ..,
     exists_linear_thetaIntegral W V' .., 𝔠.readsAt, 𝔠.readsAt.readsAt_star
   have e := matchingPairs.exists_linear_factor _ σ (𝔠.tameLocalChar (card n))
@@ -777,9 +777,9 @@ lemma IsEquivariantLift.apply_stdColDatum_eq_zero {E} [Field E] [CMType E] [H : 
   X.Splitting W₁ b) (D₁ : W₁.Splitting W Unit) [IsBaseAdapted D] [IsBaseAdapted D₁] {t'} (V' : Space
   E b t') (h₀ : ∀ T c z q g, (∃ Y, ∃ k ∈ intGL b (Ô E), scaleIdele E • V'.x * Y = q ∧ Y.map (.snd
   ..) * k ∈ U 1 ∧ V'.J = T) ∨ IsUnit T ∧ ¬RepresentedBy t' (T.map toAdele) → D.centreCoeff (H.j • T)
-  (𝒟 (stdColDatum 𝔠.χ (adaptedFrame 𝔠.readsAt D).L')) (D.radicalElt c z * D.levi (q, g)) = 0) (hΨ :
-  stdColDatum 𝔠.χ (adaptedFrame 𝔠.readsAt D).L' ∈ M) (σ : b ⊕ b ⊕ n ≃ m) {z} (i : IsIntMatrix O z) :
-  𝒟 (stdColDatum 𝔠.χ z) = 0 := ((adaptedFrame 𝔠.readsAt D.symm).partner_mem_of_unimodular_vanishing
+  (𝒟 (stdColDatum 𝔠.splitTameChar_χ (adaptedFrame 𝔠.readsAt D).L')) (D.radicalElt c z * D.levi (q, g)) = 0) (hΨ :
+  stdColDatum 𝔠.splitTameChar_χ (adaptedFrame 𝔠.readsAt D).L' ∈ M) (σ : b ⊕ b ⊕ n ≃ m) {z} (i : IsIntMatrix O z) :
+  𝒟 (stdColDatum 𝔠.splitTameChar_χ z) = 0 := ((adaptedFrame 𝔠.readsAt D.symm).partner_mem_of_unimodular_vanishing
   h.comp_mul_mem_ker (fun _ ↦ (h.le_schwartzBruhat ·.1)) (stdColDatum_mem_schwartzBruhat _ i).1
   (isPartner_stdRowDatum_stdColDatum σ i) 𝔠.readsAt.hasIntegralConductor_psi
   (by simpa using! ((h.exists_linear_centreCoeff D 0 1).choose_spec _ hΨ).2 · |>.1) fun Ψ w c ↦
@@ -898,7 +898,7 @@ lemma thetaTerm_stdDatum_spec {P A π} [Nontrivial (@LocProd E _ _ P)] (h : Read
 c times the theta kernel of (W₁, W₁). -/
 lemma thetaOnRealData_boxProd_eq_mul {E n b} {s t'} [Field E] [CMType E] [WeilData E] [Fintype n]
   [Fintype b] {W₁ : Space E n s} (V' : Space E b t') α β f F c g u φ v l : thetaOnRealData W₁
-  (V'.sum W₁) α (α * β) (Space.boxProd homSigns_sum_target f F) (.fromRows c 0) (g, .sum (u, l))
+  (V'.space_sum W₁) α (α * β) (Space.boxProd homSigns_sum_target f F) (.fromRows c 0) (g, .sum (u, l))
   (realBoxProd (realSigns_comp_split homSigns_sum_target) φ v) =
   thetaOnRealData W₁ V' α β f c (g, u) φ * pairTheta W₁ W₁ α α (integrated _ v F) (g, l) := by
   dsimp [thetaOnRealData]; erw [← boxProd_integrated, mul_comm, pairWeil_boxProd_target,
@@ -908,7 +908,7 @@ lemma thetaOnRealData_boxProd_eq_mul {E n b} {s t'} [Field E] [CMType E] [WeilDa
 the theta integral for (X, X) with a tame character and finite datum χ⁻¹∘det is constant in g. -/
 lemma thetaLarge_eq_apply_one_of_even_rank [IsBaseAdapted D₁] {v} (hn : 2 ∣ card m) (hv :
   IsRapidDatum v) g :
-  thetaLarge X X 𝔠 v (stdColDatum 𝔠.χ 1) g = thetaLarge X X 𝔠 v (stdColDatum 𝔠.χ 1) 1 := by
+  thetaLarge X X 𝔠 v (stdColDatum 𝔠.splitTameChar_χ 1) g = thetaLarge X X 𝔠 v (stdColDatum 𝔠.splitTameChar_χ 1) 1 := by
   obtain ⟨⟨_, _, _, _, L⟩, _, _, R, H⟩ := exists_constant_term_thetaLarge D₁ D₁ (.emptySum Empty _)
     (.emptySum ..) (by grind [D₁.card_eq]) μ,
     exists_isEquivariantLift X X (stdSpace E Empty) 𝔠 (.emptySum ..) hn hv isRapidDatum_vacVector 0
@@ -921,7 +921,7 @@ lemma thetaLarge_eq_apply_one_of_even_rank [IsBaseAdapted D₁] {v} (hn : 2 ∣ 
 
 /-- The real number |λ(v)|²/Π(rk V/2), with λ(v) the value at 1 of the theta integral `thetaLarge`
 for (V, V), real datum v, finite datum χ⁻¹∘det, and Π = `lValueProdInt`. -/
-noncomputable def equalRankThetaRatio v := ‖thetaLarge V V 𝔠 v (stdColDatum 𝔠.χ 1) 1‖ ^ 2 /
+noncomputable def equalRankThetaRatio v := ‖thetaLarge V V 𝔠 v (stdColDatum 𝔠.splitTameChar_χ 1) 1‖ ^ 2 /
   lValueProdInt 𝔠 (card a / 2)
 
 /-- v, y are rapid, and for some real C each tame character 𝔠 of weight μ has c with I(v) =
@@ -930,7 +930,7 @@ cI′(y) on standard pairs and C|c|² = Π(rk V − rk X/2)·ℓ(𝔠); I = `the
 def StdExchange {t' r} (X : Space E m r) (V : Space E n s) (V' : Space E b t') μ σ v y (ℓ :
   _ → ℝ) := IsRapidDatum v ∧ IsRapidDatum y ∧ ∃ C, ∀ 𝔠 : SplitTameChar E μ, ∃ c : ℂ, C * ‖c‖ ^ 2 =
   lValueProdInt 𝔠 (card n - card m / 2) * ℓ 𝔠 ∧ ∀ z, IsIntMatrix O z →
-  thetaLarge X V 𝔠 v (stdRowDatum σ 𝔠.χ z) = c • thetaSmall X V' 𝔠 y (stdColDatum 𝔠.χ z)
+  thetaLarge X V 𝔠 v (stdRowDatum σ 𝔠.splitTameChar_χ z) = c • thetaSmall X V' 𝔠 y (stdColDatum 𝔠.splitTameChar_χ z)
 
 attribute [local simp] IsIntMatrix blockGL mem_integralBox
 
@@ -946,27 +946,27 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
   GInf E (t' ⊕ᵥ s) → ℝ} (h₀ : 0 ≤ ρ) (h₁ : ∀ᶠ h in nhds 1, ρ h ≠ 0) (hv : IsRapidDatum v) (hv' :
   IsRapidDatum v') (hc : ∀ 𝔠 : SplitTameChar E μ, let γ := rankTwist 𝔠.ν⁻¹ n; ∀ h, ∃ p,
     ∀ (B : GL b _) (z : _ˣ), (det <| atRealPlace B.1 ·) = z.1 → ∀ β f x g
-    y, ∫ l, thetaOnRealData W₁ (V'.sum W₁) γ (γ * β) (boxProd homSigns_sum_target f
-    (namedVector W₁ W₁ (stdColDatum 𝔠.χ 1) 𝔠.readsAt)) (fromRows x 0) (g, .sum (y, l))
-    (realPairWeil (card n / 2 - μ ·) 0 (1, (G.sum p).1 * h) (realSlice D (V'.sum W₁) (G.mat ((G.sum
+    y, ∫ l, thetaOnRealData W₁ (V'.space_sum W₁) γ (γ * β) (boxProd homSigns_sum_target f
+    (namedVector W₁ W₁ (stdColDatum 𝔠.splitTameChar_χ 1) 𝔠.readsAt)) (fromRows x 0) (g, .sum (y, l))
+    (realPairWeil (card n / 2 - μ ·) 0 (1, (G.sum p).1 * h) (realSlice D (V'.space_sum W₁) (G.mat ((G.sum
     p).1 * h, 1)⁻¹ * fromRows (m₂ := n) B.1 0) v)) ∂W₁.quotMeasure = ρ h * l 𝔠 / (𝔠.ν.baseChange.1
     (z.map (.inl ..)) * √(ideleAbs (z.map (.inl ..))) ^ card n) * thetaOnRealData W₁ V' γ β f x (g,
-    y) (realSlice D V' B v')) (hz : (∀ x, realSlice D (V'.sum W₁) x v ≠ 0 → RepresentedBy t'
+    y) (realSlice D V' B v')) (hz : (∀ x, realSlice D (V'.space_sum W₁) x v ≠ 0 → RepresentedBy t'
   (xᴴ * stdForm E (t' ⊕ᵥ s) * x)) ∨ t' = -1 ∧ ∃ i, s i = 1 ∧ 2 * negCount s ≤ card n) :
-  StdExchange X (V'.sum W₁) V' μ σ' v v' fun 𝔠 ↦ ‖l 𝔠‖ ^ 2 / lValueProdInt 𝔠 (card n / 2) := by
+  StdExchange X (V'.space_sum W₁) V' μ σ' v v' fun 𝔠 ↦ ‖l 𝔠‖ ^ 2 / lValueProdInt 𝔠 (card n / 2) := by
   obtain ⟨R, hR, H⟩ :=
     exists_integral_stages_eq_mul W₁.Γ volume volume volume _ G.isClosedEmbedding_sum (fun
     g ↦ ite (∃ l, U.blockSumOne l * g.2 ∈ Kf ..) (ρ g.1) 0) (by bound) ((h₁.prod_nhds
     (isOpen_Kf.mem_nhds (one_mem _))).mono fun _ ⟨_, _⟩ ↦ by rwa [ite_eq_left ⟨1, by simpa⟩])
   let a := (scaleIdele E • V'.x).det
-  let κ : ℂ := vacuumFactor (isAdapted_homSource D (V'.sum W₁)) / vacuumFactor
+  let κ : ℂ := vacuumFactor (isAdapted_homSource D (V'.space_sum W₁)) / vacuumFactor
     (isAdapted_homSource D V') * √(ideleAbs a) ^ card n
   use hv, hv', ‖R * κ‖⁻¹ ^ 2, fun 𝔠 ↦ ?_
   obtain ⟨r, ⟨_, N⟩, ε, _, P⟩ := 𝔠.readsAt, hn,
-    (adaptedFrame 𝔠.readsAt D).exists_stdRowDatum_eq_stdDatum (χ := 𝔠.χ) σ'
+    (adaptedFrame 𝔠.readsAt D).exists_stdRowDatum_eq_stdDatum (χ := 𝔠.splitTameChar_χ) σ'
   obtain ⟨r', L, _, _, h, K⟩ := r.readsAt_star, (adaptedFrame r D).blocks_spec.1, exists_isEquivariantLift X
-    (V'.sum W₁) V' 𝔠 σ' (D.card_eq ▸ by omega) hv hv' (R * (κ * ε * 𝔠.ν.baseChange.1 a * l 𝔠))
-  obtain ⟨S', S, e⟩ := (stdColDatum_mem_schwartzBruhat 𝔠.χ L).transpose_mem_schwartzBruhat,
+    (V'.space_sum W₁) V' 𝔠 σ' (D.card_eq ▸ by omega) hv hv' (R * (κ * ε * 𝔠.ν.baseChange.1 a * l 𝔠))
+  obtain ⟨S', S, e⟩ := (stdColDatum_mem_schwartzBruhat 𝔠.splitTameChar_χ L).transpose_mem_schwartzBruhat,
     K (stdColDatum_mem_schwartzBruhat _ L).1 (isPartner_stdRowDatum_stdColDatum _ L)
   refine ⟨_, by simp [*, D.card_eq, field]; clear * -; grind [lValueProdInt_pos], fun _ i ↦
     sub_eq_zero.1 ((K (stdColDatum_mem_schwartzBruhat _ i).1 (isPartner_stdRowDatum_stdColDatum _
@@ -975,11 +975,11 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
       (r.isTargetBounded hv (stdRowDatum_mem ..)).isAutFunction_thetaIntegral (r'.isTargetBounded
       hv' S').isAutFunction_thetaIntegral _ 1).2 ..) (sub_eq_zero.2 ?_)) S σ' i)⟩
   obtain ⟨⟨⟨i, O⟩, Z⟩, ⟨⟨i', O'⟩, Z'⟩, ⟨Y, k, hk, ⟨⟩, u, ⟨⟩⟩ | ⟨d, T⟩⟩ := thetaTerm_stdDatum_spec _
-    D (V'.sum W₁) r _ _ ε 1 (stdRowDatum_mem ..) (by simpa) hv (rankTwist_eq_mul_of_splitting D) c z
+    D (V'.space_sum W₁) r _ _ ε 1 (stdRowDatum_mem ..) (by simpa) hv (rankTwist_eq_mul_of_splitting D) c z
     q g, thetaTerm_stdDatum_spec _ D V' r' _ _ 1 (fromRows 1 0) S' (funext fun y ↦ if_congr
     forall_comm (by rw [← det_transpose]; simp [adaptedFrame, lCoord, stdForm]; congr with; simp;
                     rfl) rfl) hv' (rankTwist_eq_mul_of_splitting D) c z q g, t
-  specialize O (fromRows 1 0) (fromRows V'.x.2 0) (fromRows Y 0) (by simp [sum]) (by simp)
+  specialize O (fromRows 1 0) (fromRows V'.x.2 0) (fromRows Y 0) (by simp [space_sum]) (by simp)
   obtain ⟨⟨v, I, H₂⟩, -, -, J⟩ := D.centreCoeff_eq_integral_stabilizer i (x₀ :=
     fromRows 1 0) (by simp) (S := W₁.Γ.map (G.sum.comp (.inr ..))) fun _ ↦
     .symm ((exists_congr fun γ ↦ and_congr_left' (.trans (by simp [entrywise]) (U.mem_range_sum rfl
@@ -995,14 +995,14 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
   conv_lhs => enter [2, l']; rw [show (_, _ * _) = ((_ : G ..), G.sum (y, l') * (_, 1)) * (1, 1, _)
     by simp [mul_assoc]; trivial, ← rep_apply_apply, pairWeil_stdRowDatum_eq_self σ' L ‹_›,
     O, show _ * Matrix.map _ _ =
-    fromRows x 0 by simp [G.sum, U.sum, x], (by simp : IsIntMatrix .. ↔ IsIntMatrix (Ô E) x.1)]
+    fromRows x 0 by simp [G.sum, U.u_sum, x], (by simp : IsIntMatrix .. ↔ IsIntMatrix (Ô E) x.1)]
   simp_rw [O' 1 _ Y rfl (by simp), show _ * Y.1.map snd = x by rfl, integral_const_mul]
   split_ifs with i
   have o : x.det ∈ _ := coe_idelesUnitOff_empty.ge ⟨i.det_mem, ((mul_mem_cancel_right hk).1
     (mem_Kf (g :=
     ⟨x * k, by simp [x, mul_assoc, mul_mem, u]⟩).2 (i.mul hk.isIntMatrix))).isIntMatrix_inv.det_mem⟩
-  rw [(_ : namedVector .. = (ε * invOnUnits 𝔠.χ (evalPlaces _ x.det)) • _), (_ : namedVector .. =
-    invOnUnits 𝔠.χ (evalPlaces _ (star x.det)) • _), rankTwist_eq_mul_of_splitting D]
+  rw [(_ : namedVector .. = (ε * invOnUnits 𝔠.splitTameChar_χ (evalPlaces _ x.det)) • _), (_ : namedVector .. =
+    invOnUnits 𝔠.splitTameChar_χ (evalPlaces _ (star x.det)) • _), rankTwist_eq_mul_of_splitting D]
   conv in (thetaOnRealData ..) _ => rw [thetaOnRealData, ← mul_one g, ← mk_mul_mk]; simp [↓map_mul,
     ← map_inv, pairWeil_integrated_right, -θ_apply]
   erw [integral_const_mul, hc B (B.det.map (.fst ..)) (funext (evalInf · |>.map_det _)).symm,
@@ -1028,7 +1028,7 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
   use 1; conv_lhs => enter [2, y, 2, _]; rw [O, ite_eq_right fun i ↦ hl
     (let w := ((y.2⁻¹ * ⟨_, u⟩ :), (1 : U 1))
     (witt_Ohat_of_orthonormal (congr($((l⁻¹ * U.blockSumOne w).2).toBlocks₁₁).trans
-      (by simp [← fromBlocks_one'])) (by simp) (by simpa [w, G.sum, U.sum,
+      (by simp [← fromBlocks_one'])) (by simp) (by simpa [w, G.sum, U.u_sum,
       ← fromCols_fromRows_eq_fromBlocks] using i.mul hk.isIntMatrix) (by
     simp [ite_mem])).elim fun k ⟨_, e⟩ ↦ ((U.mem_range_sum fromBlocks_one' (g := k * _).2
     isUnit_one).2 e).elim fun m f ↦ ⟨(1, m) / w, by simpa [↓map_div, f, ← mul_assoc]⟩)]
@@ -1099,7 +1099,7 @@ and x' has slice v at 0 for the opposite splitting. -/
 lemma exists_stdExchange_top {t t'} {W : Space E a t} (D₁ :
   W₁.Splitting W Unit) [IsBaseAdapted D₁] (V' : Space E b t') σ' (hn : 2 ∣ Fintype.card n) μ {v v₁ :
   PairFock ..} (hv : IsRapidDatum v) (r₁ : IsRapidDatum v₁) : ∃ x x', realSlice D.symm V' 0 x' = v ∧
-  StdExchange X (V'.sum W₁) V' μ σ' x x' (equalRankThetaRatio W₁ · v₁) := by
+  StdExchange X (V'.space_sum W₁) V' μ σ' x x' (equalRankThetaRatio W₁ · v₁) := by
   obtain ⟨⟨j, hj⟩, d⟩ := id hn, IsHermInvolution.isHermInvolution_det_ne_zero (signMatrix t')
   let M := Int.toNat ∘ μ
   let J := signMatrix (t' ⊕ᵥ s); let x₀ := @fromRows ℂ b n b 1 0
@@ -1128,7 +1128,7 @@ lemma exists_stdExchange_top {t t'} {W : Space E a t} (D₁ :
   let τ y x := ((σ y * σ (w y x)) • ((∏ v, (w y x v).toRows₁ᴴ.det ^ (M v * 2)) * κ)) • realPairWeil
     (j - M ·) 0 (1, k ∘ y) (realBoxProd (realSigns_comp_split homSigns_sum_target) v v₁)
   have ⟨Φ, R, l⟩ : ∃ Φ, IsRapidDatum Φ ∧ ∀ x,
-    (isAdapted_homSource D (V'.sum W₁)).mixedModel.slice (cuL.symm x) Φ = τ (z ∘ x) x := by
+    (isAdapted_homSource D (V'.space_sum W₁)).mixedModel.slice (cuL.symm x) Φ = τ (z ∘ x) x := by
     simp [τ, realPairWeil, ← smul_assoc, -real_smul, zpow_sub₀, division_def, inv_eq_conj,
       reindex_equiv cuL]
     exact exists_section _ (by
@@ -1150,13 +1150,13 @@ lemma exists_stdExchange_top {t t'} {W : Space E a t} (D₁ :
   generalize hy : z ∘ _ = y
   choose! c ec hc using hy ▸ P _
   choose! u hu using (exists_U_coe_eq <| hc · · |>.trans (g₁ ▸ U.gram_invariant ..))
-  choose! q hq using fun o v ↦ (mem_range_sum (signMatrix_sum ..) (g := h v * k (y v) * U.sum
-    (signMatrix_sum ..) (u v, 1)).2 isUnit).2 (by simpa [hu o, x₀, U.sum,
+  choose! q hq using fun o v ↦ (mem_range_sum (signMatrix_sum ..) (g := h v * k (y v) * U.u_sum
+    (signMatrix_sum ..) (u v, 1)).2 isUnit).2 (by simpa [hu o, x₀, U.u_sum,
              ← fromCols_fromRows_eq_fromBlocks] using congr((h v).1.1 * $(ec o v)))
   use ((u, 1), q⁻¹, 1); intros
   let x v := (h⁻¹ v).1.1 * x₀ * (u⁻¹ v).1.1 * (‹GL b _›.map (delta% evalInf v)).1
   erw [l (atRealPlace _), l' (cuL.symm (atRealPlace _)), MonoidHom.prod_apply, show atRealPlace _ =
-    x by ext; simp [x, x₀, ↓mul_apply, Prod.fst_sum, U.sum, blockGL], show τ _ x = τ y x by
+    x by ext; simp [x, x₀, ↓mul_apply, Prod.fst_sum, U.u_sum, blockGL], show τ _ x = τ y x by
     by_cases! i : ∀ y, σ (w y x) = 0; simp [τ, i]; congr 1
     simp_rw [← hy, comp_def, z,
       (by simpa only [w, U.gram_invariant] using sσ (subset_closure i.choose_spec) ·
@@ -1235,8 +1235,8 @@ lemma exists_stdExchange_removing_planes [Nonempty p] μ {ℓ} k j (V : Space E 
     slice_zero_congr _ _ hk, *]
   clear * - hz k i
   obtain ⟨r, m', m⟩ := 𝔠.readsAt.readsAt_star,
-    (stdColDatum_mem_schwartzBruhat 𝔠.χ i).transpose_mem_schwartzBruhat,
-    (stdColDatum_mem_schwartzBruhat 𝔠.χ hz).transpose_mem_schwartzBruhat
+    (stdColDatum_mem_schwartzBruhat 𝔠.splitTameChar_χ i).transpose_mem_schwartzBruhat,
+    (stdColDatum_mem_schwartzBruhat 𝔠.splitTameChar_χ hz).transpose_mem_schwartzBruhat
   have K x := r.sourceTerm_localDatum A U (G :=
     (invOnUnits _ <| det <| z * ·.toCols₂ᵀ)) m' ((WeilData.scaleIdele E)⁻¹ • x) y
     fun _ _ ↦ if_congr forall_comm (by simp [adaptedFrame, iCoord, stdForm]; congr; aesop) rfl
@@ -1273,7 +1273,7 @@ lemma exchange_of_partners {E} [Field E] [CMType E] [WeilData E] {n m r p b} [Fi
   negCount t + negCount u := by simp) (hn : 2 ∣ card n := by simp) : ∃ C v, IsRapidDatum v ∧ ∀ 𝔠 :
   SplitTameChar E μ, let γ := rankTwist 𝔠.ν⁻¹ n; ∃ c, C * ‖c‖ ^ 2 = lValueProdInt 𝔠 (card r - card
     n / 2) * equalRankThetaRatio (hypSum Unit X) 𝔠 z ∧ ∀ Φ Ψ, IsLocallyConstant Ψ → IsPartner
-    SemilocalField.O σ 𝔠.χ Φ Ψ → ∀ g, thetaIntegral W V γ 1 (localDatum W V v Φ 𝔠.readsAt) g =
+    SemilocalField.O σ 𝔠.splitTameChar_χ Φ Ψ → ∀ g, thetaIntegral W V γ 1 (localDatum W V v Φ 𝔠.readsAt) g =
     c * ∫ h, pairTheta U W γ γ (localDatum U W y Ψ 𝔠.readsAt) (h, g) ∂U.quotMeasure := by
   let f := flipCoords (E := E) (s := s) star_normNegOne_mul_self (t := u) rfl
   have : IsRapidDatum
@@ -1293,11 +1293,11 @@ lemma exchange_of_partners {E} [Field E] [CMType E] [WeilData E] {n m r p b} [Fi
   obtain ⟨⟨d, _, H⟩, r, _, 𝒟, h, R⟩ := exists_pairTheta_flip star_normNegOne_mul_self rfl U W
     (flipSpace U) 1 (by simp [flipSpace, ← ext_iff]) _, 𝔠.readsAt,
     exists_isEquivariantLift W V (flipSpace U) 𝔠 σ hn rv this (c 𝔠)
-  use c 𝔠 * 𝔠.χ t ^ card b * d, by simp [*, TameLocalChar.norm_eq_one, isIntegralUnit_iff_isUnit.2],
+  use c 𝔠 * 𝔠.splitTameChar_χ t ^ card b * d, by simp [*, TameLocalChar.norm_eq_one, isIntegralUnit_iff_isUnit.2],
     fun Φ Ψ m P g ↦ ?_
-  rw [mul_assoc, ← integral_const_mul, ← funext fun l ↦ H _ _ l _ l.neg (by simp)]
+  rw [mul_assoc, ← integral_const_mul, ← funext fun l ↦ H _ _ l _ l.g_neg (by simp)]
   have : localDatum W (flipSpace U) (f.realMap y) (Ψ ·ᵀ) r.readsAt_star =
-    𝔠.χ t ^ card b • f.map (localDatum U W y Ψ r) := by
+    𝔠.splitTameChar_χ t ^ card b • f.map (localDatum U W y Ψ r) := by
     rw [std_map_integrated, map_name _ _ _ r.1 r.readsAt_star.1 (hΨ :=
       r.isSchwartzBruhat (h.le_schwartzBruhat (R m P).1)), ← map_smul, Space.smul_name]
     congr!; dsimp; rw [← P.right_mul _ ⟨.scalar _ t, rfl⟩, mul_comm]; congr

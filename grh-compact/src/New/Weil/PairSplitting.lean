@@ -44,7 +44,7 @@ lemma Space.theta_omega_ratEmbed_of_mul_k [WeilData E] (γ : U V.J) (D :
 /-- The theta functional is invariant under rational points: θ(ω(γ)f) = θ(f) for every γ in the
 rational unitary group of V and every f in 𝒮(V). -/
 lemma Space.theta_omega_ratEmbed [WeilData E] (γ : U V.J) f
-    : V.θ (V.ω (V.ratEmbed γ) f) = V.θ f := let W := V.sum V.neg; by
+    : V.θ (V.ω (V.ratEmbed γ) f) = V.θ f := let W := V.space_sum V.neg; by
     by_contra; suffices boxProd signs_comp_refl V.vacElem
       V.neg.vacElem = 0 by simpa using congr(W.dataInner $this $this)
     ext; choose z a _ using ((unitary E).subtype_injective.tendsto_cofinite.eventually (.all
@@ -56,7 +56,7 @@ lemma Space.theta_omega_ratEmbed [WeilData E] (γ : U V.J) f
     have ⟨u, hu⟩ := W.witt (.of_isUnit_gram ((D 1).gram_eq_hypSum ▸ isUnit_J _)) (.of_isUnit_gram
       ((D 0).gram_eq_hypSum ▸ isUnit_J _)) (by simp)
     simp [fromCols_ext_iff] at hu; rw [← θ_ϱ, rho_boxProd]; set y := ϱ V.neg _ _
-    have := theta_omega_ratEmbed_of_mul_k (u * U.sum rfl (γ, 1)) (D 0).symm 1 (by
+    have := theta_omega_ratEmbed_of_mul_k (u * U.u_sum rfl (γ, 1)) (D 0).symm 1 (by
       erw [Matrix.mul_assoc, fromBlocks_mul_fromRows]; aesop) (boxProd signs_comp_refl f y)
     erw [map_mul, map_mul, theta_omega_ratEmbed_of_mul_k u (D 1) (a 1 * (a 0)⁻¹) (by simp [↓hu, D]),
       sum_ratEmbed] at this

@@ -181,12 +181,12 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
   let s := (star (flipIdele normNegOne 1)).map (snd _ (𝔸f E)).1; let J :=
     inclMatrix (𝔸f E) (Y'.indexEquiv ∘ .inl)
   have xV : (flipSum V V'').xFin⁻¹.1 = fromBlocks (s⁻¹.1 • V.xFin⁻¹.1) 0 0 V''.xFin⁻¹.1 := by
-    simp [s, xFin, sum, flipSpace, ← map_inv, ← smul_eq_mul_diagonal, entrywise]
+    simp [s, xFin, space_sum, flipSpace, ← map_inv, ← smul_eq_mul_diagonal, entrywise]
   let c := of fun (_ : q) l ↦ s.1 * u * b l
   let M := (of fun j ↦ (0 : q → _) ⊕ᵥ (c · j) ⊕ᵥ ((fun _ ↦ s.1) ⊕ᵥ 1) * κ * (γ · j))ᵀ
   have hK : M = S.i.map f * ((flipSum (stdSpace ..) (stdSpace ..)).xFin.1 * (diagonal κ * γ)) +
     S.k.map f * c := by
-    simp [entrywise, M, S, removePlanes, s, xFin, sum, flipSpace, ← mul_assoc, diagonal_apply]
+    simp [entrywise, M, S, removePlanes, s, xFin, space_sum, flipSpace, ← mul_assoc, diagonal_apply]
   let B := ((flipSum V V'').xFin⁻¹.1 * (D.zeroPart.incl.map f * M)) ⊗ₖ (Jᵀ * V'.xFin.1)ᵀ
   have hB i j : B i j ∈ Ô E := hL'.elim fun k ⟨h, e⟩ ↦ by
     refine mul_mem (?_ : (_ *ᵥ _) _ ∈ _) (by cases j.2 <;> simp [e, gradedLatticeBasis, J,
@@ -238,19 +238,19 @@ attribute [local simp] lastPair middlePair entrywise inclMatrix
 
 variable {P} (D : Data P) (ϑ : D.Twist)
 
-lemma isAdmissibleEval_pairEvalY i (hi : i ≤ D.ϱ) :
+lemma isAdmissibleEval_pairEvalY i (hi : i ≤ D.data_ϱ) :
   IsAdmissibleEval D.N D.piPlaces (algebraMap _ _ D.piGBar) (pairEvalY i) := by
   have L {k l} j (e : _ =
     j := by grind) := congr(Grading.SpansLattice _ _ _ (_ ^ $e)).mp (D.spansLattice_gradingY k l)
   let δ := star D.chosenIdele⁻¹.1 * D.chosenIdele
   unfold pairEvalY; split_ifs <;> (try lia) <;> apply isAdmissibleEval_finEval (1 ⊕ᵥ (1 ⊕ᵥ fun _ ↦
-    ite (i < D.ϱ) 1 δ)) (L (D.ϱ - i).succ) δ (by simp +contextual [δ, chosenIdele, generator_spec,
+    ite (i < D.data_ϱ) 1 δ)) (L (D.data_ϱ - i).succ) δ (by simp +contextual [δ, chosenIdele, generator_spec,
     places, v_inv, not_isChosen_of_N_mem, ← v_chosenIdele, ← IsChosen.eq_1]) <;> (first
     | rintro s t e x c ⟨o, h, k, a, b⟩ _ rfl (j | j) | simp +contextual [D.isSplitLevel_piPlaces,
       selfOrConj, mem_Ô, piIdele_spec, mem_Ô.1 (generator_spec _).1, chosenIdele, ← v_chosenIdele,
       δ, ↓coe_divStar, ideleA, *, v_inv, division_def] <;> grind [Units.mul_inv, star_one,
-      star_mul']) <;> subst_vars <;> [apply inv_xFin_mulVec_mem_of_spansLattice (L (D.ϱ -
-    i).succ) (x ∘ .inl) a; apply inv_xFin_mulVec_mem_of_spansLattice (L (D.ϱ - i)) (x ∘ .inr)
+      star_mul']) <;> subst_vars <;> [apply inv_xFin_mulVec_mem_of_spansLattice (L (D.data_ϱ -
+    i).succ) (x ∘ .inl) a; apply inv_xFin_mulVec_mem_of_spansLattice (L (D.data_ϱ - i)) (x ∘ .inr)
     b; apply inv_xFin_mulVec_mem_of_spansLattice (L 1) (x ∘
     .inl) (add_mem a (mul_mem Weil.normNegOne.1.2 b)); revert j] <;> (try simp [univ_eq_empty, xFin,
     reindex_equiv (D.lastGrading D.m_eq_two_mul_varrho_add_two).indexEquiv,
@@ -265,7 +265,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
   IsAdmissibleComb (C • D.reducedVacuum ·) (admissibleTranslations ϑ.levelNorm) ϑ.levelNorm
   (D.cutBound ^ (2 * D.m)) (ϑ.Q = ∅) 1 (TensorChain.pure (evaluatedDatum ϑ y) _) := by
   choose! C hC using D.isAdmissibleEval_pairEvalY
-  use (range D.ϱ.succ).prod ?Grading.c, fun ϑ y hy ↦ ?_; swap
+  use (range D.data_ϱ.succ).prod ?Grading.c, fun ϑ y hy ↦ ?_; swap
   have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.E))).carrier
     ϑ.levelNorm _ (ϑ.Q = ∅) 1 (translatedUpsilon ϑ y k).1 :=
     .isAdmissibleComb_smul (.bind (.map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
@@ -294,7 +294,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
     hy.1 id (l, i)) fun _ _ ↦ hy.2 _), by simp [eq_inv_smul_iff₀, ← arrowProduct_vacElem,
     finHeisOp_arrowProduct, mul_left_comm Weil.normNegOne.1.1, ← mul_assoc]; rfl⟩
   simp [↓absNorm_piGBar, ↓card_Ohat_quot_span D.piGBar_ne_zero, Nat.card_fun, ← pow_mul,
-    ← pow_add, ↓card_X, n, m_eq_two_mul_varrho_add_two, Shape.MiddleIndex]
+    ← pow_add, ↓card_X, data_n, m_eq_two_mul_varrho_add_two, Shape.MiddleIndex]
   gcongr; grw [Nat.le_of_lt_succ hi]; lia
   simp [pairTranslates, smul_smul, ← smul_tmul',
     (show translateDatum t · = _ from (heisFinPart ..).map_smul _ ⟨_, vacElem_mem_finitePart⟩)]
@@ -320,7 +320,7 @@ lemma projOnFinPart_pairTranslates (ϑ : D.TameChar) {t} (ht : t ∈ D.admissibl
 translated vacua (translations admissible for qN, denominator 1, under p size ≤ N^(f·n_m·(ϱ+1))). -/
 lemma isAdmissibleComb_reducedVacuum {q p} ⦃t⦄ (ht : t ∈ D.admissibleTranslations q) :
   IsAdmissibleComb (fun x ↦ pure (fun _ ↦ D.translateDatum x _ ⊗ₜ D.translateDatum x _) _)
-  (D.admissibleTranslations (q * D.N)) q (1 ^ D.ϱ.succ) p (|↑(D.N ^ (D.f * D.n D.m))| ^ D.ϱ.succ)
+  (D.admissibleTranslations (q * D.N)) q (1 ^ D.data_ϱ.succ) p (|↑(D.N ^ (D.f * D.data_n D.m))| ^ D.data_ϱ.succ)
   (D.reducedVacuum t) := by
   apply IsAdmissibleComb.isAdmissibleComb_pure (α := (D.X ·.succ × _ → _)) (v := fun i x ↦
     heisFinPart _ x.1 _ ⊗ₜ heisFinPart _ x.2 _)
@@ -340,8 +340,8 @@ K_j with last component 1. Then for some good datum Ψ the chain of paired lifts
 ∑_t Ψ(t)·(chain with data `Data.translateDatum` t) on all smooth forms on X₀. -/
 lemma exists_isGoodDatum_of_invariant {w} (hw :
   IsAdmissibleComb D.reducedVacuum (D.admissibleTranslations ϑ.levelNorm) ϑ.levelNorm 1 (ϑ.Q = ∅)
-  (↑(D.cutBound ^ (2 * D.m)) * D.cutBound ^ (2 * D.ϱ + 2)) w) (hi : ∀ b : ∀ k, D.columnLevel k,
-  b (2 * D.ϱ + 2) = 1 → TensorChain.map (twoKernelAction (D.liftKernel ϑ) (b ·)) _ w = w) : ∃ Ψ,
+  (↑(D.cutBound ^ (2 * D.m)) * D.cutBound ^ (2 * D.data_ϱ + 2)) w) (hi : ∀ b : ∀ k, D.columnLevel k,
+  b (2 * D.data_ϱ + 2) = 1 → TensorChain.map (twoKernelAction (D.liftKernel ϑ) (b ·)) _ w = w) : ∃ Ψ,
   IsGoodDatum ϑ Ψ ∧ ∀ φ, TensorChain.tensorChain_lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ _
   w = chainComb ϑ Ψ D.translateDatum _ φ := let T := TensorChain.tensorChain_lift (TensorChain.liftInPairs (M :=
     (TensorChain _ ·)) fun _ ↦ TensorProduct.mk ..) _ _
@@ -387,7 +387,7 @@ noncomputable def Data.columnCoords :=
 
 /-- For s in 𝖦, the linear map y ↦ |𝖦|·e₀(sy) from the forms `Data.principalForms` on Y₀ to the
 image of the good idempotent e₀. -/
-noncomputable abbrev Data.goodProjTranslate s := (Nat.card D.G : ℂ) •
+noncomputable abbrev Data.goodProjTranslate s := (Nat.card D.data_G : ℂ) •
     ((D.principalRep (D.spaceY 0)).asAlgebraHom D.e₀).rangeRestrict ∘ₗ D.principalRep _ s
 
 attribute [local simp] Filling.Fits.adelicEquiv_ratEquiv Filling.Fits.finiteEquiv_inclX mul_assoc

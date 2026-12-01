@@ -1,16 +1,78 @@
-Space.Splitting.comp  # Space.Splitting.splitting_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-LandsIn.comp  # LandsIn.landsIn_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsUnimodCoords.comp  # IsUnimodCoords.isUnimodCoords_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-ellAdicPull.comp  # ellAdicPull.ellAdicPull_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-HolomorphicAt.comp  # HolomorphicAt.holomorphicAt_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsBoundedMeasurable.comp  # IsBoundedMeasurable.isBoundedMeasurable_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsChar.comp  # IsChar.isChar_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsSectionLift.comp  # IsSectionLift.isSectionLift_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsPotCrys.comp  # IsPotCrys.isPotCrys_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsTraceNondeg.comp  # IsTraceNondeg.isTraceNondeg_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsRelAffine.comp  # IsRelAffine.isRelAffine_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-IsSchwartzBruhat.comp  # IsSchwartzBruhat.isSchwartzBruhat_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-LineBundle.IsProjEmbedding.comp  # LineBundle.IsProjEmbedding.isProjEmbedding_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-Space.IsThetaFunctional.comp  # Space.IsThetaFunctional.isThetaFunctional_comp ; src/Lib/Cohomology/ConnectedComponents.lean:119 `.comp` (leaf)
-Data.E  # Data.data_E ; src/New/Weil/FillingTheorem.lean:348 used in the failing declaration
-Space.θ  # Space.space_θ ; src/New/Weil/FillingTheorem.lean:375 new name in message/goal
+IsComparableRing.id  # IsComparableRing.isComparableRing_id ; src/New/Weil/TestRings.lean:147 `IsComparableRing.id`
+CutsOutLocus.IsHomogSolution.refl  # CutsOutLocus.IsHomogSolution.isHomogSolution_refl ; src/Lib/Shimura/ProjectiveSpace.lean:88 `Exists.refl` (leaf)
+LineBundle.IsIsomorphic.refl  # LineBundle.IsIsomorphic.isIsomorphic_refl ; src/Lib/Shimura/ProjectiveSpace.lean:88 `Exists.refl` (leaf)
+Data.TameChar.one  # Data.TameChar.tameChar_one ; src/Lib/Shimura/ProjectiveSpace.lean:101 `one` (leaf)
+IsIntMatrix.one  # IsIntMatrix.isIntMatrix_one ; src/Lib/Shimura/ProjectiveSpace.lean:101 `one` (leaf)
+AutChar.HasWeight.one  # AutChar.HasWeight.hasWeight_one ; src/Lib/Shimura/ProjectiveSpace.lean:101 `one` (leaf)
+freeAb.hom_ext  # freeAb.freeAb_hom_ext ; src/Lib/Cohomology/BijectiveComparisons.lean:164 `CategoryTheory.Functor.hom_ext` (leaf)
+AutChar.HasWeight.inv  # AutChar.HasWeight.hasWeight_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv` (leaf)
+IsBorelMatrix.inv  # IsBorelMatrix.isBorelMatrix_inv ; src/Lib/GaloisRep/TraceComparison.lean:292 `.inv` (leaf)
+TotalH.map  # TotalH.totalH_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+U.map  # U.u_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+relFreeAb.map  # relFreeAb.relFreeAb_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+HodgeH.map  # HodgeH.hodgeH_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+specOver.map  # specOver.specOver_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+intGL.map  # intGL.intGL_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+Std.map  # Std.std_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+HV.map  # HV.hV_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+Kf.map  # Kf.kf_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+TwistingData.map  # TwistingData.twistingData_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+DiscreteModule.trivialisedCocycles.map  # DiscreteModule.trivialisedCocycles.trivialisedCocycles_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+PointsIn.map  # PointsIn.pointsIn_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+CutsOutLocus.IsHomogSolution.map  # CutsOutLocus.IsHomogSolution.isHomogSolution_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IsAdmissibleComb.map  # IsAdmissibleComb.isAdmissibleComb_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IndexDvd.map  # IndexDvd.indexDvd_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IsFrob.map  # IsFrob.isFrob_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IsLocalSymbol.map  # IsLocalSymbol.isLocalSymbol_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+PairH.map  # PairH.pairH_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+fixedPeriods.map  # fixedPeriods.fixedPeriods_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+TensorChain.map  # TensorChain.tensorChain_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IsLabel.map  # IsLabel.isLabel_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+LineBundle.IsHomogCoords.map  # LineBundle.IsHomogCoords.isHomogCoords_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+Place.IsDisintegration.map  # Place.IsDisintegration.isDisintegration_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+decompGroup.map  # decompGroup.decompGroup_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+IsCentralProj.map  # IsCentralProj.isCentralProj_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+crysCocycles.map  # crysCocycles.crysCocycles_map ; src/Lib/Shimura/ProjectiveSpace.lean:97 `.map` still uses the old name
+FockDualPair.swap  # FockDualPair.fockDualPair_swap ; src/Lib/Shimura/ProjectiveSpace.lean:283 `.swap` still uses the old name
+IsJointHarmonic.swap  # IsJointHarmonic.isJointHarmonic_swap ; src/Lib/Shimura/ProjectiveSpace.lean:283 `.swap` still uses the old name
+IsIntMatrix.mul  # IsIntMatrix.isIntMatrix_mul ; src/New/Filling/LatticeChart.lean:58 used in the failing declaration
+Comparison.trans  # Comparison.comparison_trans ; src/New/Filling/LatticeChart.lean:58 `.trans` still uses the old name
+Parameters.Φ  # Parameters.parameters_Φ ; src/Lib/ClassField/PeriodDefs.lean:78 used in the failing declaration
+FinPlace.comap  # FinPlace.finPlace_comap ; src/Lib/ClassField/PeriodDefs.lean:78 `.comap` still uses the old name
+Space.Splitting.comp  # Space.Splitting.splitting_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+LandsIn.comp  # LandsIn.landsIn_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsUnimodCoords.comp  # IsUnimodCoords.isUnimodCoords_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+ellAdicPull.comp  # ellAdicPull.ellAdicPull_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+HolomorphicAt.comp  # HolomorphicAt.holomorphicAt_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsBoundedMeasurable.comp  # IsBoundedMeasurable.isBoundedMeasurable_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsChar.comp  # IsChar.isChar_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsSectionLift.comp  # IsSectionLift.isSectionLift_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsPotCrys.comp  # IsPotCrys.isPotCrys_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsTraceNondeg.comp  # IsTraceNondeg.isTraceNondeg_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsRelAffine.comp  # IsRelAffine.isRelAffine_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+IsSchwartzBruhat.comp  # IsSchwartzBruhat.isSchwartzBruhat_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+LineBundle.IsProjEmbedding.comp  # LineBundle.IsProjEmbedding.isProjEmbedding_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+Space.IsThetaFunctional.comp  # Space.IsThetaFunctional.isThetaFunctional_comp ; src/Lib/ClassField/PeriodDefs.lean:131 `.comp` still uses the old name
+Lift.DiagTensor.mk  # Lift.DiagTensor.diagTensor_mk ; src/Lib/PadicHodge/KisinModuleDefs.lean:105 used in the failing declaration
+relFreeAb.mk  # relFreeAb.relFreeAb_mk ; src/Lib/PadicHodge/KisinModuleDefs.lean:105 `.mk` still uses the old name
+IsDerivedComplete.congr  # IsDerivedComplete.isDerivedComplete_congr ; src/Lib/Cohomology/RootSystems.lean:186 `.congr` (leaf)
+IsAcyclicOver.of_bijective  # IsAcyclicOver.isAcyclicOver_of_bijective ; src/Lib/Cohomology/ProperSchemes.lean:419 `IsAcyclicOver.of_bijective`
+IsCohomEquiv.of_bijective  # IsCohomEquiv.isCohomEquiv_of_bijective ; src/Lib/Cohomology/ProperSchemes.lean:419 `.of_bijective` (leaf)
+Filling.termsOver.mul  # Filling.termsOver.termsOver_mul ; src/New/Filling/AmplitudeSums.lean:356 `Membership.mem.mul` (leaf)
+IsBorelMatrix.mul  # IsBorelMatrix.isBorelMatrix_mul ; src/New/Filling/AmplitudeSums.lean:356 `Membership.mem.mul` (leaf)
+thetaSpace.mul  # thetaSpace.thetaSpace_mul ; src/New/Filling/AmplitudeSums.lean:356 `Membership.mem.mul` (leaf)
+spanOn.mul  # spanOn.spanOn_mul ; src/New/Filling/AmplitudeSums.lean:356 `Membership.mem.mul` (leaf)
+IsSignedFrame.mul  # IsSignedFrame.isSignedFrame_mul ; src/New/Filling/AmplitudeSums.lean:356 `Membership.mem.mul` (leaf)
+IsAdmissible.mono  # IsAdmissible.isAdmissible_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `IsAdmissible.mono`
+HeightLe.mono  # HeightLe.heightLe_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono` (leaf)
+Cancels.mono  # Cancels.cancels_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono` (leaf)
+HasLargeSplit.mono  # HasLargeSplit.hasLargeSplit_mono ; src/Lib/PadicHodge/ExponentTheorems.lean:507 `.mono` (leaf)
+Shape.Form.G  # Shape.Form.form_G ; src/New/Filling/AmplitudeSums.lean:353 new name in message/goal
+Filling.G  # Filling.filling_G ; src/New/Filling/AmplitudeSums.lean:353 new name in message/goal
+Filling.h  # Filling.filling_h ; src/New/Filling/GlobalToLocal.lean:138 new name in message/goal
+AuxPair.a  # AuxPair.auxPair_a ; src/New/Weil/MemberOrthogonality.lean:188 new name in message/goal
+LevelPlaces.places  # LevelPlaces.levelPlaces_places ; src/New/Weil/MemberOrthogonality.lean:188 new name in message/goal
+AuxPair.κ  # AuxPair.auxPair_κ ; src/New/Weil/MemberOrthogonality.lean:188 new name in message/goal
+G.sum  # G.g_sum ; src/New/Weil/MemberOrthogonality.lean:188 used in the failing declaration
+HeightLe.of_le  # HeightLe.heightLe_of_le ; src/Lib/PadicHodge/LongForms.lean:1246 `HeightLe.of_le`
+IndexDvd.of_le  # IndexDvd.indexDvd_of_le ; src/Lib/PadicHodge/LongForms.lean:1246 `.of_le` (leaf)

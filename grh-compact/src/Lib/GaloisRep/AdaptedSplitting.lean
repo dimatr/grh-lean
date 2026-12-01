@@ -248,5 +248,5 @@ noncomputable def removePlanes : (hypSum p V).Splitting V p := by
 
 instance : IsBaseAdapted (removePlanes p V) := ⟨(isOrthoIntegral_hypSpace.2.block_diag
   .isOrthoIntegral_one).of_eq_submatrix_mul id .isOrthoIntegral_one (by simp [entrywise, lAdelic,
-  kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, sum, blockGL])⟩
+  kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, space_sum, blockGL])⟩
 end

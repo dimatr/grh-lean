@@ -13,14 +13,14 @@ open Matrix Topology
 
 variable {E : Type*} [Field E] [NumberField E] [NumberField.IsCMField E] {n m : Type _} [Fintype n]
   [Fintype m] {s : n → _} {t : m → _}
-attribute [local simp] blockGL U.sum Function.comp_def
+attribute [local simp] blockGL U.u_sum Function.comp_def
 
 /-- Let J'' = diag(J,J') and g ∈ U(J''). For J' invertible, g = diag(a,1) with a ∈ U(J) iff its
 second block of columns is that of 1; for J invertible, symmetrically for diag(1,a) and the
 first block. -/
 lemma U.mem_range_sum {R} [CommRing R] [StarRing R] {J J' J''} (h : @fromBlocks n m n m R J 0 0 J' =
-  J'') {g} : (IsUnit J' → ((∃ a, sum h (a, 1) = g) ↔ g.1.1.toCols₂ = fromRows 0 1)) ∧ (IsUnit J →
-  ((∃ a, sum h (1, a) = g) ↔ g.1.1.toCols₁ = fromRows 1 0)) := by
+  J'') {g} : (IsUnit J' → ((∃ a, u_sum h (a, 1) = g) ↔ g.1.1.toCols₂ = fromRows 0 1)) ∧ (IsUnit J →
+  ((∃ a, u_sum h (1, a) = g) ↔ g.1.1.toCols₁ = fromRows 1 0)) := by
   obtain ⟨e, k, u, ⟨⟩⟩ := g.1.1.fromBlocks_toBlocks, mem_U.1 g.2, g.1.isUnit, h
   rw [← e] at k u ⊢
   simp [← fromCols_fromRows_eq_fromBlocks, fromRows_ext_iff]
@@ -37,12 +37,12 @@ that of the concatenated signs is a closed embedding. -/
 @[fun_prop] lemma G.continuous_reindex e h : Continuous (g_reindex e h : G E s → G E t) := by
   simp [continuous_iff]; fun_prop
 
-@[fun_prop] lemma G.continuous_neg : Continuous (neg : G E s → _) := continuous_iff.2 continuous_mat
+@[fun_prop] lemma G.continuous_neg : Continuous (g_neg : G E s → _) := continuous_iff.2 continuous_mat
 
 namespace Space
 
 variable {E : Type*} [Field E] [CMType E] (V : Space E n s) (W : Space E m t)
-attribute [local simp] fromBlocks_mulVec sum vecAtPoint mat_ratEmbed mul_assoc RingHom.map_mulVec
+attribute [local simp] fromBlocks_mulVec space_sum vecAtPoint mat_ratEmbed mul_assoc RingHom.map_mulVec
   map_J
 
 @[ext] lemma ext {V V' : Space E n s} (h : V.x = V'.x) : V = V' := by
@@ -67,13 +67,13 @@ lemma stdForm_vecAtPoint y z : star (V.vecAtPoint y) ⬝ᵥ stdForm E s *ᵥ V.v
 lemma vecAtPoint_injective : (⇑V.vecAtPoint).Injective :=
   (MulAction.injective V.x⁻¹).comp (@toAdele E ..).injective.comp_left
 
-lemma sum_ratEmbed γ : (V.sum W).ratEmbed (U.sum rfl γ) = G.sum (V.ratEmbed γ.1, W.ratEmbed γ.2) :=
+lemma sum_ratEmbed γ : (V.space_sum W).ratEmbed (U.u_sum rfl γ) = G.sum (V.ratEmbed γ.1, W.ratEmbed γ.2) :=
   G.ext_mat (by erw [mat_ratEmbed]; simp)
 
-lemma sum_vecAtPoint y z : (V.sum W).vecAtPoint (y ⊕ᵥ z) =
+lemma sum_vecAtPoint y z : (V.space_sum W).vecAtPoint (y ⊕ᵥ z) =
   V.vecAtPoint y ⊕ᵥ W.vecAtPoint z := by simp
 
-lemma sum_mem_Γ {g} : G.sum g ∈ (V.sum W).Γ ↔ g.1 ∈ V.Γ ∧ g.2 ∈ W.Γ := by simp
+lemma sum_mem_Γ {g} : G.sum g ∈ (V.space_sum W).Γ ↔ g.1 ∈ V.Γ ∧ g.2 ∈ W.Γ := by simp
 
 lemma signedSpace_eq_reindex [StablyUnram E] {e h} (hV : V.x = (signedSpace E s).x) :
   signedSpace _ t = V.reindex e h := h ▸ by ext : 2; simp_all [signedSpace, reindex]

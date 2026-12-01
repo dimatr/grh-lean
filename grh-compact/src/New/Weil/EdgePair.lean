@@ -96,8 +96,8 @@ structure GradeZeroPart (V : Space E ι ε) (V'' : Space E _ ε'') (wt : ι → 
   grade_add a b : V.J a b ≠ 0 → wt a + wt b = 0
 
 omit [WeilData E] in
-lemma ratCoordMatrix_sum g : (V.sum V').ratCoordMatrix (.sum g) = fromBlocks
-  (V.ratCoordMatrix g.1) 0 0 (V'.ratCoordMatrix g.2) := by simp [ratCoordMatrix_eq, sum, blockGL]
+lemma ratCoordMatrix_sum g : (V.space_sum V').ratCoordMatrix (.sum g) = fromBlocks
+  (V.ratCoordMatrix g.1) 0 0 (V'.ratCoordMatrix g.2) := by simp [ratCoordMatrix_eq, space_sum, blockGL]
 
 attribute [local simp] Fintype.card_subtype ratCoordMatrix_inclX diagonal_apply det_inclX entrywise
   inclMatrix ratCoordMatrix_sum
@@ -147,7 +147,7 @@ structure ArrowPair where
   det_embX k : (embX k).det = k.det
   intertwines g k : fromBlocks (V.ratCoordMatrix (Y.inclX g)) 0 0
     (V''.ratCoordMatrix (Y''.inclX k)) * zeroPart.incl.map toAdele =
-    zeroPart.incl.map toAdele * (G.sum (s := hypSigns q) (1, .sum (g.neg, embX k))).mat
+    zeroPart.incl.map toAdele * (G.sum (s := hypSigns q) (1, .sum (g.g_neg, embX k))).mat
   gradeOne : q ↪ {l // Y'.gradeOf l = 1}
   stackedT_apply a l : stackedT Y Y' Y'' (zeroPart.index a) l = ∑ k,
     ite (l = gradeOne k) ↑(zeroPart.incl (zeroPart.index a) (.inl (.inr k)) * Y'.c) 0
@@ -181,11 +181,11 @@ lemma ArrowPair.zeroTerm_splitting_tripleWeil a b g g' k f :
   tripleWeil a b (g, g', D.embX k) (D.splitting.zeroTerm f) := by
   obtain ⟨j, rfl⟩ := D.string_spec.2.1 ▸ D.string_spec.1.tsub_odd odd_one; let w :=
     Y.gradeOf ⊕ᵥ Y''.gradeOf
-  let x := G.sum ((Y.inclX g).neg, Y''.inclX k); have : ∀ i l, w i ≠ 0 ∨ w l ≠ 0 →
+  let x := G.sum ((Y.inclX g).g_neg, Y''.inclX k); have : ∀ i l, w i ≠ 0 ∨ w l ≠ 0 →
           (flipSum V V'').ratCoordMatrix x i l =
     ite (i = l) 1 0 := by simp [w, x, reindex_equiv Y.indexEquiv, reindex_equiv Y''.indexEquiv]
   have Z := zeroTerm_omega_of_inclMatrix D.homZeroPart.gradeZeroPart_splitting rfl (g := .onHom (Y'.inclX g', x))
-    (g₀ := .onHom (g', .sum (1, .sum (g.neg, D.embX k)))) (u := (g.det * k.det) ^ j * g'.det⁻¹ ^ #{i
+    (g₀ := .onHom (g', .sum (1, .sum (g.g_neg, D.embX k)))) (u := (g.det * k.det) ^ j * g'.det⁻¹ ^ #{i
     | 0 < w i}) (C := blockDiagonal (if Y'.gradeOf · < 0 then (flipSum V V'').ratCoordMatrix x else
     1) * (blockDiagonal (if 0 < w · then (V'.ratCoordMatrix (Y'.inclX g'⁻¹))ᵀ else 1)).submatrix
     .swap .swap) ?_ ?_ (by simp [(det_classical _).symm.trans (det_blockDiagonal _), x,
@@ -198,7 +198,7 @@ lemma ArrowPair.zeroTerm_splitting_tripleWeil a b g g' k f :
   simp_all [x, w, pairWeil, inv_smul_eq_iff₀, splitting, zeroTerm_comp, tripleWeil, smul_smul,
     det_embX, rankTwist, Odd, Even]
   congr 1; exact mod_cast congrArg _ (Additive.ofMul.injective (by simp; match_scalars <;> omega))
-  iterate 2 simp [kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, sum,
+  iterate 2 simp [kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, space_sum,
     blockGL, -coe_units_inv]
   all_goals simp [-Sum.forall, ↓reindex_equiv Y'.indexEquiv, ↓@Sum.forall X', ← map_inv,
     sum_prod_type, HasDegreeGe, blockDiagonal_apply, Matrix.ite_apply, GradeZeroPart.gradeZeroPart_splitting,
@@ -221,7 +221,7 @@ lemma ArrowPair.finEval_inclXFin a b {g g' k k' x} (hx : Y''.inclXFin k = x) (e 
     stackedTFin, homAtPoint, matToVec, stackedT, formAdjoint,
     Prod.fst_sum, Prod.snd_sum], homHeisOp_arrowProduct, ← arrowProduct_twistedPairWeil,
     pairWeil_homHeisOp, inclX_mul_stringMap_mul_inclX_inv, -ratCoordMatrix_inclX, ← inclX_inr]
-  intro; simp [tripleWeil, omega_integrated, inclX_inr, G.onHom_eq, G.sum, G.neg, ← Pi.one_def,
+  intro; simp [tripleWeil, omega_integrated, inclX_inr, G.onHom_eq, G.sum, G.g_neg, ← Pi.one_def,
     MulEquiv.prodCongr]
 
 attribute [local simp ←] Function.Embedding.toFun_eq_coe

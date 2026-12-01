@@ -97,7 +97,7 @@ lemma flenstedJensen_shift_eq_conj (hg : l.HasGap h) {u} (hu : ∀ i j, ¬(l i <
   have k : 1 - u ∈ _ := mem_blockDiagAlg.2 (by aesop)
   have := flenstedJensen_eq_of_accretive hg (one_mem _) (by simpa) k (by aesop)
   by simp_all [flenstedJensen, conj_weightMinors, mul_comm, mul_assoc,
-    hg.isKDominant_lowestKType.weightMinors_oppBorel_mul hg.neg.1 _ k (by
+    hg.isKDominant_lowestKType.weightMinors_oppBorel_mul hg.hasGap_neg.1 _ k (by
     simp_all [IsBorelMatrix, BlockTriangular]; grind), diagChar, ← integral_conj]
 
 open Polynomial Lagrange Real Calc MeasureTheory
@@ -144,7 +144,7 @@ diag(ε). Then g ↦ deg_λ·ψ_λ(p⁻¹gp) is a kernel (`IsIdempotentKernel`) 
 measure. -/
 lemma isIdempotentKernel_psiInFrame [Nonempty n]
     (hg : l.HasLargeGap A) : IsIdempotentKernel (l.formalDegree *
-  l.psiInFrame ·) := have h := HCParam.HasLargeGap.isIdempotentKernel_dsKernel hg.neg
+  l.psiInFrame ·) := have h := HCParam.HasLargeGap.isIdempotentKernel_dsKernel hg.hasGap_neg
   by simpa [dsKernel, formalDegree] using! show IsIdempotentKernel ((-l).dsKernel <| frameEquiv
     ·) by use by fun_prop, measurePreserving_frameEquiv.integrable_comp_of_integrable h.2 <;>
     simp [h.4, ← h.3, ← h.5, ← integral_comp_frameEquiv]
@@ -220,7 +220,7 @@ lemma exists_principalMinor_eq_exp (hg : l.HasGap h) (g : USign ε) : let X :=
     principalMinor g p := by
     clear * - hp hg; rw [principalMinor_mul, principalMinor_mul, principalMinor_eq_det,
       det_eq_prod_diag_of_blockTriangular hg.1, mul_comm, principalMinor_eq_det,
-      det_eq_prod_diag_of_blockTriangular hg.neg.1] <;> simp [u, r, BlockTriangular] <;> grind
+      det_eq_prod_diag_of_blockTriangular hg.hasGap_neg.1] <;> simp [u, r, BlockTriangular] <;> grind
   intro p _ hp κ k; let s := signMatrix ε
   obtain ⟨w : kᴴ * k = 1, o : k ∈ _, hP, d : Commute s (coordProj p)⟩ := (U_one_mem_unitaryGroup ⟨_,
     κ.2⟩).1, mem_maxCompactU.1 κ.2, isStarProjection_coordProj p, commute_diagonal ..

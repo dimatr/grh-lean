@@ -94,7 +94,7 @@ lemma pull_nsmul_eq_sq_smul (h : c.ParallelogramLaw) (m : ℕ) : .pic_pull (m �
 
 open PointFn Spec AddMonObj
 variable {R : _} {R' R''} [CommRing R] [CommRing R'] [CommRing R''] {X X' : Over _} {ι κ} (L' :
-  LineBundle X'.left κ) (L : LineBundle _ ι) (f) (Φ : L.H0 R → L'.H0 R') {Y} (F : Y ⟶ X) (h :
+  LineBundle X'.left κ) (L : LineBundle _ ι) (f) (Φ : L.lineBundle_H0 R → L'.lineBundle_H0 R') {Y} (F : Y ⟶ X) (h :
   L.IsLinearSystem) {N : LineBundle Y.1 κ}
   (φ : R →+* R') (hf : f ≫ X.hom = X'.hom ≫ map (CommRingCat.ofHom φ)) {M} (e : M = L.pull f)
 
@@ -109,20 +109,20 @@ def IsSectionLift := ∃ u, IsPullbackVia _ L f Φ u
 
 /-- The R-linear endomorphism Φ of H⁰(L) is pull-back along the translation t_z by the section z
 followed by some isomorphism t_z^*L ≅ L. -/
-abbrev IsTranslationLift [AddObj X] z (Φ : Module.End R (L.H0 R)) :=
+abbrev IsTranslationLift [AddObj X] z (Φ : Module.End R (L.lineBundle_H0 R)) :=
   IsSectionLift L L (translation z).left Φ
 
 variable {L' L f Φ}
 
 /-- For a linear system L on an R-scheme and an index j, the j-th coordinate as an element of
 the R-module H⁰(L) of global sections. -/
-def coordSection j := (⟨_, h.isSection j, (h.1 · j |>.2)⟩ : L.H0 R)
+def coordSection j := (⟨_, h.isSection j, (h.1 · j |>.2)⟩ : L.lineBundle_H0 R)
 
-lemma H0_ext {r s : L.H0 R} (h : ∀ {i}, (r.1 i).IsRegularOn (L.opens i) →
+lemma H0_ext {r s : L.lineBundle_H0 R} (h : ∀ {i}, (r.1 i).IsRegularOn (L.opens i) →
   (s.1 i).IsRegularOn (L.opens i) → ∀ B t, LandsIn t (L.opens i) → r.1 i B t = s.1 i B t) : r =
   s := by ext; grind [r.2.symm, s.2.symm, IsSection]
 
-@[local simp] lemma H0_smul (a : R) (s : L.H0 R) i B t :
+@[local simp] lemma H0_smul (a : R) (s : L.lineBundle_H0 R) i B t :
     (a • s).1 i B t = (preimage (t ≫ X.hom)).hom a * s.1 i B t := rfl
 
 lemma IsSectionLift.picClass_eq : IsSectionLift _ L f Φ → L'.picClass = L.picClass.pic_pull f :=
@@ -130,13 +130,13 @@ lemma IsSectionLift.picClass_eq : IsSectionLift _ L f Φ → L'.picClass = L.pic
 
 /-- For f : X' → X lying over the ring map φ : R → R' and M = f^*L, the φ-semilinear pull-back
 of global sections H⁰(L) → H⁰(M). -/
-@[simps! apply_coe] noncomputable def pullSections : L.H0 R →ₛₗ[φ] M.H0 R' := by
+@[simps! apply_coe] noncomputable def pullSections : L.lineBundle_H0 R →ₛₗ[φ] M.lineBundle_H0 R' := by
   use! (⟨_, ·.2.imp (e ▸ ·.isSection_pull f) (e ▸ by tauto)⟩) <;> intros <;> ext <;>
     simp_all; simp [← Category.assoc]
 
 lemma exists_isPullbackVia u (h : (N.mul (L.pull F.1).inv).IsFrame u) : ∃ Φ : _ →ₗ[R] _,
   IsPullbackVia N L F.1 Φ u := by
-  choose r hr e _ using fun s : L.H0 R ↦ by simpa using exists_section_mul (𝟙 _) h.1 (s.2.1.isSection_pull _)
+  choose r hr e _ using fun s : L.lineBundle_H0 R ↦ by simpa using exists_section_mul (𝟙 _) h.1 (s.2.1.isSection_pull _)
   use! (⟨_, hr ·⟩), ?_, ?_, h, e <;> exact fun _ _ ↦ H0_ext (·.ext_of_dominant (𝟙 _) · (L.pull F.1)
     fun a ↦ by simp +contextual [e _ _ a, mul_add, mul_left_comm])
 
@@ -154,7 +154,7 @@ lemma IsSectionLift.pull_eq_of_coordSection {L'} h' {Φ a} : IsSectionLift L' L 
 /-- Let L be a linear system, F : Y → X an R-morphism, and s_j sections of N, locally one of them a
 unit, proportional to the coordinates of F^*L. Then some R-linear lift Φ : H⁰(L) → H⁰(N) of F sends
 the j-th coordinate to s_j. -/
-lemma exists_isSectionLift_coordSection {s : ι → N.H0 R} (H : ∀ i a B t, LandsIn t (N.opens i) →
+lemma exists_isSectionLift_coordSection {s : ι → N.lineBundle_H0 R} (H : ∀ i a B t, LandsIn t (N.opens i) →
   LandsIn (t ≫ F.1) (L.opens a) → (∃ j, IsUnit ((s j).1 i B t)) ∧ ∀ j, (s j).1 i B t =
   (s a).1 i B t * L.transition a j B (t ≫ F.1)) : ∃ Φ : _ →ₗ[R] _, IsSectionLift N L F.1 Φ ∧ ∀ j,
   Φ (_root_.coordSection h j) = s j := have := (s · |>.2.1)

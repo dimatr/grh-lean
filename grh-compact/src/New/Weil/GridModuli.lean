@@ -51,12 +51,12 @@ noncomputable abbrev conjHolWeight τ := (toHCParam (D.signsW j) (-D.paramW τ))
 noncomputable def kernelWeight τ := staircaseWeight D.SmallIndex (D.signsW j)
   (untwistedAuxPair j).ord (Pi.single (-1) ((untwistedAuxPair j).colsMinus τ)) (-(D.m / 2 - j))
 
-attribute [local grind .] card_rowIndex auxPair orderW signsW rowParameter Fintype.card_fin
+attribute [local grind .] card_rowIndex data_auxPair orderW signsW rowParameter Fintype.card_fin
   Fintype.card_sum units_ne_neg_self
 
 attribute [local simp] kernelWeight paramW_lt_iff vacuumWeight staircaseWeight
 
-lemma rank_bounds_card_bigIndex : 6 * D.r ≤ D.n D.m ∧ 100 * D.m + 9 < D.k ∧ D.r + 1 = D.k + D.m ∧
+lemma rank_bounds_card_bigIndex : 6 * D.r ≤ D.data_n D.m ∧ 100 * D.m + 9 < D.data_k ∧ D.r + 1 = D.data_k + D.m ∧
   D.t = 5 * D.r ∧ Fintype.card D.RowIndex = D.r ∧ Fintype.card (BigIndex j) = D.r + 9 * D.m + 1 :=
   ⟨D.nat_le_of_hasLogBound, D.nat_lt_of_hasLogBound, by grind⟩
 
@@ -72,14 +72,14 @@ kernel on V°. -/
   (-(bigCharExp j + -D.w j τ)) + kernelWeight j τ := by
   ext c; erw [conjHolWeight, eq_comm,
     (D.fitsParams_auxPair .one j).exists_isJointHarmonic.choose_spec.2.2]
-  cases Int.units_eq_one_or (D.signsW j c) <;> simp [*, -Fintype.card_sum, auxPair] <;>
+  cases Int.units_eq_one_or (D.signsW j c) <;> simp [*, -Fintype.card_sum, data_auxPair] <;>
     rw [Finset.sum_subset (s₂ := .Ioo ((untwistedAuxPair j).ord c) (6 * D.r))] <;> grind
 
 lemma conjHolWeight_kernelWeight_bounds τ : let s := D.signsW j; let k := conjHolWeight j τ; (∀ i,
       |↑(k i)| ≤ 5 * D.b) ∧ IsKDominant s (orderW j) k ∧ IsKDominant s (orderW j) (kernelWeight j
       τ) ∧ HasHolGap s k (300 * nStar D) ∧ HasHolGap s (kernelWeight j τ) (300 * nStar D) := by
   and_intros <;> repeat intro
-  grw [← Int.cast_abs, abs_lowestKType_le (D.hasGap_paramW _ τ).neg (L := 2 * D.w (D.m + 1) τ)
+  grw [← Int.cast_abs, abs_lowestKType_le (D.hasGap_paramW _ τ).hasGap_neg (L := 2 * D.w (D.m + 1) τ)
     (by grind [Pi.neg_apply, paramW]), card_rowIndex]; simp; grind [nStar_bounds, w_le_two_mul_b]
   iterate 2 cases Int.units_eq_one_or (D.signsW j ‹_›) <;> simp_all
     [orderW, -tsub_le_iff_right] <;> gcongr

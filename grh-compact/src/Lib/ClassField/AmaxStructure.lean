@@ -166,7 +166,7 @@ instance [Algebra R Amax] : IsAdicComplete (span {(p : R)}) Amax :=
 def amaxImage := (toAlgHom Ainf Amax BPlus).range
 
 /-- The element X = ξ/p of the period ring A: the image of the variable of A_inf[X]/(pX − ξ). -/
-def Amax.X : Amax := .of _ _ (root _)
+def Amax.amax_X : Amax := .of _ _ (root _)
 
 open Amax IsLocalization Away Function MulSemiringAction Quotient Set
 
@@ -183,7 +183,7 @@ abbrev OC.toPadicIntAlgHom [Algebra ℤ_[p] R] (f : R →+* OC) : R →ₐ[ℤ_[
   (congr($((ringHom_ext_of_approx (⟨_, by simp, mem_span_singleton.1 <| ·.appr_spec ·⟩) :
   f.comp _ = .codRestrict _ _ (by simpa using! (norm_algebraMap' ..).trans_le ·.2))) · |>.1))⟩
 
-@[simp ←] lemma p_mul_X : p * X = xi := congr(.of _ _ $(sub_eq_zero.1 mk_self))
+@[simp ←] lemma p_mul_X : p * amax_X = xi := congr(.of _ _ $(sub_eq_zero.1 mk_self))
 
 /-- The prime p is not a zero divisor in the period ring A, so A is p-torsion free. -/
 lemma Amax.p_mem_nonZeroDivisors : ↑p ∈ Amax⁰ := mem_nonZeroDivisors_iff_left.2 fun _ ↦
@@ -193,7 +193,7 @@ lemma Amax.p_mem_nonZeroDivisors : ↑p ∈ Amax⁰ := mem_nonZeroDivisors_iff_l
   ).rec (by simpa using map_dvd constantCoeff ·) mk_eq_zero.2))) ∘ by simp
 
 lemma Amax.exists_lift [IsAdicComplete (span {(p : R)}) R] (f : _ →+* R) x (h : f xi = p * x)
-    : ∃ F : _ →+* R, (∀ a, F ↑a = f a) ∧ F X = x := ⟨(AdicCompletion.ofAlgEquiv
+    : ∃ F : _ →+* R, (∀ a, F ↑a = f a) ∧ F amax_X = x := ⟨(AdicCompletion.ofAlgEquiv
   (span {↑p})).symm.toRingHom.comp (adicMap (AdjoinRoot.lift f x (by aesop)) (by simp)), by
   and_intros <;> intros <;> erw [RingHom.comp_apply, adicMap_algebraMap] <;> simp⟩
 
@@ -202,12 +202,12 @@ lemma Amax.p_pow_dvd_of_mem_pow {n a} (h : a ∈ span {↑p, xi} ^ n) : (p : Ama
   (pow_right_mono (by simp [span_insert, mul_mem_right]) n h)))
 
 lemma Amax.exists_p_pow_dvd_sub_aeval a n : ∃ P : Ainf[X],
-  p.cast ^ n ∣ a - aeval X P := by simpa [← aeval_eq,
+  p.cast ^ n ∣ a - aeval amax_X P := by simpa [← aeval_eq,
   AdjoinRoot.mk_surjective.exists, ← aeval_algebraMap_apply] using! exists_approx a n
 
 lemma Amax.exists_algebraMap_eq_p_pow_mul_sub y n : ∃ d a w, (a : Ainf) =
   p ^ d * (y - p ^ n * w : Amax) := (y.exists_p_pow_dvd_sub_aeval n).rec fun
-  f ⟨c, h⟩ ↦ ⟨_, _, c, by simpa [p_mul_X, ← h] using! f.scaleRoots_eval₂_mul (algebraMap ..) X p⟩
+  f ⟨c, h⟩ ↦ ⟨_, _, c, by simpa [p_mul_X, ← h] using! f.scaleRoots_eval₂_mul (algebraMap ..) amax_X p⟩
 
 attribute [local simp] IsUnit.pow smul_xi_mem_span NeZero.ne IsUnit.map
 
@@ -287,7 +287,7 @@ variable {p : _} [ThePrime p] {f : Ainf[X]}
 /-- There is a ring homomorphism from A to (A_inf/(p, ξ))[X] with kernel pA that sends P(ξ/p) to
 the reduction of P for every polynomial P over A_inf; so A/p = (A_inf/(p, ξ))[X]. -/
 lemma exists_reduction_mod_p : ∃ F : _ →+* _,
-  (∀ P, F (aeval X P) = P.map (Ideal.Quotient.mk (span {↑p, xi}))) ∧ ∀ y, ↑p ∣ y ↔
+  (∀ P, F (aeval amax_X P) = P.map (Ideal.Quotient.mk (span {↑p, xi}))) ∧ ∀ y, ↑p ∣ y ↔
   F y = 0 := have := by simpa [image_pair] using congr($(map_quotient_self (span {↑p, xi})).map C)
   (@exists_lift _ _ _ _ (by simpa [*] using {}) (algebraMap ..) .X (by aesop)).imp fun F H ↦
     (⟨·, (exists_p_pow_dvd_sub_aeval · 1 |>.rec fun P hP ↦ ⟨by simp_all [dvd_def], fun _ ↦ by
@@ -296,7 +296,7 @@ lemma exists_reduction_mod_p : ∃ F : _ →+* _,
     simp_all [mul_left_comm, dvd_sub_left, dvd_add]⟩)⟩)
     (by simp [*, aeval_def, eval₂, sum, Polynomial.map])
 
-lemma p_pow_dvd_of_monic_mul (h : f.Monic) y m : p.cast ^ m ∣ aeval X f * y → p.cast ^ m ∣ y :=
+lemma p_pow_dvd_of_monic_mul (h : f.Monic) y m : p.cast ^ m ∣ aeval amax_X f * y → p.cast ^ m ∣ y :=
   pow_dvd_of_map
   (by grind) p_mem_nonZeroDivisors (exists_reduction_mod_p.rec (by simp_all [(h.map _).isRegular]))
 
@@ -308,7 +308,7 @@ lemma exists_p_pow_mul_eq_add {ν} (h : ∃ b, ν ∣ xi - p * b) n (y : Amax) :
   shiftDiff _ _) Fact.out (_, _)).imp' ↿Function.prod fun _ ↦ congrArg ↿Function.prod⟩)
   ((algebraMap ..).toAddMonoidHom.coprod (.mulLeft _)) (map_natCast_smul _ Ainf ℤ p) id
   (by simpa using (exists_p_pow_dvd_sub_aeval · 1 |>.rec fun P ⟨c, k⟩ ↦ ⟨_, _, c, by
-  simpa using congr(aeval X $((P.modByMonic_add_div (.X - C b)).symm) + $k)⟩)) z).elim fun c l ↦ ⟨p
+  simpa using congr(aeval amax_X $((P.modByMonic_add_div (.X - C b)).symm) + $k)⟩)) z).elim fun c l ↦ ⟨p
   * (a + ν ^ n * c.1), g * c.2, by replace e := congr(($e : Amax)); simp_all; grind⟩
 
 /-- If the image in A of an element a of A_inf is divisible by p^m, then a lies in the ideal (p,

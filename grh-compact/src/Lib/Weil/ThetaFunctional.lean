@@ -170,7 +170,7 @@ Known result: Adelic Weil representation of a unitary group and the invariant th
 namespace Space
 
 variable {E : Type*} [Field E] [CMType E] [WeilData E] {n : Type _} [Fintype n] {s : n → ℤˣ}
-  (V : Space E n s) (ℓ ℓ' θ : Model (adelicHeis E s) →L[ℂ] ℂ)
+  (V : Space E n s) (ℓ ℓ' θ : isVacuum_Model (adelicHeis E s) →L[ℂ] ℂ)
 
 /-- The rational points of V: the additive subgroup of 𝔸^n of vectors x⁻¹y, y in E^n, with x the
 adelic frame of V. -/
@@ -201,7 +201,7 @@ def IsThetaFunctional := V.IsRatInvariant θ ∧
 variable {V ℓ ℓ' θ} (h : V.IsThetaFunctional θ) (h' : V.IsRatInvariant ℓ') (hℓ : V.IsRatInvariant ℓ)
   {c : ℂ}
   (hc : quotMean V.space_ratVectors (fun x ↦ ℓ (heisOp x isVacuum_vacElem) * conj (ℓ' (heisOp x isVacuum_vacElem))) = c)
-  (f' f : Model (adelicHeis E s))
+  (f' f : isVacuum_Model (adelicHeis E s))
 
 lemma isDualFamily_beta_sq : IsDualFamily V.space_ratVectors fun γ x ↦
   (adelicHeis E s).β x (V.vecAtPoint γ) ^ 2 := by

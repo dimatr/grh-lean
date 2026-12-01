@@ -39,7 +39,7 @@ lemma Data.volume_iota_eq_prod_liftVolume : ∃ c, D.CostsSquares (D.m * D.m) c 
   choose! A n H using (@auxLift_injective_and_hasSum_inner _ D ⟨·, ·⟩)
   choose! C _ g using D.hasSum_inner_triLift false
   choose! p e e' using fun (ϑ : D.MFoldTwist) i h ↦
-    D.exists_common_hecke_rallis (ϑ.pow _) _ (a' := _ * (D.auxPair ϑ 1).gramFactor)
+    D.exists_common_hecke_rallis (ϑ.pow _) _ (a' := _ * (D.data_auxPair ϑ 1).gramFactor)
     (V := D.spaceY 0) (fun _ ↦ (g i h ϑ · _)) (H (i + 1) (by simpa) _).2
   choose _ k _ t K using (exists_isTriangle ..).choose_spec.inner_weightedChain_eq rfl (fun ϑ i ↦
     C i • D.heckeOnGood _ _)
@@ -65,7 +65,7 @@ lemma Data.range_tupleIdem_le {f : _ →ₐ[ℂ] End ℂ U} {c} (h : c ∈ D.goo
   apply range_comp_le_range
 
 lemma Data.groupAlgAction_auxLift {ϑ} {j : D.LiftIndex} {x} y :
-  D.auxLift ϑ j ((D.principalRep _).asAlgebraHom x y) = (D.auxPair ϑ j).groupAlgAction x (D.auxLift
+  D.auxLift ϑ j ((D.principalRep _).asAlgebraHom x y) = (D.data_auxPair ϑ j).groupAlgAction x (D.auxLift
   ϑ j y) := by erw [AuxPair.groupAlgAction, asAlgebraHom_eq_sum,
   asAlgebraHom_eq_sum]; simp [auxLift_principalRep]; rfl
 

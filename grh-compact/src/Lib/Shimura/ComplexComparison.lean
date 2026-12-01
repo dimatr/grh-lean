@@ -109,7 +109,7 @@ lemma hasThetaCoords_pow m : HasThetaCoords L e (N.lineBundle_pow m) (m • B) (
 
 lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords L e (N.pull f) B
   (fun l ↦ χ l * B.riemannPhase l a) fun z i ↦ B.thetaShift a (θ · i) z := ⟨h.1.isLinearSystem_pull f,
-  h.2.shift a, by simp [↓h.2.thetaShift_mem, h.3], (he · ▸ h.4 _ |>.isHomogCoords_smul (by simp))⟩
+  h.2.isAppellHumbert_shift a, by simp [↓h.2.thetaShift_mem, h.3], (he · ▸ h.4 _ |>.isHomogCoords_smul (by simp))⟩
 
 include h'
 
@@ -138,7 +138,7 @@ lemma riemannForm_eq_of_isFrame [IsFullRankLattice L] {w} (r : (N.mul M.inv).IsF
   e (z + l) = e z := by grind [atGeneric]) : B.riemannForm = B'.riemannForm ∧ (∀ l ∈ L, χ l =
   χ' l) ∧ ∃ c, ∀ i a z, θ z i ≠ 0 → θ' z a ≠ 0 → w (i, a) _ (e z) = c * exp ((B z z - B' z z) / 2) *
   θ' z a / θ z i := (h.exists_theta_of_isSection h' r.1 o).elim fun G H ↦ .imp_right
-  (.imp_right (⟨G 0, ·⟩)) (by grind [by simpa using ((h.2.isAppellHumbert_add h'.2.neg).eq_exp_of_ne_zero H.1 fun z
+  (.imp_right (⟨G 0, ·⟩)) (by grind [by simpa using ((h.2.isAppellHumbert_add h'.2.isAppellHumbert_neg).eq_exp_of_ne_zero H.1 fun z
   ↦ by grind [(N.mul M.inv).exists_landsIn (e z), HasThetaCoords, landsIn_inf, mul_opens, inv_opens,
   isUnit_iff_ne_zero])])
 end HasThetaCoords
@@ -184,7 +184,7 @@ lemma exists_theta_evaluation {Λ s B} (h : HasThetaCoords Λ (atGeneric s) L B 
   ∀ a Φ, IsTranslationLift L (s a) Φ → ∃ c : ℂ, ∀ r, T (Φ r) = c • B.thetaShift a (T r) := by
   choose p n using (h.4 · |>.isHomogCoords_ne_zero)
   have := (h.4 · ·)
-  let T : L.H0 O →ₗ[O] _ := .pi fun z ↦ θ z (p z) • ⟨⟨(·.1 (p z) _ (atGeneric s z)), by simp⟩,
+  let T : L.lineBundle_H0 O →ₗ[O] _ := .pi fun z ↦ θ z (p z) • ⟨⟨(·.1 (p z) _ (atGeneric s z)), by simp⟩,
     by simp [H0_smul, atGeneric, ValuativeArc.genericPt_eq, Algebra.smul_def]⟩
   exact have E r g := ⟨(· ▸ fun i z _ ↦ by simp [T, r.2.1.2 i (p z), field, *]), by simp_all [T,
       funext_iff, mul_div_cancel₀]⟩; ⟨T, E, by simp +contextual [*, coordSection, field], by

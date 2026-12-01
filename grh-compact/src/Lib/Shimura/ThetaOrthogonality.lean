@@ -83,7 +83,7 @@ lemma factorsThrough_mkQ_of_mem_sizes : φ ∈ B.sizes v → Function.FactorsThr
 lemma mul_shift_mem_sizes : φ ∈ B.sizes v → ψ ∈ B'.sizes v → ∀ w, (fun x ↦ φ x * ψ (x + w)) ∈ (B +
   B').sizes v | ⟨⟨a, p, n, _⟩, b⟩, ⟨⟨c, q, m, _⟩, d⟩,
   ⟨w, r, o⟩ => by simpa [← c.sizeAt_thetaShift] using! LatticeForm.sizes.of_mem_thetaSpace ⟨a.isAppellHumbert_add
-  (.shift w), by simp_all [pr_iff, add_pos], n * m * r, by aesop,
+  (.isAppellHumbert_shift w), by simp_all [pr_iff, add_pos], n * m * r, by aesop,
   fun l h ↦ by simpa [mul_pow, pow_mul, pow_right_comm _ n, ← exp_nsmul, *, mul_assoc] using
   (c.exp_riemannForm_pow_eq_one (nsmul_mem h (n * m)) o.2)⟩ (mul b (c.thetaShift_mem d w))
 
@@ -127,7 +127,7 @@ lemma LatticeForm.HasShiftBound.of_doubling {ι} (B : ι → LatticeForm L) (w :
 on ℂ, every size φ of degree B is bounded above on the torsion points of V/L. -/
 lemma bddAbove_of_mem_sizes : φ ∈ B.sizes v → BddAbove (range φ) :=
   fun (.of_mem_thetaSpace (f := g) G@⟨A, s, n, _⟩ T@⟨_, _⟩) ↦ by
-  obtain ⟨Q, _⟩ := A.nsmul (4 * n), s.nsmul (by lia : 4 * n ≠ 0)
+  obtain ⟨Q, _⟩ := A.nsmul (4 * n), s.isPosRiemann_nsmul (by lia : 4 * n ≠ 0)
   obtain ⟨⟨N, p, k⟩, t, ht, c, H⟩ := Q.exists_nsmul_mem_of_mem_dualLattice,
     (mem_span_image_iff_exists_fun ℂ).1 ((eq_or_ne g 0).elim (by simp_all) fun h ↦
     Q.thetaSpace_le_of_thetaShift_mem ⟨by fun_prop, by
@@ -163,7 +163,7 @@ lemma mul_le_iSup_of_hasShiftBound (hφ : φ ∈ B.sizes v) (hψ : ψ ∈ B'.siz
 
 omit [IsFullRankLattice L] in
 lemma IsAmpleType.isAmpleType_nsmul (G : IsAmpleType B χ) (hn : n ≠ 0) : IsAmpleType (n • B) (χ ^ n) :=
-  ⟨G.1.nsmul n, G.2.nsmul hn, G.3.imp (by simp_all [pow_right_comm _ n])⟩
+  ⟨G.1.nsmul n, G.2.isPosRiemann_nsmul hn, G.3.imp (by simp_all [pow_right_comm _ n])⟩
 
 lemma IsAmpleType.thetaNorm_pos (G : IsAmpleType B χ) (hf : f ∈ B.thetaSpace χ) (h :
   f ≠ 0) : 0 < B.thetaNorm v f := by simpa [LatticeForm.sizeAt, thetaShift,
@@ -175,7 +175,7 @@ sizes of degree B'. -/
 lemma LatticeForm.HasShiftBound.of_isPosRiemann_sub (G : IsAmpleType B χ) (P : IsPosRiemann
   (B + -B')) (h : ∀ f ∈ B.thetaSpace χ, ∀ y, B.sizeAt v f y ^ 2 ≤ C * ⨆ x, B.sizeAt v f x * B.sizeAt
   v f (x + w)) : B'.HasShiftBound v w C := fun φ hφ@⟨⟨K, _, m, _⟩, T⟩ x ↦ IsAmpleType.mk
-  (G.isAppellHumbert_add K.neg) P (G.3.imp' (· * m) (by simp_all [mul_pow, pow_mul, pow_right_comm])) |> fun H ↦ by
+  (G.isAppellHumbert_add K.isAppellHumbert_neg) P (G.3.imp' (· * m) (by simp_all [mul_pow, pow_mul, pow_right_comm])) |> fun H ↦ by
   obtain ⟨⟨g, hg, g0⟩, N, _, n⟩ := H.exists_theta_ne_zero,
     G.exists_nsmul_mem_of_mem_dualLattice (hp := G.2)
   grw [← mul_le_mul_iff_left₀ (pow_pos (H.thetaNorm_pos hg g0) 2), iSup_pow, mul_iSup_le fun s ↦ ?_]
@@ -197,7 +197,7 @@ positive Riemann form. -/
 lemma IsAmpleType.eventually_isPosRiemann_smul_sub (G : IsAmpleType B χ) A : ∀ᶠ m : ℕ in atTop,
   m ≠ 0 ∧ IsPosRiemann (m • B + -A) :=
   (eventually_ne_atTop 0).mp (.mono (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ).zero_smul_const A
-  G.eventually_add_neg) fun m H n ↦ by simpa [← smul_assoc, n] using H.nsmul n)
+  G.eventually_add_neg) fun m H n ↦ by simpa [← smul_assoc, n] using H.isPosRiemann_nsmul n)
 
 variable {B : LatticeForm L} {χ : V → ℂ} [hB : IsAppellHumbert B χ] [hp : IsPosRiemann B]
 

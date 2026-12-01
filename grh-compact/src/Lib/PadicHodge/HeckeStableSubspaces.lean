@@ -20,7 +20,7 @@ variable {P} (D' : Data P) (ϑ' : D'.Twist) {D : Data P} (ϑ : D.Twist) {p : D.P
 /-- For 1 ≤ j ≤ m every good family of labels is apt (`IsApt`) for the j-th auxiliary pair of a
 twist. -/
 lemma isApt_auxPair (j : D'.LiftIndex) {c} (h : c ∈ D'.goodTupleFamilies) :
-  IsApt (D'.auxPair ϑ' j) c ϑ' := have h i := (mem_filter.1
+  IsApt (D'.data_auxPair ϑ' j) c ϑ' := have h i := (mem_filter.1
     (mem_piFinset.1 (Finset.mem_map_equiv.1 h) i)).2; by refine ⟨rfl, by bound, ?_, ?_, ((h _).1 ·.2
     |>.1), (h · |>.2.elim fun w h ↦ ⟨⟨_, w⟩, w.2.2, .inl ⟨D'.card_rowIndex, h⟩⟩), fun i ↦ by
     erw [IsRoot.def, ← Units.mul_inv, scaleRoots_eval_mul]

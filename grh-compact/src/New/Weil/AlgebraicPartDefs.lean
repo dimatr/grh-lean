@@ -12,13 +12,13 @@ open Finset PolyRep Matrix MvPolynomial Space
 
 attribute [-grind] Data.m_even
 
-attribute [local grind] Data.auxPair Data.signsW mem_attachFin Fintype.card_subtype
+attribute [local grind] Data.data_auxPair Data.signsW mem_attachFin Fintype.card_subtype
   units_ne_neg_self
 
 variable {P} (D : Data P) (j : D.LiftIndex) {E n : Type} [Field E] [CMType E] [Fintype n]
 
 lemma Data.card_Y_le {j} (hj : j ≤ D.m) :
-    Fintype.card (D.Y j) ≤ D.n D.m := by simp [n]; grw [hj]; grind
+    Fintype.card (D.Y j) ≤ D.data_n D.m := by simp [data_n]; grw [hj]; grind
 
 /-- At each infinite place the doubled parameter on Y_m has distinct entries, each an entry of
 twice the Harish-Chandra parameter of the weight (`Data.columnsY`, `Data.lastEntry` m). -/
@@ -33,7 +33,7 @@ lemma Data.isHCParam_Y : IsHCParam D.columnsY (D.lastEntry D.m)
     _ · |>.congr_right)).mpr fun | .inl (.inl ⟨y, _⟩) => if _ : y ≤
     k then ⟨y, ?_⟩ else ⟨_, hL (⟨y - k, ?_⟩, 0), ?_⟩ | .inr (a, b) => ⟨_, hL (a,
     b.succ), ?_⟩⟩ <;> simp_intro .. [*, tsub_eq_zero_of_le, le_of_lt, columnsY, κ, keptColumns,
-    Nat.succ_div, Nat.succ_sub, rowParameter, reducedHalfGap, w, hcParameter, lastEntry, n,
+    Nat.succ_div, Nat.succ_sub, rowParameter, reducedHalfGap, w, hcParameter, lastEntry, data_n,
     Nat.add_mul_div_left, paramY, m_eq_two_mul_varrho_add_two, gridParam, Nat.dvd_iff_mod_eq_zero,
     Nat.mod_eq_of_lt, Nat.div_eq_of_lt] <;> grind [sum_eq_zero, diagramWeight_apply]
 
@@ -55,18 +55,18 @@ lemma Data.card_neg_signsW : negCount (D.signsW j) =
 
 /-- For 1 ≤ j ≤ m the real types match: the auxiliary pair (W_j, V_j) satisfies `AuxPair.FitsParams`
 for the doubled parameter `Data.paramW` on W_j. -/
-lemma Data.fitsParams_auxPair ϑ (j : D.LiftIndex) : (D.auxPair ϑ j).FitsParams D.paramW := by
+lemma Data.fitsParams_auxPair ϑ (j : D.LiftIndex) : (D.data_auxPair ϑ j).FitsParams D.paramW := by
   have := D.card_V; let a := D.posRank j; let u p := ite (p < a) 0 D.t
-  have L τ x : (D.auxPair ϑ j).paramV τ x = _ := hcParameter_eq_of_steps τ (fun p ↦
+  have L τ x : (D.data_auxPair ϑ j).paramV τ x = _ := hcParameter_eq_of_steps τ (fun p ↦
     D.r + 2 * ite (u p ≤ p - a) (D.rowParameter τ (p - u p) + D.w j τ - a) (D.t / 2 - p))
     (fun p ↦ by clear x; grind [D.varsigma_strictAnti τ (p - u p).lt_add_one]) (q :=
     a) (by grind) (by rw [hcParameter, diagramWeight_apply, sum_subset_zero_on_sdiff,
-    sum_Ico_reflect ((D.auxPair ϑ j).colsMinus τ) 1 this.le.step] <;> grind) _ (by lia)
-  refine ⟨fun τ ↦ ⟨(AuxPair.isHCParam_paramV _).hasGap .., (hasGap_paramW ..).neg.mono
+    sum_Ico_reflect ((D.data_auxPair ϑ j).colsMinus τ) 1 this.le.step] <;> grind) _ (by lia)
+  refine ⟨fun τ ↦ ⟨(AuxPair.isHCParam_paramV _).hasGap .., (hasGap_paramW ..).hasGap_neg.mono
     (this ▸ D.le_of_hasLogBound), ?_, fun c ↦ .inl ⟨(Fintype.equivFin _).symm ⟨D.basisNumber c + u
-    (D.basisNumber c), ?_⟩, ?_⟩⟩, by intros; dsimp [auxPair, signsW]; split <;> simp [paramW_lt_iff,
+    (D.basisNumber c), ?_⟩, ?_⟩⟩, by intros; dsimp [data_auxPair, signsW]; split <;> simp [paramW_lt_iff,
     tsub_tsub] <;> rw [card_filter_basisNumber] <;>
-    first | rw [tsub_zero] | grind, ?_, ?_⟩ <;> simp [↓L, auxPair, ↓card_rowIndex, pairSign,
+    first | rw [tsub_zero] | grind, ?_, ?_⟩ <;> simp [↓L, data_auxPair, ↓card_rowIndex, pairSign,
     IsMatchedPair, reindex_equiv D.basisNumber.symm, Fin.exists_iff, paramW, signsW,
     apply_ite] <;> grind [D.card_filter_basisNumber 0 a, card_neg_signsW]
 
@@ -120,12 +120,12 @@ lemma LValueData.isLiftWeight : IsLiftWeight Unit n X.auxPair.κ
 instance LValueData.a_hasWeight : X.auxPair.a.HasWeight X.auxPair.detExp 1 :=
   (WeilData.hasWeight_upsilonU1_pow _).of_weight_eq (by simp [funext_iff])
 
-instance LValueData.b_hasWeight : X.auxPair.b.HasWeight (-X.jetDeg ·) X.ψ :=
+instance LValueData.b_hasWeight : X.auxPair.auxPair_b.HasWeight (-X.jetDeg ·) X.ψ :=
   X.hasWeight.hasWeight_rankTwist.of_weight_eq (by simp)
 
 /-- The theta kernel `thetaKernel` from I_1 to I_n for the weight and characters of the
 auxiliary pair of X, with scale 1 and level all of U(1)(𝔸_f). -/
-noncomputable abbrev LValueData.liftKernel :=
+noncomputable abbrev LValueData.lValueData_liftKernel :=
   thetaKernel X.isLiftWeight 1 X.a_hasWeight X.b_hasWeight ⊤
 
 omit [WeilData E] in
@@ -138,27 +138,27 @@ noncomputable def LValueData.kernelForm (g : Gf E Unit) : X.auxPair.FormV :=
   have t k := by ext1; simpa using! congr(X.kernelValue 1 $(X.auxPair.pairWeil_upsilon 1 ⟨k, _⟩ _
                    (by aesop)) g _);
   ⟨⟨X.kernelValue 1 X.auxPair.auxDatum g, mem_smoothFunctions_of_eigen _ isOpen_levelOf t,
-    fun γ h ↦ by simpa using! X.liftKernel.3 1 γ (X.liftKernel.ω (g, h) X.auxPair.auxDatum) 1⟩,
+    fun γ h ↦ by simpa using! X.lValueData_liftKernel.3 1 γ (X.lValueData_liftKernel.ω (g, h) X.auxPair.auxDatum) 1⟩,
     (Subtype.ext <| t ·)⟩
 
 /-- The principal level on the finite adelic U(1) at the chosen places indexed by M: integral
 elements with reduction 1 at each of these places. -/
-noncomputable abbrev LValueData.chosenLevel := levelOf (n := Unit) X.chosenPlace ⊥
+noncomputable abbrev LValueData.lValueData_chosenLevel := levelOf (n := Unit) X.chosenPlace ⊥
 
 /-- The lift Ξ of the trivial character: the class sum of `LValueData.kernelForm` over U(1) at the
 principal level at the chosen places indexed by M. -/
-noncomputable def LValueData.trivialLift := stdClassSum X.chosenLevel X.kernelForm
+noncomputable def LValueData.trivialLift := stdClassSum X.lValueData_chosenLevel X.kernelForm
 
 /-- The kernel `LValueData.kernelForm` of X, as a function of the finite point g of U(I₁), is
 invariant under rational points on the left and, on the right, under elements of K₀ that reduce to 1
 at the places of M. -/
-lemma LValueData.kernelForm_invariant : stdRatPoints.FixesLeft X.kernelForm ∧ X.chosenLevel ≤
+lemma LValueData.kernelForm_invariant : stdRatPoints.FixesLeft X.kernelForm ∧ X.lValueData_chosenLevel ≤
   rightStab X.kernelForm := by
   constructor <;> rintro _ ⟨k, e⟩ g <;> simp only [kernelForm] <;> congr 2 with h : 1
-  simpa [e, weightRep] using! X.liftKernel.3 k 1 (X.liftKernel.ω (g, h) X.auxPair.auxDatum) 1
+  simpa [e, weightRep] using! X.lValueData_liftKernel.3 k 1 (X.lValueData_liftKernel.ω (g, h) X.auxPair.auxDatum) 1
   have := congr(X.kernelValue 1 $(X.auxPair.pairWeil_upsilon k 1 1 (by simp_all)) g h); aesop
 
-lemma LValueData.trivialLift_eq_stdClassSum_translate g : X.trivialLift = stdClassSum X.chosenLevel
+lemma LValueData.trivialLift_eq_stdClassSum_translate g : X.trivialLift = stdClassSum X.lValueData_chosenLevel
   (X.kernelForm <| · * g) := by rw [stdClassSum, classSum_eq_relIndex_smul le_rfl g _
   fun _ ↦ X.kernelForm_invariant.elim apply_doubleCoset_out _] <;> simp [trivialLift,
   SetLike.ext_iff, mul_comm' g]
@@ -193,7 +193,7 @@ lemma LValueData.theta_pairWeil_fockDatum η y g h :
 the theta kernel `modKernel` with characters 1 and b, polynomial 1 and the datum
 `AuxPair.resDetDatum` modulo M²Q. -/
 lemma LValueData.kernelForm_of_jetDeg_eq_zero g h (k : X.jetDeg = 0) i : X.kernelForm g h i =
-  modKernel (stdSpace ..) (stdSpace ..) 1 X.auxPair.b
+  modKernel (stdSpace ..) (stdSpace ..) 1 X.auxPair.auxPair_b
   (X.levelModulus 2) (X.auxPair.resDetDatum fun i ↦ ·.map (levelResidueAt i)) 1 (1, g) (1, h) := by
   simp [kernelForm, mulVec_apply_eq_sum]
   erw [← LinearMap.sum_apply, ← map_sum, jet_jetSeries_eq_theta,
@@ -208,7 +208,7 @@ lemma LValueData.theta_eq_inner_kernelForm y g' : X.auxPair.θ y (x, g') =
 /-- Adjointness: for a form Ξ' and a finite point z of U(I₁), the inner product of
 `LValueData.trivialLift` with Ξ' is the class sum over U(I₁), at principal level at the places of M,
 of u ↦ (θΞ')(1, uz), θ the descent `AuxPair.θ`. -/
-lemma LValueData.inner_trivialLift g y : inner ℂ X.trivialLift y = stdClassSum X.chosenLevel
+lemma LValueData.inner_trivialLift g y : inner ℂ X.trivialLift y = stdClassSum X.lValueData_chosenLevel
   (X.auxPair.θ y ⟨1, · * g⟩) := by simpa [theta_eq_inner_kernelForm,
   trivialLift_eq_stdClassSum_translate _ g] using map_classSum (innerSLFlip ℂ y) _
 

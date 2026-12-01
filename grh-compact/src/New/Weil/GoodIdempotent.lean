@@ -64,9 +64,9 @@ namespace Data
 
 /-- The number of lifts satisfies m = 2ϱ + 2, where ϱ = `Data.ϱ` is ⌊m/2⌋ − 1 truncated at
 zero; so m is even and at least 2. -/
-@[grind! .] lemma m_eq_two_mul_varrho_add_two : D.m = 2 * D.ϱ + 2 := by grind [ϱ]
+@[grind! .] lemma m_eq_two_mul_varrho_add_two : D.m = 2 * D.data_ϱ + 2 := by grind [data_ϱ]
 
-instance {u} : D.HasLogBound u D.ϱ (D.logX / 2 + ite u 2 (-4)) := .of_mem_Icc (D.m / 4) D.m
+instance {u} : D.HasLogBound u D.data_ϱ (D.logX / 2 + ite u 2 (-4)) := .of_mem_Icc (D.m / 4) D.m
     (by simpa [field] using mod_cast by grind [le_m])
 
 open Ideal
@@ -111,8 +111,8 @@ def latticeScale := divStar D.ideleA ^ ((D.m - j + 1) / 2)
 
 /-- For j<m, a bijection from the indices of X_j plus 2ϱ+1−j string indices to those of Y_j:
 explicit for j=0, arbitrary by cardinality otherwise. -/
-def indexEquivY : ∀ j < D.m, D.X j ⊕ Fin (2 * D.ϱ + 1 - j) ≃ D.Y j
-  | 0, _ => D.shape.besselIndexEquiv | _ + 1, _ => Fintype.equivOfCardEq (by simp; grind [n])
+def indexEquivY : ∀ j < D.m, D.X j ⊕ Fin (2 * D.data_ϱ + 1 - j) ≃ D.Y j
+  | 0, _ => D.shape.besselIndexEquiv | _ + 1, _ => Fintype.equivOfCardEq (by simp; grind [data_n])
 
 /-- There is a space with the signs of Y_j that has J = 1 and x = 1 if j ≥ m, and for j < m has
 Gram matrix `gradedGram` and finite frame `gradedLatticeBasis`·k, with k integral and ≡ 1 at the
@@ -148,7 +148,7 @@ abbrev principalForms :=
 /-- The complex representation of G = ∏ GL_r(k_w), over the chosen places w above g (k_w the residue
 field), on the forms on V of principal level
 K(g), acting through reduction at these places. -/
-def principalRep : Representation ℂ D.G (D.principalForms V) := levelRep _ _ (.id _) (by simp)
+def principalRep : Representation ℂ D.data_G (D.principalForms V) := levelRep _ _ (.id _) (by simp)
 
 /-- The good forms on V: the image of the idempotent e₀ of ℂ[𝖦] acting on forms of principal
 level at the chosen places above g. -/
@@ -162,7 +162,7 @@ abbrev rowDim := Module.finrank ℂ D.rows
 
 /-- The j-th auxiliary pair (`AuxPair`) for ϑ: W = W_j, V = I_{r+t}, character μ_j⁰ϑ, places
 `Data.levelPlaces`, and weights read off from ς and w_j. -/
-def auxPair := AuxPair.mk (D.levelPlaces ϑ) _ (D.spaceW j) (.inl (β := Fin D.t)) (fun c ↦
+def data_auxPair := AuxPair.mk (D.levelPlaces ϑ) _ (D.spaceW j) (.inl (β := Fin D.t)) (fun c ↦
   ite (D.signsW j c = 1) (D.basisNumber c) (D.r - 1 - D.basisNumber c)) (fun τ h ↦
   (D.rowParameter τ (h - 1) - D.rowParameter τ h ⊔ (D.t / 2 - D.w j τ) - 1).toNat)
   (fun τ h ↦ (D.rowParameter τ (D.r - h - 1) ⊓ (-D.w j τ - D.t / 2) - D.rowParameter τ

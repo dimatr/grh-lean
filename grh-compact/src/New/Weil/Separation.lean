@@ -276,7 +276,7 @@ lemma LValueData.map_trivialLift {P s} n [Fintype n] (S : LevelPlaces (E P s)) (
   LValueData _ n} {e μ ψ m} is unr, X.1 = S → let Y := (mk X.1 (X.jetDeg <|
     e.symm ·) μ ψ is X.one_lt_card unr); Fintype.card n = 2 * m → placePerm s σ = e → (∀ u, u.1.1 =
     1 → μ.1 u = σ (X.μ.1 u)) → ∀ h i, σ ((P.jetScale s ^ (∑ τ, X.jetDeg τ) • X.trivialLift) h i) =
-    (t ^ ∑ τ, X.jetDeg τ) * (l * Y.auxPair.b.1 u) * multiplierRatio σ (onHom (s :=
+    (t ^ ∑ τ, X.jetDeg τ) * (l * Y.auxPair.auxPair_b.1 u) * multiplierRatio σ (onHom (s :=
     X.auxPair.signs) (s' := 1) (1, 1, h)).2 * Y.trivialLift h (i <| e.symm ·) := by
   choose t l z L T hl h1 _ using exists_semilinear_isJetConjugate ((stdSpace _ Unit).hom
     (stdSpace _ n)) (R := S.places) (by grind [S.7.2]) σ
@@ -285,7 +285,7 @@ lemma LValueData.map_trivialLift {P s} n [Fintype n] (S : LevelPlaces (E P s)) (
     trivialLift, apply_eq_evalForm, classSum, mul_sum,
     map_rat_smul, -MonoidHom.coe_range]; congr! 2 with g
   have := congr((schurJet
-    _ $((he ▸ h1) _ (pairWeilFinite _ _ 1 X.auxPair.b (g.out, h) X.auxPair.auxDatum).2) *ᵥ 1) i)
+    _ $((he ▸ h1) _ (pairWeilFinite _ _ 1 X.auxPair.auxPair_b (g.out, h) X.auxPair.auxDatum).2) *ᵥ 1) i)
   rw [(_ : L _ = (_ : ℂ) • _), (_ : ∀ F, schurJet _ (.rename _ F) =
     (schurJet Y.auxPair.κ F).submatrix (e.piCongrLeft' _) (e.piCongrLeft' _)),
     submatrix_mulVec_equiv, schurJet_jetSeries_eq_smul Y.isLiftWeight] at this
@@ -658,8 +658,8 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     ext w (_ | _) <;> simp [ς, v, k, he, hm, ← card_detIndex_add_bigCharExp j] <;> omega)
   simp [mul_assoc _ (C .. * _), ← pe, mul_right_comm _ _ (C ..)] at e1
   refine ⟨_, _, _, ?_, (ι · |> k0 |>.2), fun g hl ↦ (norm_modKernel_sub_realInner_le ((D.spaceW
-    j).sum ((stdSpace ..).neg.sum (stdSpace ..))) (hasWeight_upsilonU1_pow _) pb (div_ne_zero
-    (NeZero.ne (D.N₁ : D.E)) v0) ?_ (.sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
+    j).space_sum ((stdSpace ..).neg.space_sum (stdSpace ..))) (hasWeight_upsilonU1_pow _) pb (div_ne_zero
+    (NeZero.ne (D.data_N₁ : D.E)) v0) ?_ (.sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
     (fun w ↦ ?_) (by grw [card_prod, card_prod, h4, n]; use D.nat_lt_of_hasLogBound) (linePoly j)
     rfl _ fun _ _ ↦ by simp [-sum_add_distrib, -prod_mul_distrib, linePoly, letterMinor, det_apply',
     ← Complex.coe_smul, -smul_eq_mul, ← smul_sum, ← pow_mul, ← pow_add,
@@ -670,7 +670,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     D.ideal_untwistedModulus_eq_span (hb := pb) (cl _) ..)).symm.trans
     (by congr with; simp [field]))) (MeasureTheory.integral_add i (k0 _).1)))).trans_le (q.trans
     (by simp_rw [mul_assoc]; grw [← mul_assoc 3, show maxOpNorm _ ≤ maxOpNorm y by simp [ι, G.sum,
-    U.sum, pi_norm_le_iff_of_nonempty, one_le_maxOpNorm, norm_le_pi_norm (y · |>.1.1)]]; rfl))⟩
+    U.u_sum, pi_norm_le_iff_of_nonempty, one_le_maxOpNorm, norm_le_pi_norm (y · |>.1.1)]]; rfl))⟩
   grw [show ι 1 = 1 by simp [ι], e1 (k0 _).1, (?_ : _ / _ ≤ (D.b ^ 12)⁻¹)]
   simp [C, abs_of_pos J, field, ← a, linePoly]
   field_simp [prod_eq_zero_iff, hr, inl_injective, inr_injective]
@@ -686,8 +686,8 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
   · grw [← firstMinimum_mul_le_hom _ P.cycloConductor_mem_different, Space.shortBasisConst,
       ← inf_le_firstMinimum_sum, ← G.sum.map_one, ← inf_le_firstMinimum_sum, ← ((stdSpace ..).move
       _).one_le_firstMinimum, ← ((stdSpace ..).neg.move _).one_le_firstMinimum, inf_idem,
-      inf_of_le_left (by simp), ← hl, ← xl _ le_rfl, h4, n, show ‖_‖ = (D.N₁ : ℝ) / D.gProd by
-      simpa [sq, -Nat.cast_mul] using congr(D.N₁ / ‖Φ w $D.piGBar_mul_star‖)]
+      inf_of_le_left (by simp), ← hl, ← xl _ le_rfl, h4, n, show ‖_‖ = (D.data_N₁ : ℝ) / D.gProd by
+      simpa [sq, -Nat.cast_mul] using congr(D.data_N₁ / ‖Φ w $D.piGBar_mul_star‖)]
     simpa [WeilData.j] using D.le_of_hasLogBound
   · simp_rw [sum_prod_type_right (α₂ := _ × _), mul_assoc (c _), ← mul_sum, fNatural, Pi.mul_apply]
     congr! 2; rw [← integral_mul_sum_const_mul fun t ↦
@@ -729,8 +729,8 @@ type, else −1. -/
 lemma isRowType_auxPair {j} (hj : j ∈ D.LiftIndex) : IsRowType D D.r D.t fun σ ↦ (Multiset.range
   D.r).map fun q ↦ D.t / 2 - cmSign σ * (D.rowParameter (.mk σ) q + D.w j (.mk σ)) := by
   use ⟨D.nat_le_of_hasLogBound, .refl⟩, .refl, ⟨j, hj.2, by simpa using fun σ p _ ↦ by grind
-    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.k + j < D.t) D.h).trans
-    (D.nat_le_of_hasLogBound (B := D.h₂ ^ 2))]⟩, fun σ ↦ (mul_le_mul' (?_ : _ ≤ D.r + 1 - D.k)
+    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.data_k + j < D.t) D.h).trans
+    (D.nat_le_of_hasLogBound (B := D.h₂ ^ 2))]⟩, fun σ ↦ (mul_le_mul' (?_ : _ ≤ D.r + 1 - D.data_k)
     D.k_le_r).trans (by grind), fun σ ↦ ?_ <;> induction D.r <;> simp_all [countP_cons] <;> grind
     [rowParameter, units_natAbs, !(D.nat_lt_of_hasLogBound : 2 * D.h₂ ^ 2 + D.h₂ < D.w _ _)]
 
@@ -738,7 +738,7 @@ lemma isRowType_auxPair {j} (hj : j ∈ D.LiftIndex) : IsRowType D D.r D.t fun �
 def Data.eSign {P} (D : Data P) (s : ℤˣ) := ite (s = 1) D.m (D.m / 2)
 
 /-- The natural number 𝖾 = ⌊(k + 7m)/2⌋, the point z of the pair `Data.linePair` j none. -/
-def Data.heckeCount {P} (D : Data P) := 7 * (D.m / 2) + D.k / 2
+def Data.heckeCount {P} (D : Data P) := 7 * (D.m / 2) + D.data_k / 2
 
 /-- Three pairs (ν, z) for 1 ≤ j ≤ m: (μ_j⁰υ^{j+⌊(t−11m−1)/2⌋}, ⌊(k+7m)/2⌋) at none, and
 (υ^{−e_s}χ^{sj}, e_s) at a sign s, with e₊ = m, e₋ = ⌊m/2⌋. -/
@@ -801,7 +801,7 @@ Twisted theta forms lie on one line. -/
 lemma Data.cosetKernelSum_eq_fNatural {P} {D : Data P} {a} [Fintype a] j : ∃ C, ∃ c : D.Twist → ℂ,
   ∀ ϑ, ‖c ϑ‖ ^ 2 = C / heckeValueProd j ϑ ∧ ∀ (u : Matrix _ a (D.untwistedModulus 2).ResRing) i g
   (w : Matrix a _ (D.untwistedModulus 2).ResRing), u * w = i.1 → fNatural j i g = c ϑ *
-  cosetKernelSum (D.auxPair ϑ j) (bigChar ϑ j) w (.trans .inl .inl) (lineMultiplier ϑ j i) g := by
+  cosetKernelSum (D.data_auxPair ϑ j) (bigChar ϑ j) w (.trans .inl .inl) (lineMultiplier ϑ j i) g := by
   have' hs : _ = blockSigns (.ofBijective (regroupEquiv j ∘ Sum.map (D.basisVec ∘ Fin.val (n :=
     D.posRank j)) inr ⊕ᵥ inr ∘ inl ∘ negIndex j) _) := _
   have e ϑ : bigChar ϑ j * WeilData.upsilonU1 ^ D.m = twistedChi ϑ j * carrierChar j := ?_
@@ -829,17 +829,17 @@ lemma Data.cosetKernelSum_eq_fNatural {P} {D : Data P} {a} [Fintype a] j : ∃ C
     _ 1 (untwistedAuxPair j).colsPlus _) = _
   rw [pi_eq_sum_univ' (lineMultiplier ϑ j i h)]; symm
   simp [lineMultiplier, modKernelI, mul_classSum, ← classSum_sum, mul_left_comm (modKernel ..),
-    mul_assoc, -mul_ite, ← Finset.mul_sum, mul_comm (modKernel (.sum ..) ..),
+    mul_assoc, -mul_ite, ← Finset.mul_sum, mul_comm (modKernel (.space_sum ..) ..),
     ← modKernel_sum_left, -regroupEquiv]; congr!
   erw [← modKernel_reindex (regroupEquiv ..).symm ?_ (.refl _) rfl,
     ← map_sum ((modKernelBilin ..) _), modKernelBilin_apply]; congr! -closePost 1; rfl
-  ext1; simp [GeneralLinearGroup.ext_iff, Space.reindex, Space.sum]
-  rfl; grind [pow_sub_mul_pow, card_neg_signsW, auxPair]
+  ext1; simp [GeneralLinearGroup.ext_iff, Space.reindex, Space.space_sum]
+  rfl; grind [pow_sub_mul_pow, card_neg_signsW, data_auxPair]
   congr! 2; simp [lPlusDatum, ← ite_and]; congr
   simp [entrywise, inclMatrix, forall_and, -sum_sum_type]; tauto
   simpa [Prod.map_comp_map, ← comp_assoc, -regroupEquiv] using!
     stdClassSum_carrierXi_eq_lineMultiplier j _ inl (inr ∘ inr)
-  apply G.ext_mat; simp [entrywise, Prod.ext_iff, funext_iff, U.sum]; iterate 3 aesop
+  apply G.ext_mat; simp [entrywise, Prod.ext_iff, funext_iff, U.u_sum]; iterate 3 aesop
   simp [← Complex.ofReal_pow, mul_pow, div_pow, heckeValueProd, places_modulus_eq_union, *,
     linePair, eSign, ← division_def,
     div_right_comm _ (_ * _), div_mul_div_comm]; with_reducible congr
@@ -867,7 +867,7 @@ lemma mul_fNatural_mem_rapidOfLevel_and_hol i : F * fNatural j i ∈ rapidOfLeve
     (e 1 1 i · _ i.1.one_mul), cosetKernelSum, classSum, finsum_eq_sum_of_fintype, Rat.smul_def,
     Finset.mul_sum, ← mul_assoc] using have G := D.fitsParams_auxPair ..; ⟨mul_sum_mem_rapidOfLevel
       fun _ ↦ mul_modKernel_mem_rapidOfLevel D.ideal_untwistedModulus_eq_span
-    (goodForms_mem_rapidOfLevel F) _ _ _ ((auxPair ..).tame_eq_one · <|
+    (goodForms_mem_rapidOfLevel F) _ _ _ ((data_auxPair ..).tame_eq_one · <|
       places_levelModulus.ge.mt ·), (.sum _ fun _ ↦ isAdelicHol_pairTheta
     (mem_holomorphicData_of_highestVector (e' := 0) (_ ∘ₗ _) (by simp [Injective, Fin.val_inj]) (by
       intros; erw [realPairWeil_fockLetters, star_mulVec]; simp [letterPoly, weylRep,

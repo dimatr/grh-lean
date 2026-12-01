@@ -163,34 +163,34 @@ lemma hasZariskiDescent_genericOver {C} [Category C] Θ {F} (h : @HasPartitions 
 namespace thickeningOver
 
 /-- The natural k-algebra map W(R^♭)[1/p]/(ker θ)² → R[1/p] induced by θ, on p-adic tests. -/
-def proj : thickeningOver ⟶ genericOver := ⟨(CommAlg.homOfRingHom _ <| ·.uniqueLift.1.1.2 ∘'
+def thickeningOver_proj : thickeningOver ⟶ genericOver := ⟨(CommAlg.homOfRingHom _ <| ·.uniqueLift.1.1.2 ∘'
   _), by intros; ext; apply thickeningProj_mapThickening⟩
 
 /-- The additive map R[1/p] → W(R^♭)[1/p]/(ker θ)² sending θ(x) to the class of μx, where μ =
 [ε] − 1. -/
-def mulMu : genericOver c →+ thickeningOver c :=
+def thickeningOver_mulMu : genericOver c →+ thickeningOver c :=
   c.thickeningProj.toAddMonoidHom.liftOfSurjective c.thetaGeneric_spec.1 ⟨.mulLeft ⟦_⟧, fun _ h ↦
   (sq _).ge.trans_eq c.ker_thickeningProj_sq (mul_mem_mul c.thetaGeneric_mu h)⟩
 
-lemma mulMu_thickeningProj b : mulMu c (c.thickeningProj b) = (algebraMap _ _ mu * b :) :=
+lemma mulMu_thickeningProj b : thickeningOver_mulMu c (c.thickeningProj b) = (algebraMap _ _ mu * b :) :=
   AddMonoidHom.liftOfRightInverse_comp_apply ..
 
-lemma proj_mulMu : ∀ t, proj c (mulMu c t) = 0 := c.thetaGeneric_spec.1.forall.2 fun _ ↦ by
+lemma proj_mulMu : ∀ t, thickeningOver_proj c (thickeningOver_mulMu c t) = 0 := c.thetaGeneric_spec.1.forall.2 fun _ ↦ by
   erw [mulMu_thickeningProj, map_mul, thetaGeneric_mu, zero_mul]
 
-lemma mulMu_proj_mul b : ∀ t, mulMu c (proj c b * t) = b * mulMu c t :=
+lemma mulMu_proj_mul b : ∀ t, thickeningOver_mulMu c (thickeningOver_proj c b * t) = b * thickeningOver_mulMu c t :=
   c.thetaGeneric_spec.1.forall.2 fun _ ↦ by
   erw [← map_mul, mulMu_thickeningProj, mulMu_thickeningProj, mul_left_comm]; rfl
 
-lemma map_mulMu d (f : c ⟶ d) : ∀ t, thickeningOver.map f (mulMu c t) = mulMu d (genericOver.map f
+lemma map_mulMu d (f : c ⟶ d) : ∀ t, thickeningOver.map f (thickeningOver_mulMu c t) = thickeningOver_mulMu d (genericOver.map f
   t) := c.thetaGeneric_spec.1.forall.2 fun _ ↦ by erw [← thickeningProj_mapThickening,
   mulMu_thickeningProj, mulMu_thickeningProj, map_mul (mapThickening f), AlgHom.commutes]
 
 /-- For a p-adic test with ring R, K = R[1/p] and B = W(R^♭)[1/p]/(ker θ)², the sequence 0 → K →
 B → K → 0 is exact, with π induced by θ and ι(θ(b)) = μb. -/
-lemma exact_mulMu_proj : Surjective (proj c) ∧ Injective (mulMu c) ∧ Exact (mulMu c) (proj c) := by
+lemma exact_mulMu_proj : Surjective (thickeningOver_proj c) ∧ Injective (thickeningOver_mulMu c) ∧ Exact (thickeningOver_mulMu c) (thickeningOver_proj c) := by
   obtain ⟨⟨s, z⟩, t, u⟩ := c.thetaGeneric_spec, (IsUnit.mk0 (theta tau).1 (by simp)).map c.structMap
-  have e y (a : c.GenericRing) : mulMu c a = ⟦algebraMap _ _ xi * y⟧ ↔ t * a =
+  have e y (a : c.GenericRing) : thickeningOver_mulMu c a = ⟦algebraMap _ _ xi * y⟧ ↔ t * a =
     c.thetaGeneric y := by
     obtain ⟨⟨⟩, ⟨⟩⟩ := s a
     erw [mulMu_thickeningProj, Ideal.Quotient.eq, u, ← thetaGeneric_algebraMap_ainf, ← map_mul,

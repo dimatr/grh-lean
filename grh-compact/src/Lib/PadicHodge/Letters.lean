@@ -30,8 +30,8 @@ attribute [local simp] frobGroup_smul_smul Nat.cast_smul_eq_nsmul invOf_smul_eq_
 @[simp] lemma Hom.wittMap_smul : ∀ x, F.wittMap (m • x) = m • F.wittMap x :=
   diagTensor_induction (by simp [F.isIntertwining])
 
-lemma wittMap_mem_ainfLattice F : x ∈ L.ainfLattice → L.wittMap L' F x ∈ L'.ainfLattice :=
-  (mapsTo_span (f := (wittMap ..).restrictScalars _) (by simp) ·)
+lemma wittMap_mem_ainfLattice F : x ∈ L.ainfLattice → L.jumpLattice_wittMap L' F x ∈ L'.ainfLattice :=
+  (mapsTo_span (f := (jumpLattice_wittMap ..).restrictScalars _) (by simp) ·)
 
 lemma Hom.comp_wittMap_mem_forms {μ} : μ ∈ L'.jumpLattice_forms →
   μ ∘ₗ F.wittMap ∈ L.jumpLattice_forms := by simp_all [jumpLattice_forms, F.isIntertwining]

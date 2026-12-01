@@ -64,7 +64,7 @@ lemma principalLevel_le_chosenLevel {a} (h : D.piGBar ∣ a) : principalLevel n 
 
 /-- If n has at most 2𝗇_m elements, every subgroup K of the level `Data.chosenLevel` is a free level
 for I_n: the stabiliser of each point gK in the rational unitary group is trivial. -/
-lemma classAut_eq_bot_of_le_chosenLevel (hK : K ≤ chosenLevel) (h : Fintype.card n ≤ 2 * D.n D.m) :
+lemma classAut_eq_bot_of_le_chosenLevel (hK : K ≤ chosenLevel) (h : Fintype.card n ≤ 2 * D.data_n D.m) :
   ∀ g, classAut stdRatPoints K g = ⊥ := classAut_eq_bot D.isConjApart_chosen.1
   (by grw [prod_q_chosenPlace, h, finrank_eq_two_mul_card_infinitePlace,
   pow_mul]; gcongr; use D.nat_lt_of_hasLogBound) hK
@@ -72,7 +72,7 @@ lemma classAut_eq_bot_of_le_chosenLevel (hK : K ≤ chosenLevel) (h : Fintype.ca
 /-- Minkowski's lemma: for the standard definite hermitian space of rank at most 2n_m, a
 subgroup K of the stabiliser of the standard lattice and any finite adelic g, the stabiliser
 of gK in the rational unitary group has order dividing `Data.chosenGroupOrder`. -/
-lemma card_classAut_dvd_chosenGroupOrder (hn : Fintype.card n ≤ 2 * D.n D.m) (hK : K ≤ Kf _ n) g :
+lemma card_classAut_dvd_chosenGroupOrder (hn : Fintype.card n ≤ 2 * D.data_n D.m) (hK : K ≤ Kf _ n) g :
     .card (classAut stdRatPoints K g) ∣ D.chosenGroupOrder := .trans (Subgroup.card_dvd_of_injective
   ((Kf.reduceFamily _).comp (.comp (.subgroupComap ..) (Subgroup.inclusion fun _ ↦ (hK ·.2))))
   ((injective_iff_map_eq_one _).2 (Subtype.ext <| (D.classAut_eq_bot_of_le_chosenLevel le_rfl hn

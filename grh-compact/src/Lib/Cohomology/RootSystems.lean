@@ -286,13 +286,13 @@ def rootSystems : TimesBNat (CommAlg OC) ⥤ Type 1 := by refine ⟨(ULift <| _ 
   ?_, ?_⟩ <;> intros <;> ext <;> simp [id_as_one, comp_as_mul, @toAdd_mul ℕ, pow_add]; ring
 
 /-- The natural map, on O_C-algebras times Bℕ, sending a character ℚ≥0 → A to its value at 1. -/
-def rootSystems.atOne : rootSystems ⟶ fst _ ⋙ underlyingSet := ⟨fun _ ↦ ↾(⟨·.1 (.ofAdd 1)⟩), by
+def rootSystems.atOne : rootSystems ⟶ timesBNat_fst _ ⋙ underlyingSet := ⟨fun _ ↦ ↾(⟨·.1 (.ofAdd 1)⟩), by
   intros; ext; simp [rootSystems]; erw [ULift.up_inj, MonoidHom.mul_apply]; aesop⟩
 
 /-- For y in ψ(A), the functor on C × Bℕ of pairs: a map f: A → B and a character r of ℚ≥0 in
 ψ(B) with r(1) = ψ(f)(y). -/
 abbrev rootSystemsAt {A} y := fibreProd ((ψ.prod (𝟭 _)).whiskerLeft rootSystems.atOne)
-    ((fst C).whiskerLeft (@pointMap _ _ (ψ ⋙ _) A y))
+    ((timesBNat_fst C).whiskerLeft (@pointMap _ _ (ψ ⋙ _) A y))
 
 /-- For every object A and unit y of ψ(A), the root systems of y (`rootSystemsAt`), modulo the
 action of ℕ, have the cohomology of Hom(A, −) with coefficients F. -/

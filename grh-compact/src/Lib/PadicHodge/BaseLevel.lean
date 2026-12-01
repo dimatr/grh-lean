@@ -132,7 +132,7 @@ structure TaylorWilesPlaces (E J : Type) [Field E] [NumberField E] [IsCMField E]
 variable {E J}
 
 /-- The auxiliary place w_j of Q with index j. -/
-abbrev TaylorWilesPlaces.w {E J : Type} [Field E] [NumberField E] [IsCMField E]
+abbrev TaylorWilesPlaces.taylorWilesPlaces_w {E J : Type} [Field E] [NumberField E] [IsCMField E]
     {m} [Algebra E Ω] (Q : TaylorWilesPlaces E J m) j := (Q.frobData j).w
 
 attribute [instance] TaylorWilesPlaces.apart

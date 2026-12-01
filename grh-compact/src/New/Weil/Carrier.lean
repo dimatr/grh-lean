@@ -171,13 +171,13 @@ lemma explicit_matching_of_sum {s t} (V : Space E b t) {𝔪} (U : Space E n s) 
   IsTameFor 𝔪 (β * β') e χ) {Ξ F : _ → ℂ} {κ} (hF : ∀ x, κ * stdClassSum (Kf ..) (fun h ↦
   Ξ h * modKernelI V a β 𝔪 (χ ·.det) 1 x h) = F x) 𝔫 (φ : 𝔪.ideal ≤ 𝔫.ideal) f {P g} {K : _ → _ →
   _} {κ'} (hK : ∀ Φ Ψ, IsPartner ⊤ (.refl _) χ⁻¹ Φ Ψ → ∀ h, κ' * stdClassSum (Kf E n) (K Φ h) = ∫ x,
-  modKernel V ((stdSpace ..).sum U) a (β * β') 𝔪 Ψ (renameRowsCols .inr id P) x (.sum ((1, h),
+  modKernel V ((stdSpace ..).space_sum U) a (β * β') 𝔪 Ψ (renameRowsCols .inr id P) x (.sum ((1, h),
   g)) ∂V.quotMeasure) : κ' * (κ / card (GL b 𝔫.ResRing)) * stdClassSum (Kf ..) (stdClassSum (Kf ..)
   fun h ↦ Ξ h * K (fun x ↦ χ x.toCols₂.det * ∑ k : GL b 𝔫.ResRing, f ((x.toCols₂⁻¹ * x.toCols₁).map
   (factor φ) * k.1)) h ·) = ∫ x, F x * modKernel V U a β' 𝔫 f P x g ∂V.quotMeasure := by
   simp_rw [modKernel, ← modDatum_factor φ, ← modKernel.eq_1, @classSum_comm (Gf E n), mul_classSum]
   let Ψ y := χ (toRows₁ y).det * f (y.toRows₂.map (factor φ))
-  have d P h := (fun c ↦ And.intro ((isRapid_modKernel V ((stdSpace ..).sum U) a (β * β') hχ.1 (Ψ :=
+  have d P h := (fun c ↦ And.intro ((isRapid_modKernel V ((stdSpace ..).space_sum U) a (β * β') hχ.1 (Ψ :=
     Ψ) (fun y h ↦ ⟨fromCols y.toRows₁⁻¹ 0, y.fromRows_toRows ▸ by simp_all [-fromRows_toRows, Ψ,
     χ.apply_eq_zero_iff]⟩) P h).isRapid_integrable c) fun x : Kf E b ↦ V.integral_comp_mul_right x
     (pairThetaKer ..).theta_rat_mul c) (by fun_prop [modKernel])
@@ -299,7 +299,7 @@ lemma stdClassSum_carrierXi_eq_carrierForm (he : Even m) : ∃ C, ∀ {𝔪 c χ
   modKernelI (signedSpace ..) (upsilonU1 ^ m) c 𝔪 (χ ·.det) 1 x h) = carrierForm E m x := by
   let J := stdSpace E (Fin m)
   obtain ⟨⟨n, _⟩, ⟨C₁, H₁⟩, C₂, H₂⟩ := exists_modKernel_neg_left J J,
-    stdClassSum_det_modKernel_eq E he 0, explicit_matching (J.sum (signedSpace
+    stdClassSum_det_modKernel_eq E he 0, explicit_matching (J.space_sum (signedSpace
     E (1 ⊕ᵥ -1))) (.emptySum Empty _) J.neg 1 (.trans (.emptySum ..) (.sumComm ..)) (.sumAssoc _
     (Fin (2 * m)) _) (by aesop) (d := m) (by simp +arith) (by simp; grind [NeZero]) fun _ ↦ Empty
   use C₁ * C₂; introv h
@@ -309,7 +309,7 @@ lemma stdClassSum_carrierXi_eq_carrierForm (he : Even m) : ∃ C, ∀ {𝔪 c χ
   use γ₂ * star γ₁ * n / χ 𝔪.modulus_normNegOne ^ m, by simp_all [pow_add, ↓mul_inv, field], fun x ↦ ?_
   have := explicit_matching_of_sum _ _ ((h.isTameFor_mul (hasWeight_upsilonU1_pow m)).isTameFor_mul .one) (P := ∏ τ,
     letterMinor τ Sum.inr id ^ (2 * m)) (by
-    have := star_inj.2 <| H₁ <| G.neg.symm ·
+    have := star_inj.2 <| H₁ <| G.g_neg.symm ·
     simp [J, map_classSum, *, Units.smul_def, ← χ.star_apply'] at this
     simpa [← smul_eq_mul, ← Pi.smul_def, ← modKernelBilin_apply, ← smul_assoc]) (unitModulus _)
     le_top 1 (by intros; simpa [det_apply, two_mul, ← tsub_tsub] using! H₂ 0 ‹_› 1 (.sum (_, x)))

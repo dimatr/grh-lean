@@ -328,7 +328,7 @@ noncomputable section
 
 open Finset Fintype Function Ideal
 
-attribute [local grind] Data.card_X Data.n
+attribute [local grind] Data.card_X Data.data_n
 
 variable {P} {D : Data P} (ϑ : D.TameChar) {p : ℕ} [Fact p.Prime] [PadicPlace p] (σ : D.Φ)
   (Λ : Finset (FinPlace D.E)) {s} {𝔪 : Modulus (Parameters.E P s)}
@@ -338,8 +338,8 @@ height strictly between them, and `Data.lastEntry` j at τ is ⌊|X_{j+1}|/2⌋ 
 |X_j|). -/
 lemma Data.isLiftWeight_kappa (j : ℕ) : IsLiftWeight (D.X j) (D.X (j + 1)) D.κ ((Fintype.card
   (D.X (j + 1)) / 2 : ℕ) - D.w (j + 1) ·) (D.lastEntry j) := ⟨fun _ ↦ ⟨by grind, fun h ↦ by
-    have := @Nat.not_dvd_of_lt_of_lt_mul_succ (D.t + 1) j (h - D.k)
-    grind [κ]⟩, by grind, by cases j <;> simp [funext_iff, ↓card_X, n, κ, lastEntry] <;> grind⟩
+    have := @Nat.not_dvd_of_lt_of_lt_mul_succ (D.t + 1) j (h - D.data_k)
+    grind [κ]⟩, by grind, by cases j <;> simp [funext_iff, ↓card_X, data_n, κ, lastEntry] <;> grind⟩
 
 /-- The hermitian space Hom(X_j, X_{j+1}) of the standard definite spaces on the index sets X_j
 and X_{j+1}. -/
@@ -410,11 +410,11 @@ def Data.markExponent l := D.a * #{τ ∈ D.tops | inducedPlace τ = l}
 
 /-- The number of columns at τ of height below n_{j+1} and different from 1: the sum of κ_τ(h)
 over h < n_{j+1}, h ≠ 1. -/
-def Data.lowColumns j τ := ∑ h ∈ range (D.n (j + 1)), ite (h = 1) 0 (D.κ τ h)
+def Data.lowColumns j τ := ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) 0 (D.κ τ h)
 
 /-- The number of boxes in the columns counted by `Data.lowColumns` j τ: the sum of h·κ_τ(h) over h
 < n_{j+1}, h ≠ 1. -/
-def Data.lowBoxes j τ := ∑ h ∈ range (D.n (j + 1)), h * ite (h = 1) 0 (D.κ τ h)
+def Data.lowBoxes j τ := ∑ h ∈ range (D.data_n (j + 1)), h * ite (h = 1) 0 (D.κ τ h)
 
 attribute [local simp↓] absNorm_span_natCast NumberField.RingOfIntegers.rank
   finrank_eq_two_mul_card_infinitePlace pow_mul

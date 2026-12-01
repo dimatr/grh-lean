@@ -13,7 +13,7 @@ lemma Data.decrPosition_paramW v i : decrPosition (D.paramW v) i = D.basisNumber
 /-- The complex dimension of the space of rows is at most |𝖦|·deg·mass_r, with 𝖦 = `Data.G`, deg the
 product of the local degrees of the Bessel systems, and mass_r the mass of the genus of O_E^r. -/
 lemma Data.finrank_rows_le_mass : D.rowDim ≤
-  Nat.card D.G * D.filling.besselDegree * mass D.E D.r := by
+  Nat.card D.data_G * D.filling.besselDegree * mass D.E D.r := by
   obtain ⟨⟨_, _, h⟩, A⟩ := exists_isHCParam_of_hasGap D.hasGap_signsY_paramW,
     D.classAut_eq_bot_of_le_chosenLevel (n := D.RowIndex) le_rfl D.nat_le_of_hasLogBound
   grw [D.finrank_rows_eq_finrank_goodForms ⟨_, D.nat_le_of_hasLogBound, le_rfl⟩,

@@ -80,7 +80,7 @@ variable {E ι ι' ι'' : Type} [Field E] [CMType E] [WeilData E] [Fintype ι] [
 
 /-- For hermitian spaces V and V'', the orthogonal sum V⁻ ⊕ V'' of V with its form negated and
 V''. -/
-noncomputable abbrev flipSum (V : Space E ι ε) (V'' : Space E _ ε'') := (flipSpace V).sum V''
+noncomputable abbrev flipSum (V : Space E ι ε) (V'' : Space E _ ε'') := (flipSpace V).space_sum V''
 
 /-- The bounded bilinear map combining data on Hom(V,V') and Hom(V',V'') into one datum on
 Hom(V', V⁻ ⊕ V''), the first being carried to Hom(V', V⁻) by a scaled adjoint. -/
@@ -92,7 +92,7 @@ b_{V'}(det g₃) b_{V''}(det g₂)⁻¹ υ(det g₁)^{rk V'} υ(det g₂)^{−rk
 V/2⌋. -/
 noncomputable def tripleWeil := (pairChar (rankTwist a ι) (rankTwist a ι') (.fst g, g.2.1) *
   pairChar (rankTwist b ι') (rankTwist b ι'') g.2 * pairChar (upsilonU1 ^ card ι') (upsilonU1 ^ card
-  ι) (g.2.1, g.1)) • (V'.hom (flipSum V V'')).ω (.onHom (g.2.1, .sum (g.1.neg, g.2.2)))
+  ι) (g.2.1, g.1)) • (V'.hom (flipSum V V'')).ω (.onHom (g.2.1, .sum (g.1.g_neg, g.2.2)))
 
 /-- The linear map induced by `arrowProduct` from the tensor product of the finite parts 𝒲_f of
 Hom(V,V') and Hom(V',V'') to the data on Hom(V', V⁻ ⊕ V''). -/
@@ -105,7 +105,7 @@ noncomputable abbrev liftWeilFin := pairWeilFinite V V' (rankTwist a ι) (rankTw
 
 attribute [local simp] rho_boxProd flipSpace_x arrowTensor arrowProduct tripleWeil
 
-@[simp] lemma ratCoordMatrix_flipSpace g : (flipSpace V).ratCoordMatrix g.neg =
+@[simp] lemma ratCoordMatrix_flipSpace g : (flipSpace V).ratCoordMatrix g.g_neg =
   V.ratCoordMatrix g := by simp [ratCoordMatrix_eq, ← star_mul]
 
 variable (V V' V'') in
@@ -116,7 +116,7 @@ lemma theta_arrowProduct : ∃ z ≠ 0, ∀ f f', θ _ (arrowProduct f f') =
 
 lemma homHeisOp_arrowProduct w w' : homHeisOp (fromRows (V.formAdjoint V' w) w')
   (arrowProduct f f') = arrowProduct (homHeisOp w f) (homHeisOp w' f') := by
-  simp [homHeisOp, homAtPoint, sum]
+  simp [homHeisOp, homAtPoint, space_sum]
   congr; erw [flipCoords_apply (x := matToVec (toRows₁ _)), vecToMat_matToVec, toRows₁_fromRows]
   simp [formAdjoint, map_J_inv, V'.map_J]
 
@@ -155,4 +155,4 @@ lemma arrowTensor_map_liftWeilFin p q r : arrowTensor
 lemma theta_tripleWeil_rat_mul f : let F x := (V'.hom (flipSum V V'')).θ (tripleWeil a b x f); ∀ γ ∈
     V.Γ, ∀ δ ∈ V'.Γ, ∀ g g' k, F (γ * g, δ * g', k) = F (g, g', k) := fun γ h@⟨_, e⟩ δ k@⟨_, d⟩ g g'
   l ↦ by simpa [pairWeil, ← e, ← d, ← G.sum.map_mul] using (pairThetaKer _ _ 1 1).4 (γ' := .sum
-  (γ.neg, 1)) k (by simpa [↓sum_mem_Γ, mem_Gamma_iff_ratCoordMatrix] using h) g' (.sum (g.neg, l)) f
+  (γ.g_neg, 1)) k (by simpa [↓sum_mem_Γ, mem_Gamma_iff_ratCoordMatrix] using h) g' (.sum (g.g_neg, l)) f

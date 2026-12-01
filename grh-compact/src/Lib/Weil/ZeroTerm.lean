@@ -67,7 +67,7 @@ structure Space.Splitting p [Fintype p] where
 
 variable (p) in
 /-- The orthogonal sum of hyperbolic space of rank 2p and V₀. -/
-def hypSum := (hypSpace E p).sum V₀
+def hypSum := (hypSpace E p).space_sum V₀
 
 variable {V V₀ g} (D : V.Splitting V₀ p) {a : Matrix p p (𝔸 E)} (c : Matrix n₀ p (𝔸 E))
   (b : Matrix p p (𝔸 E))

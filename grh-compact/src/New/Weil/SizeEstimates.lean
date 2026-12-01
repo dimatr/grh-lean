@@ -59,7 +59,7 @@ variable {P} (D : Data P) (σ : ℂ ≃+* ℂ) {n : Type} [Fintype n] {K : Subgr
 /-- The number m(∑_τ (st(a) − Ask(a, τ)) + kU) − |𝒯|·a·log N, τ over the set 𝒯 of tops; see
 `Data.jetSize`, `Data.primeSum`, U = `Data.dirCost`. -/
 noncomputable def heightPerRow := D.m * (∑ τ ∈ D.tops,
-  (D.jetSize D.a - D.primeSum D.a τ) + D.k * D.dirCost) - #D.tops * D.a * .log D.N
+  (D.jetSize D.a - D.primeSum D.a τ) + D.data_k * D.dirCost) - #D.tops * D.a * .log D.N
 
 /-- The set of primes p < x₁ with Legendre symbol (p|d) ≠ 1, the primes below x₁ that do not
 split in K. -/
@@ -83,10 +83,10 @@ lemma primeSum_eq_sum_localAsk {U} (hU : ⌈D.x₁⌉₊ ≤ U) {y} σ (hy : y �
 + b₁ + b₂ if i = 0, w_0(τ) if 0 < i < k, and nothing otherwise. -/
 lemma diagramWeight_le_by_index {j} (hj : j < D.m) τ i :
   diagramWeight (rankAt (D.X (j + 1))) D.κ (τ, i) ≤ ite (i = 0)
-  (D.κ τ 1) (ite (i < D.k) (D.w 0 τ) 0) + (ite (i = 0) (D.b₁ + D.b₂) 0 + D.h₂ ^ 2) := by
+  (D.κ τ 1) (ite (i < D.data_k) (D.w 0 τ) 0) + (ite (i = 0) (D.b₁ + D.b₂) 0 + D.h₂ ^ 2) := by
   grw [diagramWeight_apply, rankAt, card_X, n_mono _ hj, (ite_self _).ge.trans (κ_le ..)]
   simp [tsub_mul]
-  grind [(D.nat_le_of_hasLogBound : (D.n D.m + 2) * D.h ≤ D.h₂ ^ 2)]
+  grind [(D.nat_le_of_hasLogBound : (D.data_n D.m + 2) * D.h ≤ D.h₂ ^ 2)]
 
 lemma norm_map_star_piG_sq : ‖σ (star (D.piG : P.K).1)‖ ^ 2 = D.gProd := by
   simpa [-RingHom.coe_comp, gProd, sq] using! congr(‖σ.toRingHom.comp (star P.K.val.1) $D.norm_piG‖)
@@ -102,7 +102,7 @@ lemma jetSize_le_add {l r e : ℕ} (h : l ≤ r + e) :
 
 /-- Let G ≥ 1 be an integer and n an index set of size at most 2𝗇_m. If K contains the principal
 level K(G), then I_n has at most exp(x^29(1 + log G)) classes at level K. -/
-lemma card_stdClasses_le_exp_mul_log (G : ℕ) [NeZero G] (hn : Fintype.card n ≤ 2 * D.n D.m) (h :
+lemma card_stdClasses_le_exp_mul_log (G : ℕ) [NeZero G] (hn : Fintype.card n ≤ 2 * D.data_n D.m) (h :
   principalLevel n G ≤ K) : Nat.card (StdClasses K) ≤ exp (D.x ^ 29 * (1 + .log G)) := by
   have : Fact ((G : 𝓞 D.E) ≠ 0) := ⟨out⟩
   have := FiniteIndex.mk (relIndex_ne_zero_of_isLevel _ ∘ relIndex_eq_zero_of_le_left h)
@@ -114,7 +114,7 @@ lemma card_stdClasses_le_exp_mul_log (G : ℕ) [NeZero G] (hn : Fintype.card n �
   gcongr <;> use D.le_of_hasLogBound
 
 lemma card_stdClasses_le_exp (h : principalLevel n (D.piGBar * D.data_π) ≤ K) (hn : Fintype.card n ≤
-  D.n D.m := by simpa using D.nat_le_of_hasLogBound) : Nat.card (StdClasses K) ≤ exp (D.x ^ 30) :=
+  D.data_n D.m := by simpa using D.nat_le_of_hasLogBound) : Nat.card (StdClasses K) ≤ exp (D.x ^ 30) :=
   (D.card_stdClasses_le_exp_mul_log (D.gProd * D.N) (by lia) (by
   grw [← h, principalLevel_le_of_dvd]; simp [← piGBar_mul_star, ← π_mul_star, mul_dvd_mul])).trans
   (by simpa using D.le_of_hasLogBound)

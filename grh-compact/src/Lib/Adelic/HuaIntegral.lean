@@ -94,7 +94,7 @@ instance [k : HasGaussianIntegral b q'] : HasGaussianIntegral (a + b) fun x : V 
   q x.1 + q' x.2 := ⟨(by simp [·,
   rpow_add, pi_pos, ← h.1, ← k.1, ← integral_prod_mul, Real.exp_add, mul_add, volume])⟩
 
-instance HasGaussianIntegral.pi : HasGaussianIntegral (a * card ι) fun x : ι → V ↦ ∑ i, q (x i) :=
+instance HasGaussianIntegral.hasGaussianIntegral_pi : HasGaussianIntegral (a * card ι) fun x : ι → V ↦ ∑ i, q (x i) :=
   ⟨(by simp (disch :=
   bound) [rpow_mul, ← h.1 ·, ← integral_fintype_prod_volume_eq_pow, ← Real.exp_sum, mul_sum])⟩
 

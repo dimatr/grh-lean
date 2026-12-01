@@ -41,7 +41,7 @@ abbrev shapiroH2 :=
 
 /-- The norm from the open subgroup U to Γ: for a U-invariant y in M, the sum of g·y over chosen
 representatives g of the cosets Γ/U. -/
-noncomputable abbrev corestrictH0 (y : (M.restrictTo U).H0) := M.sum U (M.ρ ·.out y)
+noncomputable abbrev corestrictH0 (y : (M.restrictTo U).H0) := M.discreteModule_sum U (M.ρ ·.out y)
 
 omit [IsTopologicalGroup Γ] [CompactSpace Γ] in
 /-- For U open in Γ there is s : Γ/U → Γ with s = 1 at the trivial coset, s(x) in the coset x,
@@ -76,13 +76,13 @@ lemma shapiroH2_injective : Injective (M.shapiroH2 U) := .of_ker _ (by
   have := congr($(q (s x) (t x g) (t (g⁻¹ • x) k)) x); simp [*, -q] at this
   simp_all [t, mul_assoc, mul_smul]; grind)
 
-lemma index_smul_eq_sum_const m : U.index • m = M.sum U fun _ ↦
-  m := by simp [sum, card_eq_nat_card]; rfl
+lemma index_smul_eq_sum_const m : U.index • m = M.discreteModule_sum U fun _ ↦
+  m := by simp [discreteModule_sum, card_eq_nat_card]; rfl
 
 /-- Let U be open in the compact group Γ, β ∈ H²(Γ, Fun(Γ/U, M)), α ∈ H²(Γ, M). If the Shapiro
 image of β in H²(U, M) is the restriction of α, then summing values over Γ/U sends β to
 [Γ:U]·α. -/
-lemma mapH2_sum_eq_index_smul β α : M.resH2 _ α = M.shapiroH2 U β → (M.sum _).mapH2 β =
+lemma mapH2_sum_eq_index_smul β α : M.resH2 _ α = M.shapiroH2 U β → (M.discreteModule_sum _).mapH2 β =
   U.index • α := α.ind' fun x (h : ⟦_⟧ = _) ↦ shapiroH2_injective U (a₁ :=
   (const ..).mapH2 ⟦x⟧) h ▸ .symm congr(⟦$(by ext; apply index_smul_eq_sum_const)⟧)
 
@@ -147,7 +147,7 @@ lemma _root_.exists_kummer_cocycle [IsAlgClosed Ω] [CharZero Ω] {n} [NeZero n]
 /-- Y contains the coboundaries of Γ in M and, for each cocycle y ∈ Y' of U, a corestriction of
 y: the sum over Γ/U of a Shapiro lift. -/
 def HoldsCorestrictions (Y' : AddSubgroup (Z1 (M.restrictTo U).ρ)) (Y : AddSubgroup (Z1 M.ρ)) :=
-  (∀ m, M.coboundary m ∈ Y) ∧ ∀ y ∈ Y', ∃ F, M.shapiroZ1 U F = y ∧ (M.sum _).mapZ1 F ∈ Y
+  (∀ m, M.coboundary m ∈ Y) ∧ ∀ y ∈ Y', ∃ F, M.shapiroZ1 U F = y ∧ (M.discreteModule_sum _).mapZ1 F ∈ Y
 
 omit [IsTopologicalGroup Γ] [CompactSpace Γ] in
 lemma resH2_swap {U V α} : (M.restrictTo V).resH2 (subgroupOf U V) (M.resH2 _ α) = 0 →

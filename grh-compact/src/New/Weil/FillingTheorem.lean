@@ -25,7 +25,7 @@ variable {P} (D : Data P)
 have
 index (N^k − 1)^f. -/
 lemma relIndex_latStabilizer : (comap D.filling.inclHFin D.filling.latStabilizer).relIndex (Kf ..) =
-  (D.N ^ D.k - 1 : ℝ) ^ D.f := by
+  (D.N ^ D.data_k - 1 : ℝ) ^ D.f := by
   rw [(?_ : comap .. = levelOf (↑) (pi ⊤ fun w : D.piPlaces ↦
     (stabilizer _ (Pi.single D.shape.k₀ 1 : _ → ResField w.1)).comap invTransposeGL.toMonoidHom)),
     relIndex_levelOf (h := ⟨by simp, by simp [D.isSplitLevel_piPlaces.star_notMem]⟩)]
@@ -39,7 +39,7 @@ lemma relIndex_latStabilizer : (comap D.filling.inclHFin D.filling.latStabilizer
     h.isIntMatrix (.inr ()) j⟩ - ite (j = D.shape.k₀) 1 0)).trans forall₂_comm
 
 lemma card_classes_filling : card D.filling.Classes =
-  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.k - 1) ^ D.f * mass D.E D.k := by
+  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.data_k - 1) ^ D.f * mass D.E D.data_k := by
   erw [card_eq_nat_card, card_classes_eq_classSum D.classAut_columnLevel_eq_bot,
     classSum_one_of_le IsLevel.le, columnLevel_zero_eq_comap, ← relIndex_mul_relIndex _ _ _
     (comap_mono (map_subtype_le _)) fun _ ↦ ((inclHFin_mem_latStabilizer _).1 · |>.1),
@@ -54,24 +54,24 @@ instance : D.filling.IsAdmissible := by
     rootDiscr_pos D.E, D.filling.frameScaleProd_pos, @Nat.card_pos (D.filling.reducedImage besselH)
     _ _, @card_pos D.filling.BesselCoord _ _, D.N_prime.two_le, Nat.le_self_pow D.k_pos.ne'
     D.N, D.log_N_mem_Icc, D.k_le_r, D.k_pos, log_natCast_nonneg (card D.filling.BesselCoord),
-    congr(D.k * D.m * $(mul_div_cancel₀ (∑ v, log (D.nominalWeight v)) (ne ↑D.f)))
-  obtain _ := D.card_besselCoord_mul_factorial_le, m D.k, m D.r,
-    f (log_natCast_nonneg (D.k - 1).factorial) D.f, f (log_le_log (by positivity)
-    (D.le_of_hasLogBound : D.b ^ 19 ≤ D.gProd)) (D.f * D.k), f (log_le_log p (sub_one_lt
+    congr(D.data_k * D.m * $(mul_div_cancel₀ (∑ v, log (D.nominalWeight v)) (ne ↑D.f)))
+  obtain _ := D.card_besselCoord_mul_factorial_le, m D.data_k, m D.r,
+    f (log_natCast_nonneg (D.data_k - 1).factorial) D.f, f (log_le_log (by positivity)
+    (D.le_of_hasLogBound : D.b ^ 19 ≤ D.gProd)) (D.f * D.data_k), f (log_le_log p (sub_one_lt
     _).le) D.f, (nsmul_right_mono D.f).mapsTo_Icc ⟨(log_le_sub_one_of_pos (div_pos (p.trans
     (sub_one_lt _)) p)).trans (by field_simp; norm_cast; lia),
     (D.le_of_hasLogBound : 2 / D.N ≤ D.logB)⟩, D.log_filling_besselDegree_mem_Icc,
-    congr(D.f * ∑ i ∈ $(D.k.Ico_pred_singleton ‹_›), log i.factorial), (nsmul_right_mono (D.f *
-    D.k)).mapsTo_Icc D.log_N_mem_window, ((abs_sum_le_sum_abs _ (Ico D.k D.r)).trans (sum_le_sum
-    fun i _ ↦ abs_log_mass_ratio_sub_le D.E i D.ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
+    congr(D.f * ∑ i ∈ $(D.data_k.Ico_pred_singleton ‹_›), log i.factorial), (nsmul_right_mono (D.f *
+    D.data_k)).mapsTo_Icc D.log_N_mem_window, ((abs_sum_le_sum_abs _ (Ico D.data_k D.r)).trans (sum_le_sum
+    fun i _ ↦ abs_log_mass_ratio_sub_le D.E i D.data_ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
     grw [le_sub_iff_add_le, ← le_log_one_add_of_nonneg (by positivity)]; simp [*]; use
       D.le_of_hasLogBound : _ ≤ log (1 + D.b⁻¹ ^ 9) - D.f * (2 / D.N)),
-    le_sub_iff_add_le.2 (D.le_of_hasLogBound : |D.f * (D.m - 1) * (D.ϱ *
+    le_sub_iff_add_le.2 (D.le_of_hasLogBound : |D.f * (D.m - 1) * (D.data_ϱ *
     log (D.gProd * D.rootDisc / 2 / π) + log (√D.rootDisc / 2 / π)) - D.m * ∑ v,
     log (D.nominalWeight v)| + (log 2 + log (1 + D.b⁻¹ ^ 9) + D.m * (D.m * ∑ v, log (D.nominalWeight
-    v) + D.f * D.r * D.x⁻¹) + D.f * D.k * √D.logB) ≤ D.f * D.k * D.logB / 4), (D.le_of_hasLogBound :
-    D.f * ((D.m - 1) * (D.ϱ * log (2 / D.rootDisc / D.gProd) - log √D.rootDisc) - (D.ϱ + 1) ^ 7 *
-    ((D.m - 1) * log (D.gProd * D.rootDisc / 2 / π) - log (D.gProd * D.N))) ≤ D.f * D.k * D.logB)
+    v) + D.f * D.r * D.x⁻¹) + D.f * D.data_k * √D.logB) ≤ D.f * D.data_k * D.logB / 4), (D.le_of_hasLogBound :
+    D.f * ((D.m - 1) * (D.data_ϱ * log (2 / D.rootDisc / D.gProd) - log √D.rootDisc) - (D.data_ϱ + 1) ^ 7 *
+    ((D.m - 1) * log (D.gProd * D.rootDisc / 2 / π) - log (D.gProd * D.N))) ≤ D.f * D.data_k * D.logB)
   apply (by simpa only [← and_imp] using IsAdmissible.mk D.columnLevel_zero_eq_comap (⟨_,
     D.filling_fits.reduction_finiteEquiv_iff _ · |>.2 ⟨_, reduceFamily_liftResidue
     (w := D.chosen) _⟩ |>.2⟩) : _ → _)
@@ -344,7 +344,7 @@ variable {P} {D : Data P} (ϑ : D.TameChar) (φ : D.Column) (ξ : ∀ k, GInf D.
 /-- The function P_k on U(Y_k)(𝔸): P₀ = 𝖶_φ is the Poincaré series of φ over the rational points
 of the Bessel subgroup, and P_{k+1} comes from P_k by the unfolding step
 `Grading.unfoldStep` at the point (ξ_k, y_k). -/
-noncomputable def unfoldStage : ∀ k ≤ 2 * D.ϱ + 2, ∀ {X s} [Fintype X], Grading (D.spaceY k) D.N X s
+noncomputable def unfoldStage : ∀ k ≤ 2 * D.data_ϱ + 2, ∀ {X s} [Fintype X], Grading (D.spaceY k) D.N X s
   → _root_.G D.E (D.signsY k) → ℂ | 0, _ => (D.filling_fits.poincare
   (D.columnCoords φ) ·.ratBessel) | k + 1, l => ((D.gradingY k).unfoldStep · (rankTwist
   (D.chainChar ϑ (k + 1))) (datumY ϑ k) (unfoldStage k (by lia) (D.gradingY k)) (ξ k, y k))
@@ -361,7 +361,7 @@ lemma isGeneric_unfoldStage : ∀ k l,
 linear form t gives, for all ϑ, columns φ, y with y₀ in K(g) and g in U(X): `Data.unfoldStage`
 2i + 2 at g·(x, y_{2i+2}) is the matrix coefficient at t, at the point R.embX g, of i + 1 paired
 lifts of φ with data `Data.evaluatedDatum`. -/
-lemma unfoldStage_even i (h : 2 * i < 2 * D.ϱ + 1) {X q s} [Fintype X] [Fintype q]
+lemma unfoldStage_even i (h : 2 * i < 2 * D.data_ϱ + 1) {X q s} [Fintype X] [Fintype q]
     {Y : Grading _ _ X s} (R : ArrowPair _ q (D.gradingY _ h.le) (D.gradingY _ h) Y) (e :
   D.pairEvalY i = R.finEval) x : ∃ t, ∀ ϑ φ y, y 0 ∈ D.chosenLevel → ∀ g,
   unfoldStage ϑ φ ξ y (2 * i + 2) (by lia) Y (Y.inclX g * (x, y

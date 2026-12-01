@@ -164,7 +164,7 @@ lemma Orbital.exists_kType_multiplicity [Nonempty n] [hg : l.HasLargeGap A] (hν
         (φ.1 ∘ₗ hg.toL2 ∘ₗ dsAction.ρ.flip y) (fun Y h ↦ by simpa [u ⟨_, h _⟩] using
         ((d Y y).map_clm φ).deriv) (by clear * - e; grind [mem_blockDiagAlg])
         ).symm.trans <| fderiv_eq_of_borel_equivariant ε a (o := -l) (by simpa) e.symm id (by
-        simp +contextual [Φ, hν.weightMinors_oppBorel_mul hg.neg.1]))
+        simp +contextual [Φ, hν.weightMinors_oppBorel_mul hg.hasGap_neg.1]))
     simpa [← congr(hg.toL2 $(b.sum_repr' ⟨_, hZ s, (z s).2⟩)), H (b _).2.2, ← mul_sum, F, T,
       -map_mul, ↓fun i ↦
       (F _).trans ((b i).2.1.integral_conj_weightMinors_smul isUnitaryRep_rightRegularL2 d hν T), k,
@@ -444,7 +444,7 @@ lemma Orbital.exists_laurent_orbital_integral [Nonempty n] (hg :
   have o : Orthonormal ℂ (L ∘ e) := by simp +contextual [orthonormal_iff_ite, e, xe, ac, z]
   have hd y x : _ = torusEval x D := (av ((card W : ℂ)⁻¹ • D) y x).trans (by
     simp [D, ↓map_sum, ↓← torusEval_comp_perm,
-      torusEval_rootProd_noncompact_comp hg.neg.1 (_ : W).2]); generalize Φ _ = d at hd
+      torusEval_rootProd_noncompact_comp hg.hasGap_neg.1 (_ : W).2]); generalize Φ _ = d at hd
   have hI : Integrable (d * ψ ·) := .mono' (.const_mul (integral_decay_le _ .monoidHom_id (c := 2 *
     N) (by omega) 1).1 (2 ^ (#(oppositePairs ε) * N * 2))) (by fun_prop) (.of_forall fun x ↦
     (norm_le_of_nonempty _).2 fun k ↦ by
@@ -454,7 +454,7 @@ lemma Orbital.exists_laurent_orbital_integral [Nonempty n] (hg :
       induction s using cons_induction <;> simp [*, show φ _ = g by rfl, pow_succ',
         norm_mul_le_of_le, norm_sub_le_of_le, U.one_le_norm]
     erw [← bv k, norm_mul, hd]; simp [D, ψ, pow_mul,
-      torusEval_rootProd_noncompact hg.neg.1, -norm_prod]
+      torusEval_rootProd_noncompact hg.hasGap_neg.1, -norm_prod]
     grw [show _ * _ = g.1.1 by simp [g, u, mul_assoc], norm_dsCoeff_le_pow hg (c := #(oppositePairs
       ε) * N), (le_div_iff₀' (by simp)).2 (?_ : ‖principalMinor (φ _) (ε · = 1)‖ ≥
       (‖u.1.1‖ / 2) ^ 2 * ‖_‖), norm_principalMinor_le_pow, Fintype.card_subtype, p {i | ε i ≠ 1}]
@@ -517,7 +517,7 @@ lemma Orbital.orbital_eq_char_sub_offOrbitIntegral (hg : l.HasGap h) : ∃ σ, �
   ∀ x, let A := signMatrix ε * diagTorus ε x; A.IsAccretive → σ * ∫ g,
     l.dsCoeff (g⁻¹ * diagTorus ε x * g :) = l.compactForm.lowestKType.kTypeNormSq *
     l.compactForm.lowestKType.kTypeChar (diagTorusK x) - offOrbitIntegral l A :=
-  have K := by simpa [lowestKType_neg hg.signs_one] using hg.signs_one.neg.isKDominant_lowestKType
+  have K := by simpa [lowestKType_neg hg.signs_one] using hg.signs_one.hasGap_neg.isKDominant_lowestKType
   ⟨weightMinors (-l.compactForm.lowestKType - l.lowestKType)
     (signMatrix ε), by simp [signMatrix], by
   intro x A hA
@@ -643,7 +643,7 @@ lemma Orbital.harish_chandra_degree_and_orbital {n : Type} [Fintype n] {ε} {l :
     hg, orbital_eq_char_sub_offOrbitIntegral g; set N := 4 * Fintype.card n ^ 2
   set D := (-l).rootProd Ne; let δ := (-l).lowerCount Ne; let s : ℂ := (-1) ^ #(oppositePairs ε)
   have e : D = s • l.rootProd Ne := eq_of_torusEval_eq fun x ↦ by
-    simp [D, s, torusEval_rootProd_noncompact, g.1, g.neg.1, ← mul_assoc,
+    simp [D, s, torusEval_rootProd_noncompact, g.1, g.hasGap_neg.1, ← mul_assoc,
       ← prod_neg]; left; congr! 1; grind [HasGap, oppositePairs]
   let c := l.formalDegree * l.compactForm.lowestKType.kTypeNormSq * s / σ; let E ε :=
     D ^ N * alternant ε κ; let b := κ + N • δ
@@ -668,7 +668,7 @@ lemma Orbital.harish_chandra_degree_and_orbital {n : Type} [Fintype n] {ε} {l :
         exists_ne_zero_of_sum_ne_zero (j ∘ (alternant_apply _).trans))
       simp [rootCone, Pi.add_comp, Pi.neg_comp, ← d] at *
       grind [(@torusEval_comp_eq_mul_iff _ _ (D ^ k) w 1).1 (by simp [D,
-        torusEval_rootProd_noncompact_comp g.neg.1, ← q])]
+        torusEval_rootProd_noncompact_comp g.hasGap_neg.1, ← q])]
     refine ⟨(Finset.sum_eq_single (k • δ) (fun _ _ n ↦ by_contra (e _ _ · |>.elim fun w _ ↦ ?_))
       (by grind)).trans (by grind), by grind [exists_ne_zero_of_sum_ne_zero, Finsupp.sum]⟩
     simp [imp_iff_not_or] at m; simp_all [show ⇑w = id by ext i; grind [m i (w i), m (w i) i,

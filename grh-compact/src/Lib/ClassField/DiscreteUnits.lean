@@ -78,20 +78,20 @@ abbrev coboundary := (d0 A.ρ).codRestrict (Z1 A.ρ) (by simp [Z1, LinearMap.pi]
 noncomputable abbrev H0 := A.ρ.invariants
 
 /-- The continuous cohomology H²(Γ,A) of a discrete Γ-module A. -/
-abbrev H2 := _root_.H2 A.ρ
+abbrev discreteModule_H2 := _root_.H2 A.ρ
 
 /-- For a continuous homomorphism φ: G → Γ, the discrete Γ-module A viewed as a discrete
 G-module through φ. -/
-abbrev restrictAlong {G} [Group G] [TopologicalSpace G] (A : DiscreteModule R Γ) (φ : G →ₜ* Γ) :=
+abbrev discreteModule_restrictAlong {G} [Group G] [TopologicalSpace G] (A : DiscreteModule R Γ) (φ : G →ₜ* Γ) :=
   of (A.ρ.comp φ.1)
 
 variable (U : Subgroup Γ) {M N P : DiscreteModule R Γ}
 
 /-- For a subgroup U of Γ, the discrete Γ-module A viewed as a discrete U-module. -/
-abbrev restrictTo := A.restrictAlong (subgroupIncl U)
+abbrev restrictTo := A.discreteModule_restrictAlong (subgroupIncl U)
 
 /-- For a subgroup U of Γ, the restriction map H²(Γ, A) → H²(U, A). -/
-abbrev resH2 : A.H2 →ₗ[R] (A.restrictTo U).H2 := pairMapH2 (subgroupIncl U) .id
+abbrev resH2 : A.discreteModule_H2 →ₗ[R] (A.restrictTo U).discreteModule_H2 := pairMapH2 (subgroupIncl U) .id
 
 /-- The linear map H²(Γ,M) → H²(Γ,N) induced by composing cocycles with a Γ-equivariant linear
 map M → N. -/
@@ -101,9 +101,9 @@ abbrev Hom.mapH2 (ι : M.Hom N) := pairMapH2 (.id Γ) _ ι.isIntertwining
 kernel of π is the image of ι. -/
 def IsShortExact (ι : M.Hom N) (π : N.Hom P) := (⇑ι).Injective ∧ (⇑ι).Exact π ∧ (⇑π).Surjective
 
-lemma IsShortExact.restrictAlong {G} [Group G] [TopologicalSpace G] {ι : M.Hom N} {π : N.Hom P} (φ :
-  G →ₜ* Γ) : IsShortExact ι π → (M.restrictAlong φ).IsShortExact (N := N.restrictAlong φ) (P :=
-  P.restrictAlong φ) ⟨_, (ι.2 <| φ ·)⟩ ⟨_, (π.2 <| φ ·)⟩ := _root_.id
+lemma IsShortExact.isShortExact_restrictAlong {G} [Group G] [TopologicalSpace G] {ι : M.Hom N} {π : N.Hom P} (φ :
+  G →ₜ* Γ) : IsShortExact ι π → (M.discreteModule_restrictAlong φ).IsShortExact (N := N.discreteModule_restrictAlong φ) (P :=
+  P.discreteModule_restrictAlong φ) ⟨_, (ι.2 <| φ ·)⟩ ⟨_, (π.2 <| φ ·)⟩ := _root_.id
 
 /-- A Γ-stable R-submodule W of a discrete Γ-module A, as a discrete Γ-module with the
 restricted action. -/
@@ -128,7 +128,7 @@ def const : A.Hom (A.funModule U) := ⟨.const, by tauto⟩
 open Fint in
 /-- The Γ-equivariant linear map from the A-valued functions on the finite set Γ/U to A sending
 f to the sum of its values. -/
-noncomputable def sum : (A.funModule U).Hom A :=
+noncomputable def discreteModule_sum : (A.funModule U).Hom A :=
     ⟨∑ x, .proj x, by simp [DFunLike.ext_iff, ← map_sum, (MulAction.bijective _).sum_comp]⟩
 
 /-- For a morphism ι: M → N of Γ-modules, the map on continuous 1-cocycles Z¹(M) → Z¹(N) given

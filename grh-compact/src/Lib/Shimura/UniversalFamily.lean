@@ -478,7 +478,7 @@ lemma UniversalFamily.isHolImmersionAt_datumPoint {P : Fin ν → _} {𝔪} p (h
   simpa [funext_iff] using fun i ↦ (Uniformisation.immersive_of_isPullback _
     (ThetaObject.thetaObject_isGroupBaseChange _).1 _).elim fun h k ↦ k _
     ((isJet_comp_iff ((hasFDerivAt_apply i p.2).add_const _) h).1 (by simpa [torusModel_π] using
-    ((isJet_comp_iff (hasFDerivAt_prodMk_right p.1 p.2) H).2 hv).comp_hom (U.family.proj (.inr i))))
+    ((isJet_comp_iff (hasFDerivAt_prodMk_right p.1 p.2) H).2 hv).comp_hom (U.family.thetaFamily_proj (.inr i))))
 
 /-- For an analytic family f and vectors P, the map sending p to the complex point of the cover
 C attached to the point of f with parameter p relative to P is holomorphic at every p over

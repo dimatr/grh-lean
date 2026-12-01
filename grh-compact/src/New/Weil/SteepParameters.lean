@@ -27,7 +27,7 @@ gap bounds, φ = conj ψ_l(α⁻¹·ω): φ is integrable on U(V)_∞, and the p
 λ(x) = `firstMinimum` of V moved by x, and L is the product named in the statement. -/
 lemma norm_poincare_period_sub_le {E n s} [Field E] [CMType E] [Fintype n] {V : Space E n s}
   [StablyUnram E] {F S a R A d} (hF : V.IsAutomorphic F) (hS : ∀ g, ‖F g‖ ≤ S) (ha : a ≠ 0) {l : _ →
-    @HCParam (n ⊕ Unit) (s ⊕ᵥ 1)} (hl : HasLevel F (principalLevel n a)) (hR : ∀ w,
+    @HCParam (n ⊕ Unit) (s ⊕ᵥ 1)} (hl : spaceDefs_HasLevel F (principalLevel n a)) (hR : ∀ w,
   R ≤ ‖Φ w a.val‖) (hA : 2 * numInfPlaces E * (card n + 1) + 2 ≤
   A) (hB : 8 * (card n + 1) ^ 2 < A) (hg : ∀ w, (l w).HasLargeGap (2 * A)) (R0 : 0 ≤ R) x (hx :
   d ^ 2 ≤ R * (V.move x).firstMinimum) (hd : numInfPlaces E ≤ d) (hD : 10 ≤ d)
@@ -35,7 +35,7 @@ lemma norm_poincare_period_sub_le {E n s} [Field E] [CMType E] [Fintype n] {V : 
   let ψ g (r : GInf E s) := φ (g * inl s _ ∘ r)
   let L := ∏ w, (2 * (‖(α w).1.1‖ * ‖(ω w).1.1‖) ^ 2) ^ A *
     (16 ^ A * volume.real {r : USign s | ‖r.1.1 - 1‖ ≤ 1})
-  let Z := V.sum (signedSpace (n := Unit) E 1); let i := sum.comp (.inl ..)
+  let Z := V.space_sum (signedSpace (n := Unit) E 1); let i := sum.comp (.inl ..)
     let v :=
       volume.real (SetLike.coe (principalLevel n a)); let X (γ : Z.Γ) h := (i x)⁻¹ * γ.1 * i h
       let K γ h := φ (X γ h).1 * indicator (principalLevel (n ⊕ Unit) a) 1 (X γ h).2
@@ -145,9 +145,9 @@ lemma IsTwoFactor.laplace_method {n m X S} [Fintype n] [Fintype m] [Fintype X] [
   β ^ (20 * (card n + card m) ^ 2) * ‖∫ s, l.laplaceIntegrand k j φ s ∂ν‖ := by
   obtain ⟨b : 16 ≤ β, a : 1 ≤ β.log⟩ := by bound,
     by grind [le_log_iff_exp_le, exp_one_lt_d9], hj.1, one_le_cast_card n, one_le_cast_card m
-  have hb := measure_ball_le_covering ν ((U.sum (signMatrix_sum ..)).comp j) 1 (by bound :
+  have hb := measure_ball_le_covering ν ((U.u_sum (signMatrix_sum ..)).comp j) 1 (by bound :
     _ ≤ 200 * β ^ 5) (by bound : _ ≤ β + 1) (by field; nlinarith : _ ≤ β ^ 8)
-  simp [U.sum, ← fromBlocks_one', sub_eq_add_neg, fromBlocks_neg, fromBlocks_add,
+  simp [U.u_sum, ← fromBlocks_one', sub_eq_add_neg, fromBlocks_neg, fromBlocks_add,
     -_root_.mul_inv_rev] at hb
   set N : ℕ := _ ^ 2; let g s := 2 / ‖(j s * 1).1.1.1‖
   have p c (_ : c ≤ 18 * N) s : ‖l.laplaceIntegrand k j φ s‖ ≤ g s ^ c := by
@@ -166,7 +166,7 @@ lemma IsTwoFactor.laplace_method {n m X S} [Fintype n] [Fintype m] [Fintype X] [
     have f : e ≤ 100⁻¹ := by nlinarith
     obtain ⟨r, z, w, v⟩ | o := (le_total ..).imp_left (H.exists_near_one e hB (by nlinarith) f s)
     · obtain ⟨⟨a, ⟨u, i⟩, b⟩, c, o, d⟩ := dsCoeff_gaussian_shape hg hL w t,
-        dsCoeff_gaussian_shape hg'.neg (by simpa) v t
+        dsCoeff_gaussian_shape hg'.hasGap_neg (by simpa) v t
       set x : ℂ := _ - a; set y : ℂ := _ - c; set E := rexp _
       grw [z.trans (by simp [y, HCParam.laplaceIntegrand, ↓← H.phase_logOneAdd r (by bound)
         (by bound), hCParam_phase, ← diagonal_neg,
@@ -257,17 +257,17 @@ local grind_pattern Data.w_add_gap_le => D.w a τ, D.w b τ
 /-- For either grid z, one ordering e of the indices gives the signs and parameter of the node
 (0, 0), offset 0, the shape `IsSteep` with bound w₀(τ) = `Data.w` 0 τ at every
 infinite place τ. -/
-lemma Data.exists_isSteep {P} (D : Data P) z : ∃ e : D.InitIndex 0 ⊕ Fin (2 * D.ϱ + 2 + z.toNat) ≃
+lemma Data.exists_isSteep {P} (D : Data P) z : ∃ e : D.InitIndex 0 ⊕ Fin (2 * D.data_ϱ + 2 + z.toNat) ≃
   _, ∀ τ, IsSteep (D.gridParam z 0 0 0 τ) (D.w 0 τ) e := by
   let ν : D.GridIndex z 0 0 ≃ _ := D.gridNumber z
-  use finSumFinEquiv.trans ((finCongr (by grind [n])).trans ν.symm), fun τ ↦ ?_
-  have p x : D.gridSigns z 0 0 0 x = entrySign 0 0 (ν x + 1 - D.k) ∧ D.gridParam z 0 0 0 τ x =
+  use finSumFinEquiv.trans ((finCongr (by grind [data_n])).trans ν.symm), fun τ ↦ ?_
+  have p x : D.gridSigns z 0 0 0 x = entrySign 0 0 (ν x + 1 - D.data_k) ∧ D.gridParam z 0 0 0 τ x =
     2 * D.rowParameter τ (ν x) + z.toNat := by cases z <;> aesop
   have : D.w D.h τ ≤ 2 * D.w 0 τ := by grind [(D.nat_le_of_hasLogBound : D.h ^ 2 ≤ D.w 0 τ)]
   have g
     y : let L := 2 * D.rowParameter τ (ν y) + z.toNat - 2 * (D.gridParam z 0 0 0 τ).lowestKType y
     let N := D.r + z.toNat; |L| ≤ N ∧
-    (ν y + 1 < D.k → L + N = ↑(N + N ⊓ D.k - 1 - 2 * ν y - (N - D.k) % 2)) := by
+    (ν y + 1 < D.data_k → L + N = ↑(N + N ⊓ D.data_k - 1 - 2 * ν y - (N - D.data_k) % 2)) := by
     simp_rw [two_mul_lowestKType (hasGap_gridParam ..), twoRho, Finset.card_filter,
       reindex_equiv ν.symm, p, ν.apply_symm_apply, entrySign_eq]; generalize (ν y).1 = a
     induction D.r + _ <;> simp [Finset.univ_eq_empty, ↓Fin.sum_univ_castSucc,

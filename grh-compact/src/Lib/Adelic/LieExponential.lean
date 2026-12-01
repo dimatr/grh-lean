@@ -128,10 +128,10 @@ lemma eq_zero_of_exp_eq_one {W} [AddCommGroup W] [Module ℝ W] (φ : W →ₗ[�
 lemma isPosRiemann_of_re_pos (h : ∀ u ≠ 0, 0 < (B u u).re) : IsPosRiemann B := by
   have := (h <| I • ·); simp_all; grind
 
-lemma IsPosRiemann.nsmul (h : IsPosRiemann B) {n} : n ≠ 0 →
+lemma IsPosRiemann.isPosRiemann_nsmul (h : IsPosRiemann B) {n} : n ≠ 0 →
   IsPosRiemann (n • B) := by simp_all [zero_lt_iff]
 
-instance [h : IsPosRiemann B] [NeZero n] : IsPosRiemann (n • B) := h.nsmul NeZero.out
+instance [h : IsPosRiemann B] [NeZero n] : IsPosRiemann (n • B) := h.isPosRiemann_nsmul NeZero.out
 
 variable {B B' : LatticeForm L} {χ χ' l m a} [hB : IsAppellHumbert B χ] (ha :
   a ∈ B.dualLattice) (hf : f ∈ B.thetaSpace χ)
@@ -160,11 +160,11 @@ lemma IsAppellHumbert.thetaShift_thetaShift u v : B.thetaShift u (B.thetaShift v
 
 lemma IsAppellHumbert.isAppellHumbert_add : IsAppellHumbert B' χ' → IsAppellHumbert (B + B') (χ * χ') := by aesop
 
-lemma IsAppellHumbert.neg : IsAppellHumbert (-B) χ⁻¹ := by aesop
+lemma IsAppellHumbert.isAppellHumbert_neg : IsAppellHumbert (-B) χ⁻¹ := by aesop
 
 instance IsAppellHumbert.nsmul : IsAppellHumbert (n • B) (χ ^ n) := by simp_all [mul_left_comm]
 
-instance IsAppellHumbert.shift a (C : RealComplexForm V := B) : IsAppellHumbert B fun l ↦
+instance IsAppellHumbert.isAppellHumbert_shift a (C : RealComplexForm V := B) : IsAppellHumbert B fun l ↦
   χ l * C.riemannPhase l a := by simp_all
 
 lemma IsAppellHumbert.thetaShift_comm u v : B.thetaShift u (B.thetaShift v f) =

@@ -78,7 +78,7 @@ lemma HodgeTatePair.contractionPow_cup l (x : H M _ a) (y : TotalH L _) :
   induction l generalizing a y
   simp [cross, cup_comp_homClass_right, ← homClass_comp]
   congr 2; exact abTensor_hom_ext fun X _ _ ↦
-    congrArg _ ((@ExteriorAlgebra.algebraMapInv X.GenericRing ..).map_mul ..)
+    congrArg _ ((@ExteriorAlgebra.algebraMapInv X.hodgeTatePair_GenericRing ..).map_mul ..)
   let E : Cocycle (abTensor formCoeff formCoeff) (piAbFunctor fun _ ↦ abTensor formCoeff
     formCoeff) := ⟨fun f ↦ ofHom (.pi (cond · (abTensorMap (contractionCocycle.component f)
     (formCoeff.map f)) (abTensorMap (formCoeff.map f) (contractionCocycle.component f)) |>.hom)),
@@ -179,7 +179,7 @@ have h := (m ..).trans congr($h.symm.1)
 obtain ⟨⟨ψ : _ ⟶ _⟩, ⟨⟩⟩ := a.isOpenSub.mem_of_isSquareZero _ D.isSquareZero_toGeneric x ⟨_, h⟩
 have h := a.eq_comp_of_map_point_eq _ h
 choose t e using fun r ↦ ((exact_mulMu_proj ..).2.2 ((ψ r).1.1 - _)).1 (by
-  erw [map_sub, proj.naturality_apply, (s r).2, (ψ _).2, congr($h r), sub_self])
+  erw [map_sub, thickeningOver_proj.naturality_apply, (s r).2, (ψ _).2, congr($h r), sub_self])
 refine (existsUnique_congr fun g ↦ ?_).1
   (existsUnique_hom _ _ f (Function.prod t (ψ · |>.1.2.2) ∘ a.coordinate))
 erw [and_congr_left_iff, Subtype.ext_iff, ← (m ..).congr_left, (a.injective _).eq_iff]
@@ -198,7 +198,7 @@ lemma PadicTest.structMap_twist {p} [ThePrime p] (g : Gp p) c z : (twist g c).st
 
 variable (g : Gp p) (c : PadicTest)
 
-lemma thickeningOver.mulMu_twist (t : c.GenericRing) : mulMu c t = mulMu (.twist g c)
+lemma thickeningOver.mulMu_twist (t : c.GenericRing) : thickeningOver_mulMu c t = thickeningOver_mulMu (.twist g c)
     (c.structMap (algebraMap _ (PadicAlgCl p) (cyclotomicGp g⁻¹).1) * t) := by
   obtain ⟨⟨x, rfl⟩, a, h⟩ := c.thetaGeneric_spec.1 t, Lift.mu_sq_dvd_smul_mu_sub g⁻¹
   have e a : algebraMap Ainf c.Thickening (g • a) = algebraMap _ (c.twist g).Thickening a := congr(

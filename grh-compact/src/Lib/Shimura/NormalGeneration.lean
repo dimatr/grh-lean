@@ -175,7 +175,7 @@ lemma HasGoodReduction.normBall_pow (R : HasGoodReduction (r • B) (χ ^ r) v r
     R.mem_of_mem_normBall (p _) le_rfl R.isAppellHumbert (p _) h.1 (fun b k ↦ by
     apply R.mem_of_mem_normBall (succ_nsmul B _ ▸ thetaSpace.mul (p a)
       (G.thetaShift_mem_of_dual (mem_dualLattice_nsmul.1 k) hf)) (by solve_by_elim [nsmul_mem])
-      (Y.shift b) ((thetaSpace.mul (P a) (Z.thetaShift_mem Hf _)).imp_right (by
+      (Y.isAppellHumbert_shift b) ((thetaSpace.mul (P a) (Z.thetaShift_mem Hf _)).imp_right (by
       simp; grind)) <;> grind [Y.thetaShift_mem, Submodule.mul_mem_mul, Submodule.pow_mem_pow,
       thetaShift_mul, (dualLattice_nsmul_le _ dv ·), thetaShift_pow, succ_nsmul,
       mem_dualLattice_nsmul, HasGoodReduction, sizeAt_mul, G.thetaNorm_thetaShift,

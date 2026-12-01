@@ -25,7 +25,7 @@ def forcedPart := ∑ σ, D.localAsk p (D.nominalWeight σ) σ
 
 /-- The divisibility asked of the chain of lifts at p: gain(p) = m(∑_τ ask_p(a, τ) + k·F(p)), τ
 over the tops; see `Data.localAsk`, `Data.forcedPart`. -/
-def gain := D.m * (∑ τ ∈ D.tops, D.localAsk p D.a τ + D.k * D.forcedPart p)
+def gain := D.m * (∑ τ ∈ D.tops, D.localAsk p D.a τ + D.data_k * D.forcedPart p)
 
 /-- The natural number p satisfies p < x₁ and χ_K(p) ≠ 1; for prime p, this says that p is below
 x₁ and inert or ramified in K. -/
@@ -43,7 +43,7 @@ def ceilLogM := p.clog D.m
 
 /-- The natural number δ_p = 𝔯f(n_m + 𝔯), with 𝔯 = `Data.ceilLogM` p, f the number of infinite
 places of E and n_m the last rank. -/
-def deltaP := D.ceilLogM p * D.f * (D.n D.m + D.ceilLogM p)
+def deltaP := D.ceilLogM p * D.f * (D.data_n D.m + D.ceilLogM p)
 
 /-- The natural number j_p = ⌈2mfa/p⌉, with f the number of infinite places of E. -/
 def jetCeil := ⌈(D.m * (2 * D.f * D.a / p) : ℝ)⌉₊
@@ -74,19 +74,19 @@ def _root_.couplingCount {Φ} (p : ℕ) (κ : Φ → ℕ → ℕ) n' (ev : Finse
 
 /-- The number of columns of height h at τ: a for h = 1 at tops, w_1(τ) − ⌊(k+t+1)/2⌋ for h = k,
 𝗁 − (t+1) for h > k, h ≡ k mod t+1, else 0. -/
-def κ := ite (h = 1) (ite (τ ∈ D.tops) D.a 0) (ite (h = D.k) (D.w 1 τ - (D.k + D.t + 1) / 2)
-    (ite (D.k < h ∧ D.t + 1 ∣ h - D.k) (D.h - (D.t + 1)) 0))
+def κ := ite (h = 1) (ite (τ ∈ D.tops) D.a 0) (ite (h = D.data_k) (D.w 1 τ - (D.data_k + D.t + 1) / 2)
+    (ite (D.data_k < h ∧ D.t + 1 ∣ h - D.data_k) (D.h - (D.t + 1)) 0))
 
-lemma κ_le a : ite (h = 1) a (D.κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.k) (D.w 1 τ) 0 + D.h := by
+lemma κ_le a : ite (h = 1) a (D.κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.data_k) (D.w 1 τ) 0 + D.h := by
   grind [κ]
 
 /-- The determinant exponent of the weight at stage j and place τ: 0 for j = 0, else ⌊𝗇_{j−1}/2⌋
 − w_j(τ). -/
-def lastEntry j τ := ite (j = 0) 0 (D.n (j - 1) / 2 - D.w j τ : ℤ)
+def lastEntry j τ := ite (j = 0) 0 (D.data_n (j - 1) / 2 - D.w j τ : ℤ)
 
 /-- The number h₂ − ⌊(t+1)/2⌋ if h ≥ k and h ≡ k mod t+1, else 0: the columns of height h that
 keep their height under branching to Y_m. -/
-def keptColumns := ite (D.k ≤ h ∧ D.t + 1 ∣ h - D.k) D.reducedHalfGap 0
+def keptColumns := ite (D.data_k ≤ h ∧ D.t + 1 ∣ h - D.data_k) D.reducedHalfGap 0
 
 /-- Columns of height h at τ of the weight on Y_m: c(h) + (κ_τ(h+1) − c(h+1)), c = `keptColumns`. -/
 def columnsY := D.keptColumns h + (D.κ τ (h + 1) - D.keptColumns (h + 1))

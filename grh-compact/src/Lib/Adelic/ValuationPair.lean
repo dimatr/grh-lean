@@ -384,7 +384,7 @@ abbrev IsValuationPair := ∀ a b : A, ∃ e : R, e.1 * e = e ∧ R ∙ a ⊔ R 
 lemma isValuationPair_valuationSubring {F} [Field F] (O : ValuationSubring F) :
   IsValuationPair O.1 := (by simp; grind [O.mem_or_inv_mem <| · / ·, O.zero_mem, O.one_mem])
 
-lemma IsValuationPair.top : IsValuationPair R →
+lemma IsValuationPair.top_2 : IsValuationPair R →
   @IsValuationPair R _ ⊤ := by simp_all [Subtype.ext_iff, IsValuationPair]
 
 attribute [local simp] add_mul mul_add smul_smul mul_sub sub_mul

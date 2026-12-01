@@ -14,7 +14,7 @@ group and its compactness. -/
 /-- The block embedding a ↦ diag(a, 1) of U(diag ε) into the unitary group of the concatenated
 signs (ε, η). -/
 @[simps! apply_coe_val] noncomputable def U.inl {n m} [Fintype n]
-  [Fintype m] (ε : n → _) (η : m → _) := (sum (signMatrix_sum ε η)).comp (.inl ..)
+  [Fintype m] (ε : n → _) (η : m → _) := (u_sum (signMatrix_sum ε η)).comp (.inl ..)
 
 variable (E) {n} [Field E] [NumberField E] [NumberField.IsCMField E] [Fintype n] (s : n → ℤˣ)
 

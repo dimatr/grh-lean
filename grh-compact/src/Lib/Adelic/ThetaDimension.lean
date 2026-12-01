@@ -91,7 +91,7 @@ then the Riemann form of B is zero, χ = 1 on L, and f(z) = exp(B(z, z)/2)·f(0)
 lemma IsAppellHumbert.eq_exp_of_ne_zero (h0 : ∀ z, f z ≠ 0) : B.riemannForm = 0 ∧
   (∀ l ∈ L, χ l = 1) ∧ ∀ z, f z = (B z z / 2).exp * f 0 :=
   have h z := (le_total ..).elim (apply_smul_of_nonpos hf z) fun _ t ↦ by simpa [exp_neg,
-    field, *] using (hB.neg.apply_smul_of_nonpos ⟨hf.1.inv h0, by simp_all [hf.2, exp_add, exp_neg,
+    field, *] using (hB.isAppellHumbert_neg.apply_smul_of_nonpos ⟨hf.1.inv h0, by simp_all [hf.2, exp_add, exp_neg,
     field]⟩ z (by simpa) t).symm
   have q z := by simpa [*] using congr(‖$(h (I • z) 1)‖)
   ⟨LinearMap.ext₂ (have := q <| · + I • ·; by simp_all [riemannForm, smul_smul]; linarith), fun l ↦

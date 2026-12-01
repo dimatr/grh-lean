@@ -209,11 +209,11 @@ instance : CoeFun (GlModule n M) fun _ ↦ Matrix n n ℂ → End ℂ M := ⟨(�
 
 /-- For a gl_n-module and indices a, b, the endomorphism by which the elementary matrix E_{ab}
 acts. -/
-abbrev GlModule.E a b := ρ (.single a b 1)
+abbrev GlModule.glModule_E a b := ρ (.single a b 1)
 
 /-- For a gl_n(ℂ)-module and a subspace stable under all X, the gl_n(ℂ)-module structure on that
 subspace obtained by restricting the action. -/
-def GlModule.restrictTo p (h : ∀ X, p ∈ (ρ X).invtSubmodule) : GlModule n p := by
+def GlModule.glModule_restrictTo p (h : ∀ X, p ∈ (ρ X).invtSubmodule) : GlModule n p := by
   use! (.restrict _ <| h ·) <;> aesop (add simp map_bracket)
 
 /-- The gl_n-module ρ on M is the derivative of π along ι: d/dt π(exp tY)ιv at t = 0 equals
@@ -222,11 +222,11 @@ def IsDerivedAction := ∀ Y v, HasDerivAt (fun t : ℝ ↦ π (expU (t • Y)) 
 
 /-- The vector x is killed by the compact raising operators for l: E_ab x = 0 whenever ε_a = ε_b
 and l_b < l_a. -/
-@[simp] abbrev GlModule.IsCompactPrimitive x := ∀ a b, ε a = ε b → l b < l a → ρ.E a b x = 0
+@[simp] abbrev GlModule.IsCompactPrimitive x := ∀ a b, ε a = ε b → l b < l a → ρ.glModule_E a b x = 0
 
 /-- The vector x is K-highest of weight ν: E_aa x = ν_a x for all a, and E_ab x = 0 whenever ε_a
 = ε_b and l_b < l_a. -/
-def HCParam.IsKHighest (ν : n → ℤ) x := (∀ a, ρ.E a a x = (ν a : ℂ) • x) ∧ ρ.IsCompactPrimitive l x
+def HCParam.IsKHighest (ν : n → ℤ) x := (∀ a, ρ.glModule_E a a x = (ν a : ℂ) • x) ∧ ρ.IsCompactPrimitive l x
 
 /-- The set of integer vectors β with ⟨o, β⟩ ≤ 0 for every integer vector o such that o_i < o_j
 whenever l_i > l_j. -/
@@ -239,6 +239,6 @@ def GlModule.IsCoeffMap (c : U J → M →ₗ[ℂ] X) := ∀ g Y v t, HasDerivAt
 
 /-- For a relation r on indices, the endomorphism Σ E_ab E_ba of a gl_n-module, summed over the
 pairs (a,b) with r(a,b). -/
-def GlModule.casimir r [DecidableRel r] := ∑ a, ∑ b with r a b, ρ.E a b * ρ.E b a
+def GlModule.casimir r [DecidableRel r] := ∑ a, ∑ b with r a b, ρ.glModule_E a b * ρ.glModule_E b a
 
 abbrev GlModule.casimirK (ε : n → ℤˣ) (ρ : GlModule n M) := ρ.casimir (ε · = ε ·)

@@ -182,8 +182,8 @@ variable {r} {n : Type} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {c : (i : 
 
 namespace IsApt
 
-lemma isApt_card_le : IsApt O c ϑ → Fintype.card n ≤ 2 * D.n D.m := by
-  grind [IsApt, Data.n, mul_le_mul_left D.le_m D.t]
+lemma isApt_card_le : IsApt O c ϑ → Fintype.card n ≤ 2 * D.data_n D.m := by
+  grind [IsApt, Data.data_n, mul_le_mul_left D.le_m D.t]
 
 lemma isSymmetric_tupleProj : (tupleProj O c).IsSymmetric :=
   O.innerAt_groupAlgAction (isCentralProj_tupleIdem _) _

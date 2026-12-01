@@ -79,7 +79,7 @@ variable {E n}
 1‖ ≤ δ, then |F(g)| ≤ C. -/
 lemma _root_.Space.IsForm.norm_le_of_firstMinimum_lt (hF : V.IsForm e F) (he :
   IsCuspKernel B e) {N} [NeZero N] (hN' : ↑N ∈ differentIdeal ℤ (𝓞 E)) {M : ℕ} (hM : M ≠ 0) (hK :
-  HasLevel F (principalLevel n M)) {δ} (h0 : 0 < δ) (h1 : δ ≤ 1) {g C} (h :
+  spaceDefs_HasLevel F (principalLevel n M)) {δ} (h0 : 0 < δ) (h1 : δ ≤ 1) {g C} (h :
   (V.move g).firstMinimum < (δ / (M * cuspConst E n N ^ 2)) ^ card n)
   (c : ∀ x, dist x 1 ≤ δ → ‖F (g * (x, 1)) - F g‖ ≤ C) : ‖F g‖ ≤ C := by
   have z := one_le_cuspConst E n N
@@ -175,7 +175,7 @@ variable {E : Type} {n s} [Field E] [CMType E] [Fintype n] {V : Space E n s} {e 
 that every form F of type e and level K with |F| ≤ c satisfies |F(g)|·ht(g)^A ≤ cR for all
 g. -/
 lemma Space.exists_norm_mul_height_pow_le {B : ℕ} (he : IsCuspKernel B e) (K :
-  OpenSubgroup (Gf E n)) A : ∃ R, ∀ {F c}, V.IsForm e F → HasLevel F K → (∀ g, ‖F g‖ ≤ c) →
+  OpenSubgroup (Gf E n)) A : ∃ R, ∀ {F c}, V.IsForm e F → spaceDefs_HasLevel F K → (∀ g, ‖F g‖ ≤ c) →
   ∀ g, ‖F g‖ * V.height g ^ A ≤ c * R := by
   obtain ⟨⟨α, H⟩, M, hM, _⟩ := he.3, exists_principalLevel_subset K.mem_nhds_one
   have ⟨D, d, hD⟩ :=
@@ -235,7 +235,7 @@ omit he
 c(γg) = ∑_i W_i(g) with countably many measurable W_i and ∑|W_i| bounded. Then ∑ R(e)W_i is
 a form of type e. -/
 lemma Space.exists_form_eq_tsum {s} {V : Space E n s} {e} (he : IsIdempotentKernel e) (K :
-  OpenSubgroup _) {ι} [Countable ι] {W : ι → _} (hc : ∀ i, Measurable (W i)) {c} (hK : HasLevel c K)
+  OpenSubgroup _) {ι} [Countable ι] {W : ι → _} (hc : ∀ i, Measurable (W i)) {c} (hK : spaceDefs_HasLevel c K)
   (hP : ∀ g, ∑' γ : V.Γ, c (↑γ * g) = ∑' i, W i g) {M} (hM : M ≠ ⊤) (h : ∀ g, ∑' i, ‖W i g‖ₑ ≤ M) :
   ∃ y : levelSpace (V.formRep e) K, y.1.1 = fun g ↦ ∑' i, realConv e (W i) g := by
   convert exists_form_eq_realConv K ⟨by fun_prop, _,

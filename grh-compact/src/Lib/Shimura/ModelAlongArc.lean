@@ -398,8 +398,8 @@ lemma riemann_relation {p} (hp : IsRiemannTuple p D) (ht : ∑ k, star (p k).1 �
   obtain ⟨_, d⟩ := x.discreteTopology_latticeOver_lagrangian.of_subset m,
     ((dualLattice_nsmul_le r fun _ ↦ (x.nsmul_mem_latticeOver r).1).antisymm fun _ h
     _ ↦ by simpa using h _ ∘ (x.nsmul_mem_latticeOver r).2).trans x.dualLattice_periodLattice
-  rw [← x.relIndex_latticeOver, ← (((x.isAppellHumbert_of_le m).nsmul _).shift _
-    _).sum_shift_mul_shift (hp := x.isPosRiemann.nsmul r) _ (⟨_, d.ge <| x.torsionLift_mem ·⟩)
+  rw [← x.relIndex_latticeOver, ← (((x.isAppellHumbert_of_le m).nsmul _).isAppellHumbert_shift _
+    _).sum_shift_mul_shift (hp := x.isPosRiemann.isPosRiemann_nsmul r) _ (⟨_, d.ge <| x.torsionLift_mem ·⟩)
     (d.le ·.2 |>.elim fun y ⟨h, e⟩ ↦ ⟨.addLeft ⟨_, h⟩, by simp [← e, ← map_add, ← map_sub]; simp⟩)
     ⟨_, ?_⟩ ⟨_, ?_⟩] <;> try exact ⟨by fun_prop [thetaProduct], fun l
     h z ↦ by erw [mul_right_comm, ← x.thetaShift_thetaProduct ‹_› ‹_› (x.latticeOver_mono
@@ -664,7 +664,7 @@ lemma PeriodMap.exists_uniformisation_of_dense {A N} [IsAbelianScheme A] d (h :
     have H0 z : G (F z) ≠ 0 := (hl z).isHomogCoords_ne_zero.elim fun i k ↦ ((P t).4 z).isHomogCoords_ne_zero.elim fun a m h ↦
       m (by simpa [*] using H _ a _ (((P h').4 ..).1.1 ((hl ..).1.2 k.isUnit)).ne_zero)
     simpa [F.map_zero ▸ H0 0, h'.2.ne_zero hl', field, eq_comm, one_smul ℂ l ▸
-      (h'.2.isAppellHumbert_add t.2.neg).apply_smul_of_nonpos hG l (by simp) 1] using
+      (h'.2.isAppellHumbert_add t.2.isAppellHumbert_neg).apply_smul_of_nonpos hG l (by simp) 1] using
       hG.2 _ hl' 0) _ (h'.pull_translate (u.atGeneric_add b))
   let G := LinearEquiv.ofBijective F.1 (.of_comp_left (f :=
     (B'.riemannForm ∘ₗ F.1.restrictScalars ℝ).flip) (BilinForm.toDual _
@@ -794,7 +794,7 @@ lemma exists_matrix_of_hom ψ [hψ : IsLinear ψ] {μ : ℕ} (hμ : μ ≠ 0) (H
     ← toRealVectors_injective.eq_iff])), denseRange_toRealVectors.eq⟩
   obtain ⟨z, rfl⟩ := z.mulVec_injective_iff_isUnit.1 fun a b k ↦
     toRealVectors_injective (Y.Q.injective (sub_eq_zero.1
-    ((R.1 ▸ (Y.isPosRiemann.nsmul hμ).nondegenerate (L := Y.periodLattice)).1 _ (by simp [*]))))
+    ((R.1 ▸ (Y.isPosRiemann.isPosRiemann_nsmul hμ).nondegenerate (L := Y.periodLattice)).1 _ (by simp [*]))))
   use z, ?_, ?_, Y.isPeriodMap.ratConj_eq Y'.isPeriodMap F h <;> simp_all [↓← Y.riemannForm_eq,
     Y'.riemannForm_eq, ↓map_conjTranspose_mul_mul]
 

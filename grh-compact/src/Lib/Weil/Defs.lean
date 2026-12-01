@@ -159,7 +159,7 @@ subgroup of G_f. -/
 structure IsAutomorphic (F : G E s → ℂ) where
   continuous : Continuous F
   rat_mul : V.Γ.FixesLeft F
-  exists_level : ∃ K : OpenSubgroup _, HasLevel F K
+  exists_level : ∃ K : OpenSubgroup _, spaceDefs_HasLevel F K
 
 lemma isAutomorphic_const c : V.IsAutomorphic fun _ ↦ c := by use ?_ <;> continuity
 
@@ -211,23 +211,23 @@ lemma IsForm.isForm_comp_mul_right {e} (k : V.IsForm e F) a :
 
 /-- The complex vector space of forms of type e for the space V, as a type; it carries the
 Petersson inner product. -/
-def Form := ↥(ofLinearComb {F | V'.IsForm e F} ⟨0, isAutomorphic_const .., by aesop, by simp⟩ fun _
+def space_Form := ↥(ofLinearComb {F | V'.IsForm e F} ⟨0, isAutomorphic_const .., by aesop, by simp⟩ fun _
   h _ k x y ↦ ⟨h.map₂ k.1 (x * · + y * ·), ⟨_, (by simp; grw [norm_add_le, norm_mul, norm_mul,
   h.2.choose_spec ·, k.2.choose_spec])⟩, have j F (h : V'.IsForm e F) i :=
     (And.intro (h.3 i) fun g ↦ (h.isBoundedMeasurable.integrable_mul_comp i (g * ⟨·, 1⟩)).const_mul)
   by simp_all [mul_add, integral_add, mul_left_comm]⟩) deriving AddCommGroup, Module ℂ
 
-instance : CoeFun (V'.Form e) fun _ ↦ G E s → ℂ := ⟨(·.1)⟩
+instance : CoeFun (V'.space_Form e) fun _ ↦ G E s → ℂ := ⟨(·.1)⟩
 
-instance peterssonCore : InnerProductSpace.Core ℂ (V'.Form e) := have k (F F' : V'.Form e) :=
+instance peterssonCore : InnerProductSpace.Core ℂ (V'.space_Form e) := have k (F F' : V'.space_Form e) :=
        (integral_congr_ae (F.2.isForm_memLp.coeFn_toLp.comp₂ (inner ℂ) F'.2.isForm_memLp.coeFn_toLp)).symm
   ⟨by use! (V'.petersson · ·) <;> simp_all [↓← L2.inner_def, mul_comm, sq, ← inner_add_left,
     ← inner_smul_left] <;> bound, fun ⟨_, h⟩ ↦ Subtype.ext ∘ h.eq_zero_of_petersson_self h.isForm_memLp⟩
 
-instance : NormedAddCommGroup (V'.Form e) := (peterssonCore ..).toNormedAddCommGroup
+instance : NormedAddCommGroup (V'.space_Form e) := (peterssonCore ..).toNormedAddCommGroup
 
-instance : InnerProductSpace ℂ (V'.Form e) := .ofCore _
+instance : InnerProductSpace ℂ (V'.space_Form e) := .ofCore _
 
 /-- The representation of G_f on forms of type e by right translation. -/
-def formRep (V : Space E n s) (e : GInf E s → ℂ) : Representation ℂ (Gf E n) (V.Form e) :=
+def formRep (V : Space E n s) (e : GInf E s → ℂ) : Representation ℂ (Gf E n) (V.space_Form e) :=
   (finRightRep ..).subrepresentation _ fun _ _ ↦ (·.isForm_comp_mul_right _)

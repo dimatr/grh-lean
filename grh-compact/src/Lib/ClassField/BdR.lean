@@ -126,7 +126,7 @@ lemma exists_Ainf_eq_of_contraction {p} [ThePrime p] (V : Set _) n (u : Ainf) (h
     let ⟨c, z, C⟩ := ih w W
     refine (pow_dvd_of_map (x := u * frobEnd c) (n := n) (map_mul (algebraMap _ BPlus) _)
       (by simpa) (by simp [↓← thetaBPlus_eq_zero_iff, theta_eq_zero_iff_xi_dvd]) ⟨_, ?E⟩).imp fun d
-      e ↦ ⟨u * X * frobEnd z, injective_Amax_BPlus (by simpa [e, N] using! ?E)⟩
+      e ↦ ⟨u * amax_X * frobEnd z, injective_Amax_BPlus (by simpa [e, N] using! ?E)⟩
     simp_all [smul_def, mul_pow, ← frobEnd_algebraMap, frobEnd_algebraMap tau, ← xi_mul_tau]; grind
   peel by simpa [SModEq.sub_mem] using IsPrecomplete.prec' a fun h ↦ .sub_mem.2 ((mul_top
     _).ge (mem_span_pow_of_p_pow_dvd (by simp [H, dvd_sub, (pow_dvd_pow _ h).trans])))

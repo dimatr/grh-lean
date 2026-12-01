@@ -17,7 +17,7 @@ variable {P} (D : Data P) {p : ℕ}
 
 /-- Admissible pairing data, with σ* = −p^{i_σ}σ: y_σ ≠ 0 forces i_σ odd and (p/d) = −1; if y_σ,
 y_t ≠ 0, j ≤ i_σ odd, −p^j t = σ*, then (t,j) = (σ,i_σ); p^{i_t}y_t + ∑_{σ* = t} y_σ ≤ n_t. -/
-def IsFrobPacking {s} (p : ℕ) (n i y : P.Φ s → ℕ) := let pr j σ := P.placeOfInt s (-p ^ j) * σ
+def IsFrobPacking {s} (p : ℕ) (n i y : P.Φ s → ℕ) := let pr j σ := P.parameters_placeOfInt s (-p ^ j) * σ
   (∀ σ, y σ ≠ 0 → Odd (i σ) ∧ chiK P.d p = -1) ∧ (∀ σ t, ∀ j < i σ, y σ ≠ 0 → y t ≠ 0 → Odd j
            → pr j t ≠ pr (i σ) σ) ∧ ∀ t, p ^ i t * y t + ∑ σ with pr (i σ) σ = t, y σ ≤ n t
 
@@ -32,7 +32,7 @@ lemma Data.summable_localAsk [Fact p.Prime] (h : chiK P.d p ≠ 1) y σ : Summab
   nominalWeight_nonneg, norm_eq_abs])
 
 /-- The square of ∏_{i=1}^{c} (l + i), where c = ⌈60b/k⌉ and l = max(n_s − c, 0). -/
-noncomputable def Data.depthLossInt n := let c := ⌈60 * D.b / D.k⌉₊; (n - c + 1).ascFactorial c ^ 2
+noncomputable def Data.depthLossInt n := let c := ⌈60 * D.b / D.data_k⌉₊; (n - c + 1).ascFactorial c ^ 2
 
 /-- Let w(σ) ≤ n_σ ≤ w(σ) + x^42, p prime, (p/d) ≠ 1, L = F(p) + ∑v_p(`Data.depthLossInt`). Some i,
 y, admissible (`IsFrobPacking`, partners −p^jσ, y = 0 unless p is inert), have (p/d) = −1, i = 1,
@@ -49,7 +49,7 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
     factorization_def, *] at v hl ⊢
   set c := ⌈(_ : ℝ)⌉₊
   have w m := @padicValNat_mul_div_factorial p m _ ▸ padicValNat_factorial_mul _
-  by_cases! hk : D.k < p
+  by_cases! hk : D.data_k < p
   · have ⟨_, g⟩ := hl.resolve_left (hk.not_ge <| ·.1 ▸ D.nat_le_of_hasLogBound)
     have h0 s : (n s - c) / p ≤ c := by
       grw [← @cast_le ℝ, cast_div_le, sub_le, ← le_ceil, (hn _).2, nominalWeight_add_le, hk]; bound
@@ -111,7 +111,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
   ∃ τ ≤ n, b.degree = ∑ σ, y σ * (p ^ i σ + 1) ∧ τ.degree = ∑ σ, y σ ∧ HasLargeSplit N 6 b (p ^ ((1
   - 1 / (p - 1)) * τ.degree + nonsplitWeight P.d p * b.degree + ∑ x, ↑(padicValNat p (τ x)!))) := by
   obtain ⟨_, ϖ, _, hϖ, -, J⟩ := hp.1.pos, P.thetaProducts_normal_form s l
-  let t σ := (P.placeOfInt s (-p ^ i σ) * σ, ())
+  let t σ := (P.parameters_placeOfInt s (-p ^ i σ) * σ, ())
   let F := Θ.rescale fun _ ↦ ϖ
   let τ (s : Finset (Σ σ, Fin (y σ))) := ∑ x ∈ s, fun₀ | t x.1 => 1
   have ⟨Q, _, u, q, g⟩ := @cons_induction _ (fun s ↦ ∃ Q, ∃ u ≠ 0, IsLowestTerm (if y ·.1 = 0 then
@@ -217,7 +217,7 @@ open Matrix Finset Subgroup Ideal Fintype
 namespace Data
 
 variable {P} (D : Data P) (j) {w}
-attribute [local grind] κ keptColumns lastEntry n reducedHalfGap
+attribute [local grind] κ keptColumns lastEntry data_n reducedHalfGap
 
 @[simp] lemma π_ne_zero : D.data_π ≠ 0 := by grind [data_π, NeZero.natCast_ne]
 
@@ -251,17 +251,17 @@ instance isLevel_columnLevel {j} : IsLevel (D.columnLevel j) := ⟨inf_le_of_lef
 
 /-- A chosen bijection between Y_m and the indices of X_m other than the last, which have the same
 cardinality. -/
-def lastIndexEquiv : D.Y D.m ≃ D.InitIndex D.m := equivOfCardEq (by simp; grind [ϱ])
+def lastIndexEquiv : D.Y D.m ≃ D.InitIndex D.m := equivOfCardEq (by simp; grind [data_ϱ])
 
 /-- An integer matrix from weight κ on X_m to weight `Data.columnsY` on Y_m, chosen with the
 branching properties (GL_{n+1} to GL_n) of `exists_branching_matrix`. -/
 def branching := Classical.indefiniteDescription _ (exists_branching_matrix (fun _ ↦
-  D.lastIndexEquiv.sumCongr (.refl _)) D.columnsY D.k (D.lastEntry D.m) (D.lastEntry D.m)
+  D.lastIndexEquiv.sumCongr (.refl _)) D.columnsY D.data_k (D.lastEntry D.m) (D.lastEntry D.m)
   (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.κ))
   (by bound) (by grind) (by simp (disch := grind [dvd_mul_left]) [ite_eq_right, card_congr
-  D.lastIndexEquiv, keptColumns, reducedHalfGap, n, Nat.sub_right_comm _ 1, Nat.dvd_sub_iff_right]))
+  D.lastIndexEquiv, keptColumns, reducedHalfGap, data_n, Nat.sub_right_comm _ 1, Nat.dvd_sub_iff_right]))
 
-lemma card_X : card (D.X j) = D.n j := by simp; grind
+lemma card_X : card (D.X j) = D.data_n j := by simp; grind
 
 lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 0) g = ⊥ :=
   D.classAut_eq_bot_of_le_chosenLevel inf_le_left (by grind [card_X])
@@ -294,7 +294,7 @@ def restrictToY := (∏ τ, Φ τ (star ↑D.data_π) ^ (-D.branchExp τ)) •
   ((D.branching.1.map (↑)).mulVecLin.compLeft _ ∘ₗ .funLeft ℂ _ D.borderU).restrict (p :=
   AlgForm ..) (q := AlgForm ..) (id fun ψ ↦ .imp (((rightStab ψ).comap
   D.borderU).isOpen_mono (fun _ ↦ (by simp [· _])) <| ·.preimage ((U.u_isClosedEmbedding_mat
-  isUnit_one).continuous_iff.2 (.matrix_reindex (by simp [U.sum]; fun_prop) ..))) fun k _ _ ↦ by
+  isUnit_one).continuous_iff.2 (.matrix_reindex (by simp [U.u_sum]; fun_prop) ..))) fun k _ _ ↦ by
   simp [stdSpace_weightRep_apply]
   erw [block_embFin, k, stdSpace_weightRep_apply, mulVec_mulVec, D.branching.2.1 _ _ 1,
     Finset.prod_eq_one, one_smul] <;>

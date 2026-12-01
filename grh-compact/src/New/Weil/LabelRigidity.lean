@@ -22,16 +22,16 @@ J_m] = C·N(Q)^k·δ^m·N_m/(N₀N₁^m). Here J_m is the level of `Data.lastRes
 `AuxPair.gramFactor` of the first auxiliary pair, N_n = `Data.triangleOrder` false ϑ n. -/
 lemma stdLevelIndex_lastResLevel_eq : ∃ C, ∃ k : ℤ, ∀ ϑ :
   D.MFoldTwist, let w := triangleOrder false ϑ; stdLevelIndex (levelOf _ (D.lastResLevel ϑ)) = C *
-    card (D.𝔪 ϑ 0).ResRing ^ k * (D.auxPair ϑ 1).gramFactor ^ D.m * w D.m / (w 0 * w 1 ^ D.m) := by
+    card (D.𝔪 ϑ 0).ResRing ^ k * (D.data_auxPair ϑ 1).gramFactor ^ D.m * w D.m / (w 0 * w 1 ^ D.m) := by
   choose k K using card_parabolic_blockNumber D.RowIndex (Fin _)
-  use D.triangleOrder false 1 0 * (D.triangleOrder false 1 1 / (D.auxPair .one 1).gramFactor) ^ D.m,
+  use D.triangleOrder false 1 0 * (D.triangleOrder false 1 1 / (D.data_auxPair .one 1).gramFactor) ^ D.m,
     (k 1 - D.t * card D.RowIndex) * D.m - k D.m, fun ϑ ↦ ?_
   let := Prop.linearOrder
   have f n w : _ = Nat.card (GL (D.GridIndex false 0 n) _) :=
     K n (ResField ((D.levelPlaces ϑ).twistPlace w)) ▸ index_mul_card _
   simp +instances [inf_top_eq, inf_bot_eq, ↓fun R [CommRing R] ↦ (ext fun _ ↦ forall₂_congr
     (by simp! [lt_iff_le_and_ne]) : parabolic (R := R) (· ∉ Set.range (.inl : D.RowIndex ↪ D.Y 1)) =
-    parabolic (blockNumber 1)), AuxPair.gramFactor, auxPair, AuxPair.rankDiff, triangleOrder,
+    parabolic (blockNumber 1)), AuxPair.gramFactor, data_auxPair, AuxPair.rankDiff, triangleOrder,
     triangleModulus, lastResLevel, ← f 1, ← f D.m, auxLevel, index_rangeParabolic,
     card_levelModulus_resRing, LevelPlaces.card_GL_levelModulus, field, card_ResField,
     relIndex_levelOf, Nat.card_pi, index_pi_univ, div_pow,
@@ -154,7 +154,7 @@ abbrev Data.HasRigidLabels {P} (D : Data P) {s} (V : Space D.E D.RowIndex s) := 
 most one primitive label of degree r occurs in each p-part of the forms on W_j. -/
 lemma Data.hasRigidLabels_spaceW {P} (D : Data P) (j : D.LiftIndex) : D.HasRigidLabels (D.spaceW
   j) := fun p x ↦ D.occurringLabels_subsingleton _ (D.auxLift_injective .one) (fun _ h _ a ↦
-  D.lifts_auxLift _ h _ a.1 (by simp_all [auxPair, levelPlaces, IsSplitOffLevel]; tauto)) x 1 _
+  D.lifts_auxLift _ h _ a.1 (by simp_all [data_auxPair, levelPlaces, IsSplitOffLevel]; tauto)) x 1 _
   (fun _ ↦ by simpa [auxLift_principalRep] using! D.hasParahoricType_chosenGLRep fun _ ↦ rfl)
   (fun _ ↦ by lia) (by simpa using! D.omega_zpow_mul_pow_eq_one _ rfl) (by simp)
 

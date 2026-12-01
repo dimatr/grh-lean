@@ -47,7 +47,7 @@ namespace IsHermitianAction
 
 /-- The canonical multiplier x ↦ exp(πi E(βx, x)) of the hermitian data, where E is the Riemann
 form of B. -/
-@[simp] abbrev multiplier (_ : IsHermitianAction L B F β) := canonicalMultiplier B (F β)
+@[simp] abbrev isHermitianAction_multiplier (_ : IsHermitianAction L B F β) := canonicalMultiplier B (F β)
 
 /-- Normalised translation by x, acting on functions V → ℂ: the twisted translation
 `thetaShift` for B, divided by exp(πi E(βx, x)), E the Riemann form of B. -/
@@ -76,14 +76,14 @@ omit [IsDomain R] [Module.Finite ℤ R]
 lemma riemannForm_beta u w : B.riemannForm (F β u) w =
   B.riemannForm u w - B.riemannForm u (F β w) := by simp [riemannForm, h.4, h.6]; ring
 
-lemma isAppellHumbert : IsAppellHumbert B h.multiplier := by grind
+lemma isAppellHumbert : IsAppellHumbert B h.isHermitianAction_multiplier := by grind
   [isAppellHumbert_canonicalMultiplier, riemannForm_beta, IsHermitianAction, conj_re]
 
 lemma riemannPhase_eq_one {a} (hx : x ∈ B.dualLattice) (hy : F (star a) y ∈ L) :
   B.riemannPhase (F a x) y = 1 :=
   by grind [hx _ hy, riemannForm_def, IsHermitianAction, Circle.coe_eq_one, fourierChar_eq_one]
 
-lemma multiplier_eq_exp : h.multiplier x = exp (B x (F (star β) x) - B x x / 2) := by grind
+lemma multiplier_eq_exp : h.isHermitianAction_multiplier x = exp (B x (F (star β) x) - B x x / 2) := by grind
   [canonicalMultiplier, h.isAppellHumbert.sub_eq_riemannForm, IsHermitianAction]
 
 lemma isHermitianAction_nsmul {m} (hm : m ≠ 0) : IsHermitianAction L (m • B) F β := by use h.1, ?_, ?_, ?_,
@@ -154,7 +154,7 @@ lemma exp_eq_of_mem_lattice {s t} : x ∈ L → y ∈ L → s = t + B x y - B y 
     ofReal_intCast]
 
 lemma poincareSeries_add l (hl : l ∈ L) : h.isAppellHumbert.poincareSeries (x + l) y =
-  (h.multiplier l)⁻¹ * exp (-(B l x + B l l / 2)) * h.isAppellHumbert.poincareSeries x y :=
+  (h.isHermitianAction_multiplier l)⁻¹ * exp (-(B l x + B l l / 2)) * h.isAppellHumbert.poincareSeries x y :=
   ((Equiv.addRight ⟨l, hl⟩).tsum_eq _).symm.trans ((tsum_congr (by
   simp [IsAppellHumbert.poincareTerm, h.isAppellHumbert.3, *, ← exp_add,
     field]; grind [h.isAppellHumbert.sub_eq_riemannForm])).trans tsum_mul_left)
@@ -233,10 +233,10 @@ include h
 lemma normShift_comm x y : h.normShift x (h.normShift y f) = B.riemannPhase x y • h.normShift y
   (h.normShift x f) := by simp [normalizedShift, h.isAppellHumbert.thetaShift_comm x]; module
 
-lemma multiplier_sq l (k : l ∈ L) : h.multiplier l ^ 2 = 1 :=
+lemma multiplier_sq l (k : l ∈ L) : h.isHermitianAction_multiplier l ^ 2 = 1 :=
   h.isAppellHumbert.exp_riemannForm_pow_eq_one (nsmul_mem (h.1 _ l k) 1) (nsmul_mem k 1)
 
-lemma isAmpleType : IsAmpleType B h.multiplier :=
+lemma isAmpleType : IsAmpleType B h.isHermitianAction_multiplier :=
   ⟨h.isAppellHumbert, isPosRiemann_of_re_pos h.3, 2, nofun, h.multiplier_sq⟩
 
 attribute [local simp] funLeft canonicalMultiplier out_mem_iff_eq_zero thetaShift_apply mul_smul
@@ -272,7 +272,7 @@ include hd h1
 multiplier χ has ∑_{z ∈ (V/L)[d]} χ(cz)⁻¹(U_{cz}t)(cx) = μ·t(dx), U the twisted translation,
 μ = #(V/L)[d] times the mean of `IsAppellHumbert.poincareSeries`(dx, cx). -/
 lemma exists_sum_normShift_eq_smul : ∃ μ, ∑ _ : h.MulKernel d, quotMean L.toAddSubgroup (fun x ↦
-  h.isAppellHumbert.poincareSeries (F d x) (F c x)) = μ ∧ ∀ t ∈ B.thetaSpace h.multiplier,
+  h.isAppellHumbert.poincareSeries (F d x) (F c x)) = μ ∧ ∀ t ∈ B.thetaSpace h.isHermitianAction_multiplier,
   (∑ z : h.MulKernel d, h.normShift (F d z.out)) (t ∘ F c ∘ (F d).inverse) = μ • t := by
   let Q := (∑ z : h.MulKernel d, h.normShift (F d z.out)) ∘ₗ funLeft ℂ ℂ (F c ∘ (F d).inverse)
   obtain ⟨rfl, _, _, μ, H⟩ := hd, h.isAppellHumbert.poincareSeries_spec h.3,
@@ -282,7 +282,7 @@ lemma exists_sum_normShift_eq_smul : ∃ μ, ∑ _ : h.MulKernel d, quotMean L.t
     ⟨by simp [Q, normalizedShift]; fun_prop, (action_isInvertible d).surjective.forall.2 (by
     simpa [Q] using h.normShift_sum_eq_char_smul d (by grind [mem_thetaSpace_iff_normalizedShift,
       map_mem, normShift_map_eq_map_star]) 1 ⟨·, ·⟩ rfl)⟩) fun ⟨a, ha⟩ ↦ by
-    have o y (e : y - a ∈ L) (f : B.thetaSpace h.multiplier) := by
+    have o y (e : y - a ∈ L) (f : B.thetaSpace h.isHermitianAction_multiplier) := by
       simpa [h.isAppellHumbert.normalizedShift_normalizedShift h.riemannForm_beta,
         h.riemannPhase_eq_one, h.1, *, -map_sub] using
         congr(h.normShift a $((mem_thetaSpace_iff_normalizedShift.1 f.2).2 _ e))
@@ -364,7 +364,7 @@ lemma hasShiftBound_descent (G : ∀ (A : LatticeForm L) y, F c y.1 ∈ L → A.
   simp [s, sum_comm, ← sum_mul, T, mem_thetaSpace_iff_normalizedShift.1 ht,
     AddChar.sum_apply_eq_ite, field, H.sizeAt_eq_normShift]
   grw [← sizeAt_eq_normShift, le_sqrt_iff_sq_le, fun ξ ↦
-    I _ (.of_mem_thetaSpace (f := s ξ) (χ := h.multiplier * fun l ↦ if hl : l ∈ L then
+    I _ (.of_mem_thetaSpace (f := s ξ) (χ := h.isHermitianAction_multiplier * fun l ↦ if hl : l ∈ L then
     ξ ⟦⟨(F c).inverse l, by simpa [divLattice]⟩⟧ else 1) ⟨add_zero B ▸ h.isAppellHumbert.isAppellHumbert_add
     (by simp_all [isAppellHumbert_iff, ← ξ.map_add_eq_mul]; tauto), h.isAmpleType.2, 2 * .card
     (h.MulKernel c), by simp_all [mul_pow, pow_mul, multiplier_sq, -canonicalMultiplier,
@@ -390,7 +390,7 @@ torsion point w satisfies `LatticeForm.HasShiftBound` in degree B for all large 
 lemma eventually_hasShiftBound : ∀ᶠ C in atTop, B.HasShiftBound v w C :=
   h.isAmpleType.rec fun A _ _ ↦ by
   have := of_finrank_pos (A.nsmul 2).finrank_sq_eq_relIndex.2.2
-  let e x := proj 0 ∘ₗ ((2 • B).thetaShift x).domRestrict ((2 • B).thetaSpace (h.multiplier ^ 2))
+  let e x := proj 0 ∘ₗ ((2 • B).thetaShift x).domRestrict ((2 • B).thetaSpace (h.isHermitianAction_multiplier ^ 2))
   have ⟨g, D⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 (mem_span_of_iInf_ker_le_ker (K := e
     0) (L := fun y : {y // (B + B).HasShiftBound v (y + y - w) 1} ↦ e y) fun f hf ↦ by
     simp [e] at hf ⊢; simpa using congr($(eq_zero_of_small_mesh (f.2.1.continuous.comp (f :=
@@ -424,7 +424,7 @@ lemma hasMultiplicativeNorm_of_frequently : HasMultiplicativeNorm v L := fun _ _
     delta LatticeForm.HasShiftBound; congr! 9; apply factorsThrough_mkQ_of_mem_sizes <;> aesop)
   ).2 (Set.forall_mem_range.2 fun _ ↦ k.eventually_hasShiftBound G))).elim (⟨·, Set.mem_iInter.1
     ·⟩)) (fun D I w ↦ k.hasShiftBound_descent K ⟨(by simpa [riemannForm, action_injective c (e _),
-    map_eq_zero_iff, action_injective] using (P.nsmul m).1 <| F c ·)⟩ (I
+    map_eq_zero_iff, action_injective] using (P.isPosRiemann_nsmul m).1 <| F c ·)⟩ (I
   ⟨_, by simpa using h.1 c _ w.2⟩)) ⟨_, o.2⟩ _ ⟨k.isAmpleType, q⟩⟩ (by aesop) _)).trans (by simp))
 
 omit G

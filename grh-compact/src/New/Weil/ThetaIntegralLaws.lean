@@ -66,7 +66,7 @@ lemma SplitTameChar.exists_atPlaces_eq g : ∃ k ∈ supportedOn n 𝔠.S, atPla
   (g.map <| Pi.evalRingHom _ ·), by ext : 3; apply congr($(atPlace_atSplits ..) _ _)⟩
 
 lemma SplitTameChar.nu_det_of_mem_Kf (h : k ∈ Kf ..) : 𝔠.ν.1 (detFin s k) =
-  𝔠.χ (atPlaces _ k).1.det := by
+  𝔠.splitTameChar_χ (atPlaces _ k).1.det := by
   simp [nu_apply_of_integral, IsIntMatrix.det_mem (mem_Kf.1 h), RingHom.map_det, atPlaces]
 end
 
@@ -154,7 +154,7 @@ lemma modKernel_mul_Kf_right k Ψ P g x h : modKernel S T a b 𝔪 Ψ P g (x, h 
 product ΨΨ′ on the two row blocks and PP′, at (g, h ⊕ h′), is θ^{S,T}_{a,b}[Ψ,P](g,h) ·
 θ^{S,V}_{a,b′}[Ψ′,P′](g,h′). -/
 lemma modKernel_sum_right b' Ψ Ψ' P P' g h h' :
-  modKernel S (T.sum V) a (b * b') 𝔪 (fun x ↦ Ψ x.toRows₁ * Ψ'
+  modKernel S (T.space_sum V) a (b * b') 𝔪 (fun x ↦ Ψ x.toRows₁ * Ψ'
   x.toRows₂) (renameRowsCols .inl id P * renameRowsCols .inr id P') g (.sum (h, h')) = modKernel S T
   a b 𝔪 Ψ P g h * modKernel S V a b' 𝔪 Ψ' P' g h' := by erw [← theta_boxProd_target signs_comp_refl,
   ← pairWeil_boxProd_target, boxProd_integrated, realBoxProd_polyVector, boxProd_name] <;> aesop
@@ -162,7 +162,7 @@ lemma modKernel_sum_right b' Ψ Ψ' P P' g h h' :
 /-- Seesaw identity in the first space: the kernel of (S ⊕ V, T) for characters aa′, b, the
 product ΨΨ′ on the two column blocks and PP′, at (g ⊕ g′, h), is θ^{S,T}_{a,b}[Ψ,P](g,h) ·
 θ^{V,T}_{a′,b}[Ψ′,P′](g′,h). -/
-lemma modKernel_sum_left a' Ψ Ψ' P P' g g' h : modKernel (S.sum V) T (a * a') b 𝔪 (fun x ↦ Ψ
+lemma modKernel_sum_left a' Ψ Ψ' P P' g g' h : modKernel (S.space_sum V) T (a * a') b 𝔪 (fun x ↦ Ψ
   x.toCols₁ * Ψ' x.toCols₂) (renameRowsCols id .inl P * renameRowsCols id .inr P') (.sum (g, g')) h
   = modKernel S T a b 𝔪 Ψ P g h * modKernel V T a' b 𝔪 Ψ' P' g' h := by erw [← theta_boxProd_source,
   ← pairWeil_boxProd_source, boxProd_integrated, realBoxProd_polyVector, boxProd_name] <;> aesop
@@ -175,7 +175,7 @@ def Modulus.modulus_normNegOne := Weil.normNegOne.map 𝔪.reduction.1
 where Ψ′(x) is the conjugate of Ψ(η⁻¹x), η = `Modulus.normNegOne`. -/
 lemma exists_modKernel_neg_left : ∃ c, ‖c‖ = 1 ∧ ∀ a b 𝔪 Ψ P g h, conj (modKernel S T a b 𝔪 Ψ P g
   h) = c * modKernel S.neg T (a⁻¹ * upsilonU1 ^ card n) (b⁻¹ * upsilonU1 ^ card n') 𝔪 (conj <| Ψ <|
-  𝔪.modulus_normNegOne⁻¹ • ·) (map conj P) (.neg g) h := by
+  𝔪.modulus_normNegOne⁻¹ • ·) (map conj P) (.g_neg g) h := by
   peel exists_theta_negSource S T
   simp_intro ..
   rw [← this, map_smul, ← pairWeil_negSource, std_map_integrated, map_name]; congr!; ext

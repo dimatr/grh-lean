@@ -135,7 +135,7 @@ lemma Data.IsGoodDatum.exists_hecke_transfer (hΛ : D.IsMarked Λ) l (hl : l ∈
   have hu {j k} : CharUnramifiedAt (rankTwist (D.chainChar ϑ j) (D.X k)).baseChange.finPart l := by
     apply D.hasWeight_liftChar.hasWeight_rankTwist.charUnramifiedAt <;> simp_all [liftTamePart, data_ω,
       IsChosen, TameChar.pow, ϑ.1.5, mt (D.levelNorm_mem_and_notMem_of_mem_Q ϑ ∘ .inl)]
-  let y e i : ℂ := ((p ^ h) ^ D.n (j + 1) / (p ^ h) ^ D.n e) ^ i * l.q ^ i.choose 2
+  let y e i : ℂ := ((p ^ h) ^ D.data_n (j + 1) / (p ^ h) ^ D.data_n e) ^ i * l.q ^ i.choose 2
   have I e : ‖ιₚ ((D.chainChar ϑ e).baseChange.atUnif l)‖ ≤ 1 := by
     erw [D.hasWeight_liftChar.norm_padic_eq_prod _ _ (unitary _).one_mem.2, ← rpow_zero p,
       hΛ.sum_inducedPlace_sub_star_eq_zero e fun c w ↦
@@ -153,12 +153,12 @@ lemma Data.IsGoodDatum.exists_hecke_transfer (hΛ : D.IsMarked Λ) l (hl : l ∈
     have S e : let F := chain (D.liftKernel ϑ) (D.translateDatum x) e; F φ ∈ levelSpace
         (smoothFormRep ..) (maxCompactAt _ l) ∧ ∀ U X, X = -U * y e 1 →
         heckePolyOp (smoothFormRep ..) hw X (F φ) = (∏ a ∈ range e, ∏ k ∈ range (D.t + 1),
-      (1 + .X * l.q ^ k • (p ^ h) ^ D.n j • C ⟨_, I a.succ⟩) : embValRing[X]).aeval U •
+      (1 + .X * l.q ^ k • (p ^ h) ^ D.data_n j • C ⟨_, I a.succ⟩) : embValRing[X]).aeval U •
       F (heckePolyOp (smoothFormRep ..) hw (-U * y 0 1) φ) := by
       induction' e with e ih; simp [chain, compUpTo, u]
-      refine (hecke_transfer_of_pairing (k := D.t + 1) (by clear * -; grind [card_X, n]) hu hu hw z
+      refine (hecke_transfer_of_pairing (k := D.t + 1) (by clear * -; grind [card_X, data_n]) hu hu hw z
         _ _ (⟨_, rfl, kernel_lift_equivariant _ · · _ · |>.symm⟩) ih.1).imp_right fun E U _ o ↦ (E _).trans
-        (.trans (congrArg _ (congrArg _ (ih.2 U _ ?_))) ?_) <;> simp [*, AutChar.frobValue, y, n,
+        (.trans (congrArg _ (congrArg _ (ih.2 U _ ?_))) ?_) <;> simp [*, AutChar.frobValue, y, data_n,
         ↓data_spaceChar_rankTwist, ↓card_X, mul_smul, HeckeChar.atUnif, prod_range_succ_comm _ e]
       swap; congr! 3; all_goals field [NeZero.ne]
     simp [heckePolyOp, heckePolyEval, mul_smul, mul_pow, -map_prod] at S
@@ -166,7 +166,7 @@ lemma Data.IsGoodDatum.exists_hecke_transfer (hΛ : D.IsMarked Λ) l (hl : l ∈
       D.ceilLogM p) (by simp [coeff_zero_prod]) ?_ (S j.succ).2))
     simp [smul_sum, smul_smul, y, q, NeZero.ne, PowerSeries.coeff_mul_X_pow', apply_ite,
       ← sum_filter] at S ⊢
-    convert S; all_goals clear * -; grind [n, (D.nat_le_of_hasLogBound : D.ceilLogM p ≤ D.k)]⟩⟩
+    convert S; all_goals clear * -; grind [data_n, (D.nat_le_of_hasLogBound : D.ceilLogM p ≤ D.data_k)]⟩⟩
   show ‖ιₚ _‖ ≤ 1; simp [norm_p_eq_inv]; grw [fun x : embValRing ↦
       @id (‖ιₚ x‖ ≤ 1) x.2,
     ← log_nonpos_iff (by bound)]
@@ -202,7 +202,7 @@ lemma Data.IsGoodDatum.mem_raises {x} (h : x ∈ Ψ.support) j {g} (hc : ∀ l, 
       grind [IsMarked, IsServed, chiK_cases, inducedPlace_neg_pow_mul_of_odd, star_star]) ((H _ (by
       simpa [P.norm_iota_periodFactor_eq_one _ (hΛ.4.2 ∘ P.chiK_eq_one_of_dvd Fact.out)] using
         norm_star_piG_le_one) _ h).1 _), ← zero_add (Λ.sum _),
-    hΛ.sum_inducedPlace_sub_star_eq_zero (j + 1) fun c w ↦ #(J w) * ((D.n j / 2 : ℤ) - c)]
+    hΛ.sum_inducedPlace_sub_star_eq_zero (j + 1) fun c w ↦ #(J w) * ((D.data_n j / 2 : ℤ) - c)]
   simp (disch := positivity) only [norm_zpow, norm_p_eq_inv, inv_zpow', ← rpow_sum_of_pos, add_sub,
     markExponent, ← rpow_intCast, lastEntry, sum_filter, ← rpow_mul, placeOfEmb_comp_star,
     ← rpow_add, push_cast, ← inducedPlace.eq_1, liftLoss, lowColumns, mul_sum, card_filter,
@@ -210,7 +210,7 @@ lemma Data.IsGoodDatum.mem_raises {x} (h : x ∈ Ψ.support) j {g} (hc : ∀ l, 
   clear hf H; gcongr _ ^ (∑ τ, ?_ - _)
   by_cases inducedPlace τ ∈ Λ <;> by_cases star (inducedPlace τ) ∈ Λ <;> simp_all [hΛ.1,
     add_assoc]; norm_cast
-  rw [show ite .. = ∑ h ∈ range (D.n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, n]; grind]
+  rw [show ite .. = ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, data_n]; grind]
   simp_rw [mul_sum, ← card_X, sum_range, ← sum_add_distrib]; gcongr
   split <;> simp [*, card_filter_add_card_filter_not]
   exact (sum_le_sum fun _ _ ↦ card_le_card_of_injOn _ (mem_filter_univ · |>.1)
@@ -282,10 +282,10 @@ lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} 
   grw [← le_branchExp, sqrt_weylNormSq_sum_le, sqrt_weylNormSq_sum_le]; simp
   grw [e.1 _ _ ‹_›, ← sum_mul, Fin.sum_const, nsmul_eq_mul, (id (H.size_le rfl σ) : Ψ.1.sum _ ≤ _),
     Nat.cast_prod, prod_range, prod_range,
-    D.card_stdClasses_le_exp (principalLevel_le_columnLevel ..) (by simp [↓card_X, n])]
+    D.card_stdClasses_le_exp (principalLevel_le_columnLevel ..) (by simp [↓card_X, data_n])]
   simp [-sum_add_distrib, ← exp_sum, ← exp_half, ← exp_add,
     ← exp_nsmul, ↓card_X, ↓norm_map_star_piG_sq,
-    ← inv_div (P.bigOmega _), -inv_div, ← sub_eq_add_neg, ← add_sub, ← jetSize.eq_1, n]
+    ← inv_div (P.bigOmega _), -inv_div, ← sub_eq_add_neg, ← add_sub, ← jetSize.eq_1, data_n]
   grw [nonsplitPrimes, ← filter_filter, sum_filter_of_ne fun _ _ ↦
     mt fun h ↦ by simp [gain, forcedPart, localAsk, h],
     ← tsub_le_iff_left, sum_le_sum fun (j : Fin D.m) _ ↦ have := D.hasLogUpper_of_le j.2.le; by
@@ -293,7 +293,7 @@ lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} 
       D.diagramWeight_le_by_index j.2, show ite .. + _ ≤ 2 * D.a by grind [κ,
       (D.nat_le_of_hasLogBound : D.b₁ + D.b₂ + D.h₂ + D.h₂ ^ 2 ≤ D.a)], (?_ : _ - _ ≤ ↑D.m)]
     simp [← mul_sum, ↓apply_ite D.jetSize, jetSize, sum_ite, filter_ne', ← Nat.Ico_zero_eq_range]
-    grw [(?_ : _ * _ + _ ≤ D.b), (?_ : D.k + _ ≤ √D.b)]
+    grw [(?_ : _ * _ + _ ≤ D.b), (?_ : D.data_k + _ ≤ √D.b)]
     repeat use D.le_of_hasLogBound]
   simp [heightPerRow, dirCost, jetSize, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.a), gain,
     forcedPart, κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
@@ -462,12 +462,12 @@ size cutBound^k), fixed by linear maps inducing the level action on S, has ∫ z
 for ramified φ and linear L, if the integrable periods of z·`Data.unfoldStage` at (ξ, y), y₀ of
 level g, y_m = 1, equal a(ξ)L(S(y)). -/
 lemma exists_isAdmissibleComb_unfolding k l {X s} [Fintype X] (Y : Grading (D.spaceY k) _ X s) (hs :
-  s = 2 * D.ϱ + 1 - k) (a : _ → ℂ) : ∃ κ, ∀ {ϑ} {M : ModuleCat ℂ} (S : (∀ i, _ ⧸ levelY ϑ i) → M),
+  s = 2 * D.data_ϱ + 1 - k) (a : _ → ℂ) : ∃ κ, ∀ {ϑ} {M : ModuleCat ℂ} (S : (∀ i, _ ⧸ levelY ϑ i) → M),
   ∃ w, IsAdmissibleComb (fun y : ∀ i, localLevel _ {w | ↑ϑ.levelNorm ∉ w.1} ↦ S (⟦y · |>.1⟧)) .univ
   ϑ.levelNorm 1 (ϑ.Q = ∅) (D.cutBound ^ k) w ∧ (∀ (b : ∀ i, D.columnLevel i) (ω : _ →ₗ[ℂ] _),
   (∀ q, ω (S q) = S fun i ↦ (if _ : i < k then (D.gradingY i).inclXFin (b i) else 1) • q
-  i) → ω w = w) ∧ ∀ (z : (D.spaceY k).Form (star (typeKernel (D.paramY k) _))) (φ :
-  D.ramifiedColumns) (L : _ →ₗ[ℂ] _), (∀ ξ y, y (2 * D.ϱ + 2) = 1 → y 0 ∈ D.chosenLevel →
+  i) → ω w = w) ∧ ∀ (z : (D.spaceY k).space_Form (star (typeKernel (D.paramY k) _))) (φ :
+  D.ramifiedColumns) (L : _ →ₗ[ℂ] _), (∀ ξ y, y (2 * D.data_ϱ + 2) = 1 → y 0 ∈ D.chosenLevel →
   let F := unfoldStage ϑ φ ξ y k l Y * z; Integrable F Y.ratBessel.qms → Y.ratBessel.qms[F] = a ξ *
     L (S (y ·))) → (D.spaceY k).quotMeasure[z * (liftChainY ϑ k (D.data_poincare φ)).1] = κ * L w := by
   subst hs; induction' k with k ih generalizing X a
@@ -567,7 +567,7 @@ variable {P} (D : Data P)
 
 /-- The main term h_main = m·k·𝖴 of the height, with 𝖴 = `Data.dirCost` the cost of one
 direction. -/
-noncomputable def Data.mainHeight := D.m * D.k * D.dirCost
+noncomputable def Data.mainHeight := D.m * D.data_k * D.dirCost
 
 /-- The number a(log a − 1 − ℓ − w̄), ℓ = `chowlaSelbergConst` d, w̄ the mean of log w(τ) over the
 infinite places τ and w = `Data.nominalWeight`. -/
@@ -655,7 +655,7 @@ noncomputable def Data.scaledInclusion := D.seesaw.choose.1 • D.ramifiedColumn
 
 /-- For s in the finite group 𝖦, the linear map |𝖦|·e₀ s P i_N from the ramified columns to the
 rows, P the Poincaré series `Data.poincare`. -/
-noncomputable abbrev Data.projectedPoincare (s : D.G) : D.ramifiedColumns →ₗ[ℂ] D.rows :=
+noncomputable abbrev Data.projectedPoincare (s : D.data_G) : D.ramifiedColumns →ₗ[ℂ] D.rows :=
   D.goodProjTranslate s ∘ₗ D.data_poincare ∘ₗ D.scaledInclusion
 
 /-- The set of ramified columns that are integral (`integralFormsAt` with d = 1) at every place ι
@@ -675,7 +675,7 @@ ramified columns; (b) for t ⊆ 𝖦, every finite family in ⋃_{s∈t} B_s(`Da
 index (`Data.IndexLe`) at most |t|·dim(columns)·𝓑, where 𝓑 = `Data.budget`. -/
 lemma Data.short_forms : ∃ q > (0 : ℚ), ∃ B, B = (q : ℂ) • D.projectedPoincare ∧ (∃ S ⊆
   D.integralRamified, span ℂ S = ⊤ ∧ ∀ φ ∈ S, ∀ s σ, (D.Θ 1 (B s φ)).normSqAt σ ≤ exp (D.mainHeight
-  - D.m * D.remainder + D.logB * D.budget)) ∧ ∀ (t : Finset D.G) n (y : Fin n → _), (∀ i, y i ∈
+  - D.m * D.remainder + D.logB * D.budget)) ∧ ∀ (t : Finset D.data_G) n (y : Fin n → _), (∀ i, y i ∈
   Set.image2 (B ·) t D.integralRamified) → D.IndexLe y (#t * finrank ℂ D.Column * D.budget) := by
   -- `q` divides out the gains, less the allowed losses
   obtain ⟨q, q0, e, v⟩ := exists_rat_log_eq_and_padic_norm_eq (D.nonsplitPrimes ∪ {D.N})

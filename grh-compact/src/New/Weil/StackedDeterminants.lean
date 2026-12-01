@@ -204,11 +204,11 @@ abbrev a : AutChar E := upsilonU1 ^ negCount O.signs
 
 /-- The adelic character μ·υ^{⌊n/2⌋}, for μ the character of the auxiliary pair and n the rank
 of V. -/
-abbrev b := rankTwist O.μ n
+abbrev auxPair_b := rankTwist O.μ n
 
 /-- The theta kernel `pairThetaKer` of the pair (W, I_n) of the auxiliary pair O, with the
 characters `AuxPair.a` and `AuxPair.b`. -/
-abbrev pairThetaKernel := pairThetaKer O.W (stdSpace E n) O.a O.b
+abbrev pairThetaKernel := pairThetaKer O.W (stdSpace E n) O.a O.auxPair_b
 
 /-- The finite datum on Hom(W, I_n): the vector named from the vacuum by the function
 `AuxPair.resDetDatum` of reductions at the places of M and Q. -/
@@ -222,7 +222,7 @@ def auxDatum := delta% vacuumDatum O.W (stdSpace ..) (O.levelModulus 2)
 /-- For g in U(W)(𝔸) and finite h in U(V), the linear form ξ ↦ conj θ(ω_{a,b}(g, h)(v_{P_ξ̄} ⊗
 Υ)), with ξ̄ the complex conjugate of ξ. -/
 def conjKernel g h := IsLinearMap.mk' (R := ℂ) (fun ξ ↦ conj
-  (pairTheta _ _ O.a O.b (O.fockDatum (star ξ)) (g, 1, h))) (by constructor <;> simp [pairTheta])
+  (pairTheta _ _ O.a O.auxPair_b (O.fockDatum (star ξ)) (g, 1, h))) (by constructor <;> simp [pairTheta])
 
 /-- The linear map from forms Ξ on V to functions on U(W)(𝔸): θΞ(g) is the class sum, at the
 level of O, of h ↦ `AuxPair.conjKernel` g h (Ξ(h)). -/
@@ -254,7 +254,7 @@ def testValue w := (O.a.frobValue r w * w.q ^ (O.rankDiff - 1))⁻¹
 − q^l νT) · H_{z(w)}(q^{n−r} νT/ν'), ν, ν' the `AutChar.frobValue` of a, b in ranks r, n. -/
 def Lifts (y : O.FormV) (z : _ → _) := ∀ w (hw : _ ≠ w), w ∉ O.places.conjClosure →
   IsSphericalWith (rightRegular ..) hw (fun T ↦ trivialHecke w.q O.rankDiff (O.a.frobValue r w *
-  T) * heckePolyEval r w (z w) (w.q ^ O.rankDiff * O.a.frobValue r w / O.b.frobValue n w * T)) y.1.1
+  T) * heckePolyEval r w (z w) (w.q ^ O.rankDiff * O.a.frobValue r w / O.auxPair_b.frobValue n w * T)) y.1.1
 
 end AuxPair
 

@@ -66,7 +66,7 @@ structure IsRowType (r t) (J : _ → Multiset ℤ) where
   t_le : t ≤ D.t
   low_or_high : ∃ j ≤ D.m, ∀ σ, ∀ u ∈ J σ,
     D.h₂ ≤ 2 * u.natAbs ∧ u.natAbs ≤ D.h₂ ^ 2 ∨ |cmSign σ * u + D.w j (.mk σ)| ≤ D.t
-  card_low_le σ : (J σ).countP (·.natAbs ≤ 2 * D.h₂ ^ 2) * D.k ≤ r * D.m
+  card_low_le σ : (J σ).countP (·.natAbs ≤ 2 * D.h₂ ^ 2) * D.data_k ≤ r * D.m
   card_neg_le σ : (J σ).countP (· < 0) + (J (star σ)).countP (· < 0) ≤ r
 
 /-- The l-adic valuation of (2b)! times the h³-th power of the product of the natural numbers k
@@ -76,7 +76,7 @@ with max(b − 30h³, 0) < k ≤ b + 30h³. -/
 
 /-- The local loss at l: 10⁶(m/k)(b₁·v_l(g) + lam), with lam = `lambdaLoss` at h₂, b₁ and l. -/
 def determinantBound_loss (l : ℕ) :
-  NNReal := 10 ^ 6 * (D.m / D.k * (D.b₁ * padicValNat l D.gProd + lambdaLoss D.h₂ D.b₁ l))
+  NNReal := 10 ^ 6 * (D.m / D.data_k * (D.b₁ * padicValNat l D.gProd + lambdaLoss D.h₂ D.b₁ l))
 
 lemma coeffEmb_surjective : (coeffEmb O).Surjective := (let := ·.toAlgebra
                 have := isAlgebraic_iff_top ℤ_[ℓ] O (A := PadicAlgCl ℓ).1 inferInstance

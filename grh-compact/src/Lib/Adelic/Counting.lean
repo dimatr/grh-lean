@@ -111,7 +111,7 @@ lemma pow_dvd_coeff_conj_frobOperator (ha : a + 1 = a'.1) i (hn : N * n * k * (�
   (T.indexWeight ℓ a a' ·.1) (ν.curry i)|) : T.w ^ c ∣ (T.frobOperator a' ℓ n ψ β γ).coeff ν := by
   obtain ⟨rfl, _, _, ε, hε, g⟩ := hψ, T.prime.ne_zero, T.one_lt_P.le,
     (RCLike.exists_norm_eq_mul_self _).imp fun _ ↦ And.imp_right g.trans_eq
-  let A m b := T.indexWeight ℓ a a' b * (ε / 2 * T.P ^ m / T.q)
+  let A m b := T.indexWeight ℓ a a' b * (ε / 2 * T.P ^ m / T.twistingData_q)
   let ω | (j, b, c) => ite (j = i) (A N b) (A (j - i).val b - A (j - i).val c)
   have hA {m} (e : m ≤ N) b : ‖A m b‖ ≤ 2⁻¹ / T.P ^ ℓ := by
     simp [A, *, field]; split_ifs <;> simp <;> gcongr <;> lia
@@ -339,7 +339,7 @@ lemma TwistingData.finrank_excessCond_le_volume [CharP K T.p] (ha : a.1 + 1 = a'
     (by exact fun _ ⟨X, _, A⟩
     _ ⟨Y, _, B⟩ _ _ s t e ↦ ⟨fun _ _ _ _ ↦ by simp; grw [X .., Y ..] <;> simp [↓← add_mul, *],
     by positivity, fun j ↦ by simpa [univ.mul_sum] using convex_Icc _ _ (A j) (B j) s t e⟩))))
-    (frequently_atTop'.2 fun t ↦ let m := T.q ^ t; ⟨m, t.lt_pow_self (mod_cast T.twistingData_one_lt_q), ?_⟩)
+    (frequently_atTop'.2 fun t ↦ let m := T.twistingData_q ^ t; ⟨m, t.lt_pow_self (mod_cast T.twistingData_one_lt_q), ?_⟩)
   apply isBounded_inter_slab
   obtain ⟨_, _, p0, R, hR, h1⟩ := T.finite_residueField, Fact.mk T.prime, CharP.cast_eq_zero K _,
     ((parahoric W (↑)).subgroupOf (extendColumns_levi W (twoBlock k a'))).exists_isComplement_right 1
@@ -402,9 +402,9 @@ lemma TwistingData.finrank_excessCond_le_volume [CharP K T.p] (ha : a.1 + 1 = a'
 `TwistingData.excessWeight` i a a' of β equals (1 − 1/q)·(β(u) − (ν(a,i) − ν(a',i))), where
 u = `TwistingData.rootVar` a a' i. -/
 lemma TwistingData.excessWeight_dotProduct_permStep i ν :
-  T.excessWeight i a a' ⬝ᵥ permStep T.isEven T.P 1 ν = (1 - 1 / T.q) *
+  T.excessWeight i a a' ⬝ᵥ permStep T.isEven T.P 1 ν = (1 - 1 / T.twistingData_q) *
   (permStep T.isEven T.P 1 ν (T.rootVar a a' i) - (ν (a, i) - ν (a', i))) := by
-  let F s := T.P ^ (1 + (s - i).val) * (ν (a, s + 1) - ν (a', s + 1)) / T.q
+  let F s := T.P ^ (1 + (s - i).val) * (ν (a, s + 1) - ν (a', s + 1)) / T.twistingData_q
   rw [dotProduct, sum_prod_type_right, ← add_sub_cancel_right (∑ _, _), ← sum_add_distrib,
     ← (Equiv.subRight 1).sum_comp F, ← sum_sub_distrib, Fintype.sum_eq_single i] <;> intros <;>
     by_cases T.isEven ‹_› <;> simp [F, excessWeight, ↓one_add_val_sub_one_sub, rootVar,

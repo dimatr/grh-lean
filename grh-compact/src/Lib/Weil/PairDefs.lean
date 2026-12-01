@@ -20,7 +20,7 @@ variable {E : Type*} [Field E] [CMType E] [WeilData E] {n : Type _}
 
 /-- The Banach space 𝒮(V) of integrable functions c on 𝔸^n with c(x) = ∫ c(y)β(y,x)e(x−y) dy,
 under the L¹ norm; it depends only on the signs of V. -/
-def 𝒮 (_ : Space E n s) := Model (adelicHeis E s) deriving NormedAddCommGroup, NormedSpace ℂ,
+def 𝒮 (_ : Space E n s) := isVacuum_Model (adelicHeis E s) deriving NormedAddCommGroup, NormedSpace ℂ,
   CompleteSpace
 
 /-- The additive map from ℂ^{places × n} to 𝔸^n that multiplies the coordinates at τ by (2π Im
@@ -133,7 +133,7 @@ instance : FunLike (𝒮 V) (n → 𝔸 E) ℂ :=
 
 /-- The bounded bilinear map (v, f) ↦ v ⊗ f = ∫ v(y) ϱ(y)f dy, for v in the Fock space, f in
 𝒮(V), y over real vectors in Fock coordinates. -/
-def integrated : Model (realHeis (realSigns E s)) →L[ℂ] 𝒮 V →L[ℂ] 𝒮 V :=
+def integrated : isVacuum_Model (realHeis (realSigns E s)) →L[ℂ] 𝒮 V →L[ℂ] 𝒮 V :=
   (V.space_heisRep.left (adelicSum ..)).rep_integrated
 
 /-- For a finite adelic vector x, the operator ψ(½c₀ȷαᾱ x*x) ϱ(αx) on 𝒮(V). -/

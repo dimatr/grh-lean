@@ -247,7 +247,7 @@ open Fin Kf MatMul Matrix NeZero
 
 section
 
-variable {P} {D : Data P} (ϑ : D.TameChar) (j) (s : D.G) (N T : Type) [Fintype N] [Fintype T] {E}
+variable {P} {D : Data P} (ϑ : D.TameChar) (j) (s : D.data_G) (N T : Type) [Fintype N] [Fintype T] {E}
   [Field E] [CMType E] (X : LevelPlaces E)
 
 /-- The inclusion of the basis index set of Y_j in that of Y_{j+1} as the first summand. -/
@@ -287,7 +287,7 @@ lemma Data.thetaKernelY_omega_upsilonY {k k' g g'} (e : reduceFamily _ k = g) (e
   subst_vars; simp [upsilonY, ← modDatum_vacVector]
   rw [pairWeil_modDatum_single _ _
     ((Modulus.matrix_ext_modulusResidue (D.levelPlaces ϑ).apart.1).2 fun x ↦ ?_)]
-  simp [D.hasWeight_liftChar.hasWeight_rankTwist.apply_det_eq_prod (auxPair ..).apart.1
+  simp [D.hasWeight_liftChar.hasWeight_rankTwist.apply_det_eq_prod (data_auxPair ..).apart.1
     (AuxPair.tame_eq_one _), -_root_.mul_inv_rev]; rfl
   simp [← map_inv, map_inclMatrix]
   erw [← h, ← mul_inclMatrix]; simp [reduceFamily]
@@ -304,7 +304,7 @@ instance Data.instNonemptyY : Nonempty (D.Y j) := .map (BlockIndex.firstBlock j)
 
 /-- The forms on U(Y_j) of the type given by the parameter `Data.paramY` and the signs of Y_j,
 with the Petersson product. -/
-abbrev Data.FormY := (D.spaceY j).Form (typeKernel (D.paramY j) _)
+abbrev Data.FormY := (D.spaceY j).space_Form (typeKernel (D.paramY j) _)
 
 /-- The datum φ ⊗ Υ on Hom(Y_j, Y_{j+1}) of lift j + 1: the joint harmonic at infinity and the
 finite datum `Data.upsilonY`. -/
@@ -421,7 +421,7 @@ variable {P} {D : Data P}
 
 /-- For k < m, a chosen grading of Y_k as X_k plus a string of length m − 1 − k, with the
 indexing `Data.indexEquivY` and the constant c = −(ȷgϖ)⁻¹, ϖ a generator of the different. -/
-def Data.gradingY k (hk : k ≤ 2 * D.ϱ + 1 := by omega) := (⟨D.indexEquivY k (by grind), by grind
+def Data.gradingY k (hk : k ≤ 2 * D.data_ϱ + 1 := by omega) := (⟨D.indexEquivY k (by grind), by grind
   [spaceY], by simp [ne], -(WeilData.j * (D.gProd * P.ϖ D.s) : D.E)⁻¹, by
     simp [ne, ne_zero_of_differentIdeal_eq_span P.different_eq_span_varpi,
       ← coe_star_ringOfIntegers, P.star_ϖ]⟩ : Grading (D.spaceY k) D.N _ _)
@@ -434,13 +434,13 @@ def Data.lastGrading {M} (e : D.m = M) : Grading (D.spaceY M) D.N (D.InitIndex M
 
 /-- The finite evaluation `ArrowPair.finEval` of the pair of arrows Y_{2i} → Y_{2i+1} → Y_{2i+2}:
 for the middle pair if i < ϱ, the last pair if i = ϱ, and 0 beyond. -/
-def Data.pairEvalY i := by refine if _ : i < D.ϱ then (middlePair (D.gradingY (2 * i))
-  (D.gradingY (2 * i + 1)) (D.gradingY (2 * i + 2)) ?_ ?_ ?_).finEval else if _ : D.ϱ =
+def Data.pairEvalY i := by refine if _ : i < D.data_ϱ then (middlePair (D.gradingY (2 * i))
+  (D.gradingY (2 * i + 1)) (D.gradingY (2 * i + 2)) ?_ ?_ ?_).finEval else if _ : D.data_ϱ =
   i then (lastPair (D.gradingY _) (D.gradingY _) (D.lastGrading ?_) ?_ ?_
   congr($D.π_mul_star) ?_).finEval else 0 <;> (try simp [gradingY]) <;> grind
 
 /-- The natural number g^{f𝗇²}, with g = g₀g₁, f the number of infinite places, 𝗇 = `Data.n` m. -/
-abbrev Data.cutBound := D.gProd ^ (D.f * D.n D.m ^ 2)
+abbrev Data.cutBound := D.gProd ^ (D.f * D.data_n D.m ^ 2)
 
 /-- For a tuple y of finite adelic group elements of the Y_k, the family of finite data Υ on
 Hom(Y_k, Y_{k+1}) moved by y under the twisted Weil action. -/

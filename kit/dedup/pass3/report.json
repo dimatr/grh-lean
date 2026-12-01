@@ -1,0 +1,296 @@
+{
+ "dup_rate_before": 0.9745533297238765,
+ "dup_rate_after": 0.7146724417975094,
+ "renames": {
+  "Data.E": "Data.data_E",
+  "Space.Splitting.comp": "Space.Splitting.splitting_comp",
+  "LandsIn.comp": "LandsIn.landsIn_comp",
+  "IsUnimodCoords.comp": "IsUnimodCoords.isUnimodCoords_comp",
+  "ellAdicPull.comp": "ellAdicPull.ellAdicPull_comp",
+  "HolomorphicAt.comp": "HolomorphicAt.holomorphicAt_comp",
+  "IsBoundedMeasurable.comp": "IsBoundedMeasurable.isBoundedMeasurable_comp",
+  "IsChar.comp": "IsChar.isChar_comp",
+  "IsSectionLift.comp": "IsSectionLift.isSectionLift_comp",
+  "IsPotCrys.comp": "IsPotCrys.isPotCrys_comp",
+  "IsTraceNondeg.comp": "IsTraceNondeg.isTraceNondeg_comp",
+  "IsRelAffine.comp": "IsRelAffine.isRelAffine_comp",
+  "IsSchwartzBruhat.comp": "IsSchwartzBruhat.isSchwartzBruhat_comp",
+  "LineBundle.IsProjEmbedding.comp": "LineBundle.IsProjEmbedding.isProjEmbedding_comp",
+  "Space.IsThetaFunctional.comp": "Space.IsThetaFunctional.isThetaFunctional_comp",
+  "TotalH.cup": "TotalH.totalH_cup",
+  "OC.exists_dvd_pow": "OC.oC_exists_dvd_pow",
+  "Gm.ext": "Gm.gm_ext",
+  "baseChangeOf.ext": "baseChangeOf.baseChangeOf_ext",
+  "IsUnimodCoords.ext": "IsUnimodCoords.isUnimodCoords_ext",
+  "LineBundle.IsProjEmbedding.ext": "LineBundle.IsProjEmbedding.isProjEmbedding_ext",
+  "Lift.DiagTensor.map": "Lift.DiagTensor.diagTensor_map",
+  "CategoryTheory.Subfunctor.whisker": "CategoryTheory.Subfunctor.subfunctor_whisker",
+  "Space.θ": "Space.space_θ"
+ },
+ "skipped": [
+  [
+   "Filling.IsNear",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "IsClosedClass.comap",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "IsDerivedComplete.congr",
+   "`.congr` used where .ilean has no record, e.g. Lib.Cohomology.RootSystems:186"
+  ],
+  [
+   "Heisenberg.IsVacuum.ext",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Gf.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "Hall.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "Space.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "HodgeTest.hom_ext",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "IsBorelMatrix.inv",
+   "`.inv` used where .ilean has no record, e.g. Lib.GaloisRep.TraceComparison:292"
+  ],
+  [
+   "TotalH.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.LineChernClass:225"
+  ],
+  [
+   "U.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "relFreeAb.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Cohomology.LineChernClass:225"
+  ],
+  [
+   "specOver.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "intGL.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "Std.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "Kf.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "TwistingData.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "DiscreteModule.trivialisedCocycles.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.ArtinMapAtPlace:61"
+  ],
+  [
+   "CutsOutLocus.IsHomogSolution.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "IsAdmissibleComb.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "IndexDvd.map",
+   "`.map` used where .ilean has no record, e.g. New.Weil.TwistedHeckeType:493"
+  ],
+  [
+   "IsFrob.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsLocalSymbol.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "PairH.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "fixedPeriods.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "TensorChain.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsLabel.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.LabelCharacters:315"
+  ],
+  [
+   "LineBundle.IsHomogCoords.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "Place.IsDisintegration.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "decompGroup.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.HeckeContinuation:100"
+  ],
+  [
+   "IsCentralProj.map",
+   "`.map` used where .ilean has no record, e.g. Lib.Adelic.LabelCharacters:315"
+  ],
+  [
+   "crysCocycles.map",
+   "`.map` used where .ilean has no record, e.g. Lib.GaloisRep.LabelCompatibility:243"
+  ],
+  [
+   "specOver.map_comp",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "projSpace.mk",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "QZ.mk",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "tensorWith.mk",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "HeightLe.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "Cancels.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "HasLargeSplit.mono",
+   "`.mono` used where .ilean has no record, e.g. New.Weil.CrudeRows:56"
+  ],
+  [
+   "IsAdmissible.mono",
+   "`.mono` used where .ilean has no record, e.g. Lib.PadicHodge.ExponentTheorems:507"
+  ],
+  [
+   "LineBundle.mul",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Filling.termsOver.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "IsBorelMatrix.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "thetaSpace.mul",
+   "`.mul` used where .ilean has no record, e.g. Lib.Adelic.LieExponential:107"
+  ],
+  [
+   "spanOn.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "IsSignedFrame.mul",
+   "`.mul` used where .ilean has no record, e.g. New.Filling.AmplitudeSums:356"
+  ],
+  [
+   "G.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "Space.neg",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "IsAppellHumbert.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "IsIntMatrix.neg",
+   "`.neg` used where .ilean has no record, e.g. New.Weil.Moments:1334"
+  ],
+  [
+   "IsClosedClass.of_bijective",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "IsAcyclicOver.of_bijective",
+   "`.of_bijective` used where .ilean has no record, e.g. Lib.Cohomology.ProperSchemes:419"
+  ],
+  [
+   "HeightLe.of_le",
+   "`.of_le` used where .ilean has no record, e.g. Lib.PadicHodge.LongForms:1246"
+  ],
+  [
+   "IndexDvd.of_le",
+   "`.of_le` used where .ilean has no record, e.g. Lib.PadicHodge.LongForms:1246"
+  ],
+  [
+   "LineBundle.one",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "cech.proj",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Comparison.pull",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "CutsOutLocus.IsHomogSolution.refl",
+   "`.refl` used where .ilean has no record, e.g. Lib.Cohomology.CrystallineCohomology:403"
+  ],
+  [
+   "LineBundle.IsIsomorphic.refl",
+   "`.refl` used where .ilean has no record, e.g. Lib.Cohomology.CrystallineCohomology:403"
+  ],
+  [
+   "G.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "U.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "DiscreteModule.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "HasPrimeDensity.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "PolyRep.HasLeadingTerm.sum",
+   "`.sum` used where .ilean has no record, e.g. New.Weil.Separation:581"
+  ],
+  [
+   "IsHolOfWeight.sum",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Lift.Chart.φ",
+   "range text '«φ»' (expected …φ) at Lib.PadicHodge.ChartScalars:66"
+  ]
+ ]
+}

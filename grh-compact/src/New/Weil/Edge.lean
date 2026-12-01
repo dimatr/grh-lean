@@ -129,7 +129,7 @@ structure IsHalfEdge where
   lift_isForm_and_eq_realConv : ∀ v ∈ range (polyVector _), ∃ α : C_c(_, ℂ), ∀ {V : Space E ι η} {S
     T y f} (Θ : ThetaKernel _ S T), (∀ x y v f, Θ.ω ((x, 1), y, 1) (V.integrated v f) =
     V.integrated (Ω (x, y) v) f) → S.IsForm e y → let F := S.lift Θ (V.integrated Φ f) y; (∀ K :
-      OpenSubgroup _, HasLevel F K → T.IsForm e' F) ∧ S.lift Θ (V.integrated v f) y = realConv α F
+      OpenSubgroup _, spaceDefs_HasLevel F K → T.IsForm e' F) ∧ S.lift Θ (V.integrated v f) y = realConv α F
 
 /-- Φ is a half edge for Ω with kernels e, e', and also for Ω with its two groups exchanged with
 kernels conj(e'), conj(e). -/
@@ -182,7 +182,7 @@ lemma isHalfEdge_of_oscillatorPair {T : _ → _} (hp : ∀ w, OscillatorPair (T 
     mul_comm, integral_div] using (A _ (realInner _)).2.trans_ne (by simp [realInner_piTensor,
     Finset.prod_eq_zero_iff, ne_zero_of_re_pos
     ((hp _).re_inner_integratedRep_pos (hΦ _))]), fun _ ⟨P, o⟩ ↦ o ▸ ⟨∑ a ∈ P.support, P.coeff a •
-    bumpProduct (α a), ?_⟩⟩) (isCuspKernel_typeKernel (l := -l) (hΦ · |>.hasLargeGap.neg))
+    bumpProduct (α a), ?_⟩⟩) (isCuspKernel_typeKernel (l := -l) (hΦ · |>.hasLargeGap.hasGap_neg))
   introv W hy
   obtain ⟨⟨L, hL⟩, ⟨_, _, hC⟩, B, ⟨⟩⟩ := Θ.exists_clm_lift (hy.isForm_mem_rapidFunctions h),
     Θ.exists_norm_theta_mul_le (hy.isForm_mem_rapidFunctions h), (hΦ · |>.swap.hasLargeGap le_rfl), hy.1

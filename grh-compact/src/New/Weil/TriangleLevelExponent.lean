@@ -40,9 +40,9 @@ variable {E r n} [Field E] [CMType E] [Fintype n] [Fintype r] [WeilData E] (O : 
 then z is the algebraic form of the lift of y to I_n with datum `AuxPair.fockDatum` at
 `highestVector`. -/
 lemma AuxPair.adjoint_theta_eq_formLift [Nonempty r] {l} (h : O.FitsParams l) {y :
-  O.W.Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.θ Ξ)) : z.1 =
+  O.W.space_Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.θ Ξ)) : z.1 =
   (stdSpace ..).toAlgForm O.isHCParam_paramV (formLift O.pairThetaKernel (typeKernel l _) _
-  (O.fockDatum (highestVector _ O.paramV)) y) := (h.isEdge.isArrow O.a O.b O.auxDatum.2).elim fun A
+  (O.fockDatum (highestVector _ O.paramV)) y) := (h.isEdge.isArrow O.a O.auxPair_b O.auxDatum.2).elim fun A
   B ↦ congrArg _ (ext_inner_right ℂ fun Ξ ↦ by erw [a, LevelForm.levelForm_inner_eq_petersson (stdSpace ..)
   O.isHCParam_paramV, ofAlgForm_toAlgForm, ← inner_eq_petersson _ ⟨_, isForm_ofAlgForm
   O.isHCParam_paramV Ξ.1⟩, A.inner_formLift_adjoint B rfl (by simp), ← inner_smul_right,
@@ -52,7 +52,7 @@ lemma AuxPair.adjoint_theta_eq_formLift [Nonempty r] {l} (h : O.FitsParams l) {y
 /-- Let y be automorphic and rapidly decreasing on U(W), fixed by the principal level at the
 places M. Its theta lift by v ⊗ Υ is ∏_{w∈Q} #GL_r(k_w) times its lift by the datum
 `modDatum` with real part v and function `AuxPair.levelIndicator`; Υ = `AuxPair.auxDatum`. -/
-lemma AuxPair.lift_auxDatum_eq_lift_modDatum v {y} (hy : y ∈ O.W.rapidFunctions) (h : HasLevel y
+lemma AuxPair.lift_auxDatum_eq_lift_modDatum v {y} (hy : y ∈ O.W.rapidFunctions) (h : spaceDefs_HasLevel y
   (levelOf O.chosenPlace ⊥)) : lift O.pairThetaKernel (integrated _ v O.auxDatum) y = lift
   O.pairThetaKernel (modDatum _ _ _ ((Nat.card (O.TwistGL r) : ℂ) • O.levelIndicator) v) y := by
   have e A f g :=
@@ -88,7 +88,7 @@ noncomputable def AuxPair.gramFactor : ℂ := stdLevelIndex O.levelGroup * Nat.c
 /-- The term ρ(γ)⟨y', R(γ)y⟩ (`cosetTerm`, rank n' = r + t, character μ_j⁰ϑυ^{⌊n'/2⌋}, γ modulo
 elements integral off 𝔪𝔪̄) divided by #(O_E/𝔪)^{n'r}, for 𝔪 = MQ. -/
 noncomputable abbrev Data.rallisTerm j (V : Space _ _ s) (y' y : D.principalForms V) γ :=
-  cosetTerm (card (D.Y 1)) (D.auxPair ϑ j).b (D.𝔪 ϑ 1).places.conjClosureᶜ y'.1 y γ / card
+  cosetTerm (card (D.Y 1)) (D.data_auxPair ϑ j).auxPair_b (D.𝔪 ϑ 1).places.conjClosureᶜ y'.1 y γ / card
   (D.Y 1 × D.RowIndex → (D.𝔪 ϑ 1).ResRing)
 
 /-- For each eigensystem p there is a family F such that, for every form y on Y₀ of eigensystem
@@ -103,12 +103,12 @@ lemma Data.exists_isSphericalWith_iota p : ∃ F : _ → _, ∀ y ∈ D.eigenPar
   refine ⟨_, fun y a w h ↦
     (isSphericalWith_formLift card_sum ?_ ?_ h.1 ((projOn_integrated ..).trans (congrArg _
     (projOn_name_vacElem _ ?_))) (D.isArrow_datumY _ i.2).1 (ih.choose_spec y a w h)).isSphericalWith_smul⟩
-  any_goals apply HasWeight.charUnramifiedAt <;> apply (auxPair ..).tame_eq_one
-  all_goals simp_all [places_levelModulus, IsSplitOffLevel, auxPair, levelPlaces]; tauto
+  any_goals apply HasWeight.charUnramifiedAt <;> apply (data_auxPair ..).tame_eq_one
+  all_goals simp_all [places_levelModulus, IsSplitOffLevel, data_auxPair, levelPlaces]; tauto
 
 /-- Adjointness for 1 ≤ j ≤ m: the class sum inner product of θ_j^* y with a form Ξ on V_j
 equals the Petersson product on W_j of y with the theta lift θΞ for the pair (W_j, V_j). -/
-lemma Data.inner_auxLift y Ξ : inner ℂ (D.auxLift ϑ j y) Ξ = (D.spaceW j).petersson y ((D.auxPair ϑ
+lemma Data.inner_auxLift y Ξ : inner ℂ (D.auxLift ϑ j y) Ξ = (D.spaceW j).petersson y ((D.data_auxPair ϑ
   j).θ Ξ) := (exists_theta_to_principalForms ..).choose_spec j.2 Ξ ▸ LinearMap.adjoint_inner_left ..
 
 /-- For 1 ≤ j ≤ m there is A ≠ 0 such that, for every tame ϑ, θ_j^* is injective on forms of
@@ -117,19 +117,19 @@ principal level g on W_j, and ⟨θ_j^* y', θ_j^* y⟩ = A·δ·∑_γ R_j(y', 
 
 How the norm of a theta lift depends on twists. -/
 lemma Data.auxLift_injective_and_hasSum_inner : ∃ A ≠ 0, ∀ ϑ, Injective (D.auxLift ϑ j) ∧ ∀ x y,
-  HasSum (A * (D.auxPair ϑ j).gramFactor * D.rallisTerm ϑ j _ x y ·)
+  HasSum (A * (D.data_auxPair ϑ j).gramFactor * D.rallisTerm ϑ j _ x y ·)
   (inner ℂ (D.auxLift ϑ j x) (D.auxLift ϑ j y)) := by
   obtain ⟨C, hC, H⟩ := rallis_inner_product_euler (S :=
     D.spaceW j) (D.fitsParams_auxPair .one j).isEdge (by grind [card_rowIndex, card_V])
-  use C * card (WeylIndex (D.Y 1) (D.auxPair .one j).κ), mul_ne_zero hC NeZero.out, fun ϑ ↦ ?_
-  let O := D.auxPair ϑ j
-  obtain ⟨A, f, c⟩ := ((D.fitsParams_auxPair ..).isEdge.isArrow O.a O.b O.auxDatum.2).1,
+  use C * card (WeylIndex (D.Y 1) (D.data_auxPair .one j).κ), mul_ne_zero hC NeZero.out, fun ϑ ↦ ?_
+  let O := D.data_auxPair ϑ j
+  obtain ⟨A, f, c⟩ := ((D.fitsParams_auxPair ..).isEdge.isArrow O.a O.auxPair_b O.auxDatum.2).1,
     O.levelIndicator_support_and_normSq
   have U y := (congrArg _ (O.adjoint_theta_eq_formLift (D.fitsParams_auxPair ϑ j)
     (D.inner_auxLift ϑ y))).trans ((ofAlgForm_toAlgForm
     ..).trans (congrArg _ (A.eq_formLift_of_coe_eq _ (A.coe_formLift _ ▸
     O.lift_auxDatum_eq_lift_modDatum _ (A y.1).1 (mem_levelSpace_formRep_iff.1 y.2)))))
-  replace H (y : D.principalForms _) := H O.a O.b (isSharp_modDatum (stdSpace ..) _
+  replace H (y : D.principalForms _) := H O.a O.auxPair_b (isSharp_modDatum (stdSpace ..) _
     (.inr (by apply nonempty_modulus_places)) _ f (O.tame_eq_one · <|
     places_levelModulus.ge.mt ·) (by simp [↓c, prod_eq_zero_iff])) _ (mem_levelSpace_formRep_iff.1
     y.2 · ∘ by simp [O.ker_reductionK₀_eq, levelOf, funext_iff]; tauto)
@@ -140,13 +140,13 @@ lemma Data.auxLift_injective_and_hasSum_inner : ∃ A ≠ 0, ∀ ϑ, Injective (
 /-- Let 1 ≤ j ≤ m, w split, w, w̄ off the chosen places above g and Q, y on W_j of eigensystem
 p, with Hecke polynomial P at w. Then θ_j^*y is spherical at w, eigenvalue ∏_{l<n−r}(1 −
 q^{l+r/2}χ_W(w)X)·P(q^{(n−r)/2}χ_Wχ_V⁻¹(w)X); r, n ranks of W_j, V_j. -/
-lemma Data.lifts_auxLift {p y} (hy : y ∈ D.eigenPart _ p) : (D.auxPair ϑ j).Lifts (D.auxLift ϑ j y)
+lemma Data.lifts_auxLift {p y} (hy : y ∈ D.eigenPart _ p) : (D.data_auxPair ϑ j).Lifts (D.auxLift ϑ j y)
   (p ⟨·, ·⟩) := fun w hw hS ↦ adjoint_theta_eq_formLift _ (D.fitsParams_auxPair ϑ j)
   (D.inner_auxLift ϑ y) ▸ (isSphericalWith_toAlgForm_iff ..).2 (isSphericalWith_formLift (by
     simp [AuxPair.rankDiff]) (HasWeight.charUnramifiedAt rfl rfl) (by grind
   [HasWeight.charUnramifiedAt, tame_eq_one]) hw (by simp_all [auxDatum, projOn_name_vacElem,
   places_levelModulus]) ((D.fitsParams_auxPair ϑ j).isEdge.isArrow _ _ (auxDatum _).2).1
-  (D.isSphericalWith_of_mem_eigenPart _ hy ⟨hw, by simp_all [auxPair, levelPlaces]⟩))
+  (D.isSphericalWith_of_mem_eigenPart _ hy ⟨hw, by simp_all [data_auxPair, levelPlaces]⟩))
 
 /-- For 1 ≤ j ≤ m, the lift θ_j^* from W_j to V_j is injective on forms of parameter ς and
 principal level g. -/
@@ -156,7 +156,7 @@ lemma Data.auxLift_injective : Injective (D.auxLift ϑ j) :=
 /-- For 1 ≤ j ≤ m, θ_j^* is equivariant for the product of the GL_r(𝔽_w) over the chosen w above
 g: it intertwines `Data.principalRep` on forms on W_j with `AuxPair.formAction` on forms on V_j. -/
 lemma Data.auxLift_principalRep s y : D.auxLift ϑ j (D.principalRep _ s y) =
-  (D.auxPair ϑ j).formAction s (D.auxLift ϑ j y) := ext_inner_right ℂ
+  (D.data_auxPair ϑ j).formAction s (D.auxLift ϑ j y) := ext_inner_right ℂ
   (((formAction _).apply_bijective s).2.forall.2 fun Ξ ↦ by
   rw [inner_auxLift, ← funext (theta_mul_eq_theta_formAction _ _ (reduceFamily_liftResidue s) Ξ),
     ← (exists_theta_to_principalForms ..).choose_spec j.2]; exact
@@ -181,7 +181,7 @@ lemma LValueData.auxPair_lifts_trivialLift : X.auxPair.Lifts X.trivialLift 1 := 
   have := hecke_transfer_of_equivariant (k :=
     X.auxPair.rankDiff) (by simp [X.one_lt_card.le]) (X.a_hasWeight.charUnramifiedAt rfl rfl) (by
     apply X.b_hasWeight.charUnramifiedAt <;> grind [unramified]) hw (f :=
-    X.auxPair.auxDatum.1) (projOn_name_vacElem _ (by aesop)) (stdClassSum X.chosenLevel
+    X.auxPair.auxDatum.1) (projOn_name_vacElem _ (by aesop)) (stdClassSum X.lValueData_chosenLevel
     fun g ↦ by use ⟨(X.kernelValue 1 · g), ?_⟩ <;> simp [kernelValue, funext_iff]) 1 (rightRegular
     ..) fun g _ ↦ by ext1; simpa [trivialLift, kernelValue,
     rep_apply_apply] using! congr($(X.trivialLift_eq_stdClassSum_translate g) _).symm
@@ -213,11 +213,11 @@ lemma LValueData.inner_trivialLift_self_eq_L {k} (hM : 2 * k = card n) (hk : 1 <
   have a w : w ∈ S ↔ w ∈ D := by simp [S, D]; grind [star_star]
   obtain ⟨o, U⟩ := ((stdSpace E Unit).isAutomorphic_const 1).mem_rapidFunctions,
     places_levelModulus (S := X.1) (c := 1) ▸ isSharp_modDatum (stdSpace
-    ..) O.b (by simp) _ f (by simp_all [unramified, O]) (by simp [↓c, NeZero.ne])
+    ..) O.auxPair_b (by simp) _ f (by simp_all [unramified, O]) (by simp [↓c, NeZero.ne])
   have p := by simpa [heckeCoeff, Set.indicator, cpow_neg, ← HeckeChar.atUnif.eq_1] using
     (hasProd_eulerProd (X.hasWeight.inv.isHeckeOfType.norm_heckeCoeff_le (S := D)) B).div₀
                  (hasProd_eulerProd A B) (by simp [eulerProd_eq_exp, *])
-  obtain ⟨⟨i, P⟩, F⟩ := inner_product_formula (hM ▸ by simpa) O.a O.b (U.clean (O.harmonicPoly
+  obtain ⟨⟨i, P⟩, F⟩ := inner_product_formula (hM ▸ by simpa) O.a O.auxPair_b (U.clean (O.harmonicPoly
     (highestVector _ O.paramV))) o o, (fockPairing_toPoly_toPoly (conj ∘ highestVector O.κ _)
     _).trans (congrArg _ (gramForm_highestVector_self (O.isHCParam_paramV ·|>.1)))
   let T R := S ∪ R.image star ∪ R
@@ -359,7 +359,7 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   simp [← modKernelBilin_apply, ← map_det, mul_pow, ← card_detIndex_add_bigCharExp,
     add_assoc, -card_sum, ← mapMatrix_apply]
   field_simp [prod_ne_zero_iff]
-  ext τ (k | k) x (y | y | y | y) <;> simp [U.sum, detRows, mul_apply,
+  ext τ (k | k) x (y | y | y | y) <;> simp [U.u_sum, detRows, mul_apply,
     inclMatrix] <;> split <;> simp [eq_comm]
 end
 

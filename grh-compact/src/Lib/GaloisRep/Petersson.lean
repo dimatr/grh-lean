@@ -143,7 +143,7 @@ lemma integral_comp_mul_right x (a : V.Γ.FixesLeft F) (c : Continuous F := by f
   (Integrable (F <| · * x) V.quotMeasure ↔ Integrable F V.quotMeasure) :=
   identDistrib_orbitMeasure_mul_right x (a _ ·.2) |> fun i ↦ ⟨i.integral_eq, i.integrable_iff⟩
 
-lemma inner_eq_petersson (y y' : V.Form e) : ⟪y, y'⟫_ℂ = V.petersson y y' := rfl
+lemma inner_eq_petersson (y y' : V.space_Form e) : ⟪y, y'⟫_ℂ = V.petersson y y' := rfl
 
 lemma IsAutomorphic.petersson_comp_mul_right : V.IsAutomorphic F → V.IsAutomorphic F' → ∀ x,
   V.petersson (F <| · * x) F' = V.petersson F (F' <| · * x⁻¹)

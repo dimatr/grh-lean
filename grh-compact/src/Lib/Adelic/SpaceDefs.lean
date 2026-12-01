@@ -129,7 +129,7 @@ variable {E s} {u w : FinPlace E} (hw : w.IsSplit)
 
 /-- The function F on G = G_∞ × G_f has level K ⊂ G_f: F(g·(1, k)) = F(g) for all k ∈ K and g ∈
 G. -/
-@[simp] abbrev HasLevel {W S} [Membership _ S] (F : G E s → W) (K : S) :=
+@[simp] abbrev spaceDefs_HasLevel {W S} [Membership _ S] (F : G E s → W) (K : S) :=
   ∀ k ∈ K, ∀ g, F (g * (1, k)) = F g
 
 /-- The j-th Hecke operator on a representation π of GL_n(E_w): the action (`heckeFun`) of

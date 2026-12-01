@@ -44,7 +44,7 @@ variable {k N W R R'} [NeZero N] (T : TwistingData N W R) (n r : ℕ) (i) (a a' 
 abbrev P := T.p ^ T.o₀
 
 /-- The number q = P^N = p^{o₀N} of elements of the residue field of W. -/
-abbrev q := T.P ^ N
+abbrev twistingData_q := T.P ^ N
 
 /-- For twisting data over R and a ring map φ: R→R', the twisting data over R' obtained by
 composing each ι_s with φ and replacing w by φ(w). -/
@@ -81,7 +81,7 @@ def depth k n r β := (exponentOf (a := n) β).weight (T.deepIndicator (k := k) 
 /-- The weight on variables defining the excess at letter i: ±P^{(s−i) mod N}/q at u_s =
 `TwistingData.rootVar` a a' s, ū_s = `TwistingData.rootVar` a' a s, plus 1−1/q at u_i. -/
 def excessWeight := (ite (x = T.rootVar a a' x.2) (T.P ^ (1 + (x.2 - 1 - i).val)) 0 -
-  ite (x = T.rootVar a' a x.2) (T.P ^ (x.2 - i).val) 0 : ℝ) / T.q
+  ite (x = T.rootVar a' a x.2) (T.P ^ (x.2 - i).val) 0 : ℝ) / T.twistingData_q
 
 /-- The submodule of vectors F with (ρ(g)F)_β in the ideal I for all β in B and all g in the
 Levi subgroup of τ, ρ acting in degree n. -/
@@ -104,7 +104,7 @@ attribute [local grind!] TwistingData le_self_pow NeZero
 omit [NeZero N] in
 lemma one_lt_P : (1 : ℝ) < T.P := mod_cast by lia
 
-lemma twistingData_one_lt_q : (1 : ℝ) < T.q := mod_cast by grind
+lemma twistingData_one_lt_q : (1 : ℝ) < T.twistingData_q := mod_cast by grind
 
 omit [NeZero N] in
 lemma frobenius_pow_congr x : ↑T.p ∣ T.ι (s + n) x - T.ι s x ^ T.P ^ n := have := T.frobenius_congr
@@ -121,7 +121,7 @@ include T in lemma finite_residueField : Finite (ResidueField W) := by grind [Na
 lemma p_dvd_letterMatrix_of_mem_parahoric (hg : g ∈ parahoric W τ) i j (h : ite (T.isEven s)
   (τ i < τ j) (τ j < τ i)) : ↑T.p ∣ T.letterMatrix s g i j := ((isUnit_one_sub_self_of_mem_nonunits
   _ (pow_mem_of_mem _ ((residue_eq_zero_iff (ite (T.isEven s) _ g⁻¹.1ᵀ i j)).1 (by
-  split_ifs at * <;> apply_rules [inv_mem hg])) (T.q - 1) (by grind))).map (T.ι s)).dvd_mul_right.1
+  split_ifs at * <;> apply_rules [inv_mem hg])) (T.twistingData_q - 1) (by grind))).map (T.ι s)).dvd_mul_right.1
   (by simpa [letterMatrix, mul_sub, mul_pow_sub_one, T.prime.ne_zero] using
   T.frobenius_pow_congr N ..)
 
@@ -147,7 +147,7 @@ lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by 
   zify; simp [sub_right_comm, ZMod.cast_sub_one]
 
 lemma five_mul_P_pow_le_q : 5 * T.P ^ s.val ≤
-  T.q := by grw [T.five_le_P, ← pow_succ', q]; gcongr <;> grind
+  T.twistingData_q := by grw [T.five_le_P, ← pow_succ', twistingData_q]; gcongr <;> grind
 
 lemma excessWeight_mem_Icc : T.excessWeight i a a' x ∈ Set.Icc (-5⁻¹) 1 :=
   (unitInterval.div_mem (by simp) (by simp)
@@ -492,7 +492,7 @@ lemma TwistingData.root_lemma i (ha : a ≠ a') τ c {f α} (l : ℕ) (h : ∀ g
   have cs z : ∃ s, (s = i ∨ s ≠ i ∧ y s ≠ y i ∧ 5 ≤ T.P ^ (s - i).val) ∧ (z = y s ∨ z = x s ∨
     ∀ t, z ≠ y t ∧ z ≠ x t) := by grind [TwistingData, le_pow, ZMod.val_pos, rootVar]
   rify at cs hs
-  let m z := ite (z = x z.2) (T.P ^ (z.2 - i).val) 0 * T.q
+  let m z := ite (z = x z.2) (T.P ^ (z.2 - i).val) 0 * T.twistingData_q
   let e z := ite (z = y z.2) (T.P ^ (1 + (z.2 - 1 - i).val)) 0
   let χ z := monomial (single (π z) 1) (monomial (single () (m z)) (1 : R))
   let η z := monomial (single (σ z) 1)

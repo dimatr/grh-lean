@@ -42,7 +42,7 @@ decomposition. -/
 lemma witt_Ô (hX : IsPrimitiveMatrix (Ô E) X) (hY : IsPrimitiveMatrix (Ô E) Y) (h : Xᴴ * X =
   Yᴴ * Y) : ∃ g ∈ Kf E n, g.1.1 * X = Y := by
   have A a x y : ∃ c : Matrix n n (Ô E), IsUnit (a + (1 - a * x) * c * (1 - y * a)) := by
-    obtain ⟨p, _, q, _, d, rfl⟩ := isValuationPair_Ohat.top.smith_normal_form a
+    obtain ⟨p, _, q, _, d, rfl⟩ := isValuationPair_Ohat.top_2.smith_normal_form a
     let e := diagonal (Subtype.mk _ <| idem_mem_Ô {w | (reduceAt w ∘ d) · = 0})
     refine ⟨p * e * q, isUnit_of_mul_isUnit_left (y := q⁻¹ * (1 + e * q * y * p * diagonal d))
       (isUnit_of_mul_isUnit_right (x := (1 + diagonal d * q * x * p * e) * p⁻¹) ?_)⟩
@@ -124,12 +124,12 @@ columns along e. -/
 
 /-- For matrices J, J' with block diagonal sum J'', the homomorphism U(J) × U(J') → U(J'')
 sending (g,h) to the block diagonal matrix diag(g,h). -/
-def U.sum {J : Matrix m m R} {J' J''} (h : fromBlocks J 0 0 J' = J'') : U J × U (n := n) J' →* U
+def U.u_sum {J : Matrix m m R} {J' J''} (h : fromBlocks J 0 0 J' = J'') : U J × U (n := n) J' →* U
     J'' := (blockGL.comp ((U J).subtype.prodMap (U J').subtype)).codRestrict _ (by aesop)
 
 /-- The block diagonal homomorphism U_m(R) × U_n(R) → U_{m+n}(R), (g, h) ↦ diag(g, h), between
 the unitary groups of identity matrices. -/
-abbrev U.blockSumOne := sum (@fromBlocks_one' m n R _ _)
+abbrev U.blockSumOne := u_sum (@fromBlocks_one' m n R _ _)
 
 /-- For a bijection e of index sets carrying the matrix J to J', the group isomorphism U(J) ≅
 U(J') relabelling rows and columns along e. -/
@@ -149,14 +149,14 @@ variable {m n : Type*} [Fintype m] [Fintype n] {s : n → _} {t : m → ℤˣ} (
 /-- The block diagonal embedding of the product of the adelic unitary groups for signs s and t
 into the one for the concatenated signs. -/
 def G.sum : G E s × G E t →* G E (s ⊕ᵥ t) :=
-  .prod (.mk' (fun g w ↦ U.sum (signMatrix_sum ..) (g.1.1 w, g.2.1 w))
-  (by simp [← map_mul, -signMatrix])) ((U.sum (by simp)).comp (.prodMap (.snd ..) (.snd ..)))
+  .prod (.mk' (fun g w ↦ U.u_sum (signMatrix_sum ..) (g.1.1 w, g.2.1 w))
+  (by simp [← map_mul, -signMatrix])) ((U.u_sum (by simp)).comp (.prodMap (.snd ..) (.snd ..)))
 
 @[simp] lemma G.mat_sum g : (sum g : G E (s ⊕ᵥ t)).mat = g.1.mat.fromBlocks 0 0 g.2.mat := by bound
 
 /-- The isomorphism between the adelic unitary groups for signs s and −s that is the identity on
 matrices, since U(J) = U(−J) at each infinite place. -/
-def G.neg : G E s ≃* G E (-s) := .prodCongr
+def G.g_neg : G E s ≃* G E (-s) := .prodCongr
     (.piCongrRight fun _ ↦ .subgroupCongr (by simp [U, -signMatrix])) (.refl _)
 
 omit [NumberField.IsCMField E] [Fintype m] [Fintype n] in
@@ -167,7 +167,7 @@ lemma gram_mkAdelicGL {E : Type*} [Field E] [CMType E]
     (hb : b.1ᴴ * J.map (↑) * b.1 = 1) : (mkAdelicGL (a, b)).1ᴴ * J.map toAdele * (mkAdelicGL (a,
   b)).1 = stdForm E s := by apply matrix_ext_𝔸 <;> simpa [↓Matrix.map_mul]
 
-@[simp] lemma G.mat_neg : (neg g).mat = g.mat := by ext <;> rfl
+@[simp] lemma G.mat_neg : (g_neg g).mat = g.mat := by ext <;> rfl
 
 /-- For a bijection of index sets carrying signs s to signs t, the isomorphism of the
 corresponding adelic unitary groups relabelling rows and columns in every component. -/
@@ -209,7 +209,7 @@ variable {E}
 
 /-- For spaces V, W with signs s, t, the space with concatenated signs whose matrix and point
 are the block diagonal sums of those of V and W. -/
-def sum : Space E _ (s ⊕ᵥ t) := ⟨V.J.fromBlocks 0 0 W.J, blockGL (V.x, W.x), by simp⟩
+def space_sum : Space E _ (s ⊕ᵥ t) := ⟨V.J.fromBlocks 0 0 W.J, blockGL (V.x, W.x), by simp⟩
 
 /-- For a space V with signs s and an index bijection carrying s to t, the space with signs t
 obtained by relabelling its matrix and point. -/
@@ -224,4 +224,4 @@ def neg : Space E n (-s) := ⟨-V.J, normNegOneIdele E • V.x, by
 /-- For a space (J, x) and g in G, the space (J, xg): the same matrix with the point moved by g. -/
 def move (g : G E s) : Space E n s := ⟨_, _, gram_mul_of_gram_eq V.3 g.toUnitary.2⟩
 
-attribute [simps J] signedSpace sum reindex neg move
+attribute [simps J] signedSpace space_sum reindex neg move

@@ -193,7 +193,7 @@ variable {O M : Type} [CommRing O] {N l m e q ν : ℕ} [NeZero N] [NeZero m] [F
   [Fact q.Prime] [PadicIntegerRing O l] {ψ : DirichletCharacter O N} {g τ φ : Gal(Ω/ℚ)} {B :
   ClosurePlace} [AddCommGroup M] [Module O M] {χ : _ →* Oˣ} {s z} (hz :
   z ∈ vanishingCocycles χ M s) {a : ℕ} (ha : l.Coprime a)
-  (h1 : a ≡ 1 [MOD N]) (hB : B.valuation q < 1) (hφ : IsFrob B q φ) {x} (hx : x ∈ component l e ψ ν)
+  (h1 : a ≡ 1 [MOD N]) (hB : B.valuation q < 1) (hφ : IsFrob B q φ) {x} (hx : x ∈ gaussSums_component l e ψ ν)
 
 lemma cycPowDirichlet_smul_eq_self (hg : g ∈ cycloGalGroup (N * m)) {y : M} (h : m • y = 0) :
   (cycPowDirichlet l e ψ g).1 • y = y ∧ (cycPowDirichlet l e ψ g)⁻¹.1 • y =
@@ -366,7 +366,7 @@ with (cyc^eψ)(c) = −1, and let X satisfy `IsStickelbergerBound` N e X. Then 4
 in `component` (values in O/l^ν).
 
 Known result: Stickelberger annihilation and Kolyvagin–Rubin bound for odd twisted components. -/
-lemma nsmul_component_eq_zero {z} (hz : z ∈ component l e ψ ν) : (4 * X * X) • z = 0 := by
+lemma nsmul_component_eq_zero {z} (hz : z ∈ gaussSums_component l e ψ ν) : (4 * X * X) • z = 0 := by
   by_contra
   obtain ⟨⟨a, t, r, b, rfl⟩, p, P, B, σ, D, F, h0 : _ ≠ _, -⟩ := h.1 l L.1,
     exists_frob_notMem (N * l ^ ν) ⟨_, not_cycloGalGroup_le_zeroSubgroup (nsmul_mem hz (2 * X * X))
@@ -387,14 +387,14 @@ that a cocycle in `component` vanishing at all of them is zero.
 
 Known result: Stickelberger annihilation and Kolyvagin–Rubin bound for odd twisted components. -/
 lemma exists_detecting_points_component (hX : X ≠ 0) (hl : N + e + 3 < l) : ∃ γ :
-    Fin (X.factorization l + 1) → _, ∀ x ∈ component l e ψ ν, (∀ i, x (γ i) = 0) → x = 0 := by
+    Fin (X.factorization l + 1) → _, ∀ x ∈ gaussSums_component l e ψ ν, (∀ i, x (γ i) = 0) → x = 0 := by
   obtain ⟨⟨b, ha⟩, o, _, _, op⟩ := exists_isPrimitiveRoot (ZMod l) (l - 1),
     N.coprime_of_lt_prime out
     (by lia) L.1, N.totient_le, pos (φ N),
     (@valuation_comap_intQpBar_lt_one · · (IsAlgClosed.lift (R := ℚ)).1)
   by_contra! C; obtain ⟨a, E, t⟩ := chineseRemainder o b.val 1
   cases by simpa [← natCast_eq_natCast_iff] using E
-  set m := _ + 1; let Z := {x ∈ component l e ψ ν | x ≠ 0 ∧ l • x = 0}
+  set m := _ + 1; let Z := {x ∈ gaussSums_component l e ψ ν | x ≠ 0 ∧ l • x = 0}
   have R := ((isUnit_iff_coprime ..).1 (ha.isUnit (by omega))).symm
   obtain ⟨⟨γ, -, g⟩, M, _, ⟨⟨u₂, u₃⟩, u₄⟩, u⟩ := exists_inertia_cycPowDirichlet_eq (ψ :=
     ψ) R t (op l L) e.succ, mul_dvd_mul_left N (dvd_pow_self l (ne m)),
@@ -551,7 +551,7 @@ lemma exists_length_shaOdd_le N t [NeZero N] E [Field E] [NumberField E] [IsCMFi
       simp [*, ← j.1.2 e]
     let T ψ u g := (cycPowDirichlet (N := N) l e ψ u).1 • x (b u g) ()
     let z ψ := ∑ t, T ψ (s t)
-    have hZ ψ : z ψ ∈ component l e ψ _ := ⟨_root_.sum_mem fun _ _ ↦ .comp (m.2.2.comp_continuous
+    have hZ ψ : z ψ ∈ gaussSums_component l e ψ _ := ⟨_root_.sum_mem fun _ _ ↦ .comp (m.2.2.comp_continuous
       (by simp [j.continuous_iff, Function.comp_def, *]; fun_prop)) (_ • · _), fun g k ↦ by
       have hT {v} w (h : w / v ∈ cycloGalGroup N) : T ψ w k = T ψ v k := by
         obtain ⟨u, rfl⟩ := by simpa [eq_div_iff_mul_eq'] using hN _ h

@@ -49,7 +49,7 @@ lemma InClass.dual : InClass F (K ·⁻¹) (U · |>.image (-· - 1)) Y.tateDual 
 /-- Let j(Γ) be open, and let every set of F contain all g with j(g) near 1. If Y, L are
 admissible along F with jumps in U, U' at each embedding (`Lift.InClass`), so is Y ⊗ L with
 jumps in U + U', without killing condition. -/
-lemma InClass.tensor : InClass F ⊥ (fun g ↦ .image₂ (· + ·) (U g) (U' g)) (Y.tensor L) :=
+lemma InClass.inClass_tensor : InClass F ⊥ (fun g ↦ .image₂ (· + ·) (U g) (U' g)) (Y.tensor L) :=
   ⟨.of_bilinear _ (by tauto) h.1 h'.1 (mapOfCompatibleSMul_surjective O _ _ _ _), fun g _ ↦ by
   obtain ⟨⟨P, k, H, J, -⟩, ⟨Q, l, G, I, -⟩⟩ := h.isPotCrys.exists_isHodgeTateFrame (finBasis ..) g,
     h'.isPotCrys.exists_isHodgeTateFrame (finBasis ..) g, h.2.1 g, h'.2.1 g
@@ -67,8 +67,8 @@ lemma exists_isKilledBy_tateDual_tensor {s q r} (hs : IsWeilPair (toGp s) 0) (m 
   Monic r) (k : K s (q.map (algebraMap ℤ_[p] _))) (k' : K' s (r.map (algebraMap ℤ_[p] _))) : ∃ e,
   Monic e ∧ e.natDegree ≤ q.natDegree * r.natDegree ∧
   IsKilledBy (tateDual (Y.tensor L)).ρ s⁻¹ 0 (e.map (algebraMap ℤ_[p] _)) := by
-  obtain ⟨⟨u⟩, ⟨v⟩, ⟨a, b, -⟩, t, f⟩ := h.2.2 _ _ k hs, h'.2.2 _ _ k' hs, h.tensor h',
-    (h.tensor h').isPotCrys, algEquivMatrix ((powerBasisAux' m).tensorProduct (powerBasisAux' m'))
+  obtain ⟨⟨u⟩, ⟨v⟩, ⟨a, b, -⟩, t, f⟩ := h.2.2 _ _ k hs, h'.2.2 _ _ k' hs, h.inClass_tensor h',
+    (h.inClass_tensor h').isPotCrys, algEquivMatrix ((powerBasisAux' m).tensorProduct (powerBasisAux' m'))
   let B := (mk O Y L).restrictScalars₁₂ ℤ_[p] ℤ_[p]
   let A := f (.mulLeft _ (root q ⊗ₜ root r))
   refine ⟨_, A.charpoly_monic, by simp, (InClass.dual ⟨a, b, fun _ _ a _ ↦

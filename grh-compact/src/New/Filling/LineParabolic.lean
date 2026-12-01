@@ -55,7 +55,7 @@ def localChar (ξ : HeckeChar E) (k : ℤ) := ofUnitHom (∏ i : P, (ξ.finPart.
 
 variable {μ : NumberField.InfinitePlace E → ℤ} {P} {A} {π} (𝔠 : SplitTameChar E μ) (a : AutChar E)
   (b : AutChar E) (f : 𝒮 (S.hom T))
-  (v : Heisenberg.IsVacuum.Model (realHeis (realSigns E (homSigns s s')))) (Ψ : _ → ℂ) (i : P)
+  (v : Heisenberg.IsVacuum.isVacuum_Model (realHeis (realSigns E (homSigns s s')))) (Ψ : _ → ℂ) (i : P)
 
 omit [WeilData E] in
 lemma ReadsAt.readsAt_star : ReadsAt A π →
@@ -105,7 +105,7 @@ namespace SplitTameChar
 
 /-- The character t ↦ ν(t/t̄) of ∏_{w∈S} E_w, t read as an idele supported on S, extended by 0
 to non-invertible elements. -/
-abbrev χ := localChar 𝔠.S 𝔠.ν.baseChange 0
+abbrev splitTameChar_χ := localChar 𝔠.S 𝔠.ν.baseChange 0
 
 lemma localChar_apply_of_isUnit k u (hu : IsUnit u) : localChar 𝔠.S 𝔠.ν.baseChange k u.1 = ∏ i,
   𝔠.ψ _ (residueAt i u) := by
@@ -114,7 +114,7 @@ lemma localChar_apply_of_isUnit k u (hu : IsUnit u) : localChar 𝔠.S 𝔠.ν.b
   simp [FinitePlace.norm_def, *]; congr!
   apply_rules [𝔠.hasWeight.baseChange_finPart_locIdele] <;> grind [SplitTameChar]
 
-lemma nu_apply_of_integral u (hu : u.1.2 ∈ Ô E) : 𝔠.ν.1 u = (∏ v, u.1.1 v ^ μ v) * 𝔠.χ (evalPlaces _
+lemma nu_apply_of_integral u (hu : u.1.2 ∈ Ô E) : 𝔠.ν.1 u = (∏ v, u.1.1 v ^ μ v) * 𝔠.splitTameChar_χ (evalPlaces _
   u.1.2) := by erw [𝔠.hasWeight.2, finprod_tame_eq_prod_reduceU1 _ (𝔠.ne_one_iff · |>.not_right.2),
   ← 𝔠.S.prod_attach, localChar_apply_of_isUnit _ _ ⟨_, _⟩ (isUnit_iff_residueAt_ne_zero.2 fun _ ↦
   (isUnit_reduceAt_unitary ..).ne_zero)] <;> aesop

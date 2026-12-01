@@ -115,24 +115,24 @@ columns along a chosen ordering of the index set n. -/
 abbrev reindexAux {E : Type} [Field E] [NumberField E] [NumberField.IsCMField E] {n : Type}
     [Fintype n] {J : Type} {ν : ℕ} [Algebra E Ω] (Q : TaylorWilesPlaces E J (ℓ ^ ν)) :=
   MulEquiv.piCongrRight fun j ↦
-  (reindexGL (R := ResField (Q.w j)) (equivFin n)).symm
+  (reindexGL (R := ResField (Q.taylorWilesPlaces_w j)) (equivFin n)).symm
 
 /-- The lattice-preserving operators on forms of principal level that are restrictions of
 O-combinations of translations by elements of G_f supported at w_j and its conjugate. -/
-def localOps : Subalgebra EllAdicIntegers (D.integralEnd Q.w) := ⟨⟨⟨⟨{a | ∃ b : localGroupAlgebra
-  (Q.w j), ∀ y, (a.1 y).1 = b.1 y}, fun ⟨a, _⟩ ⟨b, _⟩ ↦ ⟨a * b, by simp [*]⟩⟩, 1, by simp⟩,
+def localOps : Subalgebra EllAdicIntegers (D.integralEnd Q.taylorWilesPlaces_w) := ⟨⟨⟨⟨{a | ∃ b : localGroupAlgebra
+  (Q.taylorWilesPlaces_w j), ∀ y, (a.1 y).1 = b.1 y}, fun ⟨a, _⟩ ⟨b, _⟩ ↦ ⟨a * b, by simp [*]⟩⟩, 1, by simp⟩,
   fun ⟨a, _⟩ ⟨b, _⟩ ↦ ⟨a + b, by simp [*]⟩, 0, by simp⟩, (⟨· • 1, by simp⟩)⟩
 
 /-- The action of ∏_j GL_n(k_{w_j}) on forms of principal level at the auxiliary places by
 translation through lifts; it preserves the integral forms. -/
-def residueRep : (∀ j, GL (Fin (card n)) (ResField (Q.w j))) →* D.integralEnd Q.w := by
+def residueRep : (∀ j, GL (Fin (card n)) (ResField (Q.taylorWilesPlaces_w j))) →* D.integralEnd Q.taylorWilesPlaces_w := by
   let R := levelRep (H := ⊥) D.repOff 1 (reindexAux Q).toMonoidHom (by simp)
   use! fun g ↦ ⟨(D.repOff _).restrict fun y h ↦ ⟨D.map_mem_Y _ (fun _ ↦ .map (Gf.ext (by aesop)) _)
     h.1, (R g ⟨y, h.2⟩).2⟩, fun y h _ m ↦
     h _ (mul_mem m (Kf_le_localLevel (componentOn_mem_Kf (by simp))))⟩ <;> intros <;> ext y : 3
   exacts [congr($R.map_one ⟨_, y.2.2⟩), congr($(map_mul R ..) ⟨_, y.2.2⟩)]
 
-variable {D Q j} (hQ : ∀ j, D.IsOffLevel ![] (Q.w j))
+variable {D Q j} (hQ : ∀ j, D.IsOffLevel ![] (Q.taylorWilesPlaces_w j))
 
 /-- A form of principal level at the auxiliary places has level K exactly when it is fixed by
 the group ∏_j GL_n(k_{w_j}). -/
@@ -189,7 +189,7 @@ of the stabiliser orders.
 Known result: Taylor–Wiles freeness at auxiliary primes, up to the orders of the stabilisers. -/
 lemma exists_higman_operator {Δ} [Group Δ] [Fintype Δ] (φ : Δ →* _) (hφ : (⇑φ).Injective) :
     ∃ Ψ, ∑ g, D.residueRep Q (φ g⁻¹) * Ψ * D.residueRep Q (φ g) = c := by
-  let π := reduceFamily (n := n) Q.w
+  let π := reduceFamily (n := n) Q.taylorWilesPlaces_w
   let ψ := (reindexAux Q).toMonoidHom.comp φ
   let s := orbitRel (ψ.range.comap π) (_ ⧸ V.Γf)
   let o q := (Quotient.mk s q).out.out
@@ -376,7 +376,7 @@ attribute [-simp] _root_.mul_apply
 
 variable {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E] [CMType E]
   [Algebra E Ω] {n} [Fintype n] [Nonempty n] {V κ J} [Fintype J] {ν c}
-  {D : BaseLevel V κ c} (Q : TaylorWilesPlaces E J (ℓ ^ ν)) (hQ : ∀ j, D.IsOffLevel ![] (Q.w j))
+  {D : BaseLevel V κ c} (Q : TaylorWilesPlaces E J (ℓ ^ ν)) (hQ : ∀ j, D.IsOffLevel ![] (Q.taylorWilesPlaces_w j))
   {N : Isotypic V κ → GalRep ℓ E n} {L : J → FinPlace E} [V.IsStd] [WeilData E] {a :
   _ →* EllAdicIntegers} (hN : ∀ x g, (N x g).1 = algebraMap EllAdicIntegers (PadicAlgCl ℓ) (a g) •
   (x.galRep g).1) (ha : ∀ j, a (Q.frobData j).isPlaceOver.tameGenerator = 1)
@@ -385,8 +385,8 @@ omit [Nonempty n] [V.IsStd] [WeilData E] in
 /-- Testing on eigenvectors. Let ρ(Γ) consist of operators at w, g = f(· − k) − i·f, W = ∑_γ
 g(c(γ))ρ(γ), b = B∘W. If r(x)z = s(x)Bz via ι for all nonzero z of a system x on which Γ
 acts by ψ∘c, ψ(k) ≠ i, then W·r = b·s. -/
-lemma BaseLevel.weightedSum_ext {j} {r s : D.baseLevel_heckeAlgebra Q.w} {Γ} [Group Γ] [Fintype Γ] {ρ :
-  Γ →* D.integralEnd Q.w} {c g b} k i (B : _ →ₗ[ℂ] _) (hρ : ∀ g, ρ g ∈ D.localOps Q j) (hb : ∀ y,
+lemma BaseLevel.weightedSum_ext {j} {r s : D.baseLevel_heckeAlgebra Q.taylorWilesPlaces_w} {Γ} [Group Γ] [Fintype Γ] {ρ :
+  Γ →* D.integralEnd Q.taylorWilesPlaces_w} {c g b} k i (B : _ →ₗ[ℂ] _) (hρ : ∀ g, ρ g ∈ D.localOps Q j) (hb : ∀ y,
   b.1 y = B ((weightedSum ρ c g).1 y)) (f : ZMod (ℓ ^ ν) → ℂ) (h : ∀ x (ψ : AddChar _ ℂ) z,
   z.1 ∈ x.1.1 → (∀ g, (ρ g).1 z = ψ (c g).toAdd • z) → z.1 ≠ 0 → ψ k ≠ i → ιℓ.symm (r.1 x) • z.1 =
   ιℓ.symm (s.1 x) • B z) (e : ∀ x, f (x - k) - i * f x = g x := by simp) :
@@ -438,7 +438,7 @@ r = tr((τ_j − 1)g) has Nr = 0, kFr = kN·tr((φ_j − 1)e(φ_j)g).
 
 Ties hold on forms and weak lifts do not move. -/
 lemma BaseLevel.exists_tie j {e t} (ht : t ≠ 0) T (H : ∀ x, x.1 ∈ D.Eigensystem ![] → T.1
-    x ≠ 0 → HasRootString (x.1.heckePolyAt (Q.w j)) (e.map (algebraMap EllAdicIntegers ℂ)) (Q.w j).q
+    x ≠ 0 → HasRootString (x.1.heckePolyAt (Q.taylorWilesPlaces_w j)) (e.map (algebraMap EllAdicIntegers ℂ)) (Q.taylorWilesPlaces_w j).q
   (algebraMap EllAdicIntegers ℂ (a (Q.frobData j).frob))⁻¹ t) {R} [Ring R] (σ : _ →+* R) (hm :
   ((ℓ ^ ν : ℕ) : R) = 0) : let ρ := (D.residueRep Q).comp (.mulSingle _ j); let N := ∑ g, ρ g; ∃ F ∈
       D.localOps Q j, (∀ g, ∃ Z, σ (c • (F * (ρ g - 1))) = σ (N * Z) ∧ heckeAction T * (∑ g,
@@ -450,7 +450,7 @@ lemma BaseLevel.exists_tie j {e t} (ht : t ≠ 0) T (H : ∀ x, x.1 ∈ D.Eigens
   obtain ⟨⟨ε, _, q, A, U⟩, ⟨_, _, l, W⟩, ϖ, vϖ, s⟩ :=
     θ.isPlaceOver.exists_localArtin_eq_tameGenerator, hQ j,
     θ.isPlaceOver.exists_localArtin_eq θ.isFrob 1
-  let p := X * e - (Q.w j).q ^ t.pred • e
+  let p := X * e - (Q.taylorWilesPlaces_w j).q ^ t.pred • e
   choose K b lg d γ hK hu hγ bu using exists_line_stabilizer_log (card n) (Q.dvd_q_sub_one j) A
   let π := localFormRep V κ (Q.apart.2 j j); let ρ' := ρ.comp K.subtype; let G :=
     p.comp (C (a θ.frob) * X)
@@ -482,7 +482,7 @@ lemma BaseLevel.exists_tie j {e t} (ht : t ≠ 0) T (H : ∀ x, x.1 ∈ D.Eigens
       y).1).trans (formsOfLevel_le_of_eigensystem (N := (F.flip _ ∘ₛₗ diagOp _).ker) (fun x w m ↦
       by_contra fun h ↦ ?_) (mem_baseLevel_iff_residueRep_fixed.2
       fun g ↦ by simpa using sum_equiv (.mulLeft g) _ _ (by simp)))))
-    let ξ : Eigensystem Q.w := ⟨x.1, x.2.imp fun _ ↦
+    let ξ : Eigensystem Q.taylorWilesPlaces_w := ⟨x.1, x.2.imp fun _ ↦
       .imp_left (.imp_right (formsOfLevel_base_le _ ·))⟩
     simp [diagOp_apply _ ξ m.1, ← Finset.mul_sum] at h
     obtain ⟨hK, _, i, o⟩ :=
@@ -494,7 +494,7 @@ lemma BaseLevel.exists_tie j {e t} (ht : t ≠ 0) T (H : ∀ x, x.1 ∈ D.Eigens
     simpa [G, p, e.map_comp] using (chain_lemma ⟨hF, by tauto⟩ hK (h.2 <| by simp [·]) i o vϖ).2 _
       (((isUnit _).map a).map _).ne_zero _ _ (succ_pred ht ▸ H ξ x.2 h.1 :) _ (k1 1 _)
   intro h g u
-  let P g : _ →+ D.baseLevel_heckeAlgebra Q.w := .mk' (traceElem hN · θ.frob g) (by simp [traceElem, add_mul,
+  let P g : _ →+ D.baseLevel_heckeAlgebra Q.taylorWilesPlaces_w := .mk' (traceElem hN · θ.frob g) (by simp [traceElem, add_mul,
     add_def])
   let r := P (θ.isPlaceOver.tameGenerator * g) - P g
   rw [(congr(σ (heckeAction $(by ext; simp [r, P, traceElem, sub_mul]))) : u =
@@ -531,13 +531,13 @@ eigenvalues s have v(m s(π)) ≤ γ and make c·s(y) integral for base forms y 
 with an integral base form where p(b) ≠ 0.
 
 Deformed trace at one auxiliary level bounds the denominator. -/
-lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.w → PadicAlgCl ℓ) (p :
-  EllAdicIntegers[X]) (𝓧 : Set (D.Eigensystem Q.w)) (π : 𝓧) e {t} (ht : t ≠ 0) (he :
-  ∀ j (x : D.Eigensystem Q.w), x.1 ∈ D.Eigensystem ![] → aeval (b x) p ≠ 0 → (∀ u : D.baseLevel_heckeAlgebra
-  Q.w, u.1 x = 0 → ‖u.1 π‖ < 1) → HasRootString (x.1.heckePolyAt (Q.w j)) ((e j).map (algebraMap
-  EllAdicIntegers ℂ)) (Q.w j).q (algebraMap EllAdicIntegers ℂ (a (Q.frobData j).frob))⁻¹ t) (hν :
+lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.taylorWilesPlaces_w → PadicAlgCl ℓ) (p :
+  EllAdicIntegers[X]) (𝓧 : Set (D.Eigensystem Q.taylorWilesPlaces_w)) (π : 𝓧) e {t} (ht : t ≠ 0) (he :
+  ∀ j (x : D.Eigensystem Q.taylorWilesPlaces_w), x.1 ∈ D.Eigensystem ![] → aeval (b x) p ≠ 0 → (∀ u : D.baseLevel_heckeAlgebra
+  Q.taylorWilesPlaces_w, u.1 x = 0 → ‖u.1 π‖ < 1) → HasRootString (x.1.heckePolyAt (Q.taylorWilesPlaces_w j)) ((e j).map (algebraMap
+  EllAdicIntegers ℂ)) (Q.taylorWilesPlaces_w j).q (algebraMap EllAdicIntegers ℂ (a (Q.frobData j).frob))⁻¹ t) (hν :
   (2 * (card n)! : ℕ) * (p.coeff 0 * c ^ 2) ^ (card J + 1) ∣ ℓ ^ ν) {m γ} (rib : ∀ S 𝒥,
-  IsTraceIdeal (S := S) (Y := D.Eigensystem Q.w) 𝒥 (N ·.1 · |>.1) (ℓ ^ ν : EllAdicIntegers)
+  IsTraceIdeal (S := S) (Y := D.Eigensystem Q.taylorWilesPlaces_w) 𝒥 (N ·.1 · |>.1) (ℓ ^ ν : EllAdicIntegers)
   (Q.frobData · |>.isPlaceOver.tameGenerator) (Q.frobData · |>.frob) (·) e → ∃ d,
   IsRibetElement 𝒥 b π d ∧ ellVal (m * d) ≤ γ) : ∃ s, ellVal (m * s π.1) ≤
   γ ∧ ∀ l ∈ D.formsOfLevel ![], ∀ d : ℕ, d • l ∈ ellIntegralForms → ∀ y ∈ D.formsOfLevel ![],
@@ -545,16 +545,16 @@ lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.w → Pa
   diagOp s l = diagOp s y) → d • c • diagOp s y ∈ ellIntegralForms := by
   choose u u₀ u₁ using @Subtype.prop _ (∃ u : baseLevel_heckeAlgebra _, u.1 · = 0 ∧ 1 ≤ ‖u.1 π.1‖)
   set k := _ + 1; let ψ := AlgHom.pi fun x : Eigensystem _ ↦ MvPolynomial.mapAlgHom (σ := J)
-    ((evalAlgHom _ _ x).comp (D.baseLevel_heckeAlgebra Q.w).val)
+    ((evalAlgHom _ _ x).comp (D.baseLevel_heckeAlgebra Q.taylorWilesPlaces_w).val)
   obtain ⟨_, ⟨⟨β, hβ⟩, ⟨_, f, rfl⟩, ⟨F, hI, hf⟩, h₅, rfl⟩, hP⟩ := rib ψ.range ⟨(span _ {z :
-    MvPolynomial J (D.baseLevel_heckeAlgebra Q.w) | ∃ g, z = ℓ ^ ν • .C (traceElem hN 1 1 g) ∨ ∃ j, z =
+    MvPolynomial J (D.baseLevel_heckeAlgebra Q.taylorWilesPlaces_w) | ∃ g, z = ℓ ^ ν • .C (traceElem hN 1 1 g) ∨ ∃ j, z =
     .C (traceElem hN (X - 1) (Q.frobData j).isPlaceOver.tameGenerator g) - .X j * .C
     (traceElem hN ((X - 1) * e j) (Q.frobData j).frob g)}).1.map ψ, by
     rintro ⟨_, a, rfl⟩ _ ⟨b, h, rfl⟩; use a * b, smul_mem _ a h, map_mul ..⟩ (by refine ⟨(⟨.X ·,
     ?_⟩), (⟨.C ⟨_, charpoly_mem_heckeAlgebra hN · ·⟩, ?_⟩), fun g ↦
     ⟨⟨_, subset_span ⟨g, .inl rfl⟩, ?_⟩, (⟨_, subset_span ⟨g, .inr ⟨·, rfl⟩⟩, ?_⟩)⟩⟩ <;> simp [ψ,
     traceElem, map_pow, Algebra.smul_def, funext_iff])
-  lift b to D.baseLevel_heckeAlgebra Q.w using (funext
+  lift b to D.baseLevel_heckeAlgebra Q.taylorWilesPlaces_w using (funext
     (by simpa [ψ] using congr($hβ · |>.constantCoeff))).subst β.constantCoeff.2
   obtain rfl : F = .C b * f := by ext; simpa [ψ, mul_comm (f.map _)] using! congr(($hf _).coeff _)
   set o : J →₀ ℕ := Finset.sum ..
@@ -565,13 +565,13 @@ lemma BaseLevel.exists_diagOp_mem_ellIntegralForms (b : D.Eigensystem Q.w → Pa
     (Ideal.Quotient.eq_zero_iff_dvd b (P ^ k - (p.coeff 0 * c ^ 2) ^ k • A ^ k)).1 (by
     simp [P, T, map_pow, aeval_def, hom_eval₂, Algebra.smul_def]
     ring)
-  lift l to D.formsOfLevel Q.w using formsOfLevel_base_le _ hl; lift y to D.formsOfLevel Q.w using
+  lift l to D.formsOfLevel Q.taylorWilesPlaces_w using formsOfLevel_base_le _ hl; lift y to D.formsOfLevel Q.taylorWilesPlaces_w using
     formsOfLevel_base_le _ hy
   -- the module that l spans over the integral operators, modulo ℓ ^ ν
   obtain ⟨B, σ, z, hm, ker⟩ : ∃ (B : ModuleCat EllAdicIntegers) (σ : _ →ₐ[EllAdicIntegers] End
     EllAdicIntegers B), ∃ z, ((ℓ ^ ν : ℕ) : End EllAdicIntegers B) = 0 ∧ ∀ s, T ∣ s →
     (σ (heckeAction s) (σ (∑ g, D.residueRep Q g) z) = 0 ↔ ∃ V : integralEnd _, ℓ ^ ν • V.1 l =
-    c • (heckeAction s).1 y) := let := Module.compHom (D.formsOfLevel Q.w) (D.integralEnd Q.w).val.1
+    c • (heckeAction s).1 y) := let := Module.compHom (D.formsOfLevel Q.taylorWilesPlaces_w) (D.integralEnd Q.taylorWilesPlaces_w).val.1
     let e := LinearMap.toSpanSingleton ..
     ⟨.of EllAdicIntegers (_ ⧸ (ℓ ^ ν • e).range.comap e), lsmul .., mkQ _ Ψ, LinearMap.ext
       (Quot.ind ((Quotient.mk_eq_zero _).2 ⟨·, rfl⟩)), fun s ⟨_, h⟩ ↦ (Quotient.mk_eq_zero _).trans

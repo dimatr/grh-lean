@@ -83,7 +83,7 @@ Gal(E/K) is attached to the infinite place v. -/
 
 /-- The pair (place named by (p/d)·p, Legendre symbol (p/d)) in Φ × ℤ; for primes p ∤ N₁d it is
 the Frobenius element at p in Gal(E/ℚ) = Φ × {±1}. -/
-@[simp] noncomputable def frobElem (p : ℕ) := (P.placeOfInt n (chiK P.d p * p), chiK P.d p)
+@[simp] noncomputable def frobElem (p : ℕ) := (P.parameters_placeOfInt n (chiK P.d p * p), chiK P.d p)
 
 include h in
 lemma isCoprime_N₀_of_not_dvd :
@@ -94,7 +94,7 @@ include h he in
 φ(σ_v x) = φ(cx)^{pⁿ} for all x iff φ(σ_v ζ) = φ(σ_u ζ), u the place named by epⁿ, and (p/d)ⁿ e
 φ(√−d) = φ(√−d). -/
 lemma frob_ext : (∀ x, φ (galOfPlaceInt v x) = φ (c x) ^ p ^ n) ↔ φ (galOfPlaceInt v
-  (P.zetaInt s)) = φ (galOfPlaceInt (P.placeOfInt s (e * p ^ n)) (P.zetaInt s)) ∧ chiK P.d p ^ n *
+  (P.zetaInt s)) = φ (galOfPlaceInt (P.parameters_placeOfInt s (e * p ^ n)) (P.zetaInt s)) ∧ chiK P.d p ^ n *
   e * φ (P.sqrtNegDInE s) = φ (P.sqrtNegDInE s) := .trans ⟨fun e ↦ And.intro (e (zetaInt ..))
   (e (c₀InE ..)), fun _ x ↦ by induction (adjoin_eq_adjoin_union ℤ _ _
   (different_eq_span_and_adjoin_c₀ _).2).le ((relDifferent_spec isPrimitiveRoot_zetaInt).2.2.ge
@@ -166,18 +166,18 @@ include hw hL
 
 /-- Let p be a prime with (p/d) = −1 and w a place of E above p. An element v of Φ = Gal(E/K)
 fixes w if and only if v is an even power of the class of −p. -/
-lemma smul_eq_iff_inert : v • w = w ↔ ∃ n, v = P.placeOfInt s (-p) ^ n ∧ Even n := by
+lemma smul_eq_iff_inert : v • w = w ↔ ∃ n, v = P.parameters_placeOfInt s (-p) ^ n ∧ Even n := by
   simpa [*] using! smul_eq_iff_exists_frobElem_pow (.inl ⟨rfl, rfl⟩) hw
 
 /-- Let p be a prime with (p/d) = −1 and w a place of E above p. An element v of Φ = Gal(E/K)
 sends w to w̄ if and only if v is an odd power of the class of −p. -/
-lemma smul_eq_star_iff_inert : v • w = star w ↔ ∃ n, v = P.placeOfInt s (-p) ^ n ∧ Odd n := by
+lemma smul_eq_star_iff_inert : v • w = star w ↔ ∃ n, v = P.parameters_placeOfInt s (-p) ^ n ∧ Odd n := by
   simpa [*] using! smul_eq_iff_exists_frobElem_pow (.inr ⟨rfl, rfl⟩) hw
 
 /-- Let p be a prime with (p/d) = −1 and w a place of E above p. Then Nw = p^{lcm(o, 2)}, where
 o is the order of the class of −p in Φ = (ℤ/N₁)^×. -/
 lemma q_eq_inert : w.q =
-  p ^ (orderOf (P.placeOfInt s (-p))).lcm 2 := by simp [q_eq_pow hw, *, Prod.orderOf]
+  p ^ (orderOf (P.parameters_placeOfInt s (-p))).lcm 2 := by simp [q_eq_pow hw, *, Prod.orderOf]
 
 omit hw hL
 
@@ -191,7 +191,7 @@ lemma chiK_eq_one_of_modEq_one : chiK P.d p = 1 := by simp [natCast_eq_natCast' 
 
 omit [Fact p.Prime] in
 /-- For p ≡ 1 mod N₁d, the Frobenius element `Parameters.frobElem` at p is trivial. -/
-lemma frobElem_eq_one : P.frobElem s p = 1 := by simp [placeOfInt, chiK_eq_one_of_modEq_one g,
+lemma frobElem_eq_one : P.frobElem s p = 1 := by simp [parameters_placeOfInt, chiK_eq_one_of_modEq_one g,
   natCast_eq_natCast' _ _ g.of_mul_right]
 
 include hw

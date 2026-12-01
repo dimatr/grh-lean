@@ -54,7 +54,7 @@ def edgeCharProd (w : Finset (Node × Node)) : ℂ := ∏ e ∈ w,
 
 /-- The number |R|^((2n_m)²), R the residue ring of `Data.gridModulus`; used as a bound for the
 number of matrices on an edge. -/
-abbrev tupleBound := card (D'.gridModulus ϑ).ResRing ^ (2 * D'.n D'.m) ^ 2
+abbrev tupleBound := card (D'.gridModulus ϑ).ResRing ^ (2 * D'.data_n D'.m) ^ 2
 
 /-- For every pair of nodes in w that is a μ-edge (`Data.IsMuEdge`), the matrix of the tuple S at
 that pair has a left inverse over O_E/𝔪. -/
@@ -69,7 +69,7 @@ def IsShortSum (w : Finset (Node × Node)) (Λ : GridDatum ϑ') := ∃ X : Type,
 
 /-- The datum f ↦ Λ(S ↦ ∑_x κ(S, x) f(t(S, x))): each tuple S is replaced by the tuples t(S, x)
 with weights κ(S, x). -/
-abbrev GridDatum.bind {D : Data P} {ϑ : D.MFoldTwist} (Λ : GridDatum ϑ) {X : Type} [Fintype X] (κ :
+abbrev GridDatum.gridDatum_bind {D : Data P} {ϑ : D.MFoldTwist} (Λ : GridDatum ϑ) {X : Type} [Fintype X] (κ :
   _ → X → ℂ) (t : _ → X → _) := (Λ ∘ₗ .pi fun S ↦ ∑ x, κ S x • .proj (t S x) : GridDatum ϑ)
 
 /-- Tidy data of order n for the edges w: admissible families g (`Data.IsAdmissibleFamily`) multiply
@@ -147,7 +147,7 @@ w, then `Data.GridDatum.bind` Λ κ t satisfies `Data.IsShortSum` (n + k) w'. -/
 lemma IsShortSum.isShortSum_bind {n k w w' X} [Fintype X] {κ : _ → X → ℂ} {t} {Λ : GridDatum ϑ} (N : card X ≤
   tupleBound ϑ ^ k) (H : ∀ S x, κ S x ≠ 0 → LeftInvOnMuEdges S w → IsOfFinOrder (κ S x) ∧
   LeftInvOnMuEdges (t S x) w') : IsShortSum n w Λ → IsShortSum
-  (n + k) w' (Λ.bind κ t) | ⟨_, W, c, s, h⟩ => ⟨_, W ×ˢ ⊤, (c • κ ∘ s).uncurry, (t ∘
+  (n + k) w' (Λ.gridDatum_bind κ t) | ⟨_, W, c, s, h⟩ => ⟨_, W ×ˢ ⊤, (c • κ ∘ s).uncurry, (t ∘
   s).uncurry, by simp [pow_add, mul_le_mul', sum_product, mul_sum, *]; grind [IsOfFinOrder.mul]⟩
 
 lemma card_matrix_le_tupleBound {p q} (h : p.2 ≤ (D.m, D.m)) (h' : q.2 ≤ (D.m, D.m)) :
@@ -170,7 +170,7 @@ def endWeightData : let ι := D.EndIndex z; Σ' κ, Σ' e : ℕ → _, (∀ j,
     @strictMono_nat_of_lt_succ _ _ (Fintype.card <| ι ·) (by simp [ι, card_gridIndex, D.t_odd.pos])
   choose κ H using exists_isHCParam_of_le (e := D.gridWeight z 0 (ι 1)) (fun _ ↦
     (Set.range (Fintype.card <| ι ·)).indicator fun _ ↦ D.h - D.t - z.toNat)
-    (D.hasGap_gridParam · z 0 D.m |>.neg) (hp 0 D.nat_le_of_hasLogBound · |>.rec (by
+    (D.hasGap_gridParam · z 0 D.m |>.hasGap_neg) (hp 0 D.nat_le_of_hasLogBound · |>.rec (by
     simp [IsMatchedPair, pairSign, gridSigns_eq_one]; grind-ring -linarith -ac -order))
   refine ⟨κ, _, (⟨·, Nat.rec (fun _ ↦ H.1) (by grind [IsHCParam.paramsCorrespond_iff,
     gridSigns_eq_one])⟩) fun j ↦ .imp_left (⟨·, s (by simp), rfl⟩) ?_⟩
@@ -196,7 +196,7 @@ of grid z, between algebraic forms of the levels `Data.endLevel`; per = `Paramet
 def endKernel := have h := (endWeightData z).2.2.1 b'; thetaKernel h.1 (1 * P.jetScale D.s)
        (h.2 ▸ gridChar_hasWeight ϑ₁ ..) (gridChar_hasWeight ϑ₁ ..) (endLevel ϑ₁ z b')
 
-lemma boxes_endWeightData_le (h : j ≤ D.m) : Fintype.card (D.EndIndex z j) ≤ 2 * D.n D.m ∧
+lemma boxes_endWeightData_le (h : j ≤ D.m) : Fintype.card (D.EndIndex z j) ≤ 2 * D.data_n D.m ∧
   boxes (D.endWeightData z).1 (Fintype.card (D.EndIndex z j)) ≤ D.b₁ * D.r ^ 4 ∧ ∀ τ,
   (D.endDetExp z j τ).natAbs ≤ ⌈20 * D.b⌉₊ := by
   have := boxes_le_of_isHCParam ((D.endWeightData z).2.2.2 j h) (by simpa using
@@ -261,7 +261,7 @@ lemma IsTidy.exists_square_move {P} {D : Data P} {ϑ z a b n w} {Λ : GridDatum 
   simp [-Prod.forall, LeftInvOnMuEdges] at hw hQ hc bQ
   let y (S : EdgeTuple ϑ) := fromRows (S (p, v)) ((S (Q, U)).submatrix τ σ).toCols₁
   let t S (M : _ × _) : EdgeTuple ϑ := w.piecewise S (update (update 0 (U, R) M.1) (v, r) M.2)
-  let G (d : _ → ℂ) := Λ.bind (fun S M ↦ d (y S) * graphKernel χ ε (M.2.fromCols (M.1.submatrix ρ
+  let G (d : _ → ℂ) := Λ.gridDatum_bind (fun S M ↦ d (y S) * graphKernel χ ε (M.2.fromCols (M.1.submatrix ρ
     τ).toRows₁) (y S) * ψ ((M.1 * S (Q, U)).submatrix (ρ ∘ .inr) (σ ∘ .inr)).trace) t
   have I g (hg : IsAdmissibleFamily g) (k : GL (D.NodeIndex p) (gridModulus ϑ).ResRing) d f :
     G (d <| (blockGL (g v, reindexGL τ.symm (g U)))⁻¹.1 * · * k.1) (f <| tupleAction g ·) =
@@ -323,7 +323,7 @@ lemma Data.exists_squareLaw_grid z (h : a < D.m) (m : b < D.m) : ∃ κ σ, ∃ 
   have := one_square (D.gridSpace 0 z a b) (gridSpace ..) (gridSpace ..) (gridSpace ..)
     (isEdgeFamily_grid id false rfl) (isEdgeFamily_grid id _ rfl) (isEdgeFamily_grid _ _ rfl)
     (isEdgeFamily_grid _ _ rfl) (Fintype.equivOfCardEq ?_) ?_ D.t ?_ ?_ (by simp; grw
-    [card_gridIndex_le, card_gridIndex_le, (D.nat_le_of_hasLogBound : D.n _ ≤ D.h₂)] <;> grind) x ?_
+    [card_gridIndex_le, card_gridIndex_le, (D.nat_le_of_hasLogBound : D.data_n _ ≤ D.h₂)] <;> grind) x ?_
   choose C κ c n hc H using this
   use κ, ?_, (.mk0 _ <| n ·), T hc, fun ϑ l ↦ ?_; swap
   convert! ← H ..; rw [(?_ : _ * _ = _ * _)]

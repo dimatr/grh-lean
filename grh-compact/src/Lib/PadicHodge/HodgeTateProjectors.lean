@@ -86,7 +86,7 @@ lemma IsPotCrys.holdsCorestrictions [CompactSpace Γ] (o : Surjective q) {U : Op
     fun g ↦ by rw [map_sum, ← (MulAction.bijective g⁻¹).sum_comp,
     TensorProduct.tmul_sum]; simpa [↓tensorAction_tensorAction, ↓map_sub, tensorAction,
     ← map_mul, ← mul_assoc] using (congr(∑ x,
-    tensorAction _ (toGp (s x)) (ρ (s x)) $(hz ⟨_, m x g⟩)))⟩, by cases E; ext; simp [sum, e]⟩⟩
+    tensorAction _ (toGp (s x)) (ρ (s x)) $(hz ⟨_, m x g⟩)))⟩, by cases E; ext; simp [discreteModule_sum, e]⟩⟩
 
 end
 

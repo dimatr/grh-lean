@@ -160,7 +160,7 @@ and ρ = `Space.weightRep`. -/
 lemma AuxPair.conjKernel_equivariant γ k v g x : O.conjKernel g (stdEmbFin γ * x * k.1) (O.levelChar
   k • (stdSpace ..).weightRep _ O.detExp γ v) = O.conjKernel g x v := congrArg star (.trans (by
   simpa [← pairTheta_mul, ↓Complex.inv_eq_conj (LevelPlaces.isOfFinOrder_level_char k).norm_eq_one,
-    map_inv, Prod.mul_def] using! congr(pairTheta _ _ O.a O.b $(O.pairWeil_fockDatum _ k⁻¹ _) (_, 1,
+    map_inv, Prod.mul_def] using! congr(pairTheta _ _ O.a O.auxPair_b $(O.pairWeil_fockDatum _ k⁻¹ _) (_, 1,
     _ * k)).symm) (O.pairThetaKernel.swap.theta_rat_mul _ ⟨_, rfl⟩ _))
 
 /-- For a form Ξ on V, the lift θΞ to W is dim V_λ' · [K₀ : level] times the complex conjugate
@@ -175,5 +175,5 @@ lemma AuxPair.theta_eq_smul_star_lift_swap Ξ : O.θ Ξ = (card (WeylIndex n O.�
     ((O.pairThetaKernel.swap.isAutomorphic _ (by erw [pairWeil_integrated_fin O.W,
     (exists_level_pairWeil _ _ O.auxDatum.2).choose_spec.choose_spec _ (one_mem _) · ·]) y).isAutomorphic_conj)
     (O.conjKernel y) (by simpa [← pairTheta_mul]
-    using! congr(star <| pairTheta _ _ O.a O.b $(O.pairWeil_fockDatum · 1 _) ⟨_, 1, ·⟩)),
+    using! congr(star <| pairTheta _ _ O.a O.auxPair_b $(O.pairWeil_fockDatum · 1 _) ⟨_, 1, ·⟩)),
     classIntegral_eq_classSum (by simpa using! H)]; simp [field, θ, -Fintype.card_pi]

@@ -189,7 +189,7 @@ lemma exists_frame_rows_frob (hp : chiK P.d p ≠ 1) {w : J → _} {M} (hw : IsT
   ∃ z : _ → _ → valRingCp p, (∀ v i, z v i = β.1 * ιₚ (conj (Φ v (w i)))) ∧ ∀ (Q : Type)
   [CommRing Q] [CharP Q p] (g : _ →+* Q), (∀ x, ‖x.1‖ ≤ p ^ ((chiK P.d p - 1) / 2 : ℝ) → g x = 0) →
   ∀ j, Odd j ∨ p = P.d → ∀ v v', ∑ i, g (z v i) ^ p ^ j * g (z v' i) =
-  ite (P.placeOfInt s (-p ^ j) * v = v') (g β ^ p ^ j * g β * M) 0 := by
+  ite (P.parameters_placeOfInt s (-p ^ j) * v = v') (g β ^ p ^ j * g β * M) 0 := by
   let N := P.N₁ s
   let x i := IsIntegralClosure.mk' (𝓞 (P.E s)) (N * w i) (algebraMap_mem_Ô.1 (by
     simpa [N, mul_assoc, finiteImage, WeilData.α] using mul_mem N₁_mul_α_mem (hw.1 i)))
@@ -203,7 +203,7 @@ lemma exists_frame_rows_frob (hp : chiK P.d p ≠ 1) {w : J → _} {M} (hw : IsT
       _ $(QuadField.sqrtNegDInt_sq P.d))).1‖) <;> simp_all [sqrtNegDInE, Real.sqrt_eq_rpow P.d,
       neg_div]⟩, apply_ite, sum_mul, ← iterateFrobenius_def, mul_mul_mul_comm _ (iterateFrobenius Q
     p j _), mul_right_comm _ (M : Q)] using congrArg (g · * (g α ^ p ^ j * g α)) (show
-    ∑ i, f v (galOfPlaceInt (P.placeOfInt s (-p ^ j)) (x i)) * f v' (star (x i)) = ite (_ = v') (N *
+    ∑ i, f v (galOfPlaceInt (P.parameters_placeOfInt s (-p ^ j)) (x i)) * f v' (star (x i)) = ite (_ = v') (N *
     N * M) 0 by ext; simpa [f, x, ← phi_mul, mul_comm v, mul_mul_mul_comm _, mul_sum, apply_ite]
     using congr(N * N * ιₚ $(hw.2 ..)))
 
@@ -216,11 +216,11 @@ V integral, Ψ(0) = 0, and ∂_xΨ has unit coefficients exactly at the z_y^{p^j
 Normal form of theta series at non-split primes. -/
 lemma thetaProducts_normal_form (hp : chiK P.d p ≠ 1) : ∃ ϖ π, ‖ϖ‖ = p ^ (-nonsplitWeight P.d
   p) ∧ ‖π.1‖ = p ^ ((chiK P.d p - 1) / 2 : ℝ) ∧ ∀ {I} [Fintype I], ∀ r ≤ 1, ∀ Θ ∈ P.thetaProducts
-  s 1 r I, (∀ B, IsIntegralOnNullCone (fun j v ↦ P.placeOfInt s (-p ^ j) * v) {j ≤ p.log B | Odd j ∨
+  s 1 r I, (∀ B, IsIntegralOnNullCone (fun j v ↦ P.parameters_placeOfInt s (-p ^ j) * v) {j ≤ p.log B | Odd j ∨
   p = P.d} ϖ π B Θ) ∧ (chiK P.d p = -1 → r = 1 → ∃ (κ : ℂ_[p]) (Ψ V : MvPowerSeries _
   (valRingCp p)), ‖κ‖ = p ^ (1 - 1 / (p - 1) : ℝ) ∧ constantCoeff Ψ = 0 ∧ Θ.rescale (fun _ ↦ ϖ) =
   expSubst (κ • seriesToCp Ψ) * seriesToCp V ∧ ∀ x d, (pderiv x (Ψ.map (residue _))).coeff d ≠ 0 ↔
-  ∃ j y, Odd j ∧ (P.placeOfInt s (-p ^ j) * y.1, y.2) = x ∧ d = .single y (p ^ j)) := by
+  ∃ j y, Odd j ∧ (P.parameters_placeOfInt s (-p ^ j) * y.1, y.2) = x ∧ d = .single y (p ^ j)) := by
   obtain ⟨⟨e, ϖ, π, S, E, ⟨-, hϖ, hπ, π1, S0, ε, _⟩, H⟩, hP⟩ := P.cmCurve.exists_formal_parameter,
     fp.1
   obtain ⟨_, _, _, R, _, hπ', he, ⟨⟩, ψ0, hV⟩ := H hp (P.thirteen_le_of_chiK_ne_one hP hp)
@@ -430,26 +430,26 @@ of the data. -/
 protected abbrev Φ := InfinitePlace D.E
 
 /-- The natural number N₁ = 3^c 2^s N₀ (`Parameters.N₁`) for the exponent s of the data. -/
-abbrev N₁ := P.N₁ D.s
+abbrev data_N₁ := P.N₁ D.s
 
 /-- The number of infinite places of the field E attached to the data. -/
 abbrev f := numInfPlaces D.E
 
 /-- The natural number N₁d; the field E embeds in the cyclotomic field of that order. -/
-protected abbrev cycloConductor := D.N₁ * P.d
+protected abbrev cycloConductor := D.data_N₁ * P.d
 
 /-- The root discriminant of the number field E attached to the data. -/
 abbrev rootDisc := rootDiscr D.E
 
 /-- The rank k = r − m + 1 formed from the numbers r and m of the data, as a natural number: (r
 + 1) − m with truncated subtraction. -/
-def k := D.r + 1 - D.m
+def data_k := D.r + 1 - D.m
 
 /-- The natural number t = 5r, where r is the rank in the data. -/
 def t := 5 * D.r
 
 /-- The number N₁⌈y/N₁⌉, or 0 if y ≤ 0: the least natural multiple of N₁ that is at least y. -/
-def roundUp := D.N₁ * ⌈y / D.N₁⌉₊
+def roundUp := D.data_N₁ * ⌈y / D.data_N₁⌉₊
 
 /-- The natural number h₂ = r⁸, with r the rank in the data; it is half of the gap between
 successive weights. -/
@@ -474,13 +474,13 @@ def b₂ := D.roundUp (D.a / D.x₁)
 
 /-- The infinite place of E named by the class of the integer ν modulo N₁ if ν is prime to N₁,
 and the identity place otherwise. -/
-abbrev placeOfInt : D.Φ := P.placeOfInt _ j
+abbrev placeOfInt : D.Φ := P.parameters_placeOfInt _ j
 
 /-- The rank n_j = k + j(t + 1). -/
-def n := D.k + j * (D.t + 1)
+def data_n := D.data_k + j * (D.t + 1)
 
 /-- The natural number k + j − 1, the number of positive basis vectors of W_j. -/
-abbrev posRank := D.k + j - 1
+abbrev posRank := D.data_k + j - 1
 
 instance : Fact (D.g j).Prime := ⟨g_prime ..⟩
 

@@ -214,7 +214,7 @@ lemma AuxPair.theta_mul_eq_theta_formAction k {s} (hk : reduceFamily _ k = s) Ξ
 /-- For each j there is a ℂ-linear map from the forms on V_j to the forms of principal level g
 on W_j which, when 1 ≤ j ≤ m, sends Ξ to the auxiliary theta lift θ_jΞ. -/
 lemma Data.exists_theta_to_principalForms : ∃ L : _ →ₗ[ℂ] D.principalForms (D.spaceW j),
-  j ∈ D.LiftIndex → ∀ Ξ, (L Ξ).1.1 = (D.auxPair ϑ j).θ Ξ := by_cases (fun h ↦ ⟨.codRestrict _
+  j ∈ D.LiftIndex → ∀ Ξ, (L Ξ).1.1 = (D.data_auxPair ϑ j).θ Ξ := by_cases (fun h ↦ ⟨.codRestrict _
   ((AuxPair.θ _).codRestrict _ (theta_eq_smul_star_lift_swap _ · ▸ SMulMemClass.smul_mem _
   (by simpa using! (((D.fitsParams_auxPair ϑ ⟨j, h⟩).isEdge.isArrow _ _ (auxDatum _).2).2 ⟨_,
   (isForm_ofAlgForm (isHCParam_paramV _) _).isForm_conj⟩).2.isForm_conj))) fun Ξ ↦ mem_levelSpace_formRep_iff.2
@@ -223,7 +223,7 @@ lemma Data.exists_theta_to_principalForms : ∃ L : _ →ₗ[ℂ] D.principalFor
 
 /-- The map θ_j^* from forms of parameter ς and principal level g on W_j to algebraic forms on V_j,
 adjoint to a map θ_j given by `exists_theta_to_principalForms`; 2ς = `Data.paramW`. -/
-noncomputable def Data.auxLift : D.principalForms (D.spaceW j) →ₗ[ℂ] (D.auxPair ϑ j).FormV :=
+noncomputable def Data.auxLift : D.principalForms (D.spaceW j) →ₗ[ℂ] (D.data_auxPair ϑ j).FormV :=
   (exists_theta_to_principalForms ..).choose.adjoint
 
 /-- An index set for U(2z): blocks of 12, 4, 4 and 2z − 20 indices, so of 2z elements when z ≥
@@ -247,7 +247,7 @@ def Data.Pair.IsRankOne {D} (p : @Pair P D) j := p.HasLiftRank (RankOneIndex p.z
   (j ∈ D.LiftIndex ∧ p.ψ = D.data_ω ^ (j : ℤ)) ∧ ∀ v, p.c v ≤ D.w j v ∧ D.w j v + D.r ≤ p.c v + D.t
 
 /-- The budget for congruences B₀ = f·a·(log b)³/(mk), a = `Data.a`. -/
-noncomputable abbrev Data.B₀ := D.budget / (D.m * D.k)
+noncomputable abbrev Data.B₀ := D.budget / (D.m * D.data_k)
 
 /-- Q_ι is prime to ℓ, and for 1 ≤ j ≤ m, at the twists ϑ_ι^j: 𝒵_j and the rank-one lines ℂΞ_p
 of index j have denominators ≤ rγ_ℓ, γ_ℓ with ∑γ_ℓ ≤ B₀; inverse ratios of ramified pairs

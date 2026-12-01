@@ -22,22 +22,22 @@ variable {E n n'} [Field E] [CMType E] [Fintype n] [Fintype n'] {s t X} [NormedA
 
 /-- A chosen bilinear map (φ, y) ↦ L_φ y to forms of type e' on T, equal to `Space.lift`
 when y is rapid and its lift is such a form. -/
-def formLift : X →ₗ[ℂ] S.Form e →ₗ[ℂ] T.Form e' := (K.liftBilin.compl₂
+def formLift : X →ₗ[ℂ] S.space_Form e →ₗ[ℂ] T.space_Form e' := (K.liftBilin.compl₂
   (S.rapidFunctions.1.subtype.leftInverse ∘ₗ Submodule.subtype _)).compr₂ (Submodule.subtype
   _).leftInverse
 
 /-- For the kernel K, the datum φ is an arrow e → e': forms of type e on S are rapid, and their
 lifts by φ are forms of type e' on T. -/
-def IsArrow φ := ∀ y : S.Form e, ↑y ∈ S.rapidFunctions ∧ T.IsForm e' (lift K φ y)
+def IsArrow φ := ∀ y : S.space_Form e, ↑y ∈ S.rapidFunctions ∧ T.IsForm e' (lift K φ y)
 
 variable {K e e'}
 
 /-- Complex conjugation F ↦ conj(F), as a conjugate-linear map from forms of type e to forms of
 type e', when e' is the conjugate of e. -/
-def conjForm (h : e' = star e) : S.Form e →ₗ⋆[ℂ] S.Form e' :=
+def conjForm (h : e' = star e) : S.space_Form e →ₗ⋆[ℂ] S.space_Form e' :=
   (starLinearEquiv _).1.restrict fun _ ↦ h ▸ .isForm_conj
 
-@[simp] lemma coe_conjForm h (y : S.Form e) : (conjForm h y : S.Form e') = (conj <| y ·) := rfl
+@[simp] lemma coe_conjForm h (y : S.space_Form e) : (conjForm h y : S.space_Form e') = (conj <| y ·) := rfl
 
 /-- Let Φ be an edge e → e' for the real Weil representation of weights γ, γ', a, b characters
 of these weights, and f ∈ 𝒲_f. Then for ω_{a,b}, Φ ⊗ f is an arrow e → e' and, for the

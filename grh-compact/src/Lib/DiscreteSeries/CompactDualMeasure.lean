@@ -105,7 +105,7 @@ variable [MeasureSpace V] [BorelSpace V] [(@volume V _).IsAddHaarMeasure] [Measu
 instance : (@volume (V × W) _).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure ..
 
 instance {m} [Fintype m] : @HasGaussianIntegral (Matrix m n V) _ (a * card n * card m)
-    fun x ↦ ∑ a, ∑ b, q (x a b) := h.pi.pi
+    fun x ↦ ∑ a, ∑ b, q (x a b) := h.hasGaussianIntegral_pi.hasGaussianIntegral_pi
 
 /-- For real t, the scalar matrix e^{it}·1 as an element of U(J). -/
 noncomputable def circleScalar (t : ℝ) : U J :=

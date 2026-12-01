@@ -194,11 +194,11 @@ lemma classSum_card_norm_one_eq_mass [StablyUnram E₁] j :
   ↑{y : _ → E₁ | star y ⬝ᵥ y = 1 ∧ ∀ i, (g⁻¹.1.1 *ᵥ (y ·)) i ∈ Ô E₁}.ncard) = mass E₁ j := by
   have C {R} [CommRing R] [StarRing R] (u : U 1) := (congrArg (@toBlocks₂₂ (Fin j) Unit _ _ R)
     (u.2.trans fromBlocks_one'.symm)).trans (toBlocks_fromBlocks₂₂ ..)
-  refine classSum_card_orbit (Gf ..) (Gf ..) _ (blockSumOne.comp (.inl ..)) _ (by simp [U.sum,
+  refine classSum_card_orbit (Gf ..) (Gf ..) _ (blockSumOne.comp (.inl ..)) _ (by simp [U.u_sum,
     Injective, Gf, Units.ext_iff]) (SetLike.ext fun g ↦ .trans (show (g * 1).1.1ᵀ (.inr ()) = _ ↔ _
     by simp [funext_iff, ← ext_iff]; tauto) ((mem_range_sum (by simp)).1 isUnit_one).symm) ?_
     ?_ (mod_cast fun g ↦ (algebraMap E₁ _).injective.comp_left.injOn.ncard_image) fun g y ↦ ⟨?_, ?_⟩
-  iterate 2 simp [↓mem_stdRatPoints_iff, mem_Kf, U.sum, SetLike.ext_iff]
+  iterate 2 simp [↓mem_stdRatPoints_iff, mem_Kf, U.u_sum, SetLike.ext_iff]
   rintro ⟨y, ⟨_, h'⟩, e⟩
   have ⟨γ, hγ⟩ := frameAction_witt exists_isUnit_sub_star (by simp) isUnit_one ⟨_,
     C 1⟩ (.of_ne_zero (x := y) (by aesop)) ((C 1).trans (by aesop))

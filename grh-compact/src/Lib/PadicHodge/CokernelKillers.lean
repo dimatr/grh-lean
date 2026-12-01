@@ -40,12 +40,12 @@ abbrev KummerChart.PairingSide.projTriv : S.extLattice.Hom S.trivLattice := ⟨.
 
 /-- For a side S with extension Ỹ = Y ⊕ C, the W(C^♭)-linear map W(C^♭) ⊗ Ỹ → W(C^♭) ⊗ Y induced
 by the projection to the first summand. -/
-abbrev KummerChart.PairingSide.wittFst := S.extLattice.wittMap S.kerLattice (.fst ..)
+abbrev KummerChart.PairingSide.wittFst := S.extLattice.jumpLattice_wittMap S.kerLattice (.fst ..)
 
 /-- For two sides S, S', the lattice datum Y ⊗_O Y' with the element ζ and, at each letter i,
 the sumset U(i) + U'(i) of their integer sets. -/
 abbrev KummerChart.PairingSide.tensorLattice := JumpLattice.mk _ (fun i ↦ (S.U i).image₂ (· + ·)
-  (S'.U i)) _ (S.inClass.tensor S'.inClass) (by grw [S.embJumps_subset ·, S'.embJumps_subset ‹_›])
+  (S'.U i)) _ (S.inClass.inClass_tensor S'.inClass) (by grw [S.embJumps_subset ·, S'.embJumps_subset ‹_›])
 
 variable {S S' e} (P : Pairing S.toGalLattice S'.toGalLattice) (n : FrobGroup Γ)
 
@@ -57,12 +57,12 @@ abbrev Pairing.thirdSide : PairingSide O := let T := S.tensorLattice S'; ⟨⟨_
 
 /-- The W(C^♭)-bilinear extension of the pairing Y×L→Z/p^m(1) to a pairing of W(C^♭)⊗Y and
 W(C^♭)⊗L with values in W(C^♭)⊗Z/p^m(1). -/
-abbrev Pairing.wittPairing :=
+abbrev Pairing.pairing_wittPairing :=
   (DiagTensor.pair P.modPairing : S.Ambient →ₗ[_] S'.Ambient →ₗ[_] DiagTensor (.of (charRep _ χ)))
 
 /-- The pair (w, y) is safe: p^e times the pairing of the components of w, y in W(C^♭) ⊗ Y,
 W(C^♭) ⊗ L lies in the image of W(𝔪^♭). -/
-def Pairing.pairing_IsSafe e w y := p ^ e • P.wittPairing (S.wittFst w) (S'.wittFst y) ∈ smallPart _
+def Pairing.pairing_IsSafe e w y := p ^ e • P.pairing_wittPairing (S.wittFst w) (S'.wittFst y) ∈ smallPart _
 
 /-- The cup product under P of α(c) and p^e α'(c') is a continuous coboundary
 (`Lift.Pairing.CupBounds`) for every topology on Γ making j = `Γ.overGp.toGp` an open embedding. -/
@@ -70,10 +70,10 @@ def Pairing.ScaledCupBounds e c c' := ∀ ⦃_ : TopologicalSpace Γ⦄, IsOpenE
   P.CupBounds (S.α c) (p ^ e • S'.α c')
 
 lemma wittFst_smul : ∀ x, S.wittFst (n • x) =
-  n • S.wittFst x + S.trivLattice.wittMap S.kerLattice (.fst .. ∘ₗ extensionRep S.α (frobGroup_snd n) ∘ₗ
+  n • S.wittFst x + S.trivLattice.jumpLattice_wittMap S.kerLattice (.fst .. ∘ₗ extensionRep S.α (frobGroup_snd n) ∘ₗ
   .inr ..) (n • S.projTriv.wittMap x) := diagTensor_induction (by simp; simp [extensionRep])
 
-lemma Pairing.smul_wittPairing x y : n • P.wittPairing x y = P.wittPairing (n • x) (n • y) :=
+lemma Pairing.smul_wittPairing x y : n • P.pairing_wittPairing x y = P.pairing_wittPairing (n • x) (n • y) :=
   .symm (baseChangePairing_map _ (P.modPairing_rho _) ..)
 
 attribute [local simp] smul_sub smul_smul MonoidHom.map_one Pairing.smul_wittPairing wittFst_smul
@@ -89,7 +89,7 @@ lemma Pairing.ScaledCupBounds.of_isSafe {e₁ e₂ e₃ c c'} x w x' (he : e₁ 
   k.galMonoid, P.pairing_IsSafe e₃ (g • x - x) (g • (h • x' - x'))) ∧ P.pairing_IsSafe e₃ (w - x) (g • x' - x') ∧
   P.pairing_IsSafe e₃ (g • w - w) (g • (φ • x' - x')) ∧ P.pairing_IsSafe e₃ (φ • x - w) (g • φ • x' - φ • x')) :
   P.ScaledCupBounds e c c' := by
-  intro _ hj; let B y := p ^ e₃ • P.wittPairing (S.wittFst y)
+  intro _ hj; let B y := p ^ e₃ • P.pairing_wittPairing (S.wittFst y)
   have V {T : PairingSide O} {c} h := eventually_eq_pow_smul T.inClass.isPotCrys (c := c) h P.m
   obtain ⟨⟨z, h₀, C⟩, ⟨r, o⟩, u, _, Z, X, _⟩ := TateTwist.smallPart_spec (V <|
     coboundary_mem ·) (B x), pow_dvd_pow p he, nearOne_le, isLocalGalois_localFieldOf hj,
@@ -111,7 +111,7 @@ lemma Pairing.ScaledCupBounds.of_isSafe {e₁ e₂ e₃ c c'} x w x' (he : e₁ 
       (smul_mem_smallPart g.1 (hκ h)) (hκ (g * h))) (hκ g))) r
     simp +zetaDelta [*, -h₀, pow_add, mul_comm]; abel)))
   refine mem_comap.1 <| (ker_mkQ _).le <| (nsmul_eq_zero_iff_of_coprime (index_coprime.pow_right
-    _)).1 ⟨((unitsModule _).restrictAlong ⟨toGp, hj.continuous⟩).index_smul_eq_zero_of_resH2 ⟨_,
+    _)).1 ⟨((unitsModule _).discreteModule_restrictAlong ⟨toGp, hj.continuous⟩).index_smul_eq_zero_of_resH2 ⟨_,
     k.Γ'.isOpen_of_mem_nhds (u (·.2))⟩ (x := ⟦⟨_, ((iff_eventually_eq _).2 fun q ↦
     map_mul_left_nhds_one q ▸ ((N.and (V (coboundary_mem ((S'.α c').1 q.2)))
     ).prod_nhds N).mono (by rintro ⟨⟩ ⟨⟨⟨-, ⟨⟨⟩⟩⟩, _, e⟩, ⟨⟨⟩⟩⟩; simp [*, -h₀, eq_add_of_sub_eq e,

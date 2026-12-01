@@ -44,7 +44,7 @@ Then (ω(g,h)f)^φ = υ(det g)^{rk W} υ(det h)^{−rk V} ω(h,g)f^φ, for the W
 of Hom(V,W) and Hom(W,V′). -/
 lemma flipCoords_map_omega {V'} g h f : (flipCoords hc rfl).map ((V.hom W).ω (onHom (g, h)) f) =
   pairChar (upsilonU1 ^ card n)
-  (upsilonU1 ^ card a) (h, g) • (W.hom V').ω (onHom (h, .neg g)) ((flipCoords hc rfl).map f) := by
+  (upsilonU1 ^ card a) (h, g) • (W.hom V').ω (onHom (h, .g_neg g)) ((flipCoords hc rfl).map f) := by
   apply ω_map <;> simp [↓onHom_mulVec, flipCoords_apply, mat_inv]
   convert weilMultiplier_neg _ (onHom (g, h))⁻¹.mat_neg; iterate 2 simp [← adelicAction_Δ,
     det_onHom]
@@ -75,7 +75,7 @@ lemma exists_pairTheta_flip V' (l : G E t') (hl : V'.x.1 * l.mat = star (flipIde
     ← V'.x.1.mul_assoc, conjTranspose_nonsing_inv, ↓onHom_mulVec]) ∘ V.mem_ratVectors_hom.1
   ⟨(b⁻¹ * upsilonU1 ^ card n).1 l.det / z, by simpa, by
     cases ht; intros; have : z ≠ 0 := by grind [norm_zero]
-    simp [ext_mat (g' := l * .neg _) (by simpa), *, pairTheta, field, flipCoords_map_omega,
+    simp [ext_mat (g' := l * .g_neg _) (by simpa), *, pairTheta, field, flipCoords_map_omega,
     rep_apply_apply, ← onHom.map_mul, mul_pow]⟩
 
 /-- The ℂ-algebra map on polynomials sending the variable X_(τ,i,j) to −s_i t_j X_(τ,j,i):

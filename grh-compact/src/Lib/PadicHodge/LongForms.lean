@@ -86,7 +86,7 @@ lemma Pair.xiSum_mem [PadicPlace l] (hl : l.Coprime ϑ.levelNorm) {N : Submodule
   simp [weylGauge, weylRep, schur_eq_one, H]) (weylGauge_pointKernel_le_one (hl := hl) ..))⟩ <| h ·)
 
 lemma Pair.smul_apply_xiSum g {A B} {L : _ →L⋆[ℂ] ℂ} (e : ∀ h i, L (F h) =
-  B * (A * (lValueData H.2 ϑ).kernelForm g h i)) : ((stdClassSum (lValueData H.2 ϑ).chosenLevel 1 *
+  B * (A * (lValueData H.2 ϑ).kernelForm g h i)) : ((stdClassSum (lValueData H.2 ϑ).lValueData_chosenLevel 1 *
   P.vacuumScale D.s ^ m) • L) (xiSum H ϑ F) = B * intAlgPart H.2 ϑ * A := by
   have t := congr(star $(inner_trivialLift _ g (lValueData H.2 ϑ).trivialLift))
   simp [theta_eq_inner_kernelForm, mul_comm' _ g, ← twistedCentralOp_kernelForm,
@@ -104,9 +104,9 @@ times three norms `Data.Pair.intAlgPart` times the rank-12 kernel of monomial α
 lemma exists_test_form_inner_kernelForm (H : q.IsFlat (Fin (2 * p.z - 20))) (H₂ : q₂.IsFlat (Fin 4))
   (H₃ : q₃.IsFlat (Fin 4)) {j α b} [PadicPlace l] (hE : p.IsRankOne j) (ϑ : D.Twist) (hl :
   l.Coprime ϑ.levelNorm) x₀ : let X := lValueData hE.1 ϑ; let u := @.one P D; (∀ τ, ∑ i, α (τ, i,
-      ()) = X.jetDeg τ) → b * ((lValueData H₂.2 ϑ).auxPair.b * (lValueData H₃.2 u).auxPair.b) *
-      (lValueData H.2 u).auxPair.b = X.auxPair.b → ∃ Ξ, (∀ g, inner ℂ Ξ (X.kernelForm g) *
-      (stdClassSum X.chosenLevel 1 ^ 3 * P.vacuumScale D.s ^ (2 * p.z - 20 + 8)) = (∏ τ, (X.jetDeg
+      ()) = X.jetDeg τ) → b * ((lValueData H₂.2 ϑ).auxPair.auxPair_b * (lValueData H₃.2 u).auxPair.auxPair_b) *
+      (lValueData H.2 u).auxPair.auxPair_b = X.auxPair.auxPair_b → ∃ Ξ, (∀ g, inner ℂ Ξ (X.kernelForm g) *
+      (stdClassSum X.lValueData_chosenLevel 1 ^ 3 * P.vacuumScale D.s ^ (2 * p.z - 20 + 8)) = (∏ τ, (X.jetDeg
       τ)! :) / α.prod (fun _ k ↦ ↑k !) * q.intAlgPart H.2 u * q₃.intAlgPart H₃.2 u * q₂.intAlgPart
       H₂.2 ϑ * modKernel (stdSpace ..) (stdSpace _ (Fin 12)) 1 b (X.levelModulus 1 false)
       (Pi.single x₀ 1) (.monomial α 1) (1, g) (1, 1)) ∧ X.auxPair.IsTestForm l Ξ := by
@@ -137,7 +137,7 @@ lemma exists_test_form_inner_kernelForm (H : q.IsFlat (Fin (2 * p.z - 20))) (H�
       _root_.Ideal.Quotient.mk_surjective.comp_left.comp_left ‹_›
     simp [(X.levelModulus 1 false).matrix_ext_modulusResidue X.isConjApart_chosenPlace.1, ← ext_iff,
       AuxPair.resDetDatum, X, ψ_eq_one, hG, univ_eq_empty, forall_and, ← ite_and]; congr! 1; tauto
-  · erw [weylGauge_mul _ (Kf_le_localLevel _), weylGauge, hr] <;> simp [← map_inv, U.sum,
+  · erw [weylGauge_mul _ (Kf_le_localLevel _), weylGauge, hr] <;> simp [← map_inv, U.u_sum,
       funext_iff, pi_norm_le_iff_of_nonneg, norm_intCast_le_one]
   simp [xiSum, Pair.pair_trivialLift, apply_eq_evalForm, LValueData.trivialLift, map_classSum, mul_assoc,
     ← mul_classSum, classSum_comm (K' := levelOf _ ⊥), ← innerSLFlip_apply_apply]; repeat right
@@ -174,7 +174,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     D.classAut_eq_bot_of_le_chosenLevel le_rfl (card_unit.trans_le D.nat_le_of_hasLogBound), id hE
   choose _ c₁ H₁ using D.exists_isFlat (Fin (2 * p.z - 20))
   have Z := D.exists_isFlat (Fin 4)
-  obtain ⟨⟨q₂, c₂, H₂⟩, t, t0, ht, hd⟩ := Z ⟨(D.χ, D.data_ω), D.chi_hasWeight, by simp_all⟩,
+  obtain ⟨⟨q₂, c₂, H₂⟩, t, t0, ht, hd⟩ := Z ⟨(D.data_χ, D.data_ω), D.chi_hasWeight, by simp_all⟩,
     D.depth_indicator_jet (p.c · - p.z) fun τ ↦ by
       grw [nominalWeight_le_w_sub _ j, ← @w_le_nominalWeight_add _ D j (by grind)]
       norm_cast; grind
@@ -211,7 +211,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
   have := @NeZero.ne ℕ
   simp [ratio_eq_intAlgPart_div H, Pair.intAlgPart, denomBound, twist_one_spec, field, *]
   repeat grw [norm_natCast_le_one]; simp
-  intro ϑ; let b := (lValueData H ϑ).auxPair.b / (lValueData H₂.2 ϑ).auxPair.b
+  intro ϑ; let b := (lValueData H ϑ).auxPair.auxPair_b / (lValueData H₂.2 ϑ).auxPair.auxPair_b
   obtain ⟨α, x₀, hα, hd⟩ :=
     hd (D.𝔪 ϑ 1 false) (pow_one D.piGBar ▸ D.ideal_untwistedModulus_eq_span) _
   obtain ⟨z, ψ, hr⟩ := exists_twisted_classSum_ge (D.levelPlaces ϑ).chosenPlace _
@@ -219,9 +219,9 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     (Pi.single x₀ 1) (.monomial α 1) ⟨1, ·⟩ 1) le_rfl le_rfl A
   obtain ⟨ψ₃, ψ₁, hψ, h⟩ := exists_factorisation_le ιₚ e ψ
   refine (exists_test_form_inner_kernelForm (H₁ ψ₁) H₂ (H₃ ψ₃) (b := b / ψ.1.1) hE ϑ (o.1 l) x₀ hα
-    (by simp [b, AuxPair.b, ← hψ, c₁, c₃, twist_one_spec, div_div, mul_assoc])).imp fun Ξ ⟨E, T⟩ ↦
+    (by simp [b, AuxPair.auxPair_b, ← hψ, c₁, c₃, twist_one_spec, div_div, mul_assoc])).imp fun Ξ ⟨E, T⟩ ↦
     ⟨T, ?_⟩
-  have n : stdClassSum (lValueData H ϑ).chosenLevel 1 =
+  have n : stdClassSum (lValueData H ϑ).lValueData_chosenLevel 1 =
     (N : ℂ) := show stdClassSum D.chosenLevel 1 = _ by simp [classSum, A, N]; rfl
   simp [MvPowerSeries.coeff_apply, Space.jetSeries_apply, modKernel, pairTheta, pairWeil, modDatum,
     n] at hd hr E
@@ -238,7 +238,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
 
 Each ratio of Hecke values repays one direction. -/
 lemma heightLe_inv_heckeValueProd_div {θ} (hf : D.IsFitFamily θ) j :
-  HeightLe (10 * D.m * D.x ^ 999 + D.k * (6 * D.B₀ - D.dirCost)) fun ι ↦ (heckeValueProd j
+  HeightLe (10 * D.m * D.x ^ 999 + D.data_k * (6 * D.B₀ - D.dirCost)) fun ι ↦ (heckeValueProd j
   ((θ ι).powTwist j) / heckeValueProd j 1)⁻¹ := hf.heightLe_of_eq_zpow_mul (((HeightLe.heightLe_prod (s :=
   Ioc (7 * (D.m / 2)) D.heckeCount) fun z _ ↦ heightLe_inv_ratio hf j ((linePair j none).lowerPoint
   z) (by simp [IsRankOne, HasLiftRank, Pair.lowerPoint, linePair]; grind [heckeCount, le_m])).heightLe_mul
@@ -293,8 +293,8 @@ lemma det_compressedGramOp : u.normDet ^ 2 * (compressedGramOp k u.range gl).det
   (gl.adjoint.domRestrict _)).2, normDet_comp] <;> simp [adjoint_inner_right, ← normDet_sq, field]
 
 variable {P} {D : Data P} {j : D.LiftIndex} {ϑ : D.Twist} {gl : Tables j →ₗ[ℂ]
-  (D.auxPair ϑ j).FormV} {L : Submodule ℂ _} {β} (sep : ∀ z : L, gl.adjoint z = 0 → z = 0)
-  (tst : ∀ (z : SubmoduleElem L), (D.auxPair ϑ.toTameChar j).IsTested D.e₀ Lᗮ (gl ((adjoint gl) z)))
+  (D.data_auxPair ϑ j).FormV} {L : Submodule ℂ _} {β} (sep : ∀ z : L, gl.adjoint z = 0 → z = 0)
+  (tst : ∀ (z : SubmoduleElem L), (D.data_auxPair ϑ.toTameChar j).IsTested D.e₀ Lᗮ (gl ((adjoint gl) z)))
 
 include sep tst in
 /-- Let gl* be injective on L, gl gl*L tested (`AuxPair.IsTested`), gl ζ integral at φ: ℂ → ℂ_ℓ
@@ -336,7 +336,7 @@ lemma norm_det_compressedGramOp_arch_le (e : L = (D.goodLift ϑ j).range) (S : �
     map_multiset_prod, ← charpoly_natDegree, ← card_roots_eq_natDegree]
   refine Multiset.prod_map_le_pow_card (by simp) fun α h ↦ ((End.hasEigenvalue_iff_isRoot_charpoly
     ..).2 (Polynomial.mem_roots'.1 h).2).exists_hasEigenvector.elim fun z h ↦ ?_
-  obtain ⟨w, hw, t⟩ := (frequently_isSplit_notMem_places (D.auxPair ϑ j)).exists
+  obtain ⟨w, hw, t⟩ := (frequently_isSplit_notMem_places (D.data_auxPair ϑ j)).exists
   let ζ := gl.adjoint z
   have := congr(‖σ (inner ℂ (gl (.toLp 2 (star ∘ σ.symm ∘ star ∘ σ ∘ ζ ·)))
     ($h.apply_eq_smul).1)‖).ge
@@ -357,7 +357,7 @@ the dimension of `Data.rows` and 𝖴 = `Data.dirCost` (size of a jet less its f
 
 The rows repay the cost of the idle directions. -/
 lemma heightLe_liftVolume_ratio {θ} (O : D.IsFitFamily θ) (j : D.LiftIndex) :
-  HeightLe (D.rowDim * (D.k * (D.logB * D.B₀ - D.dirCost))) fun ι ↦
+  HeightLe (D.rowDim * (D.data_k * (D.logB * D.B₀ - D.dirCost))) fun ι ↦
   D.liftVolume 1 j / D.liftVolume (θ ι) j := (O.denominator_le j).elim fun β ⟨g, g'⟩ ↦ by
   rw [D.finrank_rows_eq_finrank_goodForms j, liftVolume, show TameChar.pow _ j =
     .one by rw [TameChar.pow]; congr <;> apply one_pow]
@@ -803,13 +803,13 @@ some T is a row for the untwisted j-th auxiliary pair and p, serving all twists 
 
 Galois representations of theta lifts: irreducible block plus string. -/
 lemma exists_hasRow_auxPair {p} (H : D.goodForms (D.spaceW D.m) ⊓ D.eigenPart _ p ≠ ⊥) (j :
-  D.LiftIndex) : ∃ T, HasRow (D.auxPair .one j) (p ⟨·, ·⟩) T := by
+  D.LiftIndex) : ∃ T, HasRow (D.data_auxPair .one j) (p ⟨·, ·⟩) T := by
   obtain ⟨⟨z, ⟨hz, hp⟩, z0⟩, d, κ, hκ⟩ := (Submodule.ne_bot_iff _).1 H,
     exists_isHCParam_of_hasGap D.hasGap_signsY_paramW
   let L := (AlgForm ..).subtype ∘ₗ ((D.spaceW D.m).toAlgForm hκ).1
   have ρ g y : L _ = rightRegular ℂ _ _ g (L y) := congr($(toAlgForm_formRep hκ ..).1)
   obtain ⟨K : L z ∈ levelSpace (rightRegular ℂ ..) D.chosenLevel, hf : _ ∈ forms _ (d, κ), c : ∀ x,
-    (ResField ((auxPair ..).chosenPlace x))[X], hc, hl⟩ := by simp [← ρ, mem_levelSpace.1 z.2],
+    (ResField ((data_auxPair ..).chosenPlace x))[X], hc, hl⟩ := by simp [← ρ, mem_levelSpace.1 z.2],
     (toAlgForm _ hκ z.1).2, D.goodTupleFamilies.exists_ne_zero_of_sum_ne_zero
     (by simpa [e₀] using ((D.isCentralProj_e₀.1.map _).mem_range_iff.1 hz).trans_ne z0)
   have E := D.isEigenform_of_hasHeckePolyAt (by simpa [L]) fun w a ↦ ⟨levelSpace_anti
@@ -826,7 +826,7 @@ lemma exists_hasRow_auxPair {p} (H : D.goodForms (D.spaceW D.m) ⊓ D.eigenPart 
   simp
   simpa [Nat.sub_sub_self D.r_odd.pos, trace_eq_neg_charpoly_coeff, ↓card_rowIndex] using
     (h.tendsto_charpoly_coeff · D.r.pred |>.neg)
-  simp [↓card_rowIndex, auxPair, AuxPair.rankDiff, jumps]
+  simp [↓card_rowIndex, data_auxPair, AuxPair.rankDiff, jumps]
   convert isRowType_auxPair j.2 using 3 with σ q i
   have := hκ.eq_hcParameter (.mk σ) (D.basisVec q)
   simp [cmSign, apply_ite, hcParameter, diagramWeight_apply, ↓card_rowIndex] at *; clear * - this
@@ -860,7 +860,7 @@ lemma exists_isPrimeTriangle {ℓ E} [ThePrime ℓ] [Field E] [UnramCMField E] t
   (cycChar Ω ℓ γ ^ a).1 - 1 ∣ ℓ ^ h) (hy : ℓ ≤ y ^ 2 ∨ h = 0) (hf : 4 ≤ numInfPlaces E) {W} (hW :
   ∀ ν g, ∃ δ, cycChar Ω ℓ δ = 1 ∧ W ∈ mostFrobeniiAt E (δ ^ ℓ ^ ν * g)) : ∃ J,
   ∃ (_ : Fintype J) (_ : LinearOrder J), ∃ ty, ∀ ν > 0, ∃ Q : TaylorWilesPlaces E J (ℓ ^
-  ν), IsPrimeTriangle ν Q.w (Q.frobData · |>.isPlaceOver.tameGenerator) (Q.frobData · |>.frob) γ⁻¹ t
+  ν), IsPrimeTriangle ν Q.taylorWilesPlaces_w (Q.frobData · |>.isPlaceOver.tameGenerator) (Q.frobData · |>.frob) γ⁻¹ t
   ty (y * h) (y ^ 22 * h) ∧ ∀ j, Q.frobData j ∈ W := by
   choose p hq R using exists_detecting_points_cocycles hE ℓ
   let g i := (γ⁻¹ * i)⁻¹ * (i * γ⁻¹)
@@ -1085,7 +1085,7 @@ theorem denominatorLe_rowBudget {P} {D : Data P} {ℓ} [ThePrime ℓ] (ι : Padi
     ⟨hR x.2, hS₀ x.2⟩) (hL ·.2) hS (fun j ↦ (eval_prod ..).trans
     (Finset.prod_eq_one fun i _ ↦ he j i) : ∀ j,
     eval (1 : EllAdicIntegers) _ = 1) _ θ).elim fun s h ↦ ?_
-  let' E s := B.diagOp (L := Q.w) s ∘ₗ toSmoothForm
+  let' E s := B.diagOp (L := Q.taylorWilesPlaces_w) s ∘ₗ toSmoothForm
   have key s {y v} m a : (E s ∘ₗ tupleProj O c) v = _ := congr(E
     s $(IsApt.tupleProj_eq_self_of_mem_range m)).trans (B.diagOp_apply s (@ξ _ _ y v m a) a.1)
   refine ⟨_, fun v m ↦ (z m).elim (⟨0, by simp [·]⟩) fun k ↦ ⟨_, key _ k.1 k.2.choose_spec⟩,
@@ -1239,7 +1239,7 @@ lemma exists_isFitFamily {P} (D : Data P) : ∃ θ, D.IsFitFamily θ := by
       m ↦ dite (y = 0) (by simp [·]) (subset_span ⟨⟨⟨y, a.1⟩, rfl⟩,
       ⟨c, m, isApt_auxPair D _ j k, D.range_tupleIdem_le k⟩, _, D.lifts_auxLift _ a.2, _, _,
       F ⟨j, q, by simpa using mt (D.goodForms_inf_eigenPart_eq_bot (D.hasRigidLabels_spaceW j)
-      (D.hasRigidLabels_spaceW ⟨_, D.nat_le_of_hasLogBound, .refl⟩) · |>.le a) ·⟩, by simp [auxPair,
+      (D.hasRigidLabels_spaceW ⟨_, D.nat_le_of_hasLogBound, .refl⟩) · |>.le a) ·⟩, by simp [data_auxPair,
       liftChar, twist_one_spec], (H ..).2.1 (.inl _)⟩)), fun p h ↦ denominatorLe_rowBudget _ _
       (H ..).1 (span_mono (forall_eq.2 ⟨by simp, ⟨_, trivialLift_mem_range_tupleProj_rank_one _ h,
       isApt_rank_one _ h, le_rfl⟩, _, LValueData.auxPair_lifts_trivialLift _, _, _, F' ⟨(p, j),

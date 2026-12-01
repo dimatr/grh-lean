@@ -91,12 +91,12 @@ variable {S S' : PairingSide O} {c : S.C} {i : Letter} {c' :
 lemma isSafe_sum {u v : _ → _} (h : ∀ i, u i ∈ S.extLattice.letterPart i ∧
   v i ∈ S'.extLattice.letterPart i)
   (f : ∀ i, P.pairing_IsSafe κ (u i) (v i)) : P.pairing_IsSafe κ (∑ i, u i) (∑ i, v i) := by
-  have Z i := Fintype.sum_eq_single i fun l n ↦ show P.wittPairing (wittFst _ (u l))
+  have Z i := Fintype.sum_eq_single i fun l n ↦ show P.pairing_wittPairing (wittFst _ (u l))
     (wittFst _ (v i)) = 0 from (isUnit_teichmuller_sub (Units.ext.mt n)).smul_eq_zero.1
     (by simpa [by simpa [mem_letterPart_iff_mulZeta] using h, sub_smul] using!
     (diagTensor_induction fun _ _ ↦ diagTensor_induction (by simp [mulZeta, modPairing]) : ∀ u v,
-    P.wittPairing (wittFst _ (S.extLattice.mulZeta.wittMap u)) (wittFst _ v) =
-    P.wittPairing (wittFst _ u) (wittFst _ (S'.extLattice.mulZeta.wittMap v))) (u l) (v i))
+    P.pairing_wittPairing (wittFst _ (S.extLattice.mulZeta.wittMap u)) (wittFst _ v) =
+    P.pairing_wittPairing (wittFst _ u) (wittFst _ (S'.extLattice.mulZeta.wittMap v))) (u l) (v i))
   simp_all [pairing_IsSafe, smul_sum, sum_mem]
 
 /-- An invariant functional μ on Y with μ(1 ⊗ Y) in a B_dR^+-submodule W of B_dR extends to an
@@ -230,7 +230,7 @@ lemma wittPairing_constantAt_and_thirdPairing
   i : letI B := JumpLattice.wittPairing (C := S.kerLattice) (.lsmul O _); (∀ w,
     B (P.thirdSide.constantAt i 1) w = S.letterProj i w) ∧ ∀ n w y, DiagTensor.diagTensor_map (mkQ _ ∘ₗ P.toZp)
     (JumpLattice.wittPairing (C := tateLattice O) P.thirdPairing n (JumpLattice.wittPairing (C :=
-    S.tensorLattice S') (TensorProduct.mk ..) w y)) = P.wittPairing (B ((projTriv _).wittMap n) w)
+    S.tensorLattice S') (TensorProduct.mk ..) w y)) = P.pairing_wittPairing (B ((projTriv _).wittMap n) w)
     y := ⟨diagTensor_induction (by simp [constantAt, wittPairing_letterProj_left]),
   diagTensor_induction fun _ _ ↦ diagTensor_induction fun _ _ ↦ diagTensor_induction
   (by simp [thirdPairing, modPairing,

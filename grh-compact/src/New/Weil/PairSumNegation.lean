@@ -199,16 +199,16 @@ noncomputable def negSource : Std E conj (homSigns s s') (homSigns (-s) s') := b
 
 lemma weilMultiplier_neg {t} {g₁ : G E t} : s = -t → g.mat = g₁.mat → conj (weilMultiplier g₁) =
   upsilonU1.1 g₁.det * weilMultiplier g := by rintro ⟨⟩ h; erw [ext_mat (h.trans g₁.mat_neg.symm),
-  upsilon_eq_prod_mul_of_v_eq, G.neg] <;> simp -implicitDefEqProofs
+  upsilon_eq_prod_mul_of_v_eq, G.g_neg] <;> simp -implicitDefEqProofs
  [MulEquiv.prodCongr, field, -coe_det, ← units_ne_iff_eq_neg, ← upsilon_mul_finMultiplier]
 
 omit [WeilData E] in
-@[simp] lemma G.det_neg : g.neg.det = g.det := by simp
+@[simp] lemma G.det_neg : g.g_neg.det = g.det := by simp
 
 /-- The negation map from data on Hom(S,T) to data on Hom(S⁻,T) carries ω_{a,b}(g,h) to ω_{a⁻¹υ^n,
 b⁻¹υ^(n')}(g.neg,h), with n, n' the ranks of S, T. -/
 lemma pairWeil_negSource h f : pairWeil S.neg T (a⁻¹ * upsilonU1 ^ card n) (b⁻¹ * upsilonU1 ^ card
-  n') (g.neg, h) (negSource.map f) = negSource.map (pairWeil S T a b (g, h) f) := by
+  n') (g.g_neg, h) (negSource.map f) = negSource.map (pairWeil S T a b (g, h) f) := by
   simp; rw [ω_map _ _ (weilMultiplier_neg ..), det_onHom]; match_scalars; simp [field]
   repeat simp [negSource, ← map_inv]
 
@@ -229,13 +229,13 @@ lemma theta_boxProd_target (h : V.x.1.submatrix e e = fromBlocks V₁.x 0 0 V₂
 
 /-- For data f on Hom(V₁,T) and f' on Hom(V₂,T), the theta functional of Hom(V₁ ⊕ V₂, T) at f ⊠
 f' equals θ(f)θ(f'). -/
-lemma theta_boxProd_source f f' : ((V₁.sum V₂).hom T).θ (boxProd homSigns_sum_source f f') =
-    (V₁.hom T).θ f * (V₂.hom T).θ f' := theta_boxProd _ (by simp [Space.hom, Space.sum, blockGL]) ..
+lemma theta_boxProd_source f f' : ((V₁.space_sum V₂).hom T).θ (boxProd homSigns_sum_source f f') =
+    (V₁.hom T).θ f * (V₂.hom T).θ f' := theta_boxProd _ (by simp [Space.hom, Space.space_sum, blockGL]) ..
 
 /-- The Weil action of a pair respects a sum in the first space: on Hom(V₁ ⊕ V₂, T),
 ω_{bb',a}(diag(g₁,g₂), h)(f ⊠ f') = ω_{b,a}(g₁,h)f ⊠ ω_{b',a}(g₂,h)f' for data f on
 Hom(V₁,T) and f' on Hom(V₂,T). -/
-lemma pairWeil_boxProd_source h f f' : pairWeil (V₁.sum V₂) T (b * b') a (.sum (g₁, g₂),
+lemma pairWeil_boxProd_source h f f' : pairWeil (V₁.space_sum V₂) T (b * b') a (.sum (g₁, g₂),
   h) (boxProd homSigns_sum_source f f') = boxProd homSigns_sum_source (pairWeil V₁ T
   b a (g₁, h) f) (pairWeil V₂ T b' a (g₂, h) f') := by
   simp [show (G.sum (g₁, g₂)).det = g₁.det * g₂.det by simp]; rw [omega_boxProd]; module; simp

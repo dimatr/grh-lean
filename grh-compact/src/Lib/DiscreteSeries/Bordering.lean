@@ -37,7 +37,7 @@ lemma HasLeadingTerm.of_monomial : HasLeadingTerm (monomial γ a) γ a :=
 lemma HasLeadingTerm.hasLeadingTerm_prod (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) :
   HasLeadingTerm (t.prod F) (t.sum δ) (t.prod G) := t.induction (by bound) (by grind [hasLeadingTerm_mul])
 
-lemma HasLeadingTerm.sum (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) j (H : ∀ i ∈ t, i ≠ j →
+lemma HasLeadingTerm.hasLeadingTerm_sum (h : ∀ i, HasLeadingTerm (F i) (δ i) (G i : R)) j (H : ∀ i ∈ t, i ≠ j →
   δ i ≺[columnOrder] δ j) (hj : j ∉ t → G j = 0 := by simp) :
   HasLeadingTerm (t.sum F) (δ j) (G j) := by grw [HasLeadingTerm, degree_sum_le,
   coeff_sum, sum_eq_ite j, t.sup_le_iff] <;> grind [coeff_eq_zero_of_lt]
@@ -98,7 +98,7 @@ lemma exists_bordering h (H : γ ∈ interlacing ((columnWeight τ h).curry (c x
   use k, by simp [mapDomain_finsetSum, ← sum_add_distrib, e]; congr!; split <;> simp; grind, fun I ↦
     ⟨(⟨if h : _ then I · ⟨·, h⟩ else x, by grind⟩), fun R _ ↦ ?_, by simp [prod_univ_add]; grind⟩
   erw [map_prod]; refine .hasLeadingTerm_prod fun j ↦ ?_; dsimp +instances; rcases h : e j with _ | ⟨⟨⟩⟩ <;>
-    [convert HasLeadingTerm.of_monomial; convert HasLeadingTerm.sum (t := univ) (fun s ↦
+    [convert HasLeadingTerm.of_monomial; convert HasLeadingTerm.hasLeadingTerm_sum (t := univ) (fun s ↦
     @.of_monomial (MatrixPoly _ R) _ (single s.1 1) ((-1) ^ (k j + s.1) * det
     (of (X ⟨I j · |>.1, s.succAbove ·⟩)))) (last _) (by grind [columnOrder_lt_of_eq_above (k
     j)]); lia] <;> simp [rowExpansion, (I ..).1.2, ↓det_succ_row' _ (last _), monomial_eq]; ac_rfl

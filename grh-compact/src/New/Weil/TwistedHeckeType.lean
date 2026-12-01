@@ -159,8 +159,8 @@ lemma Data.weylNormSq_restrictToY_le (σ : ℂ →+* ℂ) φ h : weylNormSq (σ 
   have k (τ : D.Φ) := congr(‖weightEmbedding σ τ $D.π_mul_star‖.log)
   erw [weylNormSq_comp_smul]
   simp [← sq, Function.comp_def, σ.map_mulVec, -RingHom.coe_comp] at *
-  grw [D.branching.2.2.1 _ (sum_mono fun _ ↦ (sum_le_card_nsmul _ _ (D.n D.m * D.h) ?_).trans
-    (mul_le_mul_left (c := D.n D.m) ?_ _)), ← mul_assoc, ← Real.le_exp_of_log_le]
+  grw [D.branching.2.2.1 _ (sum_mono fun _ ↦ (sum_le_card_nsmul _ _ (D.data_n D.m * D.h) ?_).trans
+    (mul_le_mul_left (c := D.data_n D.m) ?_ _)), ← mul_assoc, ← Real.le_exp_of_log_le]
   all_goals simp_all [Real.log_prod, Real.log_mul, @starRingEnd_apply D.E,
     sum_mul, mul_sum, mul_left_comm (2 : ℝ), card_congr D.lastIndexEquiv, prod_eq_zero_iff, -not_or]
   exacts [D.le_of_hasLogBound, by intros; gcongr <;> grind [columnsY, κ, keptColumns,
@@ -244,7 +244,7 @@ integral at `Data.diagPointN`; F = `IsSplitLevel.fourierOp` of `Data.nonInducedR
 lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
   D.isSplitLevel_nonInducedPlaces) : ∃ e : ℕ, e ≤ 4 * D.m * D.f * D.b * Module.finrank ℂ D.Column ∧
   IndexDvd (integralFormsAt D.Column 1) ((integralFormsAt D.Column (D.diagPointN 0)).comap
-  ((fourierOp (D.nonInducedRep 0) ^ (D.ϱ + 1)).restrictScalars _)) (D.N ^ e) := by
+  ((fourierOp (D.nonInducedRep 0) ^ (D.data_ϱ + 1)).restrictScalars _)) (D.N ^ e) := by
   let t a := ∑ i : StdClasses (D.columnLevel 0) × WeylIndex (D.X 0) D.κ, ∑ τ, tableauWeight i.2 τ a
   let d S := (l.embedGL (diagN (D.InitIndex 0) S))⁻¹
   have h b : IndexDvd (integralFormsAt D.Column (D.diagPointN 0 * d b))
@@ -265,7 +265,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
   grw [norm_schur_mulVec_le .refl, pi_norm_le_iff_of_nonempty]; use (y ⟨c, ·⟩ |>.2)
   intro; split <;> simp [← map_inv, diagonal_apply, apply_ite (‖·‖ ≤ 1), norm_p_lt_one.le,
     NeZero.ne]
-  use t (.inr ()) * (D.ϱ + 1 + 1), ?_
+  use t (.inr ()) * (D.data_ϱ + 1 + 1), ?_
   induction _ + 1; simpa [d] using! h D.piPlaces
   simp [pow_succ', mul_add, pow_add] at *
   use .indexDvd_trans ‹_› ((h D.nonInducedPlaces).indexDvd_comap _ (fun _ H ↦ ?_) (by tauto)); use
@@ -280,7 +280,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
     a then (2 : ℤ) else 1)).submatrix id (swap a b)) (schur _ fun _ ↦ submatrix 1 (swap a b) id)
   have a : ∑ a, t a ≤ _ := sum_comm_cycle.ge.trans (by grw
     [(sum_tableauWeight · · |>.trans_le (sum_height_mul_kappa_le ..))])
-  simp [finrank_levelSpace_smoothFormRep, classAut_columnLevel_eq_bot, ↓card_X, n, ← @Nat.cast_le ℝ,
+  simp [finrank_levelSpace_smoothFormRep, classAut_columnLevel_eq_bot, ↓card_X, data_n, ← @Nat.cast_le ℝ,
     ← le_div_iff₀', -Fintype.card_pi, -MonoidHom.coe_range, s _ (.inr ())] at *
   grw [a]; field; use D.le_of_hasLogBound
 
@@ -293,7 +293,7 @@ lemma Data.charUnramifiedAt_rankTwist_of_N_mem {P} (D : Data P) ϑ j n [Fintype 
 `AutChar.spaceChar` in rank |X_j| gives the Hecke character x ↦ ν(x/x̄). -/
 lemma Data.data_spaceChar_rankTwist {P} (D : Data P) ϑ j i :
   (rankTwist (D.chainChar ϑ i) (D.X j)).spaceChar (Fintype.card (D.X j)) =
-  (D.chainChar ϑ i).baseChange := _root_.spaceChar_rankTwist (Even.two_dvd (by grind [card_X, n]))
+  (D.chainChar ϑ i).baseChange := _root_.spaceChar_rankTwist (Even.two_dvd (by grind [card_X, data_n]))
 end
 
 -- part: New.Columns.TwistedHeckeType
@@ -379,9 +379,9 @@ d_{j+1})(𝐛 ⊗ v_j) at F^{ϱ+1}φ (`IsSplitLevel.lastColDatum` of the last ba
 lemma Data.chain₂_pairTranslates_eq_smul_chain {P} (D : Data P) [PadicPlace _] ϑ (l :=
   D.isSplitLevel_nonInducedPlaces) : ∃ t, ‖ιₚ t‖ ≤ D.N ^
   (2 * D.m * D.f * D.b) ∧ ∀ᵉ (v : ∀ _, _) (φ ∈ D.ramifiedColumns),
-  chain₂ (D.liftKernel ϑ) (D.pairTranslates (projOnFinPart _ D.piPlaces <| v ·)) (D.ϱ + 1) φ = t •
+  chain₂ (D.liftKernel ϑ) (D.pairTranslates (projOnFinPart _ D.piPlaces <| v ·)) (D.data_ϱ + 1) φ = t •
   chain (D.liftKernel ϑ) (fun j ↦ (D.liftKernel ϑ j).ω (D.diagPointN j, D.diagPointN _) <| l.isSplitLevel_name
-  (lastColDatum lastBasisVector) (v j)) _ ((fourierOp (D.nonInducedRep 0) ^ (D.ϱ + 1)) φ) := by
+  (lastColDatum lastBasisVector) (v j)) _ ((fourierOp (D.nonInducedRep 0) ^ (D.data_ϱ + 1)) φ) := by
   refine ⟨_, ?_, fun v φ a ↦ have o j f g k := eq_inv_smul_iff.2 (congr($(D.liftKernel_ω ϑ j) _ _
     ).trans (l.pairWeilFinite_name g f _ _ k (v j))).symm
     have w j a b Φ φ := by simpa using
@@ -409,7 +409,7 @@ open GeneralLinearGroup Function TwistingData Gf ComplexConjugate WithZero Finty
 N^{3mfb} everywhere. -/
 lemma Data.gaugeLe_Bmu_at_N {P} (D : Data P) [PadicPlace D.N] (l := D.isSplitLevel_nonInducedPlaces)
   {ϑ Ψ} (H : IsGoodDatum ϑ Ψ) {φ} (r : φ ∈ D.ramifiedColumns) (hφ : (fourierOp (D.nonInducedRep 0) ^
-  (D.ϱ + 1)) φ ∈ integralFormsAt D.Column (D.diagPointN 0)) : GaugeLe 1 (D.N ^ (3 * D.m
+  (D.data_ϱ + 1)) φ ∈ integralFormsAt D.Column (D.diagPointN 0)) : GaugeLe 1 (D.N ^ (3 * D.m
   * D.f * D.b)) (Bμ ϑ Ψ φ) := (D.chain₂_pairTranslates_eq_smul_chain ϑ).rec fun t h ↦
   GaugeLe.restrictToY_of_diag D (D.adeleExtension_map_diagN _ _) fun g ↦ by
   have b := H.gaugeLe_chain ϑ.1.7.coprime_mul_left (fun j ↦ (D.liftKernel ϑ j).ω (_,
@@ -425,7 +425,7 @@ lemma Data.gaugeLe_Bmu_at_N {P} (D : Data P) [PadicPlace D.N] (l := D.isSplitLev
   rw [← atPlaces_embedGL (diagN ..), ← atPlaces_embedGL (diagN (InitIndex _ j) _),
     pairWeil_name_of_mem disjoint_star (hΨ := by
     simpa only [onHom_snd_inv_mulVec, vecToMat_matToVec, Matrix.map_mul, comp_def] using!
-      (l.isSchwartzBruhat_liftFn _).comp_mulVec
+      (l.isSplitLevel_isSchwartzBruhat_liftFn _).comp_mulVec
       (G.onHom (s := 1) (s' := 1) ((1, _), 1, _)).2⁻¹.1) (levelOf_le_Kf a.2.1) (levelOf_le_Kf hb.1)]
   congr! 3; convert liftIntegralFn_mul l.isSplitLevel_reduction _ A B using 2 <;> simp [*, Matrix.mul_assoc,
     mul_apply_eq_vecMul, vecMul_transpose, -val_map_apply, show _ᵀ _ = _ from (mulVec_single_one ..
@@ -445,10 +445,10 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
   (T : TwistingData N W embValRing) (hp : ¬IsUnit (T.p : embValRing)) (e : T.p = p) (t : _ ≃ Subtype
   Q) (hS : ∀ σ, Q σ ↔ σ ∈ D.tops ∧ (inducedPlace σ = l ∨ inducedPlace σ = star l)) (hc : ∀ s x,
   T.ι s x = ite (T.isEven s) (Φ (t s).1) ((Φ (t s)).comp conj) x) (hA : markExponent l = D.a * #{s
-  | T.isEven s}) (big : HeckeSizes T.P T.o₀ N D.k D.a (D.ceilLogM p) ℓ x y z) s : HasType ↑T.p
+  | T.isEven s}) (big : HeckeSizes T.P T.o₀ N D.data_k D.a (D.ceilLogM p) ℓ x y z) s : HasType ↑T.p
   D.integralColumns s (L.markOperator ⟨l, a⟩) ((z + x * s + y) * Module.finrank ℂ D.Column) := by
-  have q : D.X 0 ≃ Fin D.k := equivFinOfCardEq (by simp [↓card_X, n])
-  let P := parahoric W (twoBlock D.k (D.ceilLogM p))
+  have q : D.X 0 ≃ Fin D.data_k := equivFinOfCardEq (by simp [↓card_X, data_n])
+  let P := parahoric W (twoBlock D.data_k (D.ceilLogM p))
   let ϖ : D.Eˣ := .mk0 p NeZero.out
   let d := diagGL (if q · < D.ceilLogM p then ϖ else 1)
   let jw := (GeneralLinearGroup.map W.subtype).comp (reindexGL q.symm).toMonoidHom
@@ -468,7 +468,7 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
         | use (mul_le_one' (β _ _).2 (by trivial)).trans_lt (by trivial))
     erw [hM, mem_intGL, conj_inv, H, H β⁻¹]; simp
   choose ψ hψ using fun {τ b} (h : ite (τ ∈ D.tops) D.a 0 = b) ↦ schur_one_row_eq_symPowMatrix (k :=
-    D.κ τ) (a := b) q.symm (by simp [↓card_X, n]; omega) (by grind only [card_X, κ, n])
+    D.κ τ) (a := b) q.symm (by simp [↓card_X, data_n]; omega) (by grind only [card_X, κ, data_n])
   have hj v γ : ((stdSpace ..).embFin γ).atPlace v =
     j v γ := congr(.map (_root_.evalAt v) $(stdSpace_embFin γ))
   have hw' {x} : _ ↔ x ∈ jw.range := hM.trans (reindex_equiv (reindexGL _)).2.1

@@ -108,9 +108,9 @@ omit [Fintype ι] in
 /-- In the column action (row action of the swap of T), E_ab acts by −s·Σ_r B_(r,a) A_(r,b) +
 γ'δ_ab, with A, B the operators `raiseOp`, `lowerOp` for the signs of the
 variables, s = 1 if ε'_a = ε'_b, else σ. -/
-lemma swap_oscRows_E a b : T.swap.oscRows.E a b = (ite (ε' a = ε' b) 1 T.σ : ℂ) • -∑ r,
+lemma swap_oscRows_E a b : T.swap.oscRows.glModule_E a b = (ite (ε' a = ε' b) 1 T.σ : ℂ) • -∑ r,
   lowerOp T.η (T.varEquiv (r, a)) * raiseOp T.η (T.varEquiv (r, b)) + ite (a = b) ↑T.γ' 0 := by
-  simp [oscRows, E, smul_sum, ← sum_neg_distrib, raiseOp, lowerOp, pairSign,
+  simp [oscRows, glModule_E, smul_sum, ← sum_neg_distrib, raiseOp, lowerOp, pairSign,
     mul_right_comm T.σ]; congr; aesop
 
 end FockDualPair

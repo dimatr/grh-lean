@@ -141,7 +141,7 @@ variable {ι} [Fintype ι] {ε : ι → _}
 
 /-- The Fock space: integrable functions c on ℂ^ι with c(x) = ∫ c(y)β(y,x)e(x−y) dy, e the
 Gaussian exp(−|x|²/2), under the L¹ norm. -/
-abbrev fockSpace ε := Model (@realHeis ι _ ε)
+abbrev fockSpace ε := isVacuum_Model (@realHeis ι _ ε)
 
 /-- The Weil representation of U(ε) on the Fock space 𝓕: ω₀(u)c = conj(det d) ∫ c(y) ϱ(uy)e dy,
 d the negative block of u, e the Gaussian. -/
@@ -255,7 +255,7 @@ lemma map_integral_and_map_vacuum : (∀ f, σ (integral μ f) = ∫ x, σ (f (�
 
 /-- For a topological isomorphism φ: W′ → W matching the vacua and, up to σ, the bicharacters,
 the continuous σ-semilinear map v ↦ σ∘v∘φ between the reproducing spaces. -/
-def transport : Model H →SL[σ] Model H' := have m := measurePreserving_equiv H H' hφ
+def transport : isVacuum_Model H →SL[σ] isVacuum_Model H' := have m := measurePreserving_equiv H H' hφ
   LinearMap.mkContinuous (by use! fun v ↦ ⟨_, (σ.toSemilinearMap.mkContinuous 1
                 (by simp)).integrable_comp (m.integrable_comp_of_integrable v.2.1), by
               simpa [map_integral_and_map_vacuum hβ hφ, ← map_sub, hβ] using

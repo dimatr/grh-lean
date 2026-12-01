@@ -68,7 +68,7 @@ def cosetRep {A} (γ : Gf E n ⧸ localLevel n A) : supportedOn n A :=
 
 /-- The doubling map sending (f', f) to the datum f ⊠ conj f' on Hom(S ⊕ S⁻, T),
 conjugate-linear in f' and linear in f. -/
-def doubleDatum : 𝒮 (S.hom T) →L⋆[ℂ] 𝒮 (S.hom T) →L[ℂ] 𝒮 ((S.sum S.neg).hom T) :=
+def doubleDatum : 𝒮 (S.hom T) →L⋆[ℂ] 𝒮 (S.hom T) →L[ℂ] 𝒮 ((S.space_sum S.neg).hom T) :=
   (boxProd homSigns_sum_source).flip.comp ((exists_theta_negSource S T).choose • negSource.map (V :=
   S.neg.hom T))
 
@@ -77,14 +77,14 @@ attribute [local simp] add_mem localLevel mem_stdLattice coordMatrix add_mul dou
 
 /-- For a rational isometry δ of S, the complete splitting of S ⊕ S⁻ whose Lagrangian kE^n is
 {(δu, −u)}. -/
-@[simp] def graphSplitting (S : Space E n s) (δ : U S.J) : CompleteSplitting (S.sum S.neg) n := by
+@[simp] def graphSplitting (S : Space E n s) (δ : U S.J) : CompleteSplitting (S.space_sum S.neg) n := by
   use fromRows δ (-1), fromRows δ.1.1 1 * (2⁻¹ : E) • S.J⁻¹, 0 <;> simp [← U.form_mul_inv_eq,
     S.isHermitian_J.inv.eq, two_mul, ← two_smul E]; ext ⟨⟩
 
 /-- The term ρ(g)⟨y′, R(g)y⟩ of a coset γ of the elements integral at A, with g = `cosetRep` γ,
 R = `formRep` (right translation) and ρ
 = `vacuumCoeff` M b. -/
-def cosetTerm M b A {e} (y' y : S.Form e) (γ : Gf E n ⧸ localLevel n A) := vacuumCoeff M b
+def cosetTerm M b A {e} (y' y : S.space_Form e) (γ : Gf E n ⧸ localLevel n A) := vacuumCoeff M b
     (cosetRep γ).1 * inner ℂ y' (S.formRep _ (cosetRep γ) y)
 
 /-- The matrix coefficient g ↦ ⟨f′, ω(g, 1)f⟩ on the adelic unitary group of S, for ω = `pairWeil`
@@ -120,7 +120,7 @@ lemma zeroTerm_graphSplitting δ f f' : (graphSplitting S δ).lagrangian.lagrang
   rw [← θ_ϱ, rho_boxProd, theta_boxProd_source, _root_.smul_apply, map_smul, ← Std.map_ϱ,
     (exists_theta_negSource ..).choose_spec.2, pairWeil_of_mem_Gamma]
   simp_rw [hom_point_inv_mul_kronecker, kronecker_mulVec_eq_matToVec, mat_ratEmbed]
-  any_goals simp [Γ, sum, Space.neg, ← U.form_mul_inv_eq]
+  any_goals simp [Γ, space_sum, Space.neg, ← U.form_mul_inv_eq]
   congr; apply inv_smul_smul (normNegOneIdele E)
 
 attribute [-simp] conjTranspose_map_toAdele
@@ -144,7 +144,7 @@ lemma exists_graph_eq_of_zeroTerm_ne_zero {a b f g f'} (hf : IsClean f) L (h :
         simpa [F, homSource_kAdelic, pairWeil, ω_ϱ,
           zeroTerm_lagrangian_eq_theta, show (c.map toAdele)ᴴ * D.lCoord = (fromCols
           ((S.coordMatrix 1 (K * c))ᴴ * stdForm E s) 0) by simp [lCoord, kAdelic, ← map_inv, *,
-          sum, ← stdForm_sum, ← (c.map _)ᴴ.mul_assoc, ← conjTranspose_mul, ← Matrix.map_mul],
+          space_sum, ← stdForm_sum, ← (c.map _)ᴴ.mul_assoc, ← conjTranspose_mul, ← Matrix.map_mul],
           ↓kronecker_mulVec_eq_matToVec, rho_boxProd, Function.comp_def, g⁻¹.mat_preserves_stdForm,
           matToVec, ← Pi.zero_def] using! (congrArg (θ _) ((D.homSource T).zeroTerm_rho_kAdelic
           (matToVec (vecToMat z * (c.map toAdele)ᴴ)) (F f)))) (S.mul_coordMatrix_ne_zero o
@@ -173,7 +173,7 @@ lemma inner_product_formula (h : 2 * card n < card m) a b {f} (hf : IsClean f) {
   have q g g' h : θ _ (splitWeil _ T (1, h) (d g g')) =
     conj (θ _ (pairWeil S T a b (g', h) f') * y' g') * (θ _ (pairWeil S T a b (g, h) f) * y g) := by
     dsimp [d, u, -θ_apply]; rw [show ∀ c, splitWeil _ T _ =
-      pairWeil _ T (a * (a⁻¹ * upsilonU1 ^ card n)) c (.sum (1, G.neg 1), h) by simp [pairWeil,
+      pairWeil _ T (a * (a⁻¹ * upsilonU1 ^ card n)) c (.sum (1, G.g_neg 1), h) by simp [pairWeil,
       ← two_mul], pairWeil_boxProd_source, theta_boxProd_source, mul_comm, _root_.smul_apply,
       map_smul, pairWeil_negSource a b, (exists_theta_negSource ..).choose_spec.2,
       ← (pairThetaKer ..).theta_rat_mul _ (hη g') g', ← (pairThetaKer ..).theta_rat_mul _ (hη g) g]
@@ -310,7 +310,7 @@ independent of D, P, g, h; D̂(ρ) = ∑_v D(v)ψ_𝔪(−c̄ tr ρv), P′ = `f
 u = `Modulus.flipScalar`. -/
 lemma Modulus.exists_modKernel_flip (c : (Ô E)ˣ) (hc : star c.1.1 * c = -1) V
   (hl : ((1, c) : 𝔸 E) • T.x.1 = V.x) a b : ∃ C, ‖C‖ ^ 2 * card 𝔪.ResRing ^ (card m * card n) = 1 ∧
-    ∀ D P g h, modKernel V S a b 𝔪 D P (.neg g) h = C * modKernel S T (b⁻¹ * upsilonU1 ^ card n)
+    ∀ D P g h, modKernel V S a b 𝔪 D P (.g_neg g) h = C * modKernel S T (b⁻¹ * upsilonU1 ^ card n)
   (a⁻¹ * upsilonU1 ^ card m) 𝔪 (matrixFourier (𝔪.primAddChar.mulShift (𝔪.reduction (-star c))) D)
   (flipPoly t s P) h (g * (1, 𝔪.flipScalar m)) := by
   have H w := congr(_ • name _ _ $((𝔪.liftFn_single w).trans (by
@@ -408,7 +408,7 @@ def IsEdgeFamily d Φ := IsConjKernelPair k ∧ IsConjKernelPair k' ∧ ∃ γ �
 omit [WeilData E] in
 lemma isConjKernelPair_kernelPair {d} [Nonempty n] (h : ∀ w,
   (toHCParam s (negIf d l w)).HasLargeGap 0) : IsConjKernelPair (kernelPair l s) := by
-  have := (h · |>.neg)
+  have := (h · |>.hasGap_neg)
   cases d <;> simp_all [IsConjKernelPair, kernelPair, typeKernel, isCuspKernel_typeKernel,
     funext_iff] <;> simp [← conj_dsKernel_neg (h _)]
 
@@ -416,13 +416,13 @@ lemma isEdgeFamily_of_paramsCorrespond [Nonempty n] [Nonempty n'] {γ : ∀ n [F
   _} d [H : ∀ i n [Fintype n], (a i n).HasWeight (γ n) (ψ i)] (h : ParamsCorrespond (γ n) (γ n')
   (negIf d l) (negIf d l') s s') : IsEdgeFamily a (kernelPair l s) (kernelPair l' s') d
   (jointHarmonic (γ n) (γ n') (negIf d l) (negIf d l') s s') := ⟨isConjKernelPair_kernelPair
-  (by simpa using h · |>.isMatch_swap.hasLargeGap.neg), isConjKernelPair_kernelPair (h · |>.hasLargeGap), _,
+  (by simpa using h · |>.isMatch_swap.hasLargeGap.hasGap_neg), isConjKernelPair_kernelPair (h · |>.hasLargeGap), _,
   _, _, (H · _), (H · _), h.isEdge_jointHarmonic⟩
 
 variable {a k k' d} (h : IsEdgeFamily a k k' d P) {i}
 
 omit [WeilData E] in
-lemma IsConjKernelPair.form_mem_rapidFunctions (h : IsConjKernelPair k) (y : S.Form (k d)) :
+lemma IsConjKernelPair.form_mem_rapidFunctions (h : IsConjKernelPair k) (y : S.space_Form (k d)) :
   ↑y ∈ S.rapidFunctions := y.2.isForm_mem_rapidFunctions (h _).1
 
 include h

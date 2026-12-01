@@ -292,7 +292,7 @@ densities. -/
 lemma eulerProd_ne_zero (h2 : ψ ^ 2 ≠ 1) {s} (hs : 1 ≤ s) : eulerProd (heckeCoeff ψ S) s ≠ 0 := by
   choose _ m k H using fun i ↦
     (h.isHeckeOfType_pow (![1, 2] i)).exists_hasPrimeDensity hS (by fin_cases i <;> aesop)
-  have := (hasPrimeDensity_const (-3)).re_le_re (.sum ![4, 1] H) (.mono hS.compl_mem_cofinite fun v
+  have := (hasPrimeDensity_const (-3)).re_le_re (.hasPrimeDensity_sum ![4, 1] H) (.mono hS.compl_mem_cofinite fun v
     _ _ ↦ by simp [sq,
     heckeCoeff, *]; nlinarith [h.isHeckeOfType_norm_eq_one (locIdele v (uniformizer _)) ▸ sq_norm_sub_sq_re _])
   simp_all; norm_cast at *; grind

@@ -273,7 +273,7 @@ lemma exists_link_split_le_classGauge γ' : (0 < S.latticeDisc c (commonLink γ 
   refine (sublatticeDisc_mul_index_sq_le _ _ _ n le_rfl a (D :=
     S.linkDiscSq m a) (by simp [← genIndex_algebraMap, RingHom.map_det, linkDiscSq,
     hQ]) (by simp [linkDiscSq, hQ ▸ det_gram_linkMetric_ne_zero b, hQ, genIndex.apply_ne_zero_iff])
-    (e' ▸ by tauto) fun j ↦ e' ▸ ⟨_, fun _ ↦ hn.neg _ j, congr($(xRows_conjTranspose_mul_eq h₁
+    (e' ▸ by tauto) fun j ↦ e' ▸ ⟨_, fun _ ↦ hn.isIntMatrix_neg _ j, congr($(xRows_conjTranspose_mul_eq h₁
     (by simp [*, ← Matrix.mul_assoc, ← Matrix.map_mul]))ᵀ j)⟩
     ).elim fun X Y ↦ ⟨Y, s, _, _, _, y, v, z, by omega, by omega, L, k, l', k ▸ o', k', p₂, ?_⟩
   unfold linkDiscSq at *; grw [← mul_le_mul_iff_left₀ (pow_pos hc.minorNorm_pos 2), mul_pow,
@@ -310,7 +310,7 @@ lemma pairInvariant_mul_le (h' : γ' ∈ S.termsOver c s c') (hd : S.HasLevel j 
     using (congr($kᴴ * finAdeleMat ((S.g⁻¹ : E) • S.linkForm) * $k').subst (by
     convert ((i.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix).mul
       ((S.principalLevel_eq_unitaryLevel.le (mul_inv_cancel s ▸ termsOver.mul h
-      (.termsOver_inv h'))).2.mul l)).neg
+      (.termsOver_inv h'))).2.mul l)).isIntMatrix_neg
     simpa [Matrix.map_sub, Units.smul_def, smul_sub, coe_termPosition, classCoord, gIdele,
       finAdeleMat_conjTranspose, -map_mul, map_splitGram_ratMiddle, ← classCoord_conj_splitGram c,
       fromBlocks_smul] using congr(wᴴ * finAdeleMat ($(gram_linkMatrix_mul a b ..)) * u))))]

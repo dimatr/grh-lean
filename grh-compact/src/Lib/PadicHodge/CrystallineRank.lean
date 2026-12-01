@@ -180,7 +180,7 @@ include t t'
 /-- Spacing: let ℓ ≤ kt, 0 < i < n ≤ 27s, and g'g⁻¹, g'g₁⁻¹ raise e(ζ)^{ℓ^a} to the powers ℓ^n,
 ℓ^i. If the embeddings read by g and g' are thick, that read by g₁ is not. -/
 lemma not_thick_of_short_arc (h₁ : (g' * g₁⁻¹) (e (P.ζ _) ^ ℓ ^ a) =
-  (e (P.ζ _) ^ ℓ ^ a) ^ ℓ ^ i) (hk : ℓ ≤ D.k * D.t) (hi : 0 < i) (hn : i < n) (hL : n ≤ 27 * D.s) :
+  (e (P.ζ _) ^ ℓ ^ a) ^ ℓ ^ i) (hk : ℓ ≤ D.data_k * D.t) (hi : 0 < i) (hn : i < n) (hL : n ≤ 27 * D.s) :
   .mk (complexEmbOf e g₁) ∉ D.thick := fun u ↦ by
   have A {g n m} h d c := congr($(placeClass_ratio e g g' a n h m d c) ^ 2)
   simp [mul_pow, ← Int.cast_pow, isUnit_sq, -map_pow] at A
@@ -199,7 +199,7 @@ omit h
 and `complexEmbOf e g'` (g, g' in G_ℓ) both define thick places, then both or neither belong to the
 CM type. -/
 lemma cmSign_eq_of_thick (c : ℓ ∣ D.cycloConductor) : cmSign (complexEmbOf e g) =
-  cmSign (complexEmbOf e g') := units_ne_iff_eq_neg.not_right.2 fun _ ↦ if b : ℓ ∣ D.N₁ then by
+  cmSign (complexEmbOf e g') := units_ne_iff_eq_neg.not_right.2 fun _ ↦ if b : ℓ ∣ D.data_N₁ then by
     let x := e (P.c₀InE D.s)
     rcases congr(g (ιℓ ($((cmSign_spec (complexEmbOf e g)).1) + $((cmSign_spec
       (complexEmbOf e g')).1)))), P.dvd_norm_c₀ out b, congr(‖e $(P.c₀InE_mul_one_sub D.s)‖),

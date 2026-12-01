@@ -250,7 +250,7 @@ lemma hasSum_eulerProd (χ : Ideal (𝓞 K) →* ℂ) (hχ : ∀ I, ‖χ I‖ �
   cases (ideal_ne_top_iff_exists (RingOfIntegers.not_isField K) I).1 ‹_›
   use tendsto_atTop_of_eventually_const (i₀ := {‹_›}) (by grind [dvd_iff_le])
 
-lemma HasPrimeDensity.sum {ι} [Fintype ι] {a : ι → FinPlace K → ℂ} (w : ι → ℂ) {l : ι → ℂ} (h : ∀ i,
+lemma HasPrimeDensity.hasPrimeDensity_sum {ι} [Fintype ι] {a : ι → FinPlace K → ℂ} (w : ι → ℂ) {l : ι → ℂ} (h : ∀ i,
   HasPrimeDensity (a i) (l i)) : HasPrimeDensity (∑ i, w i * a i ·) (∑ i, w i * l i) := ⟨_,
   .sum fun i _ ↦ (h i).choose_spec.1.const_mul_left _, .mono (.all (h · |>.choose_spec.2)) fun _ h ↦
   by simpa [sum_mul, mul_sub, mul_assoc] using hasSum_sum fun _ _ ↦ (h _).mul_left _⟩
@@ -264,7 +264,7 @@ lemma HasPrimeDensity.re_le_re : HasPrimeDensity a l → HasPrimeDensity b l' �
   (hasSum_re (k.sub h)))).trans (.trans (by simp; bound) (re_le_norm _))))))
 
 lemma hasPrimeDensity_const c : HasPrimeDensity (fun _ : FinPlace K ↦ c) c := by simpa using
-  (HasPrimeDensity.sum ![c] fun _ ↦
+  (HasPrimeDensity.hasPrimeDensity_sum ![c] fun _ ↦
   hasPrimeDensity_of_tendsto (by simp) (by simp) (tendsto_sub_one_mul_dedekindZeta_nhdsGT K |>
   tendsto_nhdsWithin_congr fun s h ↦ congrArg₂ _ (cpow_one _).symm (((hasSum_eulerProd 1 (by simp)
   h).tsum_fiberwise absNorm).congr_fun fun _ ↦ by rw [tsum_congr (by rw [·.2])]; aesop).tsum_eq))

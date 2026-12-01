@@ -15,10 +15,10 @@ open Function Space EuclideanSpace Matrix.Norms.L2Operator
 h) is at least the minimum of those of V at g and W at h. -/
 lemma inf_le_firstMinimum_sum {E n n'} [Field E] [CMType E] [Fintype n] [Fintype n'] {s s' g h} {V :
   Space E n s} {W : Space E n' s'} : (V.move g).firstMinimum ⊓ (W.move h).firstMinimum ≤
-  ((V.sum W).move (.sum (g, h))).firstMinimum := by
+  ((V.space_sum W).move (.sum (g, h))).firstMinimum := by
   simp [↓le_firstMinimum_iff, ne_iff]
   use fun y a ↦ .imp ?_ ?_ <;> intro <;> grw [firstMinimum_le _ (ne_iff.2 ‹_›)] <;> simp_all
-    [norm_eq, archCoords, baseLattice, ↓move_vecAtPoint, vecAtPoint, sum, comp_def, ← map_inv,
+    [norm_eq, archCoords, baseLattice, ↓move_vecAtPoint, vecAtPoint, space_sum, comp_def, ← map_inv,
     Fintype.sum_prod_type, Matrix.fromBlocks_mulVec] <;> gcongr <;> simp <;> positivity
 
 namespace Space
@@ -173,15 +173,15 @@ lemma isCuspKernel_typeKernel [Nonempty n] {l B} (h : ∀ w, (toHCParam s (l w))
 
 @[simp] lemma Space.formRep_apply k y g : V.formRep α k y g = y (g * (1, k)) := rfl
 
-lemma Space.mem_levelSpace_formRep_iff {J y} : y ∈ levelSpace (V.formRep α) J ↔ HasLevel y J := by
+lemma Space.mem_levelSpace_formRep_iff {J y} : y ∈ levelSpace (V.formRep α) J ↔ spaceDefs_HasLevel y J := by
   simp [(show · = y ↔ _ from Subtype.ext_iff), funext_iff]
 
 variable (K : OpenSubgroup _) (b : IsBoundedMeasurable F) (r : V.Γ.FixesLeft F) (l :
-  HasLevel F K) (o : Integrable α)
+  spaceDefs_HasLevel F K) (o : Integrable α)
 include o
 
 lemma eventually_norm_realConv_sub_le {ε} (p : 0 < ε) : ∀ᶠ z in nhds 1, ∀ {F} C,
-  IsBoundedMeasurable F → HasLevel F K → ∀ g, (∀ x, α (z.1⁻¹ * x) ≠ α x → ‖F (g * (x, 1))‖ ≤
+  IsBoundedMeasurable F → spaceDefs_HasLevel F K → ∀ g, (∀ x, α (z.1⁻¹ * x) ≠ α x → ‖F (g * (x, 1))‖ ≤
   C) → ‖realConv α F (g * z) - realConv α F g‖ ≤ ε * ‖C‖ := by
   filter_upwards [prod_mem_nhds ((Lp.instContinuousSMulDomMulAct.1.comp
     (f := (.mk ·⁻¹, o.toL1)) (by fun_prop)).continuousAt (eventually_norm_sub_lt _ p))

@@ -50,8 +50,8 @@ lemma HasLeadingTerm.leadingCoeff_mem_nabla (hf :
     x).toAlgHom ∘ @X R _ _); rw [← aeval_unique, (algHom_ext (by simp [rowExpansion]; aesop) :
     aeval _ = (aevalTower ((algHom ..).comp (aeval (borelMul (c ∘ (↑)) (C ∘ @X R _ _) X)))
     (borelMul c (C ∘ C ∘ @X R _ _) (X ·.2) ⟨x, ·⟩)).comp (rowExpansion x).toAlgHom)] at H
-  refine (IsRegular.right · ((sum (fun n ↦ hasLeadingTerm_mul of_monomial (hasLeadingTerm_prod fun j ↦ by
-    simpa only [pow_eq_prod_const] using! hasLeadingTerm_prod fun _ ↦ sum (fun _ ↦ hasLeadingTerm_mul of_monomial of_monomial) j
+  refine (IsRegular.right · ((hasLeadingTerm_sum (fun n ↦ hasLeadingTerm_mul of_monomial (hasLeadingTerm_prod fun j ↦ by
+    simpa only [pow_eq_prod_const] using! hasLeadingTerm_prod fun _ ↦ hasLeadingTerm_sum (fun _ ↦ hasLeadingTerm_mul of_monomial of_monomial) j
       (by grind [columnOrder_lt_of_eq_above j]))) _ ?_ ?_).2.symm.trans
       ((congrArg (AddMonoidAlgebra.coeff · _) H).trans ?_)))
     (by simpa using .monomial (.prod (by simp))) <;> simp_all [leadingCoeff, ↓prod_add_index',
@@ -99,7 +99,7 @@ lemma PolyRep.exists_minorProduct_basis {Φ J m} [Fintype m] [Fintype J] c τ h 
     columnOrder.degree ∘ rowExpansion y).fix fun f ih hf ↦ ?_⟩, @fun S t ↦
     rec (nomatch ·.2 y) fun N _ f x ↦ ?_
   have ⟨x, hx⟩ := a.splitSupport.exists_max_image (columnOrder.toSyn ·) (by simpa [splitSupport])
-  simp_all [← (HasLeadingTerm.sum (L · _) _ (by grind) (absurd hx.1)).2, ← map_sum, sigma_sum,
+  simp_all [← (HasLeadingTerm.hasLeadingTerm_sum (L · _) _ (by grind) (absurd hx.1)).2, ← map_sum, sigma_sum,
     linearIndependent_iff, mem_splitSupport_iff_nonzero, linearCombination_apply]
   exact (mem_span_range_iff_exists_finsupp.1 ((hI ..).2 (HasLeadingTerm.leadingCoeff_mem_nabla
     (K ⟨_, degree_rowExpansion_mem_interlacing hf⟩ ▸ hf)))).elim fun a ha ↦

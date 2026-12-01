@@ -26,13 +26,13 @@ lemma integral_integral_sum_eq {c G : n → ℂ} {F : n →
   rw [integral_integral, integral_finsetSum] <;> (try apply integrable_finsetSum) <;>
     congr! <;> by_cases c ‹_› = 0 <;> simp [Integrable.const_mul, *]
 
-lemma apply_eq_mul_of_formRep_one {e e₁ e₂ f w} {y : A.Form e} {c c' C : ℂ} {u d l : _ →ₗ[ℂ] _} (h :
+lemma apply_eq_mul_of_formRep_one {e e₁ e₂ f w} {y : A.space_Form e} {c c' C : ℂ} {u d l : _ →ₗ[ℂ] _} (h :
   y = c • u (U₁.formRep e₁ 1 f)) (h' : U₂.formRep e₂ 1 w = c' • d y) (H : c' * c = C) :
   l w = C * l (d (u f)) := by simp_all [smul_smul]
 
 lemma exists_integrable_kernel_bound {y y'} (r : y ∈ U₁.rapidFunctions) (r' :
   y' ∈ U₂.rapidFunctions) {b₁ b₂ : AutChar E} {K : fockSpace s → _ → _ → ℂ} (h : ∃ B N C, ∀ v g z,
-  weightedNorm N v ≠ ⊤ → ‖K v g z‖ * A.height z ^ 0 ≤ C * (weightedNorm N v).toReal * (U₁.sum
+  weightedNorm N v ≠ ⊤ → ‖K v g z‖ * A.height z ^ 0 ≤ C * (weightedNorm N v).toReal * (U₁.space_sum
   U₂).height g ^ B) (hK : ∀ v, Continuous ↿(K v) := by fun_prop) : ∃ N C, ∀ v, weightedNorm N
   v ≠ ⊤ → let F q := y q.1.1 * y' q.1.2 * (b₁.1 q.1.1.det * b₂.1 q.1.2.det)⁻¹.1 * K v (.sum q.1) q.2
   Integrable F ((U₁.quotMeasure.prod U₂.quotMeasure).prod A.quotMeasure) ∧ ∀ q, ‖F q‖ ≤
@@ -69,8 +69,8 @@ lemma one_square {k₁ k₂ d k Φ₁ Φ₂ k' Φ₁' Φ₂' I} {a b ν 𝔪 χ 
   ∃ C κ, ∀ i, ∃ c ≠ 0, ‖c‖ ^ 2 = C * lValueProd (𝔪 i).places (ν i) e ∧
     ∀ f (l : _ →ₗ[ℂ] ℂ), SquareLaw (χ i) σ (κ / c) (l <| u i · f) (l <| v i · f) := by
   intro u v; obtain ⟨C, _, h₀, H⟩ :=
-    exchange_theorem (U₁.sum U₂) A A' σ hs he hn hμ (weightedNorm_polyVector_ne_top · _)
-  choose N D hi hF using fun j : (_ × U₂.Form (k₂ d)) × Σ i, {x // HasLeftInv (R :=
+    exchange_theorem (U₁.space_sum U₂) A A' σ hs he hn hμ (weightedNorm_polyVector_ne_top · _)
+  choose N D hi hF using fun j : (_ × U₂.space_Form (k₂ d)) × Σ i, {x // HasLeftInv (R :=
     (𝔪 i).ResRing) xᵀ} ↦ exists_integrable_kernel_bound (h₁.1.form_mem_rapidFunctions j.1.1)
     (h₂.1.form_mem_rapidFunctions j.1.2) (pairTheta_decay_of_onto _ A (rankTwist _ (n₁ ⊕ n₂)) 1
     (evalAt _) (𝔪 _).disjoint_places_star ((𝔪 _).isSchwartzBruhat_liftFn
@@ -88,7 +88,7 @@ lemma one_square {k₁ k₂ d k Φ₁ Φ₂ k' Φ₁' Φ₂' I} {a b ν 𝔪 χ 
     (by ext; simpa [mul_add] using integral_add (hp ..) (hp ..)) <| add_mem · ·)
   swap; rintro _ ⟨P, rfl⟩ _ ⟨Q, rfl⟩
   obtain ⟨⟨α, e₁⟩, β, e₂⟩ := h₁.exists_lift_eq_realConv P, h₂.exists_lift_eq_realConv Q
-  have e F (F' : A.Form _) := by
+  have e F (F' : A.space_Form _) := by
     simpa [petersson, realConv, ← integral_conj] using (conjForm (eq_star_of_eq_star (h₂.2.1 d).2)
       F).2.petersson_realConv_realConv (h₁.2.1 _).1 F'.2 (star α).integrable β.integrable
   refine ⟨_, funext fun _ ↦ ((integral_prod_symm _ (hp ..)).trans (.trans ?_ ((e ..).trans (congrArg

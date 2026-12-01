@@ -85,7 +85,7 @@ block. -/
 abbrev Shape.dualCols := inclMatrix ℂ (eStar : _ → 𝔰.BesselIndex)
 
 /-- The complex matrix with a single column, the standard basis vector z. -/
-abbrev Shape.zCol := inclMatrix ℂ fun _ : Unit ↦ 𝔰.z
+abbrev Shape.zCol := inclMatrix ℂ fun _ : Unit ↦ 𝔰.shape_z
 
 /-- The space of pairs (a, b) with a a complex ϱ×κ matrix and b a real ϱ×ϱ matrix: the
 parameters of the isometries `unipotentOf`. -/
