@@ -8,9 +8,8 @@ Formulas are copied from the challenge page. The counting rules were not publish
 the ones below were reverse-engineered against the published baseline telemetry:
 
   pillar  published baseline        this replica on baseline   rule used
-  P1      T0 = 1,620,584 tokens     1,617,931 (-0.16%)          split dotted ids, merge := -> <- etc.
-                                                                 S_tok uses T / T_REF (our own baseline
-                                                                 count), so the offset cancels
+  P1      T0 = 1,620,584 tokens     1,620,584 (exact)           official TOKEN_RE + comment/import
+                                                                 stripping (kit/tools/official_tokens.py)
   P2      one_use 53.0%             52.96%                      imported modules (in_deg>0), in_deg==1
   P3      align 71.6%               71.73% (Louvain seed 42)    Q(level-2 folders)/Q(Louvain), undirected
   P4      dup 4.22%                 4.255% (thm+lemma+def)      (N - distinct leaf names)/N
@@ -94,15 +93,11 @@ def score(project: pathlib.Path, seed=42, seeds=0):
     tel = {"files": len(mods)}
 
     # P1 tokens (exclude Statements, comments, whitespace, import lines)
-    T = 0
-    for m, s in code.items():
-        if m == "Statements":
-            continue
-        body = "\n".join(l for l in s.splitlines() if not re.match(r"\s*import\s", l))
-        T += len(TOKEN.findall(body))
+    from official_tokens import count_normalized_tokens   # exact Playground counter
+    T = sum(count_normalized_tokens(s) for m, s in raw.items() if m != "Statements")
     tel["tokens"] = T
-    tel["tokens_vs_baseline_pct"] = 100 * (T / T_REF - 1)
-    S_tok = clamp(50 + 50 * (1 - T / T_REF))
+    tel["tokens_vs_baseline_pct"] = 100 * (T / T0_OFFICIAL - 1)
+    S_tok = clamp(50 + 50 * (1 - T / T0_OFFICIAL))
 
     # import graph
     # keep source order: Louvain depends on edge insertion order (sorted order shifts align by ~0.3%)
