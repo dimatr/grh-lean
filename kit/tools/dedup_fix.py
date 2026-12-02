@@ -91,19 +91,21 @@ for f, line, col, body in msgs:
         continue
     names = set(re.findall(r"`([^`\s]+)`", text)) | set(re.findall(r"Unknown constant `?([\w.'!?]+)", text))
     before = len(pick)
-    for t in names:
-        lf = leaf(t)
-        stems = {t, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", t)}
-        # exact first: a rename whose old full name is the named constant (or its generator)
-        exact = [o for o in live if any(o == x or o.endswith("." + x) for x in stems if "." in x)]
-        if exact:
-            for o in exact:
-                pick.setdefault(o, f"{f}:{line} `{t}`")
-            continue
-        # namespace only guessed by Lean (e.g. `Exists.refl` from the expected type): match the leaf
-        for cand in {lf, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", lf)}:
-            for o in by_old_leaf.get(cand, []):
-                pick.setdefault(o, f"{f}:{line} `{t}` (leaf)")
+    stems_of = {t: {t, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", t)} for t in names}
+    # exact first: a rename whose old full name is the named constant (or its generator)
+    exact = {t: [o for o in live if any(o == x or o.endswith("." + x) for x in st if "." in x)]
+             for t, st in stems_of.items()}
+    for t, os_ in exact.items():
+        for o in os_:
+            pick.setdefault(o, f"{f}:{line} `{t}`")
+    # namespace only guessed by Lean (e.g. `Exists.refl` from the expected type): match the leaf,
+    # but only when the message named no renamed constant exactly (else the siblings are innocent)
+    if not any(exact.values()):
+        for t in names:
+            lf = leaf(t)
+            for cand in {lf, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", lf)}:
+                for o in by_old_leaf.get(cand, []):
+                    pick.setdefault(o, f"{f}:{line} `{t}` (leaf)")
     for o, n in live.items():
         if re.search(rf"(?<!{IDC}){re.escape(leaf(n))}(?!{IDC})", text):
             pick.setdefault(o, f"{f}:{line} new name `{leaf(n)}` in message")

@@ -4,6 +4,7 @@
 #   ./kit/run/60_dedup.sh --apply      apply, rebuild, check axioms, score, commit locally
 #   KINDS=theorem,lemma ./kit/run/60_dedup.sh [--apply]   theorems and lemmas only
 #   ALLOW_UNINDEXED=comp ./kit/run/60_dedup.sh   leaves whose unrecorded .leaf uses were checked (not ours)
+#   kit/dedup/sites.tsv (from 62_resolve_sites.sh) is used when present: Lean-resolved .leaf sites
 # Needs a successful build first (the .ilean files are its output). After --apply the tree
 # under grh-compact/src is the source of truth: 10_restructure / 25_fix_loop refuse to run.
 source "$(dirname "$0")/env.sh"
@@ -18,12 +19,13 @@ if [ -f "$KIT/dedup/APPLIED" ] && git -C "$REPO" ls-files --error-unmatch "$KIT/
   [ -f "$KIT/dedup/reverted.txt" ] && { git -C "$REPO" mv "$KIT/dedup/reverted.txt" "$KIT/dedup/pass$k/reverted.txt" 2>/dev/null || mv "$KIT/dedup/reverted.txt" "$KIT/dedup/pass$k/"; }
   echo "previous pass archived in kit/dedup/pass$k"
 fi
+SITES_ARG=(); [ -s "$KIT/dedup/sites.tsv" ] && SITES_ARG=(--sites "$KIT/dedup/sites.tsv") && echo "using Lean-resolved sites: kit/dedup/sites.tsv"
 say "P4 plan (kinds: $KINDS)"
-"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" --report "$KIT/dedup/report.json"
+"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" "${SITES_ARG[@]}" --report "$KIT/dedup/report.json"
 [ "${1:-}" = "--apply" ] || { echo; echo "Dry run only. Review kit/dedup/report.json, then: ./kit/run/60_dedup.sh --apply"; exit 0; }
 
 say "Apply renames"
-"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" --report "$KIT/dedup/report.json" --apply
+"$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" "${SITES_ARG[@]}" --report "$KIT/dedup/report.json" --apply
 date -u +%FT%TZ > "$KIT/dedup/APPLIED"
 "$PY" "$KIT/tools/verify_static.py" "$WORK"
 

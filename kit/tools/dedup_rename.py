@@ -30,6 +30,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("project", type=pathlib.Path)
 ap.add_argument("--apply", action="store_true")
 ap.add_argument("--report", type=pathlib.Path)
+ap.add_argument("--sites", type=pathlib.Path, default=None,
+                help="kit/dedup/sites.tsv from resolve_sites.py: which constant each unrecorded `.leaf` "
+                     "use resolved to. Resolved sites stop blocking; uses of a renamed constant are rewritten. "
+                     "Earlier undos that were only leaf-name guesses are retried.")
 ap.add_argument("--allow-unindexed", default="",
                 help="comma list of leaves (or 'all') whose unrecorded .leaf uses were checked by hand "
                      "and do not block renaming (e.g. comp: Mathlib's RingHom.comp etc.)")
@@ -111,6 +115,10 @@ def cp_index(line: str, utf16_col: int) -> int:
             return i
         n += 2 if ord(ch) > 0xFFFF else 1
     return len(line)
+
+
+def utf16_col(line: str, cp: int) -> int:
+    return sum(2 if ord(ch) > 0xFFFF else 1 for ch in line[:cp])
 
 
 def text_at(mod, r):
@@ -225,6 +233,36 @@ has_children = {n for n in decls if any(o.startswith(n + ".") for o in decls)}
 unindexed_cache = {}
 ALLOWED = set(filter(None, a.allow_unindexed.split(",")))
 
+# ---- Lean's own resolution of the unrecorded sites (resolve_sites.py) ---------------------------
+site_const, site_mods = collections.defaultdict(set), set()   # (mod, line1, end_cp) -> {const}
+if a.sites:
+    for l in a.sites.read_text().splitlines():
+        m_, ln, col, lf_, c = l.split("\t")
+        site_mods.add(m_)
+        if lf_ != "-":
+            site_const[(m_, int(ln), int(col))].add(c)
+
+
+def unindexed_dot_sites(lf):
+    """like unindexed_dot_uses, with the end column (codepoints) of each `.leaf`"""
+    rx = re.compile(rf"\.{re.escape(lf)}(?!{IDC})")
+    out = []
+    for m_, CL in code_lines.items():
+        for k, L in enumerate(CL):
+            if lf not in L:
+                continue
+            for mm in rx.finditer(L):
+                s0, e0 = mm.start(), mm.end()
+                if re.search(r"(?<![\w'!?.])[A-Z][\w'!?.]*$", L[:s0]):
+                    continue
+                if not any(x <= s0 + 1 and e0 <= y for x, y in covered.get((m_, k), [])):
+                    out.append((m_, k + 1, e0))
+    return out
+
+
+site_edits = collections.defaultdict(list)   # n -> [(mod, range)] unrecorded uses Lean resolved to n
+unresolved = collections.Counter()
+
 # ---- plan --------------------------------------------------------------------------------------
 PROTECTED = {"Main", "Statements"}
 taken = set(all_leaves)
@@ -241,6 +279,9 @@ for rv in sorted((P.parent / "kit" / "dedup").glob("pass*/reverted.txt")) + \
             continue
         why = l.split(";", 1)[1] if ";" in l else ""
         tok = re.search(r"`([^`]+)`", why)
+        if a.sites and ("(leaf)" in why or "still uses the old name" in why
+                        or "used in the failing declaration" in why):
+            continue   # a guess from error text; the resolved sites decide now
         if tok and "new name" not in why and "old name" not in why:
             t = tok.group(1)
             stems = {t, re.sub(r"_(iff|apply|assoc|def|symm_apply)$", "", t)}
@@ -263,6 +304,21 @@ def blocked(n, lf):
     if lf not in unindexed_cache:
         unindexed_cache[lf] = unindexed_dot_uses(lf)
     home = refs[n]["defmod"]
+    if a.sites:
+        for m_, ln, e0 in unindexed_dot_sites(lf):
+            if home not in closure_of(m_):
+                continue
+            cs = site_const.get((m_, ln, e0))
+            if cs is None:
+                if a.allow_unindexed == "all" or lf in ALLOWED:
+                    continue
+                unresolved[(m_, ln)] += 1
+                return f"`.{lf}` at {m_}:{ln} not resolved by Lean (module {'not elaborated' if m_ not in site_mods else 'gave no constant there'})"
+            if n in cs:
+                L = lines[m_][ln - 1]
+                r = (ln - 1, utf16_col(L, e0 - len(lf)), ln - 1, utf16_col(L, e0))
+                site_edits[n].append((m_, r))
+        return None
     if a.allow_unindexed == "all" or lf in ALLOWED:
         return None
     near = [(m_, k) for m_, k in unindexed_cache[lf] if home in closure_of(m_)]
@@ -292,7 +348,7 @@ for lf, names in sorted(dups.items()):
             cand = f"{lf}_{k}"
         # (module, range, old tail, new tail): the constant itself, plus Lean-generated companions
         # (foo.eq_1, foo.eq_def, foo.induct, ...) whose names derive from it
-        ranges = [(m_, r, lf, cand) for m_, r in [refs[n]["def"]] + refs[n]["uses"]]
+        ranges = [(m_, r, lf, cand) for m_, r in [refs[n]["def"]] + refs[n]["uses"] + site_edits.get(n, [])]
         for aux, ar in refs.items():
             if aux.startswith(n + ".") and aux not in decls:
                 suf = aux[len(n):]
