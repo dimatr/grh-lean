@@ -575,7 +575,7 @@ lemma tame_types_exponent (hj : Surjective Γ.overGp.toGp) {F K} (hL : InClass F
   have w (g : inertiaGroup ..) := defs_isWeilPair_zero_iff.2 ((J.apply_symm_apply g.1).symm ▸ g.2)
   have A {K U} (hK : ∀ s, IsWeilPair (toGp s) 0 → IsTameType p r N (K s)) L (H : InClass F K ..) :
     InClass (O := O) _ ⊥ U L := ⟨.mono
-    ((isAdmissible_comp_iff ..).1 ((H.isPotCrys.comp _).isCrystalline_of_inertia_fixes fun s u ↦ by
+    ((isAdmissible_comp_iff ..).1 ((H.isPotCrys.isPotCrys_comp _).isCrystalline_of_inertia_fixes fun s u ↦ by
     simpa [linearFrob, Dpcris, ← map_nearOne _ ho.1.2 (@OverGp.isOpen_range d.Γ' ..)] using!
       (isLocalGalois_padic.tame_inertia isUniformiser_ell
       (valuation_natCast_eq_one d.tame) d.varpi_pow_eq ⟨⟨(linearFrob _ · 0) ∘ _, by simpa using

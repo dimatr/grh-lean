@@ -166,14 +166,14 @@ abbrev HasFewCocycles := .card (trivialisedCocycles X I V) ∈ Set.Ioc 0 (.card 
 /-- For an equivariant map u : A → B, the additive map between the groups
 `DiscreteModule.trivialisedCocycles` of A and B that composes both components of a pair of functions
 with u. -/
-def trivialisedCocycles.map (u : A.Hom B) :
+def trivialisedCocycles.trivialisedCocycles_map (u : A.Hom B) :
   A.trivialisedCocycles X I →+ B.trivialisedCocycles X I := .mk' (fun p ↦
   ⟨p.1.map (u ∘ ·) (u ∘ ·), p.2.imp (by fun_prop) (by simp_all [← u.isIntertwining])⟩) (by simp)
 
 lemma trivialisedCocycles.card_eq_of_isShortExact (s : A.IsShortExact ι π) :
-  Nat.card (B.trivialisedCocycles X I) = .card (A.trivialisedCocycles X I) * .card (map X I
-  π).range := by rw [← card_top, card_eq_mul_of_exact (map X I ι) (map X I π)] <;> simp [Injective,
-  Exact, map, s.2.1 _, funext_iff, skolem, Prod.ext_iff] <;> simp [ι.isIntertwining,
+  Nat.card (B.trivialisedCocycles X I) = .card (A.trivialisedCocycles X I) * .card (trivialisedCocycles_map X I
+  π).range := by rw [← card_top, card_eq_mul_of_exact (trivialisedCocycles_map X I ι) (trivialisedCocycles_map X I π)] <;> simp [Injective,
+  Exact, trivialisedCocycles_map, s.2.1 _, funext_iff, skolem, Prod.ext_iff] <;> simp [ι.isIntertwining,
   trivialisedCocycles, ofSub, continuous_discrete_rng, Set.preimage, ← s.1.eq_iff] <;> aesop
 
 variable {X I}
@@ -211,12 +211,12 @@ A and C are finite in number, at most (#A)^k and (#C)^k, likewise for B; equalit
 surjectivity onto those of C and equality for A. -/
 lemma trivialisedCocycles.card_le_of_isShortExact {k} (s : A.IsShortExact ι π) (a :
   HasFewCocycles X I A k) (c : HasFewCocycles X I C k) : B.HasFewCocycles X I k ∧ (.card B ^ k ≤
-  Nat.card (trivialisedCocycles X I B) → (map X I π).range = ⊤ ∧ Nat.card A ^ k ≤
+  Nat.card (trivialisedCocycles X I B) → (trivialisedCocycles_map X I π).range = ⊤ ∧ Nat.card A ^ k ≤
   .card (trivialisedCocycles X I A)) := by
   obtain ⟨⟨⟩, ⟨⟩, ⟨⟩⟩ := Nat.card_pos_iff.1 c.1, a, c
   rw [HasFewCocycles, card_eq_of_isShortExact X I s, s.card_eq_mul, mul_pow]
   use ⟨mul_pos ‹_› Nat.card_pos, ?_⟩, fun h ↦ ⟨eq_top_of_le_card _ ?_, ?_⟩
-  repeat nlinarith [(map X I π).range.card_le_card_addGroup]
+  repeat nlinarith [(trivialisedCocycles_map X I π).range.card_le_card_addGroup]
 
 @[ext] lemma _root_.DiscreteUnits.ext : x.toMul.1 = y.toMul.1 → x = y := Units.ext
 

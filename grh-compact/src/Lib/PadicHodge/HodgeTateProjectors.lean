@@ -76,7 +76,7 @@ q: T → V onto, equivariant, with kernel p^m T, U ⊂ Γ open. Then q∘Z_f(T) 
 coboundaries and a corestriction of each cocycle in q∘Z_f(T|U). -/
 lemma IsPotCrys.holdsCorestrictions [CompactSpace Γ] (o : Surjective q) {U : OpenSubgroup Γ} (hU :
     IsOpenEmbedding (toGp.comp U.subtype)) :
-  V.HoldsCorestrictions U (reducedCocycle (𝒥 := ⟨_, ⟨hU.2⟩⟩) hU (h.comp _)
+  V.HoldsCorestrictions U (reducedCocycle (𝒥 := ⟨_, ⟨hU.2⟩⟩) hU (h.isPotCrys_comp _)
   (e ·) k).range (h.reducedCocycle hj e k).range := have ⟨s, n, _, m⟩ := exists_coset_section U
   ⟨o.forall.2 (⟨⟨_, coboundary_mem ·⟩, by aesop⟩), fun ⟨y, _, c⟩ ⟨⟨_, Y, hz⟩, E⟩ ↦
                ⟨⟨fun g x ↦ V.ρ (s x) (y ⟨_, m x g⟩), by fun_prop, fun g

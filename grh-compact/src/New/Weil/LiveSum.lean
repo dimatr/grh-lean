@@ -25,7 +25,7 @@ def forcedPart := ∑ σ, D.localAsk p (D.nominalWeight σ) σ
 
 /-- The divisibility asked of the chain of lifts at p: gain(p) = m(∑_τ ask_p(a, τ) + k·F(p)), τ
 over the tops; see `Data.localAsk`, `Data.forcedPart`. -/
-def gain := D.m * (∑ τ ∈ D.tops, D.localAsk p D.a τ + D.data_k * D.forcedPart p)
+def gain := D.m * (∑ τ ∈ D.tops, D.localAsk p D.data_a τ + D.data_k * D.forcedPart p)
 
 /-- The natural number p satisfies p < x₁ and χ_K(p) ≠ 1; for prime p, this says that p is below
 x₁ and inert or ramified in K. -/
@@ -36,7 +36,7 @@ def IsShortPrime := D.m ∣ p - 1 ∨ D.m ∣ p + 1
 
 /-- The unit of allowed loss at p: fa(log b)²/p, multiplied by m if p is short, that is, p ≡ ±1
 modulo m. -/
-def loss := D.f * D.logB ^ 2 * (D.a / p * ite (D.IsShortPrime p) D.m 1)
+def loss := D.f * D.logB ^ 2 * (D.data_a / p * ite (D.IsShortPrime p) D.m 1)
 
 /-- The least natural number 𝔯 with m ≤ p^𝔯 (for p > 1). -/
 def ceilLogM := p.clog D.m
@@ -46,7 +46,7 @@ places of E and n_m the last rank. -/
 def deltaP := D.ceilLogM p * D.f * (D.data_n D.m + D.ceilLogM p)
 
 /-- The natural number j_p = ⌈2mfa/p⌉, with f the number of infinite places of E. -/
-def jetCeil := ⌈(D.m * (2 * D.f * D.a / p) : ℝ)⌉₊
+def jetCeil := ⌈(D.m * (2 * D.f * D.data_a / p) : ℝ)⌉₊
 
 /-- The order o₀ of the class modulo N₀ of the infinite place named by −p; for p prime to N₁,
 the order of −p in (ℤ/N₀)^×. -/
@@ -62,7 +62,7 @@ def IsCollision ev τ e := (0 < e ∧ (Odd e ∨ p = P.d)) ∧ τ ∈ D.tops \ e
   D.placeOfInt (-p ^ e) * τ ∈ D.tops \ ev
 
 /-- The sum of a/p^e over all pairs (τ, e) that are collisions outside ev (`Data.IsCollision`). -/
-def collisionSum ev := ∑ τ, ∑' e, ite (D.IsCollision p ev τ e) (D.a / p ^ e : ℝ) 0
+def collisionSum ev := ∑ τ, ∑' e, ite (D.IsCollision p ev τ e) (D.data_a / p ^ e : ℝ) 0
 
 /-- The number min(t_σ/p^e, r_σ' + t_σ') + r_σ/p^e + min(B_σ/p^e, B_σ'): t counts columns of
 height one (0 on ev), r the other columns of height < n', B their boxes. -/
@@ -74,11 +74,11 @@ def _root_.couplingCount {Φ} (p : ℕ) (κ : Φ → ℕ → ℕ) n' (ev : Finse
 
 /-- The number of columns of height h at τ: a for h = 1 at tops, w_1(τ) − ⌊(k+t+1)/2⌋ for h = k,
 𝗁 − (t+1) for h > k, h ≡ k mod t+1, else 0. -/
-def κ := ite (h = 1) (ite (τ ∈ D.tops) D.a 0) (ite (h = D.data_k) (D.w 1 τ - (D.data_k + D.t + 1) / 2)
-    (ite (D.data_k < h ∧ D.t + 1 ∣ h - D.data_k) (D.h - (D.t + 1)) 0))
+def data_κ := ite (h = 1) (ite (τ ∈ D.tops) D.data_a 0) (ite (h = D.data_k) (D.w 1 τ - (D.data_k + D.t + 1) / 2)
+    (ite (D.data_k < h ∧ D.t + 1 ∣ h - D.data_k) (D.data_h - (D.t + 1)) 0))
 
-lemma κ_le a : ite (h = 1) a (D.κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.data_k) (D.w 1 τ) 0 + D.h := by
-  grind [κ]
+lemma κ_le a : ite (h = 1) a (D.data_κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.data_k) (D.w 1 τ) 0 + D.data_h := by
+  grind [data_κ]
 
 /-- The determinant exponent of the weight at stage j and place τ: 0 for j = 0, else ⌊𝗇_{j−1}/2⌋
 − w_j(τ). -/
@@ -89,7 +89,7 @@ keep their height under branching to Y_m. -/
 def keptColumns := ite (D.data_k ≤ h ∧ D.t + 1 ∣ h - D.data_k) D.reducedHalfGap 0
 
 /-- Columns of height h at τ of the weight on Y_m: c(h) + (κ_τ(h+1) − c(h+1)), c = `keptColumns`. -/
-def columnsY := D.keptColumns h + (D.κ τ (h + 1) - D.keptColumns (h + 1))
+def columnsY := D.keptColumns h + (D.data_κ τ (h + 1) - D.keptColumns (h + 1))
 
 /-- If (p/d) ≠ 1, the sum of p^{−e} over the e ≥ 1 with e odd or p = d is (1/(p − 1) − ρ_p)/ω_p,
 where ω_p = (1 − (p/d))/2 and ρ_p is `nonsplitWeight`. -/

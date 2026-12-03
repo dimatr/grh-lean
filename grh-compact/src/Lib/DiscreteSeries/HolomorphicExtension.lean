@@ -14,7 +14,7 @@ seal Finset.univ Finset.sum Finset.prod
 open Matrix Finset Complex Topology Circle Filter MeasureTheory Metric ComplexConjugate
   Norms.L2Operator ContinuousLinearMap U
 variable {n Φ} [Fintype n] [Fintype Φ] (ε ε' : n → ℤˣ) (o : n → ℤ)
-attribute [local simp] norm_coe prod_eq_zero_iff mul_mem Pi.mul_def IsBorelMatrix.mul mul_zpow
+attribute [local simp] norm_coe prod_eq_zero_iff mul_mem Pi.mul_def IsBorelMatrix.isBorelMatrix_mul mul_zpow
   diagonal_mem_blockDiagAlg IsBorelMatrix
 attribute [local simp low] diagChar diagTorus mem_blockDiagAlg BlockTriangular.eq_1
 
@@ -91,7 +91,7 @@ lemma isHolOfWeight_weightMinors a (hw : ∀ τ, IsKDominant ε' o (u τ)) (ha :
 lemma IsBorelMatrix.exists_eq_diagonal_exp {t : USign ε} (h : IsBorelMatrix o t) : ∃ θ : n → ℝ, t =
   diagonal (cexp <| θ · * I) := ⟨fun i ↦ (t.1 i i).arg, by ext i j; grind [diagonal_apply,
   ofReal_one, norm_mul_exp_arg_mul_I, norm_nonneg, @h.1 i j, by simpa [signMatrix, h.diag_ne_zero,
-  field, inv_mat] using (And.intro congr(‖$(h.inv_apply_diag ho i)‖) (@h.inv.1 j i))]⟩
+  field, inv_mat] using (And.intro congr(‖$(h.inv_apply_diag ho i)‖) (@h.isBorelMatrix_inv.1 j i))]⟩
 
 /-- Let o be injective, x_τ of weight u_τ and killed by the E_ab with ε'_a = ε'_b, o_a < o_b,
 c_τ continuous coefficient maps, ℓ a bounded multilinear form. Then h ↦ ℓ((c_τ(h_τ)x_τ)_τ)
@@ -108,7 +108,7 @@ lemma HCParam.IsKHighest.isHolOfWeight_coeffMap {c : Φ → USign ε → M →�
   choose G hG using fun τ y ↦ ((P y).pairwise_eq_iff_exists_eq fun (h, b) ↦ diagChar (u τ) b • c τ h
       (x τ)).1 fun (h', _) ⟨q, _, f⟩ (h, _) ⟨p, _, e⟩ _ ↦ by
     obtain ⟨t, rfl⟩ := mul_left_surjective h h'; simp [e, mul_assoc] at f
-    have ⟨θ, z⟩ := (by simpa [q.2, f, -IsBorelMatrix] using p.mul q.inv :).exists_eq_diagonal_exp ho
+    have ⟨θ, z⟩ := (by simpa [q.2, f, -IsBorelMatrix] using p.isBorelMatrix_mul q.isBorelMatrix_inv :).exists_eq_diagonal_exp ho
     let Y : unitaryLie (signMatrix ε) :=
       ⟨diagonal (θ · * I), by simp [unitaryLie, signMatrix, mul_comm]⟩
     have d {c} s := ((hasDerivAt_mul_const c).const_sub c).cexp.comp_ofReal.smul (hd τ h Y (x τ) s)
@@ -131,7 +131,7 @@ lemma HCParam.IsKHighest.isHolOfWeight_coeffMap {c : Φ → USign ε → M →�
       (hd τ h ⟨_, V ·⟩ (x τ)))).differentiableAt).comp 1 ⟨1, .of_isLittleO d.isLittleO⟩
     ).comp y A.differentiableAt).congr_of_eventuallyEq (eventually_and.1 (.mono (A.cont.tendsto' y 1
     a r) fun y r ↦ have ⟨t, k, e⟩ := r (blockDiagPart_mem _)
-      have q : (h * expU ⟨_, V _⟩, _) ∈ P y := ⟨t.mul p, k.imp (mul_mem m.1) (mul_mem · m.2),
+      have q : (h * expU ⟨_, V _⟩, _) ∈ P y := ⟨t.isBorelMatrix_mul p, k.imp (mul_mem m.1) (mul_mem · m.2),
         by simpa [A, m, p.2, mul_assoc] using congr(h * $e * b)⟩
       ⟨(hG τ _ _ q).symm.trans (by simp [↓t.mul_apply_diag ho p, lowerLiePart, signMatrix, a]),
         Exists.intro _ q⟩))
@@ -182,7 +182,7 @@ lemma IsHolOfWeight.circle_mean_weightMinors (hF : IsHolOfWeight ε o u F ε') (
     (z τ ▸ (m τ 0).continuousAt.tendsto) (eventually_exists_torus_entire_factor ho (hw τ) (d τ)))
     fun t h ↦ ?_)) 1 <;> try fun_prop (disch := simp)
   choose A b k tb dA _ _ _ _ using (h · (hc _ _))
-  have j s := (H s t _ (tb · |> (isBorelMatrix_diagonal s).mul |>.inv) (by simp [hc, k])).2
+  have j s := (H s t _ (tb · |> (isBorelMatrix_diagonal s).isBorelMatrix_mul |>.isBorelMatrix_inv) (by simp [hc, k])).2
   simp [-Matrix.mul_inv_rev, (tb _).2, IsBorelMatrix.inv_apply_diag ho, ↓e,
     -IsBorelMatrix, *] at j ⊢; have := (tb · |>.diag_ne_zero ho)
   convert integral_toCircle (hq.const_smul (R := ℂ).mul fun s h ↦ .comp (v (by tauto)) (.pi

@@ -46,5 +46,5 @@ include h
 lemma spanOn.exists_mem_of_cosetFn_ne_zero {q} : _root_.cosetFn K a q ≠ 0 → ∃ d ∈ D, d = q :=
   Function.mtr (by induction h using span_induction <;> aesop)
 
-lemma spanOn.mul (h' : b ∈ spanOn k D') (H : ∀ g ∈ D, ∀ g' ∈ D', g * g' ∈ D'') : a * b ∈ spanOn k
+lemma spanOn.spanOn_mul (h' : b ∈ spanOn k D') (H : ∀ g ∈ D, ∀ g' ∈ D', g * g' ∈ D'') : a * b ∈ spanOn k
   D'' := span_mono (by rintro _ ⟨⟩; grind) ((span_mul_span ..).le (mul_mem_mul h h'))

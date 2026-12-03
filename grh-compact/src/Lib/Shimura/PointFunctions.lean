@@ -40,7 +40,7 @@ each t: Spec A → Y landing in U_i, compatibly with ring maps and change of i. 
 lemma exists_hom_of_cover (F : ∀ i _ t, LandsIn t (M.opens i) → (_ ⟶ X)) (h : ∀ i j A B φ t hi hj,
   F j B (@map A B φ ≫ t) hj = map φ ≫ F i A t hi) : ∃ f, ∀ i A t hi, t ≫ f = F i A t hi :=
   have K {i j A B t s} hi hj : fst t s ≫ F i A t hi = snd .. ≫ F j B s hj := hom_ext_of_cover
-    .one (by simp_all [homEquiv.surjective.forall]; grind [LandsIn.comp, condition, =_ h _ j])
+    .one (by simp_all [homEquiv.surjective.forall]; grind [LandsIn.landsIn_comp, condition, =_ h _ j])
   ⟨_, fun _ _ t _ ↦ Cover.hom_ext (.pullback₁ t _) _ _ fun _ ↦ by
     erw [condition_assoc, (Y.openCoverOfIsOpenCover _
       M.3).affineRefinement.openCover.ι_glueMorphisms _ fun _ _ ↦ K landsIn_comp_incl _, K]; rfl⟩
@@ -96,7 +96,7 @@ lemma exists_ofSection_glue [Flat p] [Surjective p] [QuasiCompact p] (f : _ → 
   LandsIn t (M.opens a) → LandsIn s (M.opens b) → f a A t = f b A s) : ∃ s, ∀ a A t, LandsIn (t ≫ p)
   U → LandsIn t (M.opens a) → @ofSection X U s A (t ≫ p) = f a A t := (exists_hom_of_cover
   (M.pull (fst ..)) (fun a A t _ ↦ specMap (FreeCommRing.lift ![f a A (t ≫ fst ..)]))
-  (by simp_rw [← map_comp]; congr!; ext; simp; rw [← hf, h] <;> simp_all [LandsIn.comp, condition,
+  (by simp_rw [← map_comp]; congr!; ext; simp; rw [← hf, h] <;> simp_all [LandsIn.landsIn_comp, condition,
   landsIn_comp_incl])).elim fun q e ↦ ⟨inv (appLE ..) (appTop (desc (snd p U.ι) q fun a b E ↦
   hom_ext_of_cover ((M.pull (a ≫ fst ..)).mul (M.pull (b ≫ fst ..))) (by simp_all [← assoc]; grind
   [condition, landsIn_comp_incl])) ((ΓSpecIso _).2 (.of 0))), fun a A t _ _ ↦ by erw [← lift_fac U.ι

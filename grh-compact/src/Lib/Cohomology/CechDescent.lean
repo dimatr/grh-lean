@@ -116,7 +116,7 @@ lemma LongExactSeq.Hom.five_lemma (h : Hom L _ a b c) (k : AllBijective (c ·)) 
 
 set_option backward.isDefEq.respectTransparency false
 
-attribute [local simp] Comparison.pull Surjective H.map H.push LongExactSeq.covariant contravariant
+attribute [local simp] Comparison.comparison_pull Surjective H.map H.push LongExactSeq.covariant contravariant
 
 /-- In a long exact sequence 0 → A⁰ → B⁰ → C⁰ → A¹ → ⋯, if B^m → C^m is surjective for all m <
 n, then A^n → B^n is injective. -/
@@ -125,11 +125,11 @@ lemma LongExactSeq.f_injective_of_g_surjective (L : LongExactSeq) : (∀ m < n, 
   exact_delta_f .., exact_g_delta ..]
 
 lemma Comparison.pull_hom_contravariant c (τ : _ ⟶ S.map (restrictAlong («φ» c))) :
-  (contravariant hS F).Hom (contravariant hS' F') (c.pull τ.3) (c.pull τ.2) (c.pull τ.1) := by
+  (contravariant hS F).Hom (contravariant hS' F') (c.comparison_pull τ.3) (c.comparison_pull τ.2) (c.comparison_pull τ.1) := by
   constructor <;> simp [← τ.4, ← τ.5, ← comp_assoc (a₂ := 1), add_comm, ← hS'.extClass_naturality]
 
 lemma Comparison.pull_hom_covariant {φ} (τ : S.map (restrictAlong φ) ⟶ _) α : Hom (covariant hS N)
-  (covariant hS' N') (pull ⟨φ, τ.1⟩ α) (pull ⟨φ, τ.2⟩ α) (pull ⟨φ, τ.3⟩ α) := by constructor <;>
+  (covariant hS' N') (comparison_pull ⟨φ, τ.1⟩ α) (comparison_pull ⟨φ, τ.2⟩ α) (comparison_pull ⟨φ, τ.3⟩ α) := by constructor <;>
   simp_all [τ.4, τ.5, ShortComplex.ShortExact.extClass_naturality, comp_assoc (a₃ := 1)]
 
 lemma cechDescent_isCohomEquiv_iff_subsingleton (hS : S.ShortExact) : IsCohomEquiv F S.f ↔ ∀ n, Subsingleton
@@ -175,7 +175,7 @@ the induced maps Ext^n(ΦN,F) → Ext^n(Φ'N,F') have the five- and four-lemma p
 `Devissage`. -/
 lemma Comparison.comparison_devissage {F F'} (c : @Comparison C C' _ _ F F') (Φ : (D ⥤ _) ⥤ _) {Φ'} (η :
   Φ' ⟶ Φ ⋙ restrictAlong c.φ)
-  [IsExactFunctor Φ] [IsExactFunctor Φ'] : Devissage fun N ↦ (c.pull (η N) ·) :=
+  [IsExactFunctor Φ] [IsExactFunctor Φ'] : Devissage fun N ↦ (c.comparison_pull (η N) ·) :=
   let L X e := c.pull_hom_contravariant (.map_of_exact e Φ) (e.map_of_exact _) (mapNatTrans X η)
   ⟨⟨(L _ · |>.four_lemma)⟩, by simp_all [← Φ.3, ← Φ'.3, AllBijective, Bijective, Surjective,
         H.subsingleton_of_id_eq_zero, nontriviality], (L · · |>.five_lemma)⟩

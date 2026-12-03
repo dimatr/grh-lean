@@ -15,8 +15,8 @@ open Kf Matrix Module Submodule LinearMap Gf Finset SetLike GradeZero Fint
 attribute [-instance] instCommRing instSemiring instCommSemiring GradeZero.instRing OneMemClass.one
   AddSubgroupClass.sub
 seal eigenPart
-variable {P} (D : Data P) {s s'} {V : Space D.E _ s} {V' : Space D.E _ s'}
-  [∀ v, (toHCParam s (D.paramW v)).HasGap D.h] [∀ v, (toHCParam s' (D.paramW v)).HasGap D.h] (o :
+variable {P} (D : Data P) {s s'} {V : Space D.data_E _ s} {V' : Space D.data_E _ s'}
+  [∀ v, (toHCParam s (D.paramW v)).HasGap D.data_h] [∀ v, (toHCParam s' (D.paramW v)).HasGap D.data_h] (o :
   D.HasRigidLabels V) (o' : D.HasRigidLabels V')
 
 attribute [local instance high] Finite.linearMap Finite.map
@@ -77,8 +77,8 @@ lemma trace_heckeOnGood_eq p : trace ℂ _ (D.heckeOnGood V p) = trace ℂ _ (D.
   congr! 5 with q _ g h k
   let ⟨i, hi⟩ : ∃ i, Irreducible (g i).1.charpoly := by contrapose! h; simp [e₀, tupleIdem, ← c, h]
   refine (Space.exists_trace_eq (h := k.1 * _) (B := D.h₂) (by cases D.m_pow; simp [towerDeg,
-    P.card_infinitePlace_E, parity_simps, *]) (finrank_eq_two_mul_card_infinitePlace D.E ▸
-    D.nat_le_of_hasLogBound) ?_ _ D.h D.le_of_hasLogBound).elim fun _ Z ↦ by
+    P.card_infinitePlace_E, parity_simps, *]) (finrank_eq_two_mul_card_infinitePlace D.data_E ▸
+    D.nat_le_of_hasLogBound) ?_ _ D.data_h D.le_of_hasLogBound).elim fun _ Z ↦ by
     simp at Z; erw [Z, Z] <;> apply_rules [isCuspKernel_paramW]
   rintro _ ⟨_, ⟨b, hb, ⟨⟩⟩, ⟨⟩⟩
   obtain ⟨t : GL _ (LocInt _), ht⟩ := mem_Kf_iff.1 (liftResidue g * b).2 (D.chosen i)

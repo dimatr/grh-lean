@@ -52,9 +52,9 @@ def sqZeroSpecMap : Over.mk (specMap (sqZeroMap (ofId k C'))) ⟶ .mk
   (specMap (sqZeroMap (M := M) (ofId k C))) := homMk (specMap (sqZeroMap φ))
 
 lemma sqZeroSpecMap_point_lift {y Z} (e : toSqZeroSpec C ≫ Z = hp.isGroupBaseChange.pointEquiv y) :
-  toSqZeroSpec _ ≫ sqZeroSpecMap φ ≫ Z = hp.isGroupBaseChange.pointEquiv (specOver.map φ ≫ y) := by
+  toSqZeroSpec _ ≫ sqZeroSpecMap φ ≫ Z = hp.isGroupBaseChange.pointEquiv (specOver.specOver_map φ ≫ y) := by
   simp [pointEquiv_apply] at *; ext; simp [← e, toSqZeroSpec, sqZeroSpecMap,
-    specOver.map]; congr 2; aesop
+    specOver.specOver_map]; congr 2; aesop
 
 lemma isInfinitesimal_of_comp_eq_zero (Z : _ ⟶ x.groupScheme) : toSqZeroSpec C ≫ Z = 0 →
   IsInfinitesimal (ofHom (fstHom C ..).1) Z := by
@@ -321,7 +321,7 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
         simpa [↓H0_smul, ← hr _ _ _, hW, f, ← w, -comp_add] using! s₁.pointFn_ext ((R j).isRegularOn_mono
           inf_le_left) (((R m).isRegularOn_mul ((hn.1 ..).1.isRegularOn_pull ((u.1 • 𝟙 A) ≫ f).1)).isRegularOn_mono inf_le_right) (by
           simp +contextual [v, hl .., L, H, ← comp_left, field, f, hσ, ← map_zsmul, ← map_add])
-          _ (y ≫ q.1) (by simp [f, ← w, LandsIn.comp, hW, -comp_add]; tauto)
+          _ (y ≫ q.1) (by simp [f, ← w, LandsIn.landsIn_comp, hW, -comp_add]; tauto)
     signature b _ s _ := Spec_stalkClosedPointTo_fromSpecStalk
       s ▸ by as_aux_lemma => simpa using (exists_isLieChart dim _).imp fun V ⟨z, m, J⟩ ↦ ⟨z, _,
       J rfl, .of_points (stalk_eq_zero_of_dense hη) (fun ⟨i, _, E⟩ ↦ (x (j i)).4.elim fun ε he ↦
@@ -420,7 +420,7 @@ lemma AnalyticFamily.holomorphic_immersive {Z τ} {X : ThetaFamily D Z τ} {x : 
   (h₀ : b ∈ f.U) : let ψ q := atGeneric (m _).uniformisation.expMap q.2 ≫ (x q.1).toFamily.left
   (∀ z, HolomorphicAt ψ (b, z)) → IsHolImmersionAt x b := by
   intro ψ H
-  use by simpa [ψ] using ((H 0).comp (g := (·, _)) (by fun_prop)).hasGermAt_comp_hom (hom _), fun v hv ↦
+  use by simpa [ψ] using ((H 0).holomorphicAt_comp (g := (·, _)) (by fun_prop)).hasGermAt_comp_hom (hom _), fun v hv ↦
     f.eq_zero_of_linear _ h₀ _ fun _ ↦ sub_eq_zero.1
     (((m _).uniformisation.immersive_of_isPullback (x _).thetaObject_isGroupBaseChange.1 0).2 _ ((isJet_comp_iff
     (by fun_prop) (H _)).2 (isFirstOrderConst_iff.2 fun U r k ↦ ?_)))
@@ -455,7 +455,7 @@ lemma ModuliPoint.exists_finite_reps D ν {𝔪} (h : 𝔪 ≠ 0) : ∃ (κ : Ty
     ⟨_, f, (finite_isSignedFrame_classes
     (isOpen_congruenceGL_span h)).subset fun _ ⟨a, e⟩ ↦ ⟨_, ⟨_, a.isSignedFrame⟩, e⟩, fun a ↦
     have ⟨_, ⟨z, rfl⟩, _, h, e⟩ := DoubleCoset.eq.1 (apply_rangeSplitting φ ⟨_, a, rfl⟩).symm
-    ⟨_, ((H _).2.2.1 ⟨_, _, realVecAction z ∘ a.P, a.isSignedFrame.mul z h.1, a.isReflection.isReflection_conj _⟩
+    ⟨_, ((H _).2.2.1 ⟨_, _, realVecAction z ∘ a.P, a.isSignedFrame.isSignedFrame_mul z h.1, a.isReflection.isReflection_conj _⟩
       e.symm).imp fun _ ↦ .imp_right (⟨z, · ▸ by simpa [isLevelIso_iff, mul_assoc]⟩)⟩⟩
 
 attribute [local simp] act ratConj
@@ -471,7 +471,7 @@ lemma UniversalFamily.isHolImmersionAt_datumPoint {P : Fin ν → _} {𝔪} p (h
   refine (fun H ↦ ⟨H, fun (_, _) hv ↦ ?_⟩) (HasGermAt.of_jointly_mono ((Over.map U.base.hom).map <|
     Limits.Pi.π _ ·) (fun e ↦ OverMorphism.ext
     (fibrePower_ext_iff.2 ⟨by simpa using congr($(e ofNonempty).1 ≫ U.family.A.hom), (congr($(e
-    ·).1))⟩)) (by rintro ⟨⟩ <;> simp <;> apply (U.holomorphic f _ hp _).comp (g :=
+    ·).1))⟩)) (by rintro ⟨⟩ <;> simp <;> apply (U.holomorphic f _ hp _).holomorphicAt_comp (g :=
     (Prod.fst ·, _)) (ContDiffAt.analyticAt _) <;> (try simp) <;> fun_prop) (by simp; rfl))
   cases I.2 _ ((isJet_comp_iff hasFDerivAt_fst I.1).1
     (by simpa using hv.comp_hom (U.family.fibrePower _).hom))
@@ -574,9 +574,9 @@ lemma nonempty_universalFamily {E} [Field E] [CMBase E] {D M} {R :
     obtain ⟨hx, hc, G⟩ := h ▸ A.2 _, ?hc,
       x.hasGoodReduction_and_val_card_eq_one (by simpa [← h] using ?o (j i)) d
     choose i hi using (c · |>.exists_landsIn α)
-    have n ω := ((hx ..).1.1 ((hi ω).comp _)).ne_zero
+    have n ω := ((hx ..).1.1 ((hi ω).landsIn_comp _)).ne_zero
     have e ω j : Subtype.val _ = _ := ((hc ω).1 ..).1 _ _ (hi ω) ▸ (hx ..).2 j (n ω).isUnit
-    have R ω := funext ((hc ω).1 _ · |>.1 _ α (hi ω)) ▸ (hc ω).2 ((hi ω).comp (specMap (residue _)))
+    have R ω := funext ((hc ω).1 _ · |>.1 _ α (hi ω)) ▸ (hc ω).2 ((hi ω).landsIn_comp (specMap (residue _)))
     choose m hm using fun z ↦ Finite.exists_max (v <| x.thetaCoord · z)
     rw [← comap_closedPoint (residue _)] at l; refine ⟨⟨_, _, inferInstance, _, by exact l,
       _, x.isCutOutAt_reduction residue_surjective G.1 (q := fun z j ↦ ⟨_, by simp; bound⟩) (fun z ↦

@@ -42,7 +42,7 @@ lemma exists_global_root {E E' n} [Field E] [CMType E] [Field E'] [Algebra E E']
   choose hq hm hP using fun q ↦ (hI.1 (Subtype.prop q)).imp_left Fact.mk
   let θ (q : primeFactors P) := aeval (R := 𝔸f E') (root q.1 : 𝔸f (AdjoinRoot q.1))
   choose _ h₁ sur ker F hβ using fun q ↦ adjoinRoot_cm_presentation (hm q) 1 (fun φ x h ↦ mod_cast
-    (spectrum_subset_unitary_of_mem_unitary (U_one_mem_unitaryGroup ((U.map φ) γ'))
+    (spectrum_subset_unitary_of_mem_unitary (U_one_mem_unitaryGroup ((U.u_map φ) γ'))
       (mem_spectrum_of_isRoot_charpoly ((isRoot_of_mem_roots h).dvd
         ((charpoly_map ..).substr (map_dvd φ (hP q)))))).2) (refl (θ q)) (.refl k)
   choose d hd e₀ using fun q ↦ (hz.2 _ e).1 _ (leftMulMatrix (Module.finBasis ..) (θ q X))

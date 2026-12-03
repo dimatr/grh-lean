@@ -50,7 +50,7 @@ lemma IsDerivedComplete.of_retract (hF : IsDerivedComplete π E) m (a : E →ₗ
   by use fun x y e ↦ t x ▸ t y ▸ congrArg₂ g e (hF.1 (by simpa using congr(b ∘ $e))), fun y ↦
     (hF.2 (b ∘ y)).imp' (g y) fun u e ↦ .trans (by simp [g, ← e, smul_sum]; grind [smul_comm]) (t y)
 
-lemma IsDerivedComplete.congr (e : E ≃ₗ[W] X) (h : IsDerivedComplete π E) : IsDerivedComplete π X :=
+lemma IsDerivedComplete.isDerivedComplete_congr (e : E ≃ₗ[W] X) (h : IsDerivedComplete π E) : IsDerivedComplete π X :=
   h.of_retract 0 e e.symm (by simp)
 
 /-- Let W be a discrete valuation ring with uniformiser π, S a W-algebra, a the image of π. If W and
@@ -70,7 +70,7 @@ lemma IsDerivedComplete.isDerivedComplete_baseChange [IsDomain W] [IsDiscreteVal
     obtain ⟨n, c, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible o h
     use hy n (t n) (u n.succ) (by simpa [τ, ← congrFun hu, mul_smul, ← (by
       induction · <;> simp [t, ← congrFun hu, *]; module : ∀ j, u 0 = t j + π ^ j • u j)] using ha)
-  .of_retract (hS.isDerivedComplete_pi.congr (piScalarRight ..).symm) (m + m) (τ.baseChange S) (.baseChange _
+  .of_retract (hS.isDerivedComplete_pi.isDerivedComplete_congr (piScalarRight ..).symm) (m + m) (τ.baseChange S) (.baseChange _
     (.codRestrictOfInjective (π ^ (m + m) • 1) τ hs.fintypeLinearCombination_injective (id
     (hD.exists_eq_of_approx hW.isDerivedComplete_pi τ _
     fun y ↦ by choose z u e using H; use u y - u 0, z 0 - z y; simp [e]; module
@@ -82,7 +82,7 @@ lemma IsDerivedComplete.cohomology (h : ∀ A, IsDerivedComplete a (Φ A)) N n :
   IsDerivedComplete a (_root_.H N (moduleCoeff Φ) n) := (Comparison.bijective_iff_of_comm_sq (by
   simp [← push_comp]; use (fun _ ↦ congr($((pushHom ..).map_sub ..) ·).symm))
   (pi_bijective ..) (pi_bijective ..)).1 (push_bijective_of_isIso
-  (isoOfAppBijective (piAbFunctor.piAbFunctor_lift (_ - _)) (h · |>.congr moduleEquiv.symm)).isIso_hom _)
+  (isoOfAppBijective (piAbFunctor.piAbFunctor_lift (_ - _)) (h · |>.isDerivedComplete_congr moduleEquiv.symm)).isIso_hom _)
 
 /-- The sequence 0 → Φ → Φ → G → 0 of coefficient functors, formed by multiplication by a and by
 q, is short exact. -/
@@ -183,7 +183,7 @@ lemma FP.isBijective_of_isReductionMod {Θ : C ⥤ CommAlg W} (hN : FP N) (hW : 
     simpa [← Nat.cast_smul_eq_nsmul S] using! exact_lsmul_mkQ_smul_top _ _⟩
   use .of_mod (q := coeffMap (j ≫ q)) (q' := coeffMap q) (modShortExact_of_isReductionMod fun A ↦
     ⟨fun _ _ e ↦ (hΘ A).isSMulRegular_natCast.lTensor S (mod_cast e), hj A _ E⟩)
-    (modShortExact_of_isReductionMod (⟨hX · |>.1, E⟩)) rfl (.congr (.ofBijective _ (hN ..)) <| by
+    (modShortExact_of_isReductionMod (⟨hX · |>.1, E⟩)) rfl (.isDerivedComplete_congr (.ofBijective _ (hN ..)) <| by
     simpa using IsDerivedComplete.isDerivedComplete_baseChange h (.cohomology (hΘ · |>.isDerivedComplete) ..)
       hW.isDerivedComplete (mod_cast hS.isDerivedComplete) <| hf · ·)
     (.cohomology (hX · |>.isDerivedComplete) _) (IsCohomEquiv.of_isIso _).bij

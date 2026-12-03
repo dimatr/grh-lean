@@ -12,7 +12,7 @@ variable {P} (D : Data P) {j : ℕ} (hj : j ≤ 2 * D.m) (σ : D.Φ)
 attribute [local simp] w nominalWeight b₁ b₂
 
 lemma nominalWeight_mem_Icc :
-  D.nominalWeight σ ∈ Icc (D.a / D.x₁) (D.a / D.x) := by
+  D.nominalWeight σ ∈ Icc (D.data_a / D.x₁) (D.data_a / D.x) := by
   simp [mem_Icc]; split <;> simp_all <;> use D.le_of_hasLogBound
 
 instance {u} : D.HasLogBound u (D.nominalWeight σ) (D.logB + ite u 1 (-D.logX₁)) :=
@@ -23,7 +23,7 @@ instance {u} : D.HasLogBound u (D.nominalWeight σ) (D.logB + ite u 1 (-D.logX�
 /-- At every infinite place σ of E, the nominal weight w(σ) = `Data.nominalWeight` σ satisfies w(σ)
 + x⁴² ≤ 2b. -/
 lemma nominalWeight_add_le : D.nominalWeight σ + D.x ^ 42 ≤ 2 * D.b := by
-  grw [(nominalWeight_mem_Icc ..).2, a, D.roundUp_mem_Icc.2, two_mul, add_div,
+  grw [(nominalWeight_mem_Icc ..).2, data_a, D.roundUp_mem_Icc.2, two_mul, add_div,
     add_assoc]; simpa using D.le_of_hasLogBound
 
 lemma nominalWeight_le_w_sub j σ : D.nominalWeight σ ≤

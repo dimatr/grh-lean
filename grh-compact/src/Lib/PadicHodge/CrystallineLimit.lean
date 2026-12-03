@@ -650,7 +650,7 @@ lemma isCrystalline_of_trace_limit {h} (hR : Continuous R.rep) (hn : IsTraceNond
   refine isAdmissible_of_one_tmul_mem_span fun v ↦
     (smul_mem_iff_of_isUnit _ h₀).1 (span_subset_span A _ _ ?_)
   simpa [Q, periodTensorMap, Algebra.smul_def] using mapsTo_span (f := periodTensorMap A Bcris
-    (applyVec (u ()) v)) (forall_mem_range.2 (fixedPeriods.map (by simp [hu]) ·.2))
+    (applyVec (u ()) v)) (forall_mem_range.2 (fixedPeriods.fixedPeriods_map (by simp [hu]) ·.2))
     ((range_liftBaseChange A (D _).subtype).le (x := Q (e ⊗ₜ 1)) ⟨ω, sub_eq_zero.1 (P.1 _ fun k ↦ by
     simpa [← he k, sub_smul, sum_smul, smul_sum, smul_sub, univ.sum_comm, smul_comm (c.b _)]
       using sub_mem (sub_mem (sum_mem (t := W k) fun s _ ↦ nsmulRange.map_mem (lsmul _ _ (-c.b s))
@@ -662,7 +662,7 @@ lemma isCrystalline_of_trace_limit {h} (hR : Continuous R.rep) (hn : IsTraceNond
     |>.1) := .of_comp (periodTensorMap A Bcris .id) (.restrict_scalars (by
     simpa [Algebra.smul_def] using! injective_BPlus_Bcris.comp injective_Amax_BPlus) (ker_eq_bot.1
     (bot_unique (le_of_fixed_mem_of_saturated le_top (by simp +contextual) (fun w e g ↦ by erw
-    [mem_ker, ← eventually_tensorAction_eq (fixedPeriods.map (by tauto) <| y · |>.2) w g, e,
+    [mem_ker, ← eventually_tensorAction_eq (fixedPeriods.fixedPeriods_map (by tauto) <| y · |>.2) w g, e,
     map_zero]) fun a e f ↦ by
     choose m w (hw : ∀ t, _ = algebraMap _ _ (algebraMap Λ A _)) using by
       simpa using fun t ↦

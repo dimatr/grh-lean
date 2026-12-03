@@ -71,15 +71,15 @@ lemma invOnUnits_eq_mul_of_unit {t x} (h : IsIntegralUnit t) : invOnUnits χ x =
 
 lemma isIntMatrix_of_stdColDatum_ne_zero (hs : IsIntMatrix O s) {y} : stdColDatum χ s y ≠ 0 →
   IsIntMatrix O y ∧ IsPrimitiveMatrix O (s * y) := by
-  grind [stdColDatum, invOnUnits, isPrimitiveMatrix_iff_isIntegralUnit_det, hs.mul]
+  grind [stdColDatum, invOnUnits, isPrimitiveMatrix_iff_isIntegralUnit_det, hs.isIntMatrix_mul]
 
 lemma isPrimitiveMatrix_of_stdColDatum_ne_zero (hs : IsIntMatrix O s) y : stdColDatum χ s y ≠ 0 →
   IsPrimitiveMatrix O y := .imp_right (fun ⟨_, t, k, _⟩ ↦
-  ⟨_, k.mul hs, by rwa [t.mul_assoc]⟩) ∘ isIntMatrix_of_stdColDatum_ne_zero hs
+  ⟨_, k.isIntMatrix_mul hs, by rwa [t.mul_assoc]⟩) ∘ isIntMatrix_of_stdColDatum_ne_zero hs
 
 lemma isPartner_stdRowDatum_stdColDatum [Fintype a]
     (hs : IsIntMatrix O s) : IsPartner O e χ (stdRowDatum e χ s)
-  (stdColDatum χ s) := ⟨fun x h ↦ (isPrimitiveMatrix_iff.1 (isIntMatrix_of_stdColDatum_ne_zero .one
+  (stdColDatum χ s) := ⟨fun x h ↦ (isPrimitiveMatrix_iff.1 (isIntMatrix_of_stdColDatum_ne_zero .isIntMatrix_one
   h).2).imp' (·⁻¹) (by aesop), ((valPair.exists_firstCols_iff e).2 ∘
   isPrimitiveMatrix_of_stdColDatum_ne_zero hs ·), fun k h ↦ by simp_all [stdRowDatum, stdColDatum,
   IsIntMatrix, mem_intGL, reindex_equiv e, ← det_fromRows_invLastRows, ← invOnUnits_eq_mul_of_unit,
@@ -96,7 +96,7 @@ omit [Fintype b] in
 /-- For tame χ, the function `stdRowDatum` e χ s is locally constant with compact support in the
 matrices that have a right inverse. -/
 lemma stdRowDatum_mem : stdRowDatum e χ s ∈ schwartzBruhat (HasLeftInv ·ᵀ) :=
-  schwartzBruhat_comp (stdColDatum_mem_schwartzBruhat χ .one) _ (fun _ ⟨_, h⟩ ↦ hasLeftInv_invLastRows_transpose e
+  schwartzBruhat_comp (stdColDatum_mem_schwartzBruhat χ .isIntMatrix_one) _ (fun _ ⟨_, h⟩ ↦ hasLeftInv_invLastRows_transpose e
   (.mkOfMulEqOne _ _ h)) (continuous_matrix ((reindex_equiv e).1.2 (by
     rintro (_ | _) _ <;> simp <;> fun_prop)))
 
@@ -171,4 +171,4 @@ lemma shear_invariant {F b n} [V : SemilocalField F] [Fintype b] [Fintype n] {χ
   use K q ▸ K p ▸ congr(Λ fun y ↦ $((em' (∃ ρ : Matrix Unit b F,
     stdColDatum χ s (y + u * ρ) ≠ 0)).elim (by simp_all [τ, add_assoc, ← Matrix.mul_add]) fun ⟨ρ,
     k⟩ ↦ (isIntMatrix_of_stdColDatum_ne_zero hs k).elim fun i ⟨_, g, m, _⟩ ↦ .trans (by simp_all [τ,
-    ← Matrix.mul_assoc _ u, add_assoc]) (integral_add_right_eq_self _ ⟨_, i.mul m⟩)))
+    ← Matrix.mul_assoc _ u, add_assoc]) (integral_add_right_eq_self _ ⟨_, i.isIntMatrix_mul m⟩)))

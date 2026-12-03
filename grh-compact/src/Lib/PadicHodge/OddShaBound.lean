@@ -46,7 +46,7 @@ lemma mem_cycloGalGroup_of_inertia (i : g ∈ inertiaGroup _ B) (h : B a = 1) (d
 lemma exists_inertia_cycChar_eq (h : B l < 1) (c : l.Coprime a) : ∃ γ ∈ inertiaGroup Gal(Ω/ℚ) B,
   (cycChar Ω l γ).1 = a := (exists_comap_intQpBar_eq h).rec fun e h ↦ (exists_galois_restrict _ _
   e).rec fun f k ↦ (@exists_inertia_cyclotomicGp_eq l {} _ c).imp' f fun _ ↦
-  .imp (h ▸ .map k) (cycChar_eq_of_equivariant l (k _) ▸ ·)
+  .imp (h ▸ .isFrob_map k) (cycChar_eq_of_equivariant l (k _) ▸ ·)
 
 lemma cycPowDirichlet_smul (H : (cycCharMod Ω (N * m) g).1 = a) {M} [AddCommGroup M] [Module O M]
   {x : M} (hx : m • x = 0) : (cycPowDirichlet l e ψ g).1 • x = (a ^ e * ψ a) • x :=

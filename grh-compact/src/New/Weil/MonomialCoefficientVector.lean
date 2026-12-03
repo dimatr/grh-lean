@@ -138,7 +138,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   (∀ σ, ∑ i, α (σ, i, ()) = m σ) ∧ p ^ (-D.forcedPart p) ≤ ‖ιₚ (P.vacuumScale D.s ^ 12 / t * (∏ σ,
   (m σ)!) * coeff α (Space.jetSeries _ (conj ↑D.piG * P.jetScale D.s)
   (modDatum (stdSpace _ _) (stdSpace _ (Fin 12)) 𝔪 (Pi.single x₀ 1) vacVector)))‖ := by
-  let V := (stdSpace D.E Unit).hom (stdSpace _ (Fin 12))
+  let V := (stdSpace D.data_E Unit).hom (stdSpace _ (Fin 12))
   obtain ⟨g0, y, t0⟩ := NeZero.ne D.gProd, exists_intVacuum_ne_zero (V := V)
   let Q := D.gProd ^ (2 * (D.f * 12)) * ∏ σ, D.depthLossInt (m σ)
   have Q0 : Q ≠ 0 := by unfold Q depthLossInt; positivity
@@ -166,7 +166,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
     (isCompact_range (f := (∑ b, · b ^ 2)) (by fun_prop)).isClosed (·.sum_four_squares.elim
     fun a ⟨b, c, d, e⟩ ↦ ⟨![(a : ℤ_[p]), b, c, d], by simp [← e]⟩) (-1 + -1)
   have r b {k H} (h : IsCarriedBy N k H) := h.isCarriedBy_mul (H' := Θ.rescale fun _ ↦ (j b).1 • 1)
-    (hΘ 1 (by simp) · |>.mono (by simp; grw [norm_le_one]; simp))
+    (hΘ 1 (by simp) · |>.hasLargeSplit_mono (by simp; grw [norm_le_one]; simp))
   have ⟨u, v, k⟩ := P.cmCurve.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (SetLike.coe_mem
     (∏ b, ⟨_, (H.2.2.2.2.2 ((j b).1 • 1, (j
     b).1 ^ 2 • 1) (denseRange_natCast.induction_on (j b) (isClosed_closure.preimage (by fun_prop))
@@ -179,12 +179,12 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.isCarriedBy_mul r)
   choose f k l using katz_divisibility_limit P.cmCurve
   have hC a := by simpa [norm_natCast_eq_inv_pow_padicValNat, ← rpow_natCast, ← rpow_mul, q,
-    ← rpow_sum_of_pos] using ((h6 _ (subst_mem_multiPhiRing _ (k _) i) a).mono
+    ← rpow_sum_of_pos] using ((h6 _ (subst_mem_multiPhiRing _ (k _) i) a).hasLargeSplit_mono
     (by simp [μ, -map_mul, h]; grw [← norm_mul, ← l]) :)
   obtain ⟨α, hα, H⟩ : HasLargeSplit N 12 a (p ^ (-D.forcedPart p - ∑ x,
     ↑(padicValNat p (D.depthLossInt (a x))) + ∑ x, ↑(padicValNat p (a x)!)))
   · by_cases l : chiK P.d p = 1
-    · convert ((hC a).hasLargeSplit_mul (hC 0)).mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
+    · convert ((hC a).hasLargeSplit_mul (hC 0)).hasLargeSplit_mono _ <;> simp [forcedPart, localAsk, nonsplitWeight, *,
         Finset.sum_nonneg]
     have k i := (coprime_primes o.1 (D.g_prime i)).2 (l <|
       chiK_eq_one_of_modEq_one <| · ▸ D.g_modEq_one _)
@@ -205,11 +205,11 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
       obtain rfl | ⟨y, _, ⟨⟩⟩ := hd.imp_left d.degree_eq_zero_iff.1 <;> simp [Finsupp.single_apply]
       simpa [μ, mul_sum, mul_assoc, mul_left_comm (ιₚ S), apply_ite ιₚ, cast_comm,
         apply_ite factorial, Finsupp.single_left_inj] using congr(ιₚ (conj S * S * $(hw.2 _ y)))
-    apply (G.hasLargeSplit_mul (h6 _ F.2 _)).mono
+    apply (G.hasLargeSplit_mul (h6 _ F.2 _)).hasLargeSplit_mono
     simp [H a, gProd, (k _).norm_natCast_eq_one, show ‖ιₚ (conj _)‖ = 1 from s1 ⟨.comp ..⟩, *, S,
       nonsplitWeight, sq,
       ← sum_mul, sum_prod_type, field, mul_self_sub_one, ← cast_sum] at h4 ⊢; linarith
-    apply (G.hasLargeSplit_mul (hC a)).mono
+    apply (G.hasLargeSplit_mul (hC a)).hasLargeSplit_mono
     have v {x n} (h : n ≤ (b + a) x) := @padicValNat_factorial_mem_Icc p _ n (D.b₂ * 2) (by
       grw [h, pow_mul, ← Nat.lt_pow_self hp1, ← @cast_le ℝ, (hm _).2]
       use D.le_of_hasLogBound)
@@ -295,7 +295,7 @@ lemma DividedLattice.reduceAt_conj_eq_one j (t : O.chosenModulusSq.reductionK₀
 /-- If C and G are matrices over Ô with CG = ϖ·1, then some L has ϖγ⁻¹ ≡ G modulo M². -/
 lemma DividedLattice.exists_reducedInverse_eq (C G : Matrix n n (Ô E)) (h : C * G = O.genIntAdele •
   1) : ∃ L : DividedLattice O, L.reducedInverse = G.map O.chosenModulusSq.reduction := by
-  let c := cutGL (idem_mul_self O.chosenModulusSq.places)
+  let c := cutGL (idem_mul_self O.chosenModulusSq.modulus_places)
     ⟨C.map (Ô E).subtype, O.genIdele⁻¹.1 • G.map (Ô E).subtype, ?e, mul_eq_one_comm.1 ?e⟩
   case e => ext; simp [← Matrix.map_mul, h, apply_ite, -Subring.coe_subtype]
   have e := idem_mul_star O.chosenModulusSq.disjoint_places_star
@@ -408,7 +408,7 @@ K the kernel at h
 with polynomial P_v̄ and datum ∏_Q ψ(det S_e) where GS = ϖ·inc mod ϖ², else 0; G =
 `DividedLattice.reducedInverse`. -/
 lemma DividedSplitting.dividedSplitting_theta_pointForm e v g h :
-  O.θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
+  O.auxPair_θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
   (L.weilScalar * modKernelI O.W O.a O.auxPair_b (O.levelModulus 2) (fun S ↦
   ite (L.reducedInverse * S.map reduceToR₀ = V.genResidue • inclMatrix _ O.incl) (∏ i, O.ψ _
   ((S.map (levelResidueAt (inr i))).submatrix e id).det) 0) (O.harmonicPoly (star v)) g h) := by
@@ -442,7 +442,7 @@ include H hb
 /-- For L glued for s and bb′ = O.b, the theta lift of the form of y·η at (h, h′) is the
 conjugate of β_L·S, with S the sum, over Y ≡ 1 mod ϖ, of the Y-translates of a product of
 kernels on V″ (for y) and V° (for η). -/
-lemma DividedSplitting.theta_productForm h h' y η g : O.θ (V.productForm L (h, h') y η) g = conj
+lemma DividedSplitting.theta_productForm h h' y η g : O.auxPair_θ (V.productForm L (h, h') y η) g = conj
   (L.weilScalar * ∑ Y : V.congruenceGroup, let g := g * (liftMod Y.1).1
   modKernelI O.W O.a b _ (columnDatum (charOfTamePart _ O.ψ) reduceToR₀ (V.stackOverGenScalar s)
     V.fixedEmb) (letterPoly O.signs O.ord 1 _ (star y)) g h *
@@ -471,12 +471,12 @@ lemma DividedSplitting.theta_productForm h h' y η g : O.θ (V.productForm L (h,
 `DividedSplitting.productForm`(h, h′)(conj(c·y(h)), η), class sum at level `rowFixingLevel`, is
 conj(β_L c)·∑_Y conj(`cosetKernelSum`(y)·θ^{W,V°}[1_{inc z}, η̄](·, h′)) at gỸ, over Y ∈ GL_r(O/M²),
 Y ≡ 1 mod M, Ỹ lifts. -/
-lemma DividedSplitting.theta_stdClassSum_productForm h' c y η g : O.θ (stdClassSum (rowFixingLevel _
+lemma DividedSplitting.theta_stdClassSum_productForm h' c y η g : O.auxPair_θ (stdClassSum (rowFixingLevel _
   (V.stackOverGenScalar s) V.fixedEmb) fun h ↦ V.productForm L (h, h') (star (c • y h)) η) g = conj
   (L.weilScalar * c) * ∑ Y : V.congruenceGroup, let g := g * (liftMod Y.1).1
   conj (cosetKernelSum O b (V.stackOverGenScalar s) V.fixedEmb y g * modKernelI O.W O.a b'
     O.chosenModulusSq (Pi.single (inclMatrix _ z) 1) (letterPoly O.signs O.ord (-1) _ (star η)) g
-    h') := show (.proj g ∘ₗ O.θ) _ = _ by simp [cosetKernelSum, map_classSum, ← classSum_sum,
+    h') := show (.proj g ∘ₗ O.auxPair_θ) _ = _ by simp [cosetKernelSum, map_classSum, ← classSum_sum,
   mul_classSum, ↓V.theta_productForm H hb, ← modKernelBilin_apply, mul_sum, mul_assoc]
 end
 
@@ -488,11 +488,11 @@ Part of: A twist with few congruences for each prime (see New.Selmer.FitTwistsEx
 
 This file: Rank-one denominator bound for test forms by averaging over classes of U(1). -/
 
-variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.E n) (z)
+variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.data_E n) (z)
 
 /-- The representation of the finite adelic group U(1) on the forms on V of the auxiliary pair
 `LValueData.auxPair`, with z acting by right translation by the central scalar `scalarFin` z. -/
-noncomputable def LValueData.centralRep : Representation ℂ (Gf D.E Unit) Y.auxPair.FormV :=
+noncomputable def LValueData.centralRep : Representation ℂ (Gf D.data_E Unit) Y.auxPair.FormV :=
   algFormCentralRep.comp (U.u_det (by simp))
 
 /-- The operator on forms on V equal to `LValueData.centralRep` z multiplied by the value of the
@@ -565,8 +565,8 @@ open Nat Fint Fintype Function PolyRep Ideal LValueData Matrix MvPolynomial AuxP
 /-- Let all c_τ = z and |n| = 2z ≥ 4 (`Data.Pair.IsFlat`). Then every conjugate under Aut ℂ of the
 normalised value `Data.Pair.intAlgPart` at the trivial twist has modulus at most exp(x^34). -/
 lemma Data.Pair.norm_conj_intAlgPart_le {P} {D} {p : @Pair P D} {n} [Fintype n] (H :
-  p.IsFlat n) (σ : ℂ ≃+* ℂ) : ‖σ (intAlgPart H.2 .one)‖ ≤ exp (D.x ^ 34) := by
-  let X := pair_trivialLift H.2 .one
+  p.IsFlat n) (σ : ℂ ≃+* ℂ) : ‖σ (intAlgPart H.2 .tameChar_one)‖ ≤ exp (D.x ^ 34) := by
+  let X := pair_trivialLift H.2 .tameChar_one
   have k σ : X.normSqAt σ ≤ _ :=
     classSum_le_card_mul_sq fun _ ↦ by grw (transparency := default) [trivialLift_apply,
     sqrt_weylNormSq_sum_le, (P.norm_jet_le_of_isAdmissibleComb (hb := b_hasWeight _)
@@ -603,10 +603,10 @@ lemma Data.goodProjTranslate_mem_integralForms {P} {D : Data P} {l} [Fact l.Prim
 /-- For the trivial twist, σ in Aut ℂ and s in 𝖦: if all values of σι_μ(z) have squared norm at
 most e^B, then σι_μ(|𝖦|e₀sz) has squared class-sum norm at most exp(x^99 + B). -/
 lemma Data.normSqAt_goodProjTranslate_le {P} {D : Data P} {σ : ℂ ≃+* ℂ} {z s B} (h : ∀ g,
-  weylNormSq (σ ∘ (D.ι .one z).1 g)
-  ≤ exp B) : (D.iotaAtLevel .one (D.goodProjTranslate s z).1).normSqAt σ ≤ exp (D.x ^ 99 + B) := by
+  weylNormSq (σ ∘ (D.ι .tameChar_one z).1 g)
+  ≤ exp B) : (D.iotaAtLevel .tameChar_one (D.goodProjTranslate s z).1).normSqAt σ ≤ exp (D.x ^ 99 + B) := by
   have k s := by simpa [apply_ite, inv_mul_eq_one] using (Finset.single_le_sum (by simp)
-    (Finset.mem_univ s)).trans ((D.isCentralProj_e₀.map σ).sum_norm_conv_le (.id _)
+    (Finset.mem_univ s)).trans ((D.isCentralProj_e₀.isCentralProj_map σ).sum_norm_conv_le (.id _)
     (Pi.single 1 (1 : ℂ)))
   grw [LevelForm.normSqAt, classSum_le_card_mul_sq fun g ↦ by
     erw [iota_goodProjTranslate_apply]; grw [sqrt_weylNormSq_sum_le]; simp [-Fintype.card_pi]; grw
@@ -625,7 +625,7 @@ attribute [local simp↓] Finsupp.prod_mapDomain_index_inj Injective.eq_1 coeff_
 polynomial (∏_τ dg_τ!/α!) times that monomial and is fixed, over any characteristic 0 field,
 by all g whose columns e are those of 1. -/
 lemma exists_int_vector_harmonicPoly_eq {P} {D : Data P} {n} [Fintype n] (X :
-  LValueData D.E n) {r} (e : Fin r ↪ n) {α : _ →₀ ℕ} (hα : ∀ τ, ∑ i, α (τ, i, ()) = X.jetDeg τ) :
+  LValueData D.data_E n) {r} (e : Fin r ↪ n) {α : _ →₀ ℕ} (hα : ∀ τ, ∑ i, α (τ, i, ()) = X.jetDeg τ) :
   ∃ v : _ → ℤ, X.auxPair.harmonicPoly (star ((↑) ∘ v)) = ((∏ τ, (X.jetDeg τ)!) / α.prod fun _ k ↦
   (k ! : ℂ)) • renameRowsCols e id (monomial α 1) ∧ ∀ {R} [Field R] [CharZero R]
   {g : _ → GL n R} {w}, w = (↑) ∘ v → (∀ i a b, (g i).1 b (e a) = ite (b = e a) 1 0) →

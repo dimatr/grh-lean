@@ -37,7 +37,7 @@ lemma Parameters.norm_iota_periodFactor τ : ‖ιₚ (P.periodFactor s)‖ = �
   (weightEmbedding ιₚ τ) (P.α s).1‖⁻¹ := by
   have A u := (isEquiv_placeOfEmb (weightEmbedding ιₚ 1)).eq_iff.2
     (@valuation_map_relDifferentGen P s (galOfPlaceInt u) (MulAction.injective _) _)
-  rw [← pow_left_inj₀ _ _ (ne (Fintype.card (P.Φ s))), ← norm_pow, ← map_pow] <;> simp_all
+  rw [← pow_left_inj₀ _ _ (ne (Fintype.card (P.parameters_Φ s))), ← norm_pow, ← map_pow] <;> simp_all
     [periodFactor, div_pow, P.cmCurve.chowla_selberg.choose_spec, NNReal.eq_iff,
     WeilData.norm_map_chiFin, vacuumRoot, apply_ite, @starRingEnd_apply (P.E s), ← phi_mul,
     (show Φ · (P.c₀InE s).val = _ from phi_algebraMap ..)]

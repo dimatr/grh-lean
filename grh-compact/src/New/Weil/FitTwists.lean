@@ -42,7 +42,7 @@ def AuxPair.IsTested y := ∀ w hw hS,
 /-- Ξ is integral at every embedding ℂ → ℂ_l and tested (`AuxPair.IsTested`) by Y, the image of the
 idempotent with label X − 1 at each place of M, and Z = ker θ. -/
 def AuxPair.IsTestForm l [Fact (Nat.Prime l)] Ξ := (∀ j : PadicPlace l, Ξ ∈ integralForms j) ∧
-  O.IsTested (tupleIdem r fun _ ↦ .X - 1) O.θ.ker Ξ
+  O.IsTested (tupleIdem r fun _ ↦ .X - 1) O.auxPair_θ.ker Ξ
 
 /-- ‖ι det⟨pr_Z y_a, pr_Z y'_b⟩‖ ≤ exp(rβ dim Z), r = rank W, for all families of dim Z forms
 with y_a integral at every embedding ℂ → ℂ_ℓ, y'_b integral at ι and satisfying `AuxPair.IsTested`
@@ -111,7 +111,7 @@ lemma AuxPair.normSqAt_starProjection_le (he : IsCentralProj e₀') (hZ : Z' ≤
   simpa +contextual [eq_starProjection_of_mem_of_inner_eq_zero p, inner, ← z.conj_innerAt σ x, *]
     using e x ▸ finsum_nonneg (by simp [smul_nonneg])
 
-variable {P} (D : Data P) {s} (V : Space D.E D.RowIndex s) {p y} {w : _}
+variable {P} (D : Data P) {s} (V : Space D.data_E D.RowIndex s) {p y} {w : _}
 
 /-- w is a split place (w̄ ≠ w), and neither w nor w̄ is one of the chosen places over g. -/
 def Data.IsSplitOffLevel w := w.IsSplit ∧ w ∉ (Set.range D.chosen).conjClosure
@@ -128,7 +128,7 @@ def Data.data_heckeAlgebra : Subalgebra ℂ (∀ {s} (V : Space _ _ s), End ℂ 
 
 /-- For x = (w, j), the element of `Data.heckeAlgebra` acting on level g forms of every V by
 T_{w,j}, if w ≠ w̄ and neither is a chosen place; otherwise 0. -/
-noncomputable def Data.heckeOperator (x : FinPlace D.E × ℕ) : D.data_heckeAlgebra := if h :
+noncomputable def Data.heckeOperator (x : FinPlace D.data_E × ℕ) : D.data_heckeAlgebra := if h :
   D.IsSplitOffLevel x.1 then ⟨fun _ ↦ .restrict _ fun _ m ↦ heckeSplit_mem_levelSpace h.1 x.2
   (levelSpace_anti (maxCompactAt_le_levelOf h.2) m) levelOf_le_Kf m, heckeGL ((leftRegular ℂ
   _).comp ((atSplit h.1).codRestrict _ (by grind [mem_trivialOn, atPlace_atSplit_of_ne, star_star,
@@ -203,7 +203,7 @@ variable {E r n : _} [Field E] [CMType E] [WeilData E] [Fintype r] [Fintype n] (
 /-- If k stabilises the standard lattice of W and has reduction s at the chosen places above g,
 then (θΞ)(gk) = θ(sΞ)(g) for every form Ξ on V and every adelic g. -/
 lemma AuxPair.theta_mul_eq_theta_formAction k {s} (hk : reduceFamily _ k = s) Ξ g :
-  O.θ Ξ (g * (1, k.1)) = O.θ (O.formAction s Ξ) g := by
+  O.auxPair_θ Ξ (g * (1, k.1)) = O.auxPair_θ (O.formAction s Ξ) g := by
   simp [← hk, theta_eq_smul_star_lift_swap]; left
   erw [O.pairThetaKernel.swap.lift_equivariant (isAutomorphic_algFormCoeff Ξ.1).isAutomorphic_conj, map_smul,
     pairWeil_integrated_fin O.W, O.pairWeil_upsilon k _ 1 (reduceFamily_liftResidue _)]
@@ -214,8 +214,8 @@ lemma AuxPair.theta_mul_eq_theta_formAction k {s} (hk : reduceFamily _ k = s) Ξ
 /-- For each j there is a ℂ-linear map from the forms on V_j to the forms of principal level g
 on W_j which, when 1 ≤ j ≤ m, sends Ξ to the auxiliary theta lift θ_jΞ. -/
 lemma Data.exists_theta_to_principalForms : ∃ L : _ →ₗ[ℂ] D.principalForms (D.spaceW j),
-  j ∈ D.LiftIndex → ∀ Ξ, (L Ξ).1.1 = (D.data_auxPair ϑ j).θ Ξ := by_cases (fun h ↦ ⟨.codRestrict _
-  ((AuxPair.θ _).codRestrict _ (theta_eq_smul_star_lift_swap _ · ▸ SMulMemClass.smul_mem _
+  j ∈ D.LiftIndex → ∀ Ξ, (L Ξ).1.1 = (D.data_auxPair ϑ j).auxPair_θ Ξ := by_cases (fun h ↦ ⟨.codRestrict _
+  ((AuxPair.auxPair_θ _).codRestrict _ (theta_eq_smul_star_lift_swap _ · ▸ SMulMemClass.smul_mem _
   (by simpa using! (((D.fitsParams_auxPair ϑ ⟨j, h⟩).isEdge.isArrow _ _ (auxDatum _).2).2 ⟨_,
   (isForm_ofAlgForm (isHCParam_paramV _) _).isForm_conj⟩).2.isForm_conj))) fun Ξ ↦ mem_levelSpace_formRep_iff.2
   fun | _, ⟨k, _, rfl⟩ => by simpa using!

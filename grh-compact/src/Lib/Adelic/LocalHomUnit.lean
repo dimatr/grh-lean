@@ -136,9 +136,9 @@ b x j takes the pure tensor f_{j−1} ⊗ ⋯ ⊗ f_0 to (b_{j−1}(f_{j−1}) �
 
 /-- For endomorphisms t i of S i, the endomorphism t (j−1) ⊗ ⋯ ⊗ t 0 of S (j−1) ⊗ ⋯ ⊗ S 0; the
 identity of ℂ for j = 0. -/
-def TensorChain.map := tensorChain_lift (M := (TensorChain S ·)) (TensorProduct.mk .. ∘ₗ t ·) (1 : ℂ)
+def TensorChain.tensorChain_map := tensorChain_lift (M := (TensorChain S ·)) (TensorProduct.mk .. ∘ₗ t ·) (1 : ℂ)
 
-@[simp] lemma TensorChain.map_pure j : map t j (pure f j) = pure (t · (f _)) j := lift_pure ..
+@[simp] lemma TensorChain.map_pure j : tensorChain_map t j (pure f j) = pure (t · (f _)) j := lift_pure ..
 
 lemma TensorChain.pure_smul (c : ℕ → ℂ) m : (∀ j < m, g j = c j • f j) → pure g m =
   (range m).prod c • pure f m := m.rec (by aesop) fun m i h ↦ by

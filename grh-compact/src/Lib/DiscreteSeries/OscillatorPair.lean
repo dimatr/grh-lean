@@ -132,7 +132,7 @@ structure OscillatorRep where
 /-- Commuting representations π of U(ε) and π′ of U(ε′) on one Fock space, each a `OscillatorRep`:
 π for the rows of T, π′ for the columns (`FockDualPair.swap`). -/
 structure OscillatorPair π' extends OscillatorRep T π where
-  column_rep : OscillatorRep T.swap π'
+  column_rep : OscillatorRep T.fockDualPair_swap π'
   commute g h : Commute (π g) (π' h)
 
 /-- On the Fock space of R×C matrices with signs ε_rε′_c, the representations h ↦ (det h)^γ

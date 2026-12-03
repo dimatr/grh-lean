@@ -32,7 +32,7 @@ variable (P : CompleteSplitting S p) (L : Lagrangian S) (γ : U S.J)
 
 section
 
-attribute [local simp] Splitting.comp splitWeil star_mulVec_dotProduct
+attribute [local simp] Splitting.splitting_comp splitWeil star_mulVec_dotProduct
 
 attribute [simp] sourceTerm_zero ideleAbs_det_dyadicDiag_natCast sqrt_sq_eq_abs abs_of_nonneg
 
@@ -97,7 +97,7 @@ lemma exists_isometry_orthogonal (l : HasLeftInv A) (h : Aᴴ * S.J * A = 0) : �
 
 lemma exists_lagrangian_equiv_containing : ∃ σ : _ ≃ {L : Lagrangian S // colSpan D₁.k ≤ L}, ∀ L f,
   Lagrangian.lagrangian_zeroTerm T (σ L) f = Lagrangian.lagrangian_zeroTerm T L ((D₁.homSource T).zeroTerm f) := by
-  use ⟨(⟨CompleteSplitting.lagrangian <| D₁.comp ·.completeSplitting.1.2, ?_⟩), fun L ↦
+  use ⟨(⟨CompleteSplitting.lagrangian <| D₁.splitting_comp ·.completeSplitting.1.2, ?_⟩), fun L ↦
     ⟨.comap D₁.i.mulVecLin L, fun _ ↦ by
     erw [L.1.2, iff_comm]; constructor <;> intro h x hx
     obtain ⟨a, w, rfl⟩ :=

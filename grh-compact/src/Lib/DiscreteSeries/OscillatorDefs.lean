@@ -34,10 +34,10 @@ namespace FockDualPair
 
 /-- The dual pair data with rows and columns exchanged: sign −σ, integers γ', γ in this order,
 and the same variables. -/
-abbrev swap : FockDualPair ε' ε ι := ⟨-T.σ, T.γ', T.γ, .trans (.prodComm ..) T.varEquiv⟩
+abbrev fockDualPair_swap : FockDualPair ε' ε ι := ⟨-T.σ, T.γ', T.γ, .trans (.prodComm ..) T.varEquiv⟩
 
 omit [Fintype R] [Fintype C] [Fintype ι] in
-lemma swap_swap : T.swap.swap = T := by simp [swap]; rfl
+lemma swap_swap : T.fockDualPair_swap.fockDualPair_swap = T := by simp [fockDualPair_swap]; rfl
 
 /-- The sign σ ε_r ε'_c of the variable X_rc. -/
 abbrev varSign := pairSign T.σ ε ε'
@@ -82,7 +82,7 @@ def polarisation a b s := ∑ c with T.varSign (b, c) = s,
 
 /-- Row r and column c are matched: ξ = l_r − 2γ + |C| equals −(l'_c − 2γ' + |R|), and σ ε_r
 ε'_c ξ exceeds the absolute value of |R| − |C|. -/
-abbrev IsMatchedPair r c := T.centredParam l r = -T.swap.centredParam l' c ∧
+abbrev IsMatchedPair r c := T.centredParam l r = -T.fockDualPair_swap.centredParam l' c ∧
   |(card R - card C : ℤ)| < T.varSign (r, c) * T.centredParam l r
 
 /-- Φ is harmonic for the row group: ∂_ac∂_bc Φ = 0 whenever ε_a ≠ ε_b, so no monomial has
@@ -96,19 +96,19 @@ def IsRowHarmonic := ∀ a b, ε a ≠ ε b → T.fockLaplacian a b Φ = 0
 /-- The polynomial Φ is nonzero, killed by the row and column Laplacians
 (`FockDualPair.IsRowHarmonic`), K-highest of weight Λ for l, and killed by the compact raising
 column operators for l'. -/
-def IsPreJointHarmonic := Φ ≠ 0 ∧ T.swap.oscRows.IsCompactPrimitive l' Φ ∧ T.IsRowHarmonic Φ ∧
-  l.IsKHighest T.oscRows l.lowestKType Φ ∧ T.swap.IsRowHarmonic Φ
+def IsPreJointHarmonic := Φ ≠ 0 ∧ T.fockDualPair_swap.oscRows.IsCompactPrimitive l' Φ ∧ T.IsRowHarmonic Φ ∧
+  l.IsKHighest T.oscRows l.lowestKType Φ ∧ T.fockDualPair_swap.IsRowHarmonic Φ
 
 /-- Φ is a nonzero polynomial, harmonic for both groups (`FockDualPair.IsHarmonic`), K-highest of
 weight ν for the row action and K'-highest of weight ν' for the column action. -/
-def IsJointHighest ν ν' := Φ ≠ 0 ∧ l'.IsKHighest T.swap.oscRows ν' Φ ∧ T.IsHarmonic Φ ∧
-  l.IsKHighest T.oscRows ν Φ ∧ T.swap.IsHarmonic Φ
+def IsJointHighest ν ν' := Φ ≠ 0 ∧ l'.IsKHighest T.fockDualPair_swap.oscRows ν' Φ ∧ T.IsHarmonic Φ ∧
+  l.IsKHighest T.oscRows ν Φ ∧ T.fockDualPair_swap.IsHarmonic Φ
 
 omit [Fintype ι] in
 /-- In the column action (row action of the swap of T), E_ab acts by −s·Σ_r B_(r,a) A_(r,b) +
 γ'δ_ab, with A, B the operators `raiseOp`, `lowerOp` for the signs of the
 variables, s = 1 if ε'_a = ε'_b, else σ. -/
-lemma swap_oscRows_E a b : T.swap.oscRows.glModule_E a b = (ite (ε' a = ε' b) 1 T.σ : ℂ) • -∑ r,
+lemma swap_oscRows_E a b : T.fockDualPair_swap.oscRows.glModule_E a b = (ite (ε' a = ε' b) 1 T.σ : ℂ) • -∑ r,
   lowerOp T.η (T.varEquiv (r, a)) * raiseOp T.η (T.varEquiv (r, b)) + ite (a = b) ↑T.γ' 0 := by
   simp [oscRows, glModule_E, smul_sum, ← sum_neg_distrib, raiseOp, lowerOp, pairSign,
     mul_right_comm T.σ]; congr; aesop
@@ -125,7 +125,7 @@ structure IsMatch where
   gap : l.HasGap (500 * (card R + card C) ^ 3)
   gap' : l'.HasGap (500 * (card C + card R) ^ 3)
   left r : (∃ c, T.IsMatchedPair l l' r c) ∨ |T.centredParam l r| < card R - card C
-  right c : (∃ r, T.IsMatchedPair l l' r c) ∨ |T.swap.centredParam l' c| < card C - card R
+  right c : (∃ r, T.IsMatchedPair l l' r c) ∨ |T.fockDualPair_swap.centredParam l' c| < card C - card R
 
 /-- Joint harmonic: l, l' match and Φ ≠ 0 is highest of weights Λ, Λ' for the row and column
 actions and satisfies `IsHarmonic` along columns and along rows. -/

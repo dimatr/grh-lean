@@ -22,7 +22,7 @@ lemma exists_isUnitary_formTranslation : ∃ B, IsUnitary (V.formTranslation κ)
   obtain ⟨⟨l, o⟩, g, h⟩ := pairing_mem_smoothInvariants (fun _ ↦ gramForm_conjWeylRep _) φ φ,
     Function.ne_iff.1 (h ∘ Subtype.ext)
   refine smul_pos (by positivity [isCompact_Kf.relIndex_ne_zero o]) (classSum_pos (H :=
-    .of_le inf_le_right (o.and isOpen_Kf)) ?_ ((apply_doubleCoset_out l inf_le_left g).trans_gt ?_))
+    .hasFiniteType_of_le inf_le_right (o.and isOpen_Kf)) ?_ ((apply_doubleCoset_out l inf_le_left g).trans_gt ?_))
     <;> simp [gramForm, weylGram_posDef.posSemidef, weylGram_posDef.dotProduct_mulVec_pos h],
   smoothPairing_formTranslation _⟩
 
@@ -31,7 +31,7 @@ weight κ on a positive definite V on which K acts through χ form a finite-dime
 complex vector space. -/
 lemma finite_formTranslation_levelSpace {K : Subgroup _} (hK : K.IsOpen) (χ : K →* ℂ := 1) :
   Module.Finite ℂ (levelSpace (V.formTranslation κ) K χ) :=
-  @finiteDimensional_of_le _ _ _ _ _ _ _ (finite_levelSpace_smoothFormRep (H := .of_le
+  @finiteDimensional_of_le _ _ _ _ _ _ _ (finite_levelSpace_smoothFormRep (H := .hasFiniteType_of_le
   inf_le_right (hK.and isOpen_Kf)) (χ := χ.comp (inclusion inf_le_left))) fun _ h k ↦ h ⟨k, k.2.1⟩
 end Space
 end

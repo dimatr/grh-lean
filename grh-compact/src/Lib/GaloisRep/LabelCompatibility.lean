@@ -166,8 +166,8 @@ lemma exists_baseChange_hasLabel [StablyUnram E'] {κ f} (hf : f ∈ (stdSpace E
     (exists_rep_inflateConj hu ⊤).rec fun ρ hρ ↦ have E := e.symm.trans (hρ _ ⟨v, hv, ⟨⟩⟩).1
     ⟨_, f'.2, _, a, b, E ▸ (hρ ..).2.2 (DescendsTo.iff_comp_inl_eq_evalGL.1 K ▸ fun H ↦
       a.1 (by simpa [*, ← mk_eq_inl_mul_inr] using (congr(ρ.asAlgebraHom
-      $(((irreducible_criteria_of_isClassFunction ℤ (C.comp inl).isChar_star.isClassFunction).2.2 _ fun _ ↦
-      C.isChar_star.groupAlgElem_eq_zero _ (inr φ) ∘ (C.comp inl).groupAlgElem_eq_zero_iff.1).choose_spec)
+      $(((irreducible_criteria_of_isClassFunction ℤ (C.isChar_comp inl).isChar_star.isClassFunction).2.2 _ fun _ ↦
+      C.isChar_star.groupAlgElem_eq_zero _ (inr φ) ∘ (C.isChar_comp inl).groupAlgElem_eq_zero_iff.1).choose_spec)
       ⟨v, hv, ⟨⟩⟩))))⟩
 end
 
@@ -251,7 +251,7 @@ lemma Attached.isLabelledAt {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E n} [Nonempty 
   exact (sphericalCompat_std u hf' he').1.rec fun _ r ↦
     ((hs.exists_attached_descent r he' he).2.1 hr A).rec fun a ⟨b, d⟩ ↦ .imp a (.imp (b _) ((d ⟨σ,
     H hσ, (hA.artinAt_trivial_iff_decompGroup_le _).1 D hσ.1⟩).rec fun d e ↦ .imp (e _) (d ▸ ·)))
-    (ih hf' he' r B ⟨h₁.map _, hχ, h₃, hl⟩ hq ⟨B, hg.2, hσ, φ, algebraMap _ _ π, _, _, k,
+    (ih hf' he' r B ⟨h₁.isLabel_map _, hχ, h₃, hl⟩ hq ⟨B, hg.2, hσ, φ, algebraMap _ _ π, _, _, k,
     (e · ▸ rfl), by simp [w, B.isUniformiser_iff, hA.isUniformiser_iff.1, *, w.3,
     ← w.valuation_liesOver _, ramificationIdx'_eq_ramificationIdx], hz⟩)
 end

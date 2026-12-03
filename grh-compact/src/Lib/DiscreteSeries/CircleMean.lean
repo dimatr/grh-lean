@@ -31,7 +31,7 @@ lemma IsBoundedMeasurable.isBoundedMeasurable_of [TopologicalSpace Z] [BorelSpac
   ∃ C, ∀ y, ‖F y‖
   ≤ C) (c : Continuous F := by fun_prop) : IsBoundedMeasurable F := ⟨c.stronglyMeasurable, h⟩
 
-lemma IsBoundedMeasurable.comp (h : IsBoundedMeasurable F) (j : W → Z) (m :
+lemma IsBoundedMeasurable.isBoundedMeasurable_comp (h : IsBoundedMeasurable F) (j : W → Z) (m :
   Measurable j := by fun_prop) : IsBoundedMeasurable (F <| j ·) := ⟨by fun_prop, h.2.imp (by tauto)⟩
 
 lemma IsBoundedMeasurable.memLp_top (h : IsBoundedMeasurable F) :
@@ -39,7 +39,7 @@ lemma IsBoundedMeasurable.memLp_top (h : IsBoundedMeasurable F) :
 
 lemma IsBoundedMeasurable.integrable_mul_comp {F : Z → ℂ} (h : IsBoundedMeasurable F) {c} (i :
   Integrable c ν) j (m : Measurable j := by
-    fun_prop) : Integrable (fun a ↦ c a * F (j a)) ν := i.mul_of_top_left (h.comp j).memLp_top
+    fun_prop) : Integrable (fun a ↦ c a * F (j a)) ν := i.mul_of_top_left (h.isBoundedMeasurable_comp j).memLp_top
 
 /-- Cauchy–Schwarz inequality for lower integrals of functions with values in [0, ∞]: if f, g
 are almost everywhere measurable and h² ≤ fg pointwise, then (∫h)² ≤ ∫f · ∫g. -/
@@ -75,7 +75,7 @@ lemma integral_conv [Group Z] [MeasurableMul₂ Z] [MeasurableInv Z] [μ.IsMulLe
     (hF : IsBoundedMeasurable F) (hj : Measurable j := by fun_prop) : beta% (fun B ↦ B = ∫ g,
   α g • ∫ x, k x •
   F (j x * g) ∂ν ∂μ ∧ B = ∫ g, (∫ x, k x * α ((j x)⁻¹ * g) ∂ν) • F g ∂μ) (∫ x, k x • ∫ g, α g • F (j
-  x * g) ∂μ ∂ν) := have i := (hk.mul_prod hα).smul_of_top_left (hF.comp (j · * ·).uncurry).memLp_top
+  x * g) ∂μ ∂ν) := have i := (hk.mul_prod hα).smul_of_top_left (hF.isBoundedMeasurable_comp (j · * ·).uncurry).memLp_top
   by simpa [← integral_smul, integral_smul_const, smul_smul, mul_comm] using And.intro
       (integral_integral_swap i) (integral_skew_product (map_mul_left_eq_self μ <| j⁻¹ ·) i).2.symm
 

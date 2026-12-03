@@ -33,7 +33,7 @@ section
 
 omit [Finite G]
 
-lemma IsChar.comp (p : H →* G) : IsChar (χ ∘ p) := h.imp' (.of <| ·.ρ.comp p) (by aesop)
+lemma IsChar.isChar_comp (p : H →* G) : IsChar (χ ∘ p) := h.imp' (.of <| ·.ρ.comp p) (by aesop)
 
 /-- Every character of a group G lies in the S-span `virtualChars S G` of the characters of G. -/
 lemma IsChar.mem_virtualChars : χ ∈ _root_.virtualChars S G := subset_span h
@@ -48,7 +48,7 @@ lemma IsChar.exists_finMean_eq_natCast : ∃ m : ℕ, finMean χ = m := h.rec fu
 lemma IsChar.exists_sum_addChar_zpowers (g : G) : ∃ m : AddChar (Additive (zpowers g)) ℂ → ℕ, ∀ u h,
   ∑ l, m l • l (.ofMul ⟨u, h⟩) = χ u := .imp (fun _ e ↦ by simp [← e, finMean, div_eq_inv_mul,
   sum_comm, sum_mul, mul_assoc, ← mul_sum, field, ← map_add_eq_mul, sum_apply_eq_ite,
-  neg_add_eq_zero]) (skolem.1 fun l ↦ ((h.comp (zpowers g).subtype).isChar_mul
+  neg_add_eq_zero]) (skolem.1 fun l ↦ ((h.isChar_comp (zpowers g).subtype).isChar_mul
   (isChar_monoidHom (.toAdditive.2 l⁻¹.toAddMonoidHom))).exists_finMean_eq_natCast)
 
 lemma IsChar.apply_inv g : χ g⁻¹ = conj (χ g) := by
@@ -73,7 +73,7 @@ omit h
 
 omit [Finite G] in
 lemma comp_mem_virtualChars [Finite H] (p : H →* G) : f ∘ p ∈ virtualChars S H :=
-  mapsTo_span (f := funLeft ..) (fun _ ↦ (·.comp p)) v
+  mapsTo_span (f := funLeft ..) (fun _ ↦ (·.isChar_comp p)) v
 
 omit [Finite G] in
 lemma isClassFunction_of_mem_virtualChars : IsClassFunction f := by induction v using
@@ -127,7 +127,7 @@ namespace IsCentralProj
 
 lemma one_sub : IsCentralProj e → IsCentralProj (1 - e) := .imp .one_sub (by simp [eq_comm])
 
-lemma map (h : IsCentralProj e) σ : IsCentralProj (mapRingHom H σ e) := h.imp (·.map _) (by aesop)
+lemma isCentralProj_map (h : IsCentralProj e) σ : IsCentralProj (mapRingHom H σ e) := h.imp (·.map _) (by aesop)
 
 lemma isCentralProj_piTensorElem (h : ∀ i, IsCentralProj (x i)) :
     IsCentralProj (_root_.piTensorElem x) := ⟨.map (funext (h · |>.1) :) _, by simp [(h _).2]⟩

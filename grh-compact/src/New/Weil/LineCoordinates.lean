@@ -54,7 +54,7 @@ open Finset Complex ComplexOrder Equiv Fintype PolyRep Ideal Matrix MvPolynomial
 namespace Data
 
 /-- The modulus ϖ^c, the c-th power of the product ϖ = `piGBar` of the chosen places. -/
-abbrev untwistedModulus {P : Parameters} (D : Data P) := (D.𝔪 .one · false)
+abbrev untwistedModulus {P : Parameters} (D : Data P) := (D.𝔪 .tameChar_one · false)
 
 lemma ideal_untwistedModulus_eq_span {P : Parameters} (D : Data P) {c} : (D.untwistedModulus
   c).ideal = span {D.piGBar ^ c} := by simp [levelModulus, ← span_singleton_pow, span_piGBar]; rfl
@@ -124,7 +124,7 @@ def posRowIndex i :=
   ite (h + i.1 < D.posRank j) (@inl _ (PadIndex j) (D.basisVec (h + ↑i))) (inr (inr (.castAdd _ i)))
 
 /-- The j-th auxiliary pair `Data.auxPair` at the trivial twist. -/
-abbrev untwistedAuxPair := D.data_auxPair .one j
+abbrev untwistedAuxPair := D.data_auxPair .tameChar_one j
 
 /-- The index set of determinants at τ: one for each column of length h < k+j−1 of the weight k⁺
 of `Data.untwistedAuxPair`, and h′ (`Data.reducedHalfGap`) further ones. -/
@@ -145,7 +145,7 @@ abbrev bigCharExp := j + (D.t + D.data_k - 1) / 2
 
 /-- The character μ♭·υ^{m + j + ⌊(t+k−1)/2⌋ − j𝗁} of [U(1)], with μ♭ = `Data.muFlat` and 𝗁 the
 gap. -/
-def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.h : ℤ)
+def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.data_h : ℤ)
 
 lemma carrierChar_hasWeight : (carrierChar j).HasWeight (↑(D.m + bigCharExp j) - D.w j ·) 1 := by
   convert! D.muFlat_hasWeight.hasWeight_mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
@@ -164,7 +164,7 @@ def fNatural (i : MemberIndex j) g := ∫ x, carrierForm _ _ x * modKernel (sign
     (((D.spaceW j).space_sum ((stdSpace ..).neg.space_sum (stdSpace ..))).space_sum (stdSpace ..)) (upsilonU1 ^ D.m)
   (carrierChar j) _ (traceChar i.1) (renameRowsCols inl id (linePoly j) * renameRowsCols inr id
   (pairedDetProd (.X ⟨·, ·, inl ·⟩) fun w k ↦ ((D.shortRows i.2).map (Φ w)).submatrix (i.2.2 w k)
-  id)) x (.sum (.sum (g, 1), i.2.1.out)) ∂(signedSpace ..).quotMeasure
+  id)) x (.g_sum (.g_sum (g, 1), i.2.1.out)) ∂(signedSpace ..).quotMeasure
 
 lemma card_detIndex_add_bigCharExp τ : Fintype.card (DetIndex j τ) + bigCharExp j = D.w j τ := by
     open Finset in simp [← sum_range]; zify; rw [Finset.sum_congr rfl, sum_range_sub'
@@ -220,13 +220,13 @@ attribute [local grind .] reducedHalfGap data_auxPair rowParameter
 attribute [local simp↓] card_rowIndex detRows Matrix.mul_apply inclMatrix ite_apply
 
 lemma card_detIndex τ : card (DetIndex j τ) = (range (card (BigIndex j))).sum
-  ((untwistedAuxPair j).colsPlus τ) ∧ card (DetIndex j τ) ≤ D.b₁ + D.b₂ + D.h + D.m * D.h :=
+  ((untwistedAuxPair j).colsPlus τ) ∧ card (DetIndex j τ) ≤ D.b₁ + D.b₂ + D.data_h + D.m * D.data_h :=
   ⟨by simp [← sum_range]; rw [eq_comm, eventually_constant_sum (N := D.posRank j + 1),
-  sum_range_succ] <;> grind, by grind [card_detIndex_add_bigCharExp j τ, mul_le_mul_left j.2.2 D.h]⟩
+  sum_range_succ] <;> grind, by grind [card_detIndex_add_bigCharExp j τ, mul_le_mul_left j.2.2 D.data_h]⟩
 
 open Norms.L2Operator
 
-variable (i : D.LineChoice) (Y : Matrix _ _ D.E) (φ : ℂ →+* ℂ)
+variable (i : D.LineChoice) (Y : Matrix _ _ D.data_E) (φ : ℂ →+* ℂ)
 
 /-- For 1 ≤ j ≤ m, specialising the coordinates `Data.linePolyCoords` by z and φ: ℂ → ℂ gives a
 vector y whose polynomial is the specialised determinant product. If all |φτ(Y_ab)| and |φ(z_x)| are

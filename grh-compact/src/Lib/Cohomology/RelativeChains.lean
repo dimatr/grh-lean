@@ -15,7 +15,7 @@ variable {C} [Category C] {Y W : C ⥤ Type 1} {F n ι} [Fintype ι] (c) (f : ι
 
 /-- For finitely many f_i: W → Y and integers c_i, the subfunctor of W of points x with ∑ c_i
 [f_i(x)] = 0 in Z[Y(A)], expressed by `Cancels`. -/
-def relationLocus := mk ({x | Cancels c fun i ↦ f i · x}) fun _ _ ↦ (·.mono fun _ ↦ by simp_all)
+def relationLocus := mk ({x | Cancels c fun i ↦ f i · x}) fun _ _ ↦ (·.cancels_mono fun _ ↦ by simp_all)
 
 lemma relationLocus_sum_eq_zero : freeAb.map (relationLocus c f).ι ≫ ∑ i,
   c i • freeAb.map (f i) = 0 := freeAb.hom_ext fun _ ↦ (sum_app_apply.trans ·.2)
@@ -24,7 +24,7 @@ lemma relationLocus_sum_eq_zero : freeAb.map (relationLocus c f).ι ≫ ∑ i,
 c_i [f_i(w)] = 0 is an equivalence for F, then ∑ c_i f_i^* x = 0 for every x in H^n(Y,F). -/
 lemma H.sum_map_eq_zero_of_relationLocus (h : IsCohomEquiv F (freeAb.map (relationLocus c f).ι)) x :
   ∑ i, c i • map F (freeAb.map (f i)) n x = 0 := (h n).1
-  (by simpa [comp_sum, ← map_comp] using! congr((mapHom ..) $(relationLocus_sum_eq_zero ..) x))
+  (by simpa [comp_sum, ← h_map_comp] using! congr((mapHom ..) $(relationLocus_sum_eq_zero ..) x))
 end
 
 -- part: Lib.Cohomology.Etale.RelativeChains
@@ -52,11 +52,11 @@ lemma relFreeAb.isCohomEquiv_iff_subsingleton : IsCohomEquiv F (freeAb.map U.ι)
 
 variable {U} (v u) (h : U'' ≤ U'.preimage v) (h' : U' ≤ U.preimage u)
 
-lemma relFreeAb.mk_eq_zero {A x} : x ∈ U A → mk U x = 0 := ((eq_zero_iff _).2 ⟨of ⟨x, ·⟩, rfl⟩)
+lemma relFreeAb.mk_eq_zero {A x} : x ∈ U A → relFreeAb_mk U x = 0 := ((eq_zero_iff _).2 ⟨of ⟨x, ·⟩, rfl⟩)
 
 instance : HasFlatValues (freeAb V) := ⟨fun _ ↦ .of_linearEquiv (basis _).1⟩
 
-lemma relFreeAb.mem_of_mk_mem {A} (S : AddSubgroup (relFreeAb U A)) (h : ∀ y, mk U y ∈ S) :
+lemma relFreeAb.mem_of_mk_mem {A} (S : AddSubgroup (relFreeAb U A)) (h : ∀ y, relFreeAb_mk U y ∈ S) :
     ∀ s, s ∈ S := Quot.ind (·.induction_on S.zero_mem h (fun _ ↦ neg_mem) fun _ _ ↦ add_mem)
 
 instance : HasFlatValues (relFreeAb U) := ⟨fun _ ↦ (((map Subtype.val
@@ -135,32 +135,32 @@ lemma exists_transfer_map {ι} [Fintype ι] {f : ι → (V' ⟶ V'')} {p : _ ⟶
 namespace relFreeAb
 
 /-- For u:V'→V carrying U' into U, the induced morphism Z[V']/Z[U']→Z[V]/Z[U]. -/
-def map : relFreeAb U' ⟶ relFreeAb U :=
+def relFreeAb_map : relFreeAb U' ⟶ relFreeAb U :=
   abCoker.abCoker_desc (freeAb.map u ≫ relFreeAb_π U) (freeAb.hom_ext (mk_eq_zero (U := U) <| h' · ·.2))
 
-lemma π_map : relFreeAb_π _ ≫ map u h' = freeAb.map u ≫ relFreeAb_π U := rfl
+lemma π_map : relFreeAb_π _ ≫ relFreeAb_map u h' = freeAb.map u ≫ relFreeAb_π U := rfl
 
-@[simp] lemma relFreeAb_map_comp : map v h ≫ map u h' = map (v ≫ u) (by tauto) := relFreeAb_hom_ext
+@[simp] lemma relFreeAb_map_comp : relFreeAb_map v h ≫ relFreeAb_map u h' = relFreeAb_map (v ≫ u) (by tauto) := relFreeAb_hom_ext
 
 /-- For a monomorphism u: V' → V and a subfunctor U ⊂ V, the natural maps form a short exact
 sequence 0 → ℤ[V']/ℤ[u⁻¹U] → ℤ[V]/ℤ[U] → ℤ[V]/ℤ[u(V') ∪ U] → 0 of functors to abelian
 groups. -/
-lemma shortExact_triple U [Mono u] : ∃ w, ShortExact ⟨map u le_rfl,
-  map (𝟙 V) (U := .range u ⊔ U) le_sup_right, w⟩ := shortExact_of_app (fun A ↦ .of_ker _ (Quot.ind
+lemma shortExact_triple U [Mono u] : ∃ w, ShortExact ⟨relFreeAb_map u le_rfl,
+  relFreeAb_map (𝟙 V) (U := .range u ⊔ U) le_sup_right, w⟩ := shortExact_of_app (fun A ↦ .of_ker _ (Quot.ind
   (mem_of_map_eq_zero u _ ⊥ (by simp [(injective_of_mono (u A)).eq_iff]) fun _ ↦ (mk_eq_zero ·))))
   (fun _ ↦ exact_of_comp_of_mem_range (ext (mem_of_mk_mem (ker _) (mk_eq_zero <| .inl ⟨·, rfl⟩)))
-  (Quot.ind (mem_of_map_eq_zero _ (relFreeAb_π U) _ (by bound) fun _ ↦ Or.rec (.imp' (mk _) (by bound)) (⟨0,
+  (Quot.ind (mem_of_map_eq_zero _ (relFreeAb_π U) _ (by bound) fun _ ↦ Or.rec (.imp' (relFreeAb_mk _) (by bound)) (⟨0,
   mk_eq_zero · |>.symm⟩)))) fun _ ↦ mem_of_mk_mem (range _) (⟨⟦of ·⟧, rfl⟩)
 
 lemma isCohomEquiv_of_le {U' U} (h : U' ≤ U) (h' : IsCohomDense F (U'.preimage U.ι)) :
-  IsCohomEquiv F (map (𝟙 V) h) := by
+  IsCohomEquiv F (relFreeAb_map (𝟙 V) h) := by
   convert isCohomEquiv_quotient_of_acyclic (shortExact_triple ..).2
     ((isCohomEquiv_iff_subsingleton _).1 h'.isCohomEquiv · |>.1 · 0) <;> congr <;> simp_all
 
 /-- Excision: if u: V' → V is a monomorphism and u(V') ∪ U is dense in V for the coefficient F,
 then ℤ[V']/ℤ[u⁻¹U] → ℤ[V]/ℤ[U] induces bijections on Ext^n(·, F) for all n. -/
 lemma excision (h : IsCohomDense F (.range u ⊔ U)) [m : Mono u] (e : U' = U.preimage u) :
-    IsCohomEquiv F (map u e.le) := by grind [_root_.cechDescent_isCohomEquiv_iff_subsingleton
+    IsCohomEquiv F (relFreeAb_map u e.le) := by grind [_root_.cechDescent_isCohomEquiv_iff_subsingleton
   (shortExact_triple ..).2, isCohomEquiv_iff_subsingleton, h.isCohomEquiv]
 end relFreeAb
 end

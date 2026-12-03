@@ -39,7 +39,7 @@ lemma relIndex_latStabilizer : (comap D.filling.inclHFin D.filling.latStabilizer
     h.isIntMatrix (.inr ()) j⟩ - ite (j = D.shape.k₀) 1 0)).trans forall₂_comm
 
 lemma card_classes_filling : card D.filling.Classes =
-  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.data_k - 1) ^ D.f * mass D.E D.data_k := by
+  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.data_k - 1) ^ D.f * mass D.data_E D.data_k := by
   erw [card_eq_nat_card, card_classes_eq_classSum D.classAut_columnLevel_eq_bot,
     classSum_one_of_le IsLevel.le, columnLevel_zero_eq_comap, ← relIndex_mul_relIndex _ _ _
     (comap_mono (map_subtype_le _)) fun _ ↦ ((inclHFin_mem_latStabilizer _).1 · |>.1),
@@ -49,9 +49,9 @@ lemma card_classes_filling : card D.filling.Classes =
 
 /-- The filling data of D satisfies `Filling.IsAdmissible`. -/
 instance : D.filling.IsAdmissible := by
-  obtain ⟨m, f, p, _⟩ := @mass_pos D.E, @nsmul_le_nsmul_right ℝ, sub_pos.2 (one_lt_pow₀
+  obtain ⟨m, f, p, _⟩ := @mass_pos D.data_E, @nsmul_le_nsmul_right ℝ, sub_pos.2 (one_lt_pow₀
     (D.lt_of_hasLogBound (G := D.N)) D.k_pos.ne'), pos D.gProd, D.filling.besselDegree_pos,
-    rootDiscr_pos D.E, D.filling.frameScaleProd_pos, @Nat.card_pos (D.filling.reducedImage besselH)
+    rootDiscr_pos D.data_E, D.filling.frameScaleProd_pos, @Nat.card_pos (D.filling.reducedImage besselH)
     _ _, @card_pos D.filling.BesselCoord _ _, D.N_prime.two_le, Nat.le_self_pow D.k_pos.ne'
     D.N, D.log_N_mem_Icc, D.k_le_r, D.k_pos, log_natCast_nonneg (card D.filling.BesselCoord),
     congr(D.data_k * D.m * $(mul_div_cancel₀ (∑ v, log (D.nominalWeight v)) (ne ↑D.f)))
@@ -63,7 +63,7 @@ instance : D.filling.IsAdmissible := by
     (D.le_of_hasLogBound : 2 / D.N ≤ D.logB)⟩, D.log_filling_besselDegree_mem_Icc,
     congr(D.f * ∑ i ∈ $(D.data_k.Ico_pred_singleton ‹_›), log i.factorial), (nsmul_right_mono (D.f *
     D.data_k)).mapsTo_Icc D.log_N_mem_window, ((abs_sum_le_sum_abs _ (Ico D.data_k D.r)).trans (sum_le_sum
-    fun i _ ↦ abs_log_mass_ratio_sub_le D.E i D.data_ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
+    fun i _ ↦ abs_log_mass_ratio_sub_le D.data_E i D.data_ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
     grw [le_sub_iff_add_le, ← le_log_one_add_of_nonneg (by positivity)]; simp [*]; use
       D.le_of_hasLogBound : _ ≤ log (1 + D.b⁻¹ ^ 9) - D.f * (2 / D.N)),
     le_sub_iff_add_le.2 (D.le_of_hasLogBound : |D.f * (D.m - 1) * (D.data_ϱ *
@@ -86,7 +86,7 @@ instance : D.filling.IsAdmissible := by
     log_pow, log_sqrt, log_rpow, log_exp, log_inv, log_prod, log_one, sum_add_distrib, sum_const,
     card_range, nsmul_eq_mul, sum_range_id, ← Nat.choose_two_right, card_univ, logLevelTarget,
     abs_le, ↓sum_Ico_eq_sub, Set.mem_Icc, sum_sub_distrib, ← mul_sum, sum_singleton, ← sum_mul, ←
-    Nat.cast_sum _ (·), ↓sum_range_sub (log <| mass D.E ·)] at *
+    Nat.cast_sum _ (·), ↓sum_range_sub (log <| mass D.data_E ·)] at *
   push_cast (disch := apply D.nat_le_of_hasLogBound) [Nat.cast_choose_two, ← add_assoc,
     m_eq_two_mul_varrho_add_two] at *
   and_intros <;> linarith [log_two_gt_d9]
@@ -168,7 +168,7 @@ lemma Grading.IsAdaptedBasis.ideleLogVal_le (e : IsIntMatrix v.integer
 
 lemma Grading.IsAdaptedBasis.ideleLogVal_eq (e : g.map (evalAt w) = g'.map (evalAt w)) i :
   ideleLogVal (β' i) w = ideleLogVal (β i) w := by
-  apply_rules [le_antisymm, ideleLogVal_le] <;> simp [e, IsIntMatrix.one]
+  apply_rules [le_antisymm, ideleLogVal_le] <;> simp [e, IsIntMatrix.isIntMatrix_one]
 
 omit h h'
 
@@ -220,7 +220,7 @@ lemma Grading.IsAdaptedAt.ideleLogVal_add_rev_nonpos {x b β P π} [StablyUnram 
   i w : ideleLogVal (β i) w + ideleLogVal (β i.rev) (star w) ≤ 0 := by
   have G {x b β} (h : Y.IsAdaptedAt x b β) i := by simpa [apply_ite, -ite_mul, Y.2, q.1, smul_def,
              ← log_le_log, ← ideleLogVal.eq_1] using mem_Ô.1 (h.gram_string_entry i _ le_rfl ▸
-    h.2.isIntMatrix_inv.isInt_conjTranspose.mul h.2.isIntMatrix_inv _ _ :)
+    h.2.isIntMatrix_inv.isInt_conjTranspose.isIntMatrix_mul h.2.isIntMatrix_inv _ _ :)
   have K w : ideleLogVal π w = ite (w ∈ P) (-1) 0 := by simp [ideleLogVal, q.2, apply_ite]
   wlog p : star w ≠ w ∧ Odd s ∧ i.rev = i ∧ w ∈ P generalizing w; grind [star_star, q.2 w]
   have L a w : ideleLogVal (star β⁻¹ a) w = -ideleLogVal (β a) (star w) := by simp [ideleLogVal]
@@ -282,8 +282,8 @@ lemma Grading.HasNearLines.step {Y' : Grading V' N X' s'} [WeilData E] {μ f a m
       (((V.hom V').J⁻¹ * D.k).map (↑) *ᵥ $e) (i, j))
   generalize o : V'.xFin.1 * (_ : Matrix ι' ι (𝔸f E)) = W at h
   convert (by simpa [← o, coe_units_inv, ← U.inv_val_eq_conjTranspose, inv_eq_left_inv gram_xFin,
-    ← Matrix.map_mul, ← (V.J.map _).mul_assoc] using (q.2.isIntMatrix.mul (N :=
-    vecToMat l) (hl ⟨·, ·⟩)).mul p.2.isIntMatrix.isInt_conjTranspose : IsIntMatrix _ (B'⁻¹.1 * W *
+    ← Matrix.map_mul, ← (V.J.map _).mul_assoc] using (q.2.isIntMatrix.isIntMatrix_mul (N :=
+    vecToMat l) (hl ⟨·, ·⟩)).isIntMatrix_mul p.2.isIntMatrix.isInt_conjTranspose : IsIntMatrix _ (B'⁻¹.1 * W *
     (V.J⁻¹.map (↑) * B⁻¹.1ᴴ))) (Y'.indexEquiv (.inr i)) (Y.indexEquiv (.inr i.rev.succ))
   clear * - h p q; simp [stringMap, reindex_equiv Y.indexEquiv, reindex_equiv Y'.indexEquiv] at h
   simp only [Y.J_inv_eq_gradedGram, ↓map_gradedGram_mul_apply, mul_apply, Finset.sum_mul]
@@ -321,11 +321,11 @@ lemma Grading.inclXFin_mem_Kf {P u h} (hL : Y.SpansLattice a π u) (p : IsSplitS
     (H : h.1 ∈ congruenceGL (Ô E ∙ ↑π) .inr) : Y.inclXFin h ∈ Kf .. := hL.elim fun _ a ↦ by
   have r : IsIntMatrix _ (of _) := (a.1.isIntMatrix <| Y.indexEquiv <| .inl ·)
   by_cases Odd s <;> [have := isIntMatrix_scaleAt_sub_one π (Sum.inr ()) (by grind
-    [IsSplitSquarefree]) H; have := H.1.isIntMatrix.sub .one] <;> simpa [show (Y.inclXFin h).1.1 =
+    [IsSplitSquarefree]) H; have := H.1.isIntMatrix.sub .isIntMatrix_one] <;> simpa [show (Y.inclXFin h).1.1 =
     V.xFin⁻¹ * (V.ratCoordMatrixFin (Y.inclXFin h) - 1) * V.xFin + 1 by simp [ratCoordMatrixFin,
     sub_mul, mul_sub], mul_apply, ratCoordMatrixFin_inclXFin, Y.2, gradedGram, ↓inv_eq_left_inv
     gram_xFin, (reindex_equiv Y.indexEquiv).2, IsIntMatrix, apply_ite star, Matrix.mul_assoc,
-    mem_Kf, *] using (r.isInt_conjTranspose.mul (this.mul r)).add .one
+    mem_Kf, *] using (r.isInt_conjTranspose.isIntMatrix_mul (this.isIntMatrix_mul r)).add .isIntMatrix_one
 end
 
 -- part: New.Seesaw.UnfoldingStages
@@ -338,14 +338,14 @@ namespace Data
 
 open MeasureTheory Function UniqueFactorizationMonoid Multiset IsDedekindDomain.HeightOneSpectrum
   Space Grading stdLattice Prod Modulus
-variable {P} {D : Data P} (ϑ : D.TameChar) (φ : D.Column) (ξ : ∀ k, GInf D.E (D.signsY k))
-  (y : ∀ k, Gf D.E (D.Y k))
+variable {P} {D : Data P} (ϑ : D.TameChar) (φ : D.Column) (ξ : ∀ k, GInf D.data_E (D.signsY k))
+  (y : ∀ k, Gf D.data_E (D.Y k))
 
 /-- The function P_k on U(Y_k)(𝔸): P₀ = 𝖶_φ is the Poincaré series of φ over the rational points
 of the Bessel subgroup, and P_{k+1} comes from P_k by the unfolding step
 `Grading.unfoldStep` at the point (ξ_k, y_k). -/
 noncomputable def unfoldStage : ∀ k ≤ 2 * D.data_ϱ + 2, ∀ {X s} [Fintype X], Grading (D.spaceY k) D.N X s
-  → _root_.G D.E (D.signsY k) → ℂ | 0, _ => (D.filling_fits.poincare
+  → _root_.G D.data_E (D.signsY k) → ℂ | 0, _ => (D.filling_fits.poincare
   (D.columnCoords φ) ·.ratBessel) | k + 1, l => ((D.gradingY k).unfoldStep · (rankTwist
   (D.chainChar ϑ (k + 1))) (datumY ϑ k) (unfoldStage k (by lia) (D.gradingY k)) (ξ k, y k))
 

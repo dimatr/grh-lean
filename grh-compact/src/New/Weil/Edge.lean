@@ -45,7 +45,7 @@ include H
 
 omit [Fintype ι] in
 lemma IsLayering.isKHighest_and_isHarmonic {P} (hP : P = ∏ t, det (of fun i j ↦
-  X (T.varEquiv (ρ t i, κ t j)))ᵀ) : l.IsKHighest T.oscRows ν P ∧ T.swap.IsHarmonic P := by
+  X (T.varEquiv (ρ t i, κ t j)))ᵀ) : l.IsKHighest T.oscRows ν P ∧ T.fockDualPair_swap.IsHarmonic P := by
   simp +contextual [-pairSign, ← C_mul', oscRows_E_eq_polarisation_sub, polarisation,
     (by simpa [-sum_boole, -pairSign] using (fun a b (s : ℤˣ) (_ : a = b ∨ ε a = ε b ∧ s * l b < s *
     l a) ↦ hP ▸ derivation_prod_det (.mk' (∑ c with T.varSign (b, c) = s, @X ℂ _ _ (T.varEquiv (a,
@@ -62,7 +62,7 @@ omit [Fintype ι] in
 /-- If (ρ, κ) are layers as in `IsLayering` for the rows and (κ, ρ) for the columns, the product of
 the minors on (ρ_t, κ_t) is nonzero, highest of weight ν for rows and ν' for columns, and
 satisfies `IsHarmonic` both ways. -/
-lemma IsLayering.joint_highest_prod_det {ν'} (H' : IsLayering T.swap l' ν' κ ρ) {P} (hP : P =
+lemma IsLayering.joint_highest_prod_det {ν'} (H' : IsLayering T.fockDualPair_swap l' ν' κ ρ) {P} (hP : P =
   ∏ t, det (of fun i j ↦ X (T.varEquiv (ρ t i, κ t j)))) : T.IsJointHighest l l' P ν ν' :=
   ⟨by simpa [*, prod_eq_zero_iff, det_apply] using (fun t ↦ (rename_injective _
   (T.varEquiv.injective.comp ((H.1 t).prodMap (H'.1 t)))).ne (det_mvPolynomialX_ne_zero _ ℂ)),
@@ -185,7 +185,7 @@ lemma isHalfEdge_of_oscillatorPair {T : _ → _} (hp : ∀ w, OscillatorPair (T 
     bumpProduct (α a), ?_⟩⟩) (isCuspKernel_typeKernel (l := -l) (hΦ · |>.hasLargeGap.hasGap_neg))
   introv W hy
   obtain ⟨⟨L, hL⟩, ⟨_, _, hC⟩, B, ⟨⟩⟩ := Θ.exists_clm_lift (hy.isForm_mem_rapidFunctions h),
-    Θ.exists_norm_theta_mul_le (hy.isForm_mem_rapidFunctions h), (hΦ · |>.swap.hasLargeGap le_rfl), hy.1
+    Θ.exists_norm_theta_mul_le (hy.isForm_mem_rapidFunctions h), (hΦ · |>.isJointHarmonic_swap.hasLargeGap le_rfl), hy.1
   have M v g : _ = S.lift Θ (V.integrated (piTensor v) f) y g := (hL (V.integrated _ f) g).trans (by
     erw [← (A v (_ ∘L V.integrated.flip f)).2, ← hy.3 h.1.2]
     simp [← W, ← hL, ↓Θ.lift_omega_left hy.1, Space.lift, ← integral_const_mul]
@@ -215,7 +215,7 @@ Known result: Joint harmonics and global theta lifts between discrete series typ
 lemma isEdge_of_isJointHarmonic (hΦ : ∀ w, IsJointHarmonic (.std t s (γ w) (-γ' w)) (l' w) (-l w) (Φ
   w)) : IsEdge (realPairWeil γ γ') (typeKernel l s) (typeKernel l' t) ↑(∏ w, rename (w, ·) (Φ w)) :=
   piTensor_polyVector Φ ▸ ⟨neg_neg l ▸ isHalfEdge_of_oscillatorPair (fun _ ↦ .oscillatorPair_swap
-  oscillatorPair_detTwist) (hΦ · |>.swap)
+  oscillatorPair_detTwist) (hΦ · |>.isJointHarmonic_swap)
   (by simp), by simpa +unfoldPartialApp [typeKernel, ← conj_dsKernel_neg (hΦ _).gap',
   ← (conj_dsKernel_neg (hΦ _).gap), Pi.star_def] using
   isHalfEdge_of_oscillatorPair (fun x ↦ oscillatorPair_detTwist) hΦ (by simp)⟩

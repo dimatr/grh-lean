@@ -191,7 +191,7 @@ end
 
 /-- From splittings of V over V₀ (rank p) and V₀ over V₁ (rank q), the splitting of V over V₁
 with frames (k, ik'), (l, il') and embedding ii'. -/
-def comp [Fintype q] (D' : V₀.Splitting V₁ q) : V.Splitting V₁ (p ⊕ q) := by
+def splitting_comp [Fintype q] (D' : V₀.Splitting V₁ q) : V.Splitting V₁ (p ⊕ q) := by
   use D.k.fromCols (D.i * D'.k), D.l.fromCols (D.i * D'.l), D.i * D'.i <;>
   simp +arith [D.card_eq, D'.card_eq, ← Matrix.mul_assoc] <;> simp
 
@@ -507,7 +507,7 @@ lemma IsAdapted.omega_name_of_isMixedLaw (hS : S.IsConjDisjoint) (hΨ : IsSchwar
   obtain ⟨c, rfl : ∑ _ ∈ _, _ = _⟩ := exists_schrodingerComb_eq hS hΨ
   rw [show D.sliceDatum S g t _ x = ∑ y ∈ _, c y • D.sliceDatum S g t _ x by
     simpa [mul_left_comm (psi₀ E _), finFrameVector, add_comm (_ *ᵥ x), add_assoc] using fun _ ↦
-      integral_finsetSum _ fun y _ ↦ (IsSchwartzBruhat.comp ((t⁻¹.1 * D.kCoord * g.mat).map snd)
+      integral_finsetSum _ fun y _ ↦ (IsSchwartzBruhat.isSchwartzBruhat_comp ((t⁻¹.1 * D.kCoord * g.mat).map snd)
       (by simp [← coe_snd]) _).isSchwartzBruhat_integrableOn (by fun_prop)]
   simp [*]; congr!; obtain ⟨a, w, b, rfl⟩ := D.exists_eq_finFrameVector g t ‹_›
   simp_rw [smul_finFrameVector, hT.apply_omega_rho_finFrameVector, h.omega_projOn_of_isMixedLaw hT

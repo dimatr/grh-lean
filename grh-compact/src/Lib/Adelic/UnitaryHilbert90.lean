@@ -93,4 +93,4 @@ lemma unitary_hilbert90_at_level (s : U 1) (sM : star m = m) (t : IsTameAtLevel 
   choose g _ _ a b using exists_fixed_orthonormal_frame hO he hc uc hτ (star k * k).isUnit (by simp)
     (by simpa [conjTranspose_map _ hτ, ← inv_val_eq_conjTranspose] using congr($Hᴴ * $H))
   use of isUnit_one (k * g) (by simpa using b)
-  simp [Units.ext_iff, U.map, ← mul_assoc, H, a]; simp [*, mul_add, ← smul_add]
+  simp [Units.ext_iff, U.u_map, ← mul_assoc, H, a]; simp [*, mul_add, ← smul_add]

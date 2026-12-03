@@ -20,7 +20,7 @@ lemma ratConj_eigenReflection {ε μ} {y : GL n E} z : ratConj z (eigenReflectio
 
 lemma isSignedFrame_mul_iff z (h : g ∈ GU E n) : IsSignedFrame (x * g) ℓ ↔
   IsSignedFrame (toFinGL z * x) (ratConj z ℓ) :=
-  ⟨(by simpa [mul_assoc] using ·.mul z (inv_mem h)), (by simpa [ratConj] using ·.mul z⁻¹ h)⟩
+  ⟨(by simpa [mul_assoc] using ·.isSignedFrame_mul z (inv_mem h)), (by simpa [ratConj] using ·.isSignedFrame_mul z⁻¹ h)⟩
 
 lemma finsum_countTerm_eq_sum w (h : (countTerm ε f 1).support.Finite) : ∑ᶠ c, countTerm ε f w c =
   ∑ c ∈ h.toFinset, countTerm ε f 1 c * w c.out.2.1.1.charpoly c.out.2.2 := by

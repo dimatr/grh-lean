@@ -207,7 +207,7 @@ abbrev IsAppellHumbert.thetaShiftEnd (a : B.dualLattice) := (B.thetaShift a).res
 
 omit hB
 
-lemma thetaSpace.mul : g ∈ B'.thetaSpace χ' → f * g ∈ (B + B').thetaSpace (χ * χ') := by aesop
+lemma thetaSpace.thetaSpace_mul : g ∈ B'.thetaSpace χ' → f * g ∈ (B + B').thetaSpace (χ * χ') := by aesop
 
 lemma thetaSpace.thetaSpace_pow n : f ^ n ∈ (n • B).thetaSpace (χ ^ n) := by aesop
 

@@ -50,18 +50,18 @@ lemma isIntMatrix_scaleAt_sub_one {κ} [Fintype κ] (p : (𝔸f E)ˣ) o (hp : �
   Valued.v (p.1 (star w)) = 1) {k : Gf E κ} (h : k.1 ∈ congruenceGL (Ô E ∙ ↑p) fun () ↦ o) :
   IsIntMatrix (Ô E) (scaleAt p⁻¹.1 o * ((k.1.1 - 1) * scaleAt (star p⁻¹.1) o)) := by
   rcases h.2, star_mem_Ô ∘' mem_span_unit_iff.1 ∘'
-    (U.inv_val_eq_conjTranspose k ▸ (inv_mem h).2 ()), h.1.isIntMatrix.sub .one
+    (U.inv_val_eq_conjTranspose k ▸ (inv_mem h).2 ()), h.1.isIntMatrix.sub .isIntMatrix_one
   simp_all [star_mul, ← Matrix.conjTranspose_apply, mem_Ô, ↓mem_span_unit_iff]; intros
   cases hp ‹_› <;> simp_all [v_inv]
 
 lemma inclHFin_mem_latStabilizer : S.inclHFin k ∈ S.latStabilizer ↔ ↑k ∈ congruenceGL
-  (Ô E ∙ ↑S.piBar) fun () ↦ 𝔰.k₀ := .trans ⟨(·.isIntMatrix.sub .one), by simp_all [latStabilizer,
+  (Ô E ∙ ↑S.piBar) fun () ↦ 𝔰.k₀ := .trans ⟨(·.isIntMatrix.sub .isIntMatrix_one), by simp_all [latStabilizer,
   ← unitaryLevel_one, S.isUnimodular_latMiddle.isUnimodular_splitGram.mem_unitaryLevel, -IsIntMatrix]⟩
   ((S.forall_inclHFin_sub_one_iff _ (by simp)).trans ⟨fun h ↦
   (S.isIntMatrix_middleBaseChange_mul.2.1 (by
     simpa +contextual [Matrix.mul_assoc, ← star_mul, -Matrix.diagonal, -IsIntMatrix] using
-      IsIntMatrix.mul h (N := scaleAt (star S.piBar.1) 𝔰.k₀) (by simp [piBar_mem, star_mem_Ô]))).imp
-  (mem_Kf.2 <| by simpa using ·.add .one) (by simp),
+      IsIntMatrix.isIntMatrix_mul h (N := scaleAt (star S.piBar.1) 𝔰.k₀) (by simp [piBar_mem, star_mem_Ô]))).imp
+  (mem_Kf.2 <| by simpa using ·.add .isIntMatrix_one) (by simp),
   S.isIntMatrix_middleBaseChange_mul.1 ∘ isIntMatrix_scaleAt_sub_one _ _ (by grind [N_split])⟩)
 
 lemma reduction_inclHFin_eq_one_iff h i w : S.filling_reduction ⟨_, h⟩ i w = 1 ↔

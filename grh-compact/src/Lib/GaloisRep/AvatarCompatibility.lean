@@ -501,7 +501,7 @@ lemma exists_quadratic_step E [Field E] [EmbeddedNumberField E] [IsCMField E] [S
     simp [y, mul_pow, ↓← map_pow, hb, -map_neg, t]; field_simp [ite_eq_iff]
     exact_mod_cast by grind [star_mul, star_star]
   have := by simpa [y] using congr($hy = 0)
-  let χ : QZChar _ := ⟨_, ((isLocallyConstant_smul b).comp (if · = b then 0 else .mk
+  let χ : QZChar _ := ⟨_, ((isLocallyConstant_smul b).comp (if · = b then 0 else .qZ_mk
     2⁻¹)).continuous, fun g h ↦ by cases S g hb <;> cases S h hb <;> simp [*]⟩
   have H {g} : (symmetrise χ).1 g = 0 ↔ g y = y := by cases S g hb <;> cases S g (by
            rw [← map_pow cmConj, hb, cmConj_algebraMap]) <;> simp [*, y, χ, conjGal]
@@ -544,7 +544,7 @@ lemma IsWeakBaseChange.exists_attached_descent {ℓ} [ThePrime ℓ] [PadicIso �
   obtain ⟨hφ, o⟩ := isOpenEmbedding_galois_restrict (Γ' := Gal(Ω/L))
     (AlgEquiv.restrictScalarsHom E) (by simp), (QZChar.isOpen_ker _).inter (QZChar.isOpen_ker χ)
   refine (fun c ↦ ⟨o, fun h A ↦ ?_, r'.comp i, c, by simp⟩) ⟨hr'.1.comp (hφ.continuous_iff.2
-    continuous_subtype_val), (hr'.2.1.comp L.fixingSubgroupEquiv.toMonoidHom).comp _,
+    continuous_subtype_val), (hr'.2.1.isTraceNondeg_comp L.fixingSubgroupEquiv.toMonoidHom).isTraceNondeg_comp _,
     o.isOpenMap_subtype_val, (hr'.2.2.2 · · |>.and (eventually_mostFrobenii he'.2 fun y ↦
     (· y.prime_q)) |> mostFrobenii_push hφ _ |>.mp (eventually_mostFrobenii
     (he.2.and ((finite_ramified o).and hs.1.cj.compl_mem_cofinite)) fun x ⟨y,
@@ -555,7 +555,7 @@ lemma IsWeakBaseChange.exists_attached_descent {ℓ} [ThePrime ℓ] [PadicIso �
       (show _ → _ → P' u = P x.w by simp_all [HasHeckePolyAt, heckePoly, he'.1, smul_left_inj]) d.2
       ((hs.2 _ z u i).2 ⟨by simp [(x.isPlaceOver.artinAt_trivial_iff_decompGroup_le _).2 fun _ h ↦
       (D h).2], G⟩ _ _ (y x.prime_q).2).2 ▸ b _ rfl))⟩
-  choose Z h using c.2.1.exists_conj_of_trace_eq _ (.id ..) (h.2.1.comp N.subtype).hasSemiprimeSpan
+  choose Z h using c.2.1.exists_conj_of_trace_eq _ (.id ..) (h.2.1.isTraceNondeg_comp N.subtype).hasSemiprimeSpan
     (c.trace_eq h · rfl)
   refine (local_clauses_of_retract 1 (algebraMap ..) (by simp) (by simp) hφ ((hφ.continuous.1 _
     o).mem_nhds N.one_mem) (fun _ ↦ (h ⟨_, ·⟩)) Z.4).imp_right (.imp (fun b _ _ ↦
@@ -628,8 +628,8 @@ I. -/
 lemma exists_sorted_of_detChar {F} [Field F] [Valued F _] [CompactSpace 𝒪[F]] {N} {ρ : Rep ℂ (GL
   (Fin N) F)} [IsSmoothRep ρ.ρ] {ϖ B x} (hϖ : v ϖ.1 = .exp (-1)) [∀ x, Module.Finite ℂ ((cyclicSpan
   ρ.ρ x).submoduleOf (levelSpace ρ.ρ proIwahori 1))] (hB : IsUnitary ρ.ρ B) {n r χ} [Fintype n] (e :
-  n ≃ _) (hχ : Injective χ) {m : Fin r → _} (hm : ∑ a, m a = N) (hx : ∀ k, intGL.map (residue 𝒪[F])
-  k = 1 → ρ (reindexGL e k.1) x = x) {s : _ → _} (_ : ∀ g, intGL.map (residue _) (s g) = g) (h : ∑ᶠ
+  n ≃ _) (hχ : Injective χ) {m : Fin r → _} (hm : ∑ a, m a = N) (hx : ∀ k, intGL.intGL_map (residue 𝒪[F])
+  k = 1 → ρ (reindexGL e k.1) x = x) {s : _ → _} (_ : ∀ g, intGL.intGL_map (residue _) (s g) = g) (h : ∑ᶠ
   g, star ((∏ a, (detChar (χ a)).rankPart (m a)).evalGL g) • ρ (reindexGL e (s g).1) x ≠ 0) : ∃ y ∈
   cyclicSpan ρ.ρ x, ∃ θ, IsIwahoriEigen ρ (torusChar θ) y ∧ (Antitone fun i ↦ ‖(θ i ϖ : ℂ)‖) ∧ ∀ t
   (h : v t.1 = 1), ∏ i, (X - C (θ i t).1) = ∏ a, (X - C (χ a (residue 𝒪[F] ⟨t, h.le⟩))) ^ m a := by
@@ -641,8 +641,8 @@ lemma exists_sorted_of_detChar {F} [Field F] [Valued F _] [CompactSpace 𝒪[F]]
   choose _ h using by simpa using (sum_evalGL_prod_eq_zero_iff b (fun _ ↦
     lift_detChar (faithfulChar 𝓀[F]) rfl) _ (by grind)).2.mt h
   set y : ρ := Finset.sum ..
-  have hu g : (BlockTriangular _ e → _ = (∏ i, χ (b i) (intGL.map (residue _) g i i)) • y) ∧ (_ →
-    ∃ c, ρ (reindexGL e g) y = c • y) := (fun E : ∀ h, _ = (∏ a, χ a (blockHom b a ⟨intGL.map
+  have hu g : (BlockTriangular _ e → _ = (∏ i, χ (b i) (intGL.intGL_map (residue _) g i i)) • y) ∧ (_ →
+    ∃ c, ρ (reindexGL e g) y = c • y) := (fun E : ∀ h, _ = (∏ a, χ a (blockHom b a ⟨intGL.intGL_map
     (residue _) g, h⟩).1.det) • y ↦ ⟨fun h ↦ (E fun _ _ c ↦ h (hb.reflect_lt c)).trans (by
     rw [← prod_fiberwise b]; congr!; rw [det_of_isUpperTriangular h.submatrix, map_prod]; congr!
     omega), (⟨_, E ·⟩)⟩) fun h ↦ by simpa [y, Finset.smul_sum, smul_smul, *] using .symm (sum_equiv
@@ -862,7 +862,7 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
     obtain ⟨⟨K, k⟩, σ, hσ⟩ := hb x y z, ((C i).holomorphicAt_point a.P 0 h0).exists_isJet .id
     have T x :
       IsJet (f.ballPoint a.P · |> (C i).point |>.left) 0 (.applyₗ x) (specMap (TrivSqZeroExt.map
-      (.applyₗ x)).1 ≫ σ) := (by simp [PointFn.isRegularOn_ofSection _ _, hσ · · ·, LandsIn.comp])
+      (.applyₗ x)).1 ≫ σ) := (by simp [PointFn.isRegularOn_ofSection _ _, hσ · · ·, LandsIn.landsIn_comp])
     have S x := ((T x).comp_hom _).isJet_congr (.of_forall fun _ ↦ congr($(hc _).1))
     exact ⟨.of ℂ _, ⟨Over.homMk _ ((hσ.comp_base_eq fun _ ↦ Over.w _).trans (map_comp ..).symm)⟩,
       K, by simp [(f.torus 0).isPeriodMap.finrank_eq_abelianDim], congr(⟨$(Over.OverMorphism.ext
@@ -877,8 +877,8 @@ lemma exists_model {E} [Field E] [CMBase E] {d₀} [HasQuadSubfield _ E]
   choose V α b ρ' r S using (C i).exists_arc z
   rcases ρ.charP ρ.injective, charP_of_injective_ringHom ρ'.injective, @Fintype.toLocallyFiniteOrder
   refine (U.congruence_step hβ (S (hc b)) residue_surjective rfl (w.1.isMaximal.eq_of_le (ker_ne_top
-    _) fun a h ↦ ?_) (hG _ H) H (fun _ ↦ f ▸ pow_mul' ..) (S <| h · |>.2 b)).elim fun W G ↦ .mono
-    (.mono ((FreeAbelianGroup.equivFinsupp _).injective (Finsupp.ext
+    _) fun a h ↦ ?_) (hG _ H) H (fun _ ↦ f ▸ pow_mul' ..) (S <| h · |>.2 b)).elim fun W G ↦ .cancels_mono
+    (.cancels_mono ((FreeAbelianGroup.equivFinsupp _).injective (Finsupp.ext
     (IncidenceAlgebra.moebius_inversion_bot _ 0 (fun A ↦ by by_cases W ≤ A <;> simp [‹_›, sum_ite,
     ← @Int.cast_inj ℂ, prod_eq_zero (i := 0), q_binomial_submodule,
     zero_lt_iff, ne_bot_of_le_ne_bot G.1, ← card_ResField, Finsupp.single_apply, -zsmul_eq_mul,
@@ -1063,12 +1063,12 @@ lemma exists_test_function {w₀ w₁ J χ π} {φ : W} (h₂ : φ ∈ levelSpac
     (.scalar _ (principalIdele (.mk0 N (mod_cast n))))⁻¹) (sep_subset ..) 1 (by simpa) hw₁' _
     (by simp [commute_scalar_GL]) ⟨mul_mem ⟨N * N, by simpa, 1, gram_inv_of_gram_eq (by
     simp [smul_one_eq_diagonal, -map_natCast])⟩ (by simp), by simpa [← nsmul_eq_mul'] using! hz⟩
-  have o := spanOn.mul u₀ hc (forall_mem_range.2 fun _ _ ↦ Subgroup.mul_mem _ (by
+  have o := spanOn.spanOn_mul u₀ hc (forall_mem_range.2 fun _ _ ↦ Subgroup.mul_mem _ (by
     simp [dualComponent, evalAt_conjAtSplit_of_ne _ h.symm (by grind [star_star])]))
   have C : Commute (b₀ * c) _ := Subtype.ext (Commute.span_left (Set.forall_mem_image.2 fun _ h ↦
     .span_right (by simp (maxDischargeDepth := 3) [commute_conjAtSplit h, commute_scalar_GL]) _ u₁)
     _ o)
-  have d := spanOn.mul (D'' := {g | ∃ s, StrictMono (v <| s · |>.1) ∧ ∃ k l : proIwahori, dualComponent _ g = k.1 *
+  have d := spanOn.spanOn_mul (D'' := {g | ∃ s, StrictMono (v <| s · |>.1) ∧ ∃ k l : proIwahori, dualComponent _ g = k.1 *
     diagGL s * l.1}) u₁ o (fun | _, ⟨j, rfl⟩, g, p => ⟨(.mk0 N (mod_cast n) * t ·), by
        simpa [StrictMono, zero_lt_iff, n], j, 1, by simp [↓map_mul, ↓dualComponent_conjAtSplit, ↓MonoidHom.mem_ker.1 p.2,
        dualComponent, invTransposeGL, Equiv.symm, Units.ext_iff, Matrix.map_natCast, map_zero]⟩)
@@ -1082,7 +1082,7 @@ lemma exists_test_function {w₀ w₁ J χ π} {φ : W} (h₂ : φ ∈ levelSpac
     ((injective_iff_map_eq_zero _).1 I ⟨⟨_, .mono (residuePreimage ..).mem_nhds_one (by simpa using!
     ih.1)⟩, (Subtype.ext <| ih.1 ·)⟩ ∘ Subtype.ext ∘ Submodule.coe_eq_zero.1) (ih.2 congr($(·)))))⟩
   obtain ⟨g, ⟨t, ht, k, l, h⟩, e⟩ := spanOn.exists_mem_of_cosetFn_ne_zero (m.rec (by simpa) fun _ ↦
-    (spanOn.mul · d (by exact fun _ ⟨t, ht, k, l, h⟩ _ ⟨s, hs, k', l', _⟩ ↦
+    (spanOn.spanOn_mul · d (by exact fun _ ⟨t, ht, k, l, h⟩ _ ⟨s, hs, k', l', _⟩ ↦
     (exists_unipotent_conj_mem_proIwahori hs.monotone (l * k').2).elim fun x ⟨hx, H⟩ ↦
     ⟨t * s, by simpa using! ht.mul hs, k * ⟨_, conj_unitriangular_mem_proIwahori ht.monotone hx⟩,
     ⟨_, H⟩ * l', by simp [*, mul_assoc]⟩)) : _ ^ (m + 1) ∈ _) hy
@@ -1168,7 +1168,7 @@ lemma exists_occursInWeight {E} [Field E] [CMType E] {a d₀} [HasQuadSubfield d
   have A L := List.prod_hom_rel L (f := tauHecke) (g := ↿θ) (r := fun x t ↦
     ↑x ∈ spanOn ℂ (GU E (Fin a) ⊓ (dualComponent w₁).ker).carrier ∧
     (rightRegular ℂ ..).asAlgebraHom x.1 φ = t • φ) ⟨subset_span ⟨1, by bound⟩, by simp⟩
-    fun p _ _ h ↦ ⟨spanOn.mul tau_mem_spanOn h.1 fun _ ⟨U, Q⟩ ↦ Q ▸ fun _ ↦ Subgroup.mul_mem _
+    fun p _ _ h ↦ ⟨spanOn.spanOn_mul tau_mem_spanOn h.1 fun _ ⟨U, Q⟩ ↦ Q ▸ fun _ ↦ Subgroup.mul_mem _
     ⟨(heckeIsogeny_mem_GUPlus ..).1, by clear * - hs; simp [heckeIsogeny, dualComponent]; erw
     [evalAt_centralScalar_of_ne, evalAt_conjAtSplit_of_ne] <;> simp <;> grind only [IsSafe,
     below_star, star_star, hs.places]⟩, by simp [tauHecke, *, smul_smul, mul_comm]; rfl⟩
@@ -1386,7 +1386,7 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
     Submodule.span_le.2 fun _ ⟨x, e⟩ ↦ e ▸ ⟨⟨fun y z ↦ H ⟨_, hu.star_ne⟩ k₃.1 |>
     fun G ↦ by simpa [← (by simpa using G · 1 1)] using G _ y 1,
       fun z ↦ (dite_eq_right fun ⟨p, e⟩ ↦ · (by
-    simpa [s, ratConj] using IsSignedFrame.mul ⟨_, O p.2⟩ p.1 (mul_mem (QuotientGroup.eq.1 e).1
+    simpa [s, ratConj] using IsSignedFrame.isSignedFrame_mul ⟨_, O p.2⟩ p.1 (mul_mem (QuotientGroup.eq.1 e).1
       (inv_mem (centralScalar_mem_GU x).1))))⟩, by simp [funext_iff, hc, ← mul_assoc]⟩
   choose ω ψ hψ' hψ cen using @exists_eigencharacter ℂ _ _ _ _ _ _ (.of_fg (.of_le .of_finite mem))
     _ _ _ apply_mem_cyclicSpan
@@ -1595,8 +1595,8 @@ lemma sphericalCompat_of_odd {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E] [
     (@hs · |>.exists_attached_descent (hr w.isPlaceOver_placeOver hp) Z he)
   obtain ⟨⟨m, G⟩, ⟨C, d, o, -⟩, z⟩ := @G 0, hρ 0, (mt <| @hp 0 · ∘ _root_.le_add_left ∘ S.le_sup)
   let K := (⨅ T, (ρ (T + m)).ker.map (Subgroup.subtype _)).normalCore
-  choose Q c using fun T ↦ (d.comp (inclusion inf_le_left)).exists_conj_of_trace_eq _ (.id ..)
-    ((hρ (T + m)).2.1.comp (inclusion inf_le_right)).hasSemiprimeSpan fun _ ↦
+  choose Q c using fun T ↦ (d.isTraceNondeg_comp (inclusion inf_le_left)).exists_conj_of_trace_eq _ (.id ..)
+    ((hρ (T + m)).2.1.isTraceNondeg_comp (inclusion inf_le_right)).hasSemiprimeSpan fun _ ↦
     (hρ 0).trace_eq (hρ _) _ rfl
   have k {T} g h (a : h ∈ K) p : ρ 0 ⟨g.1 * h, p⟩ = Q T * ρ (T + m) g * (Q T)⁻¹ := by
     obtain ⟨y, e, rfl⟩ := Subgroup.mem_iInf.1 (normalCore_le _ a) T

@@ -33,7 +33,7 @@ variable {c c' : ℝ} {y y' : PrimePadicIso → ℂ}
 
 /-- Monotonicity of the height: if the family y has height at most c, c ≤ c', and |ι(y'_ι)| ≤
 |ι(y_ι)| for every prime l and ι : ℂ ≅ ℚ̄_l, then y' has height at most c'. -/
-lemma HeightLe.mono (h : HeightLe c y) (hc : c ≤ c') (hy : ∀ ι :
+lemma HeightLe.heightLe_mono (h : HeightLe c y) (hc : c ≤ c') (hy : ∀ ι :
   PrimePadicIso, ‖ι.2 (y' ι)‖ ≤ ‖ι.2 (y ι)‖) : HeightLe c' y' := h.imp fun _ ↦ by gcongr; aesop
 
 /-- If reals e_l have sum at most c over every finite set of primes, and |ι(y_ι)| ≤ exp(e_l) for

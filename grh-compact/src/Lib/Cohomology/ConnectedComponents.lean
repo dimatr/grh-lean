@@ -23,7 +23,7 @@ open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfuncto
 attribute [local simp] OverMorphism.ext_iff fibreProd
 variable {X Y W : PointFunctor} (u : W ⟶ X) (s : X ⟶ Y)
 
-lemma HV.hV_map_comp {Λ n} x : map Λ (u ≫ s) n x = map Λ u n (map Λ s n x) := by simp [H.map]
+lemma HV.hV_map_comp {Λ n} x : hV_map Λ (u ≫ s) n x = hV_map Λ u n (hV_map Λ s n x) := by simp [H.map]
 
 lemma baseChangeOf.baseChangeOf_ext {A R s φ B} {x y : @baseChangeOf X R s A φ B} (h : x.1.1 = y.1.1) (e : ∀ a,
   x.1.2.1.hom a = y.1.2.1.hom a) : x = y := congr(⟨($h, ⟨$(by aesop)⟩), _⟩)
@@ -51,7 +51,7 @@ variable {Λ R} {S : CommRingCat} (s : X ⟶ reprBy R) {T} {q : X ⟶ Y} {α} [P
 turns filtered limits of functors affine over Y into colimits (`IsCohomContinuous`), then it is
 continuous over X. -/
 lemma IsCohomContinuous.of_isRelAffine (h : IsRelAffine q) (hY : IsCohomContinuous Λ Y) :
-  IsCohomContinuous Λ X := fun _ _ _ _ c ↦ (hY (c := (map q).mapCone c) · ∘ (· · |>.comp h))
+  IsCohomContinuous Λ X := fun _ _ _ _ c ↦ (hY (c := (map q).mapCone c) · ∘ (· · |>.isRelAffine_comp h))
 
 /-- For a decreasing family V of subfunctors of Y, the direct system a ↦ H^n(V_a, Λ) with
 restriction maps, computed on test rings with locally constant Λ-valued coefficients. -/
@@ -116,12 +116,12 @@ lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : Has
     .mk (p · |> (cech.proj · _ 0)) ≫ p ≫ .mk fun _ ↦ hom _)) (raiseCone ((cechFunctor _).mapCone a))
     (evaluationJointlyReflectsLimits _ (let v := (evaluation ..) ·; fstSndJointlyReflectLimit
     (c := v.mapArrow.mapCone a) (isLimitOfPreserves (uliftCoyoneda ⋙ v) (isColimit _).op)
-    (isLimitOfPreserves v hc) |> isLimitOfPreserves (cech ..))) (.comp ?_ <| .comp ?R <| d ·)
+    (isLimitOfPreserves v hc) |> isLimitOfPreserves (cech ..))) (.isRelAffine_comp ?_ <| .isRelAffine_comp ?R <| d ·)
   erw [(hc.hom_ext fun _ ↦ ?_ : _ ≫ _ = reprMap (post ..) ≫ _), mapOnTests, whiskerLeft_comp]
   apply range_comp_le
   simp; erw [← ε.2, map_π_assoc, fac, ← map_comp_assoc, ← op_comp, θ.2, ← ι_post]
-  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).isRelAffine_baseChange (.flip isPullback_cech),
-    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.isRelAffine_baseChange isPullback_fibreProd.flip))]
+  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.isRelAffine_comp ?R).isRelAffine_baseChange (.flip isPullback_cech),
+    .isRelAffine_comp (.map uliftCoyoneda _) (.isRelAffine_comp (.of_isIso ..) (r.isRelAffine_baseChange isPullback_fibreProd.flip))]
 end
 
 -- part: Lib.General.Algebra.TensorCohomology
@@ -140,12 +140,12 @@ variable {C C'} [Category C] [Category C'] {S T M} [CommRing S] [CommRing T] [Al
   {N K : AbFunctor C} {N' : AbFunctor C'} {n} (β : φ ⋙ Φ ⟶ Φ') (α : N' ⟶ φ ⋙ N)
 
 @[simp] lemma baseChangeMap_tmul m x : baseChangeMap T M N Φ n (m ⊗ₜ x) =
-  push N (tensorWith.mk T m Φ) n x := (rfl)
+  push N (tensorWith.tensorWith_mk T m Φ) n x := (rfl)
 
 /-- For β: Φ∘φ → Φ' of functors to S-modules and α: N' → N∘φ, the comparison map H^n(N, Φ) →
 H^n(N', Φ') as an S-linear map. -/
 noncomputable def Comparison.pullₗ n : H N (moduleCoeff Φ) n →ₗ[S] H N' (moduleCoeff Φ') n :=
-  {(ofModuleHom _ β).pull α n
+  {(ofModuleHom _ β).comparison_pull α n
   with map_smul' _ := by apply pull_push ⟨φ, _⟩; ext; apply_rules [ULift.ext, LinearMap.map_smul]}
 
 lemma baseChangeMap_pull x : baseChangeMap T M _ _ n ((pullₗ β α n).lTensor M x) = pullₗ
@@ -336,8 +336,8 @@ lemma IsRelAffine.isRelAffine_preimage (h : IsRelAffine U.ι) (f : X ⟶ Y) : Is
 Hⁿ(U) × Hⁿ(V) is injective if Hᵐ(U) × Hᵐ(V) → Hᵐ(U ∩ V) is onto for all m < n, and bijective
 if U ∩ V has points only in zero rings. -/
 lemma HV.mayer_vietoris_injective (d : IsCohomDense (locConstCoeff Λ) (((U ⊔ V).preimage
-  W.ι).subfunctor_whisker testIncl)) n : ∀ {T} (e : T = U ⊓ V), let P := (map Λ (homOfLe l) n).prod (map Λ
-    (homOfLe l') n); ((∀ m < n, ∀ z, ∃ x y, map Λ (homOfLe (e ▸ inf_le_left)) m x - map Λ (homOfLe
+  W.ι).subfunctor_whisker testIncl)) n : ∀ {T} (e : T = U ⊓ V), let P := (hV_map Λ (homOfLe l) n).prod (hV_map Λ
+    (homOfLe l') n); ((∀ m < n, ∀ z, ∃ x y, hV_map Λ (homOfLe (e ▸ inf_le_left)) m x - hV_map Λ (homOfLe
     (e ▸ inf_le_right)) m y = z) → Injective P) ∧ ((∀ B, T.toFunctor B → (0 : B) = 1) → Bijective P)
   | _, rfl => have r := (isCohomEquiv_iff_range (g := homOfLe (by simp; tauto : U.subfunctor_whisker testIncl ⊔
       V.subfunctor_whisker _ ≤ W.subfunctor_whisker _)) (by aesop (add simp [homOfLe, toFunctor]))).2 d.isCohomEquiv; by

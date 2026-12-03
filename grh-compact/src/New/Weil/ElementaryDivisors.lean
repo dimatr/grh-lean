@@ -33,7 +33,7 @@ variable {N k n W O X E H} [NeZero N] [CommRing W] [IsLocalRing W] [CommRing O] 
 omit [Fintype E] in
 lemma card_le_finrank_translatesIn {s G B} (h : ∀ j ∈ s, ∀ i, (R * Q) i j = ite (i = j) 1 0)
     (hs : ∀ j ∈ s, ∀ x, Q.col j ∘ (x, ·) ∈ T.translatesIn n G (maximalIdeal O) B) :
-    #s ≤ finrank (ResidueField O) (X → (map (residue O) T).translatesIn n G ⊥ B) :=
+    #s ≤ finrank (ResidueField O) (X → (twistingData_map (residue O) T).translatesIn n G ⊥ B) :=
   card_coe s ▸ LinearIndependent.fintype_card_le_finrank (b := fun j x ↦ ⟨residue O ∘ Q.col j ∘ (x,
   ·), by simp_all [translatesIn, letterRep_map, ← map_sum]⟩)
   (linearIndependent_iff.2 fun g hg i ↦ by simpa [mul_sum _, sum_comm, mul_left_comm, h,
@@ -45,7 +45,7 @@ with |E| + l ≤ |X|·dim of that condition over the residue field. -/
 lemma twistingData_of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h : ∀ i j, a * w ∣
     (β * M - a • 1 :) i j) (hn : ∀ u v F, Q *ᵥ u - M *ᵥ v = (a * w) • F → ∀ x, F ∘ (x, ·) ∈
     T.translatesIn n G (maximalIdeal O) B) : ∃ l, card E + l ≤
-  finrank (ResidueField O) (X → (map (residue O) T).translatesIn n G ⊥ B) ∧
+  finrank (ResidueField O) (X → (twistingData_map (residue O) T).translatesIn n G ⊥ B) ∧
   IndexDvd ⊤ (.map (β * Q).mulVecLin ⊤ ⊔ z • ⊤) (a ^ card E * z ^ l) := by
   obtain ⟨⟨U, V⟩, _, G, _, t, e⟩ := isValuationPair_top.smith_normal_form ((Q * R * M - M) * R)
   rw [← G.mul_inv_eq_iff_eq_mul] at e
@@ -56,7 +56,7 @@ lemma twistingData_of_pairing a z {w G B} (hR : R * Q = 1) (hw : ¬IsUnit w) (h 
     (by simp_all [V.mul_apply, Q.mul_apply, one_apply, by
     simpa [← ext_iff, ← Matrix.mul_assoc, hR, or_iff_not_imp_right] using
       congr(R * $e)]) ?_).trans_eq' (card_disjSum _ {i | t i ∣ a * w ∧ t i ≠ 0}), .indexDvd_trans
-    (.of_det_dvd (A := A * G.1 * Q + β * Q * R * M) ?_ ?_) (.map (.of_det_dvd (by rw [det_diagonal,
+    (.of_det_dvd (A := A * G.1 * Q + β * Q * R * M) ?_ ?_) (.indexDvd_map (.of_det_dvd (by rw [det_diagonal,
     ← prod_const, prod_filter]) le_rfl) A.mulVecLin le_rfl (le_sup_of_le_right ?_))⟩
   simpa using ⟨fun j ↦ hn (Pi.single j _) 0 _ (by aesop), fun _ _ ⟨c, h⟩ _ ↦ hn _ _ _ (by
     simpa [-mulVec_smul, h, ↓ ← mulVec_mulVec, ↓diagonal_mulVec_single,
@@ -78,7 +78,7 @@ lemma exists_depth_factorization (ha : a < r) {x} (hm : ∀ β, T.depth k n r β
   → _) (hs : Surjective fun e ↦ ((s e, ⟦(g e)⁻¹⟧) : X × _ ⧸ parahoric W (twoBlock k r))) : ∃ (Q d :
   Matrix _ _ O) (R : type_of% Qᵀ), (Q * d = of fun (e, α) (x, β) ↦ ite (s e = x) ((diagonal (T.w ^
   T.depth k n r ·) * T.letterRep n (g e) :) α β) 0) ∧ d.det ∣ T.w ^ ∑ τ ∈ range x,
-  finrank (ResidueField O) (X → (map (residue O) T).deepForms k n r τ) ∧ R * Q = 1 ∧
+  finrank (ResidueField O) (X → (twistingData_map (residue O) T).deepForms k n r τ) ∧ R * Q = 1 ∧
   ∀ j e {h : ℝ}, 2 * c ≤ h → (Q *ᵥ j) ∘ (e, ·) ∈ T.excessCond n a r (span {T.w ^ c}) h := by
   set J := of _
   have hJ φ e : (J *ᵥ φ) ∘ (e, ·) = _ *ᵥ φ ∘ _ := funext (by simp [J, -diagonal_mul]; tauto)
@@ -168,13 +168,13 @@ lemma exists_projector (hp : ¬IsUnit (T.p : O)) (ha : a + 1 = r.1) {ℓ} θ (e 
     f)) (H : ∀ β _ ν, univ.prod _ = (0 : O) ∨ _) : y ⬝ᵥ Z m *ᵥ F ∈ span {T.w ^ c} := (by
     rw [(congr(.map _ $(show _ = _ ∘ₗ (aeval _).toLinearMap by
       ext; simp [single_eq_monomial, hν m, e]
-      simp [← hS, monomial_eq])) : Z _ = .map (.map ((T.map C).frobOperator _ _ _ _) (eval₂Hom C
+      simp [← hS, monomial_eq])) : Z _ = .map (.map ((T.twistingData_map C).frobOperator _ _ _ _) (eval₂Hom C
       fun (j, v) ↦ rename (j, ·) (conjSubst (T.ι j) g (X v)))) (S l)), frobOperator_map _ _ hg]
     simp_rw [letterRep_map, map_C_mul_mul_C, ← mulVec_mulVec, dotProduct_mulVec y, funext (hν l)]
     exact sum_mem fun β _ ↦ dite _ (mul_mem_right _ _) fun q ↦ mem_span_singleton.2 (.mul_left
       (dvd_sum fun _ _ ↦ .mul_right (dvd_sum fun ν _ ↦ (H β q ν).elim (· ▸ by simp) (And.elim
       (T.pow_dvd_coeff_conj_frobOperator ha i (by lia) (by lia) g (by simp [letterConj, conjSubst,
-      linSubst, ← C_mul', map, map_mul,
+      linSubst, ← C_mul', twistingData_map, map_mul,
       mul_apply, mul_assoc, mul_comm (X _)])) · |>.mul_right _)) _) _))
   choose κ h0 h2 h1 h3 using fun P j ↦ exists_mean (twoBlock k r) (T.ι j) T.prime hp (T.o₀ * N)
     (by grind) (D := N * (n * (k * ((ℓ + 2) * T.P ^ ℓ)))) (by grind [card_residueField])
@@ -224,7 +224,7 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
   j) m : HasType ↑T.p f.range m Y ((z + κ * m + y) * (Nat.card X * Nat.card I)) := by
   have ⟨_, _, _, _, e, h1, _⟩ := big
   set c := 2 * _ + 2
-  let S := T.map (residue O)
+  let S := T.twistingData_map (residue O)
   have ha : @Fin.val k ⟨r - 1, by lia⟩ + 1 = @Fin.val k ⟨r, by lia⟩ := by lia
   obtain ⟨hu, _, x, hm⟩ := (T.w_sq ▸ hp) ∘ .pow 2, CharP.of_eq_zero S.prime
     ((residue_eq_zero_iff _).2 hp), Finite.exists_le (T.depth k n r)
@@ -249,7 +249,7 @@ lemma hasType_twisted_hecke (hp : ¬IsUnit (T.p : O)) {r ℓ κ y z} (big : Heck
   have := (IndexDvd.of_det_dvd (d'.det_transpose ▸ h₁) le_sup_left).indexDvd_comp le_top
     (key.indexDvd_comp le_top (.of_det_dvd h₀ le_sup_left))
   simp_rw [mul_left_comm, ← mul_pow, ← sq, pow_mul, w_sq, ← pow_mul, ← pow_add] at this
-  refine ⟨by simp [hY], _, ?_, this.map (f ∘ₗ ε) (by simp) ?_⟩
+  refine ⟨by simp [hY], _, ?_, this.indexDvd_map (f ∘ₗ ε) (by simp) ?_⟩
   grw [← (by bound : c / 2 ≤ y)]
   simp [Subgroup.index, card_congr J, c, ← mul_sum] at L U U' ⊢; rify at L
   linear_combination (norm := linarith!) ↑m * L + card X * card H * (↑m * U + U')

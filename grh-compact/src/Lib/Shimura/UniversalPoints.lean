@@ -38,7 +38,7 @@ lemma ThetaObject.TorusModel.isRigid_pullback {E O W} [Field E] [CMBase E] [Comm
   let Λ {R} [CommRing R] x := pullSections (.id R) (by simp) (refl (M x))
   let Q := pullSections _ h.schemeMap.w (by simp [M, h.lineBundle_eq_pull, ← lineBundle_pull_comp _,
     h.isGroupBaseChange.nsmul_id_comp] : M x = .pull (M y) _)
-  obtain ⟨hΦ, hR, N⟩ := (isSectionLift_pullSections ..).comp (Θ := Q) (exists_isSectionLift (L :=
+  obtain ⟨hΦ, hR, N⟩ := (isSectionLift_pullSections ..).isSectionLift_comp (Θ := Q) (exists_isSectionLift (L :=
     .lineBundle_pow _ _) (𝟙 _) (picClass_pow .. ▸ pull_nsmul_eq_sq_smul y.hasClassLaws.1 c)).choose_spec,
     a.uniformisation.card_torsion P.ne_zero, P.ne_zero
   obtain ⟨⟨_, h'⟩, F, ⟨⟩⟩ := exists_isSectionLift (𝟙 _) (L := M x) hΦ.picClass_eq.symm,
@@ -50,7 +50,7 @@ lemma ThetaObject.TorusModel.isRigid_pullback {E O W} [Field E] [CMBase E] [Comm
     ((apply_mem_span_image_iff_mem_span (isSectionLift_pullSections ..).injective).1 (Eq.subst (by
     ext; simp [τ, Λ, ← comp_nsmul _, (F _).2, *]; rfl) (mem_comap.1 ((h'.injective.mem_set_image
     (a := Λ x σ)).1 (span_le.2 (range_subset_iff.2 fun j ↦
-    (((isSectionLift_pullSections _ h.schemeMap.w rfl).exists_eq_smul C (h'.comp hΦ)).choose_spec
+    (((isSectionLift_pullSections _ h.schemeMap.w rfl).exists_eq_smul C (h'.isSectionLift_comp hΦ)).choose_spec
     (coordSection (a.hasThetaCoords.hasThetaCoords_pow _).1 j)).symm.subst (smul_mem _ _ (mem_map_of_mem ((fun θ ↦
     by_contra fun hσ : τ h.isGroupBaseChange.pullSection (Q θ) ∉ span B (Λ x '' _) ↦ ?_) _))))
     ((h.lineBundle_pow_eq_pull _ ▸ g.lineBundle_eq_pull ▸
@@ -62,7 +62,7 @@ lemma ThetaObject.TorusModel.isRigid_pullback {E O W} [Field E] [CMBase E] [Comm
   have s := a.hasThetaCoords.hasThetaCoords_pull 1 (J · |>.symm) fun _ ↦ id
   obtain ⟨r, _, _⟩ := by simpa using (s.exists_theta_of_isSection (s.hasThetaCoords_pow 0) (w :=
     (ω.1 ·.1)) (by simpa [IsSection, LineBundle.lineBundle_pow, inf_of_le_left] using! ω.2.1) (fun _ ↦
-    (a.uniformisation.immersive _).1.comp (by fun_prop)) fun l _ _ _ ↦
+    (a.uniformisation.immersive _).1.holomorphicAt_comp (by fun_prop)) fun l _ _ _ ↦
     by simp [ω, τ]; apply Fintype.sum_equiv (F.symm.permCongr (.subtypeEquiv (.addLeft (v l)) _))
     <;> simp_all [v, atGeneric, add_assoc])
   have K (w : span O (range (coordSection a.hasThetaCoords.1))) b (p : ∀ i,

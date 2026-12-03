@@ -52,7 +52,7 @@ instance [HasFlatValues F] : IsExactFunctor (abTensor.flip F) := (((abTensor.fli
   F).exact_tfae.out 2 4 :).1 fun _ e ↦ (exact_of_app (HasFlatValues.flat · |>.rTensor_exact _
   (exact_of_shortComplex_exact (e.map ((evaluation ..) _))))).2).rec fun _ _ ↦ ⟨⟩
 
-attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.pull H.map H.push
+attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.comparison_pull H.map H.push
   Ext.comp_assoc
 
 /-- The sum x+y of two classes x, y in Ext^a(N,F). -/
@@ -79,15 +79,15 @@ namespace TotalH
 
 /-- For an exact functor Φ, the additive map from total Ext(N,F) to total Ext(ΦN,ΦF) obtained by
 applying Φ in each degree. -/
-@[irreducible, local simp] def map :=
+@[irreducible, local simp] def totalH_map :=
   (@exists_eq (TotalH N F →+ TotalH ..) (DirectSum.map (Φ.mapExtAddHom N F))).choose
 
-lemma map_map Θ [@IsExactFunctor _ A _ _ Θ] (x : TotalH N F) : map Θ (map Φ x) =
-  map (Φ ⋙ Θ) x := by aesop
+lemma map_map Θ [@IsExactFunctor _ A _ _ Θ] (x : TotalH N F) : totalH_map Θ (totalH_map Φ x) =
+  totalH_map (Φ ⋙ Θ) x := by aesop
 
 /-- For an exact functor Φ and u in total Ext(ΦF,K), the additive map x ↦ Φx·u (Yoneda product)
 from total Ext(N,F) to total Ext(ΦN,K). -/
-def mapThenComp {K} (u : TotalH (Φ F) K) := (comp.flip u).comp (map (N := N) Φ)
+def mapThenComp {K} (u : TotalH (Φ F) K) := (comp.flip u).comp (totalH_map (N := N) Φ)
 
 variable {Φ Ψ} {x : TotalH M N} (r : R) (y : TotalH N F)
 
@@ -101,21 +101,21 @@ abbrev homClass (f : N ⟶ F) : TotalH N F := of _ 0 (mk₀ f)
 with f. -/
 abbrev pullbackAlong (f : N ⟶ F) : TotalH F G →+ TotalH N G := comp (homClass f)
 
-@[simp] lemma map_of x : map Φ (of (H N F) a x) = .of _ a (x.mapExactFunctor Φ) := by simp
+@[simp] lemma map_of x : totalH_map Φ (of (H N F) a x) = .of _ a (x.mapExactFunctor Φ) := by simp
 
-lemma map_homClass : map Φ (homClass f) = homClass (Φ.map f) := by simp
+lemma map_homClass : totalH_map Φ (homClass f) = homClass (Φ.map f) := by simp
 
-lemma totalH_map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
+lemma totalH_map_comp : totalH_map Φ (comp x y) = comp (totalH_map Φ x) (totalH_map Φ y) := by
   apply x.induction_on .. <;> apply y.induction_on .. <;> simp_all
 
 /-- For an exact functor Φ, a morphism f: G → M and x in total Ext(M,N), the image under Φ of f^*x
 is (Φf)^*(Φx). -/
-lemma map_homClass_comp {f : G ⟶ M} : map Φ (pullbackAlong f x) =
-  pullbackAlong (Φ.map f) (map Φ x) := by simp [↓totalH_map_comp]
+lemma map_homClass_comp {f : G ⟶ M} : totalH_map Φ (pullbackAlong f x) =
+  pullbackAlong (Φ.map f) (totalH_map Φ x) := by simp [↓totalH_map_comp]
 
 lemma homClass_comp g : homClass (f ≫ g) = comp (F := G) (homClass f) (homClass g) := by simp
 
-lemma map_extClass : map Φ h.extClass.toTotalH = (h.map_of_exact Φ).extClass.toTotalH := by aesop
+lemma map_extClass : totalH_map Φ h.extClass.toTotalH = (h.map_of_exact Φ).extClass.toTotalH := by aesop
 
 lemma homClass_comp_of x : pullbackAlong f (of _ n x) = of _ n (.map G f n x) := by simp
 
@@ -127,10 +127,10 @@ lemma comp_homClass_eq : pullbackAlong f = DirectSum.map (H.map G f) := by aesop
 
 lemma id_comp : pullbackAlong (𝟙 M) x = x := by ext; simp [comp_homClass_eq]
 
-lemma totalH_map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
+lemma totalH_map_id : totalH_map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restrictAlong_id _
 
-lemma naturality (η : Φ ⟶ Ψ) x : comp (map Φ x) (homClass (η F)) = pullbackAlong (η N)
-  (map Ψ x) := by apply x.induction_on .. <;> simp_all; solve_by_elim [mapExactFunctor_naturality]
+lemma naturality (η : Φ ⟶ Ψ) x : comp (totalH_map Φ x) (homClass (η F)) = pullbackAlong (η N)
+  (totalH_map Ψ x) := by apply x.induction_on .. <;> simp_all; solve_by_elim [mapExactFunctor_naturality]
 
 lemma smul_eq_comp : r • y = comp y (homClass (End.asHom (CoeffAction.act r))) := by
   apply y.induction_on .. <;> simp_all [← of_smul]; tauto
@@ -149,11 +149,11 @@ lemma homClass_comp_homClass_comp g (u : TotalH G G') : pullbackAlong f (pullbac
 
 variable (Φ) in
 /-- `map_comp`, reassociated -/
-lemma map_comp_assoc {K} (u : TotalH _ K) : TotalH.comp (TotalH.map Φ (TotalH.comp x y)) u =
-    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.totalH_map_comp,
+lemma map_comp_assoc {K} (u : TotalH _ K) : TotalH.comp (TotalH.totalH_map Φ (TotalH.comp x y)) u =
+    TotalH.comp (TotalH.totalH_map Φ x) (TotalH.comp (TotalH.totalH_map Φ y) u) := by simp [↓TotalH.totalH_map_comp,
   comp_assoc_of_eq]
 
-lemma mapThenComp_comp {K z} {u : TotalH _ K} (e : map Φ x = z) : mapThenComp Φ u (comp x y) =
+lemma mapThenComp_comp {K z} {u : TotalH _ K} (e : totalH_map Φ x = z) : mapThenComp Φ u (comp x y) =
   comp z (mapThenComp Φ u y) := e ▸ map_comp_assoc ..
 
 lemma comp_assoc_of_sq {z w} (h : comp x y = comp (N := N') z w) (u : TotalH F G) :
@@ -192,7 +192,7 @@ variable [HasFlatValues M] [HasFlatValues G] (x : TotalH M F) (y : TotalH N G) [
 
 /-- For x in total Ext(M,F), y in total Ext(N,G), with M, G of flat values, the Yoneda composite
 of M ⊗ y and x ⊗ G in total Ext(M ⊗ N, F ⊗ G). -/
-def TotalH.totalH_cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor.flip G))
+def TotalH.totalH_cup := (y.totalH_map (abTensor M)).comp (F := abTensor F G) (x.totalH_map (abTensor.flip G))
 
 lemma TotalH.cup_comp_homClass_left β : totalH_cup (comp x (homClass (F := F') β)) y =
   comp (totalH_cup x y) (homClass (abTensor.map β G)) := by simp [totalH_cup, totalH_map_comp, comp_assoc_of_eq]
@@ -225,18 +225,18 @@ variable {N N' : AbFunctor A} {Θ : C ⥤ A} {Θ'} {F' : AbFunctor C'} {c : Comp
 /-- Let y be the pull-back of x along c = (ψ, β) and A, and φ an endofunctor of C'. If σ: ψ → ψφ
 has βφ∘Fσ = s∘β and Aφ∘α = Nσ∘A, then α^*(y restricted along φ) = s_*y in total Ext(N',
 F'φ). -/
-lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h : y = c.pull A n x) (σ : _ ⟶
+lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h : y = c.comparison_pull A n x) (σ : _ ⟶
     φ ⋙ c.φ) α (e : whiskerRight σ F ≫ φ.whiskerLeft c.coeffHom = c.coeffHom ≫ s) (w :
-  α ≫ φ.whiskerLeft A = A ≫ whiskerRight σ N) : pullbackAlong α (map (restrictAlong φ) y.toTotalH) =
+  α ≫ φ.whiskerLeft A = A ≫ whiskerRight σ N) : pullbackAlong α (totalH_map (restrictAlong φ) y.toTotalH) =
   comp y.toTotalH (homClass s) := by
-  simpa [h, w, ← e, map] using! congr(toTotalH ($(Comparison.pull_whiskerRight σ ..) x)).symm
+  simpa [h, w, ← e, totalH_map] using! congr(toTotalH ($(Comparison.pull_whiskerRight σ ..) x)).symm
 
 /-- Let c = (φ,β) compare F with F' and η: Θ' → Θ∘φ, with Θ, Θ' functors to A. For ξ in
 Ext^a(N',N) on A and x in Ext^b(N∘Θ,F), the pull-back by c, η of the Yoneda composite
 (ξ∘Θ)·x equals (ξ∘Θ')·(pull-back of x). -/
 lemma Comparison.pull_comp_restrictAlong (ξ : H _ N a) x h : TotalH.comp
-  (ξ.mapExactFunctor (restrictAlong Θ')).toTotalH (c.pull (whiskerRight η N) b x).toTotalH =
-  (c.pull (whiskerRight η N') n ((ξ.mapExactFunctor (restrictAlong Θ)).comp x h)).toTotalH := by
+  (ξ.mapExactFunctor (restrictAlong Θ')).toTotalH (c.comparison_pull (whiskerRight η N) b x).toTotalH =
+  (c.comparison_pull (whiskerRight η N') n ((ξ.mapExactFunctor (restrictAlong Θ)).comp x h)).toTotalH := by
   simpa [h] using! congr(toTotalH
     ($(mapExactFunctor_naturality ((whiskeringLeft ..).map η) ξ).comp _ h))
 
@@ -245,8 +245,8 @@ pairing μ on F to μ' on F', its pull-back along η: Θ' → Θ∘φ sends x ×
 the pull-backs (F, F', N flat). -/
 lemma Comparison.pull_cup [HasFlatValues F] [HasFlatValues F'] [HasFlatValues N] {μ μ'} (hμ :
   (abTensor.map c.coeffHom).app _ ≫ (abTensor.obj _).map c.coeffHom ≫ μ' = c.φ.whiskerLeft μ ≫
-  c.coeffHom) (x : H (Θ ⋙ N) F a) (y : H (Θ ⋙ N') F b) h : c.pull (whiskerRight η ((abTensor.obj
-  N).obj N')) n (cup μ x y h :) = cup μ' (c.pull (whiskerRight η _) a x) (c.pull (whiskerRight η _)
+  c.coeffHom) (x : H (Θ ⋙ N) F a) (y : H (Θ ⋙ N') F b) h : c.comparison_pull (whiskerRight η ((abTensor.obj
+  N).obj N')) n (cup μ x y h :) = cup μ' (c.comparison_pull (whiskerRight η _) a x) (c.comparison_pull (whiskerRight η _)
   b y) h := have := (congr($(mapExactFunctor_naturality (abTensor.flip.map c.coeffHom)
     (x.mapExactFunctor (restrictAlong _))).comp (mk₀ (abTensor.map c.coeffHom _ ≫ μ')) rfl))
   .symm (((cup_map (h := rfl) ..).trans (map_id _)).symm.trans (by

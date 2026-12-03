@@ -69,7 +69,7 @@ lemma isAdmissible_of_one_tmul_mem_span (h : ∀ x, 1 ⊗ₜ x ∈ span Bcris (f
   top_unique (by simpa [← baseChange_top, baseChange_eq_span, span_le, Set.subset_def])
 
 include hf in
-lemma fixedPeriods.map [MulSemiringAction (Gp p) B] [SMulCommClass (Gp p) ℤ_[p] B] [Algebra B Bcris]
+lemma fixedPeriods.fixedPeriods_map [MulSemiringAction (Gp p) B] [SMulCommClass (Gp p) ℤ_[p] B] [Algebra B Bcris]
     [IsScalarTower ℤ_[p] B Bcris] [SMulDistribClass (Gp p) B Bcris] {x} : x ∈ fixedPeriods ρ B F →
   periodTensorMap B Bcris f
   x ∈ fixedPeriods ρ' Bcris F := (·.mp (hf.mono (by grind [tensorAction_periodTensorMap])))
@@ -99,7 +99,7 @@ lemma IsAdmissible.mono (h : IsAdmissible ρ F) (h' : F' ≤ F) : IsAdmissible �
 
 lemma IsAdmissible.baseChange_mem_span_fixedPeriods (h : IsAdmissible ρ F) {f :
   T →ₗ[ℤ_[p]] T'} (hf : ∀ᶠ g in F, ∀ x, f (ρ g x) = ρ' g (f x)) x : periodTensorMap Bcris _ f x ∈
-  span Bcris (fixedPeriods ρ' Bcris F) := mapsTo_span (fun _ ↦ .map hf) (h.ge ⟨⟩)
+  span Bcris (fixedPeriods ρ' Bcris F) := mapsTo_span (fun _ ↦ .fixedPeriods_map hf) (h.ge ⟨⟩)
 
 lemma IsCrystalline.isCrystalline_isPotCrys : IsCrystalline ρ → IsPotCrys ρ := (·.mono le_top)
 
@@ -117,7 +117,7 @@ lemma map_nearOne (hi : Function.Injective 𝒥.toGp) h : nearOne _ (𝒥 := ⟨
 
 /-- If ρ is potentially crystalline for j: Γ → G_p and φ: Γ' → Γ is a homomorphism such that j∘φ
 has open image in G_p, then ρ∘φ is potentially crystalline for j∘φ. -/
-lemma IsPotCrys.comp {h} : IsPotCrys ρ → IsPotCrys (𝒥 := ⟨toGp.comp φ, h⟩) (ρ.comp φ) := .mono
+lemma IsPotCrys.isPotCrys_comp {h} : IsPotCrys ρ → IsPotCrys (𝒥 := ⟨toGp.comp φ, h⟩) (ρ.comp φ) := .mono
     (h' := tendsto_comap_iff.2 map_comap_le)
 
 variable {p : ℕ} [ThePrime p] {Γ R T : Type*} [Group Γ] [CommRing R] [AddCommGroup T] [Module R T]

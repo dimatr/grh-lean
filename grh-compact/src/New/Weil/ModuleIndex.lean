@@ -25,7 +25,7 @@ lemma IndexDvd.indexDvd_comap (h : IndexDvd M N z) (f : U →ₗ[O] V) : M' ≤ 
   x ∈ N') → IndexDvd M' N' z := fun a _ _ _ c ↦ (h _ _ (a <| c ·)).imp (by aesop)
 
 /-- If M ⊆ N, then `IndexDvd` holds for M, N and every scalar z. -/
-@[simp] lemma IndexDvd.of_le : M ≤ N → IndexDvd M N z := fun _ _ _ _ ↦ ⟨1, by aesop⟩
+@[simp] lemma IndexDvd.indexDvd_of_le : M ≤ N → IndexDvd M N z := fun _ _ _ _ ↦ ⟨1, by aesop⟩
 
 /-- If `IndexDvd` holds for (M, N, z) and for (N, P, a), then it holds for (M, P, za). -/
 lemma IndexDvd.indexDvd_trans (h : IndexDvd M N z) (g : IndexDvd N P a) : IndexDvd M P (z * a) :=
@@ -34,7 +34,7 @@ lemma IndexDvd.indexDvd_trans (h : IndexDvd M N z) (g : IndexDvd N P a) : IndexD
 
 /-- `IndexDvd` pushes forward along a linear map f: if it holds for (M, N, z), M' ⊆ f(M) + N'
 and f(N) ⊆ N', then it holds for (M', N', z). -/
-lemma IndexDvd.map (h : IndexDvd M N z) (f : V →ₗ[O] U) : M' ≤ M.map f ⊔ N' → N.map f ≤ N' →
+lemma IndexDvd.indexDvd_map (h : IndexDvd M N z) (f : V →ₗ[O] U) : M' ≤ M.map f ⊔ N' → N.map f ≤ N' →
   IndexDvd M' N' z := by
   intro a b _ _ H; choose x hx y hy e using by simpa using (mem_sup.1 <| a <| H ·)
   peel h _ x hx
@@ -45,10 +45,10 @@ f_i⁻¹(N'), z) for each i. For finite s it then holds for (Q, N', z^|s|), Q th
 f_i(M), i ∈ s. -/
 lemma IndexDvd.sup {f : ι → V →ₗ[O] U} (h : ∀ i, IndexDvd M (.comap (f i) N') z) (s : Finset ι) :
     IndexDvd (span O (.image2 (f ·) s M ∪ N')) N' (z ^ #s) := s.cons_induction (by simp) fun i _
-  _ ↦ by simp [pow_succ', *]; use ((h i).map _ (by order) (by simp [map_comap_eq])).indexDvd_trans
+  _ ↦ by simp [pow_succ', *]; use ((h i).indexDvd_map _ (by order) (by simp [map_comap_eq])).indexDvd_trans
 
 lemma IndexDvd.indexDvd_comp (e : M.map f ≤ M) : IndexDvd M (M.map f ⊔ a • M) z → IndexDvd M (N ⊔ a • M) z' →
-  IndexDvd M (N.map f ⊔ a • M) (z * z') := (·.indexDvd_trans <| ·.map f (by order) (by grw [← e]; simp))
+  IndexDvd M (N.map f ⊔ a • M) (z * z') := (·.indexDvd_trans <| ·.indexDvd_map f (by order) (by grw [← e]; simp))
 
 /-- The endomorphism y preserves the submodule M, and the index of yM + p^nM in M divides p^l,
 in the sense of `IndexDvd`, for some natural l ≤ c. -/

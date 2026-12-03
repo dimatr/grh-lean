@@ -110,7 +110,7 @@ abbrev Comparison.id := of (𝟭 C) (𝟙 F)
 
 /-- For a comparison (φ,β) and α: N' → N∘φ, the homomorphism Ext^n(N,F) → Ext^n(N',F') obtained
 by restricting along φ, pushing by β and pulling by α. -/
-def Comparison.pull {F F'} (c : Comparison F F') {N : AbFunctor C} {N' : AbFunctor C'} (α :
+def Comparison.comparison_pull {F F'} (c : Comparison F F') {N : AbFunctor C} {N' : AbFunctor C'} (α :
   N' ⟶ c.φ ⋙ N) n : H N F n →+
   H N' F' n := (H.map _ α n).comp ((H.push _ c.coeffHom n).comp ((restrictAlong _).mapExtAddHom ..))
 
@@ -189,7 +189,7 @@ def IsComparableRing {A} [Mul A] (f : A → R) :=
 the integers m_i sum to zero on every fibre of v. -/
 def Cancels (m : I → ℤ) (v : I → V) := ∑ i, m i • of (v i) = 0
 
-lemma Cancels.mono {m v v'} (h : @Cancels I V _ m v) (H : FactorsThrough v' v) : @Cancels I V' _
+lemma Cancels.cancels_mono {m v v'} (h : @Cancels I V _ m v) (H : FactorsThrough v' v) : @Cancels I V' _
     m v' := by simpa [(H.comp_left _).extend_apply] using! congr(lift (extend v (of ∘ v') 0) $h)
 
 /-- For a family F_i of abelian-group-valued functors on C, the functor sending A to the product

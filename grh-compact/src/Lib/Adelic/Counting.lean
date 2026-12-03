@@ -39,7 +39,7 @@ indicator of b=a) divided by P^ℓ. -/
 def indexWeight b := (ite (b = a') 1 0 - ite (b = a) 1 0) / (T.P ^ ℓ : ℝ)
 
 variable {r ℓ n d s a a' h ψ β γ ν}
-attribute [local simp] weight_eq_sum sum_prod_type_right indexWeight letterConj mul_sub map
+attribute [local simp] weight_eq_sum sum_prod_type_right indexWeight letterConj mul_sub twistingData_map
   Matrix.mul_apply letterMatrix deepIndicator
 
 /-- For a ring map χ: R → O, matrices ψ(s,d) over R and block diagonal h in GL_k(W) (blocks b <
@@ -104,8 +104,8 @@ lemma p_dvd_cj_frobenius_sub {Y b c} : ↑T.p ∣ T.letterConj h s ((T.letterCon
 w^c divides the coefficient of ν if ν_j has equal row and column `TwistingData.indexWeight`-weights
 for j ≠ i and |excess of β at i+ℓ − row weight of ν_i| > 2c+1. -/
 lemma pow_dvd_coeff_conj_frobOperator (ha : a + 1 = a'.1) i (hn : N * n * k * (ℓ + 2) ≤
-  T.P ^ ℓ) (hl : ℓ ≤ N) h {ψ} (hψ : ψ = fun s (d : ℕ) ↦ (map C T).letterConj h s
-  (((map C T).letterConj h⁻¹ (s - d) (of fun b c ↦ X (s - d, b, c))).map (· ^ T.P ^ d))) {c : ℕ}
+  T.P ^ ℓ) (hl : ℓ ≤ N) h {ψ} (hψ : ψ = fun s (d : ℕ) ↦ (twistingData_map C T).letterConj h s
+  (((twistingData_map C T).letterConj h⁻¹ (s - d) (of fun b c ↦ X (s - d, b, c))).map (· ^ T.P ^ d))) {c : ℕ}
   (e : ∀ j ≠ i, weight (T.indexWeight ℓ a a' ·.1) (ν.curry j) = weight (T.indexWeight ℓ a a' ·.2)
   (ν.curry j)) (g : 2 * c + 1 < |weight (T.excessWeight (i + ℓ) a a') (exponentOf β) - weight
   (T.indexWeight ℓ a a' ·.1) (ν.curry i)|) : T.w ^ c ∣ (T.frobOperator a' ℓ n ψ β γ).coeff ν := by
@@ -130,7 +130,7 @@ lemma pow_dvd_coeff_conj_frobOperator (ha : a + 1 = a'.1) i (hn : N * n * k * (�
       mem_adicFiltration_of_nonpos, (sub_self _).le, sum_mem]) μ) else
     (dvd_sub_left (pow_mem_graded _ X_mem_gaussFiltration μ)).1 (.trans (pow_dvd_pow _ (by
     clear_value ω; simp [field] at *; grind)) (T.w_sq ▸ (C_dvd_iff_dvd_coeff ..).1
-    (T.map C).p_dvd_cj_frobenius_sub μ))) ..)
+    (T.twistingData_map C).p_dvd_cj_frobenius_sub μ))) ..)
   grw [show (N : ℝ) * _ ≤ 2⁻¹ by field; norm_cast]
   simp_all [↓sum_prod_type, ω, A, ← mul_assoc, ← Finset.sum_mul]; bound
 

@@ -40,7 +40,7 @@ lemma Filling.siegel_lemma {E} [Field E] [CMType E] [StablyUnram E] {κ} [Fintyp
     (diagonal 0) 1 rfl (by tauto)).2
   choose r _ hr using fun v ↦ exists_orthonormal_mul id ⟨_, by simpa using congr($(hl).map (Φ v))⟩
   choose B z g H using minkowski_second (mkAdelicGL (r, a))
-  have j := h₁.1.mul (N := a.2 * finAdeleMat Bᵀ) fun j i ↦ snd_sum.subst ((g.2 i).1 j)
+  have j := h₁.1.isIntMatrix_mul (N := a.2 * finAdeleMat Bᵀ) fun j i ↦ snd_sum.subst ((g.2 i).1 j)
   have c v := congr(‖det $(hr v)‖)
   simp [← map_conjTranspose, field, ← Matrix.map_mul, ← (yᴴ.map _).mul_assoc,
     ← RingHom.mapMatrix_apply,
@@ -92,7 +92,7 @@ noncomputable instance : TraceOne (𝔸f E) := ⟨(2⁻¹ : E), by norm_num [←
 hermitian over E: every open set of matrices containing a finite adelic point of 𝖴 contains
 a rational point of 𝖴. -/
 lemma besselU_dense {T : 𝔰.Form E} [IsHermUnit T] {T' : 𝔰.Form (𝔸f E)} (e : T.splitGram.map (↑) =
-  T'.splitGram) : besselU ≤ (T.besselU.map (U.map _ (h :=
+  T'.splitGram) : besselU ≤ (T.besselU.map (U.u_map _ (h :=
   e))).topologicalClosure := have : IsHermUnit T'.splitGram := e ▸ ⟨Matrix.IsHermitian.map
     IsHermUnit.conjTranspose_eq _ fun _ ↦ by simp, IsHermUnit.isUnit.map (RingHom.mapMatrix _)⟩
   (unipotentBelow_eq_besselU .refl).ge.trans (unipotentBelow_induction (C := fun _ x ↦
@@ -105,7 +105,7 @@ lemma besselU_dense {T : 𝔰.Form E} [IsHermUnit T] {T' : 𝔰.Form (𝔸f E)} 
       skewPart from (⟨TraceOne.τ * ·.1, by simp [skewPart, ← add_mul]⟩)).denseRange.comp
       denseRange_algebraMap_finAdele (by fun_prop)) _) fun _ ⟨q, k⟩ ↦
       k ▸ ⟨_, unipotentBelow_le_besselU (heisenbergElem_mem_floorUnipotent _ (q.1, skewPart q.2)).2,
-      by ext; simp [inclMatrix, U.map, TraceOne.heisenbergElem, eichlerMap, ← e, Matrix.vecMulVec,
+      by ext; simp [inclMatrix, U.u_map, TraceOne.heisenbergElem, eichlerMap, ← e, Matrix.vecMulVec,
       Matrix.vecMul, entrywise, apply_ite (algebraMap ..), apply_ite star,
       TraceOne.τ, -Fintype.sum_sum_type, -splitGram_eq_ite_oppositeIndex]⟩) i) _)
 
@@ -309,9 +309,9 @@ include k
 lemma termsOver.eq_and_mem_classUnip₀ [S.IsAdmissible]
     {d} (h : u ∈ S.termsOver c r d) (e : frameImage γ =
   frameImage u.1.1) : c' = d ∧ γ⁻¹ * u ∈ S.classUnip₀ c' := eq_and_mem_classUnip_of_besselS (by
-  simp [mem_besselS_iff_frameImage, ↓frameImage_inv_mul_eq_iff.2 e]) (by simpa using! mul (termsOver_inv k) h)
+  simp [mem_besselS_iff_frameImage, ↓frameImage_inv_mul_eq_iff.2 e]) (by simpa using! termsOver_mul (termsOver_inv k) h)
     |>.imp_right fun b ↦ ⟨b, b.1, fun i _ ⟨a, h⟩ ↦ h ▸ congrFun₂ (frameImage_inv_mul_eq_iff.2 e) ..⟩
 
 lemma isIntegral_frameProducts : IsIntegral ℤ (S.frameProducts γ a b) := by
   simpa using congr($frameGram_termPosition a b).subst
-    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.mul (termsOver.isIntMatrix_termPosition k) _ _)
+    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.isIntMatrix_mul (termsOver.isIntMatrix_termPosition k) _ _)

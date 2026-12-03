@@ -170,7 +170,7 @@ lemma IsIntMatrix.isInt_conjTranspose [i : IsStarStable R] : IsIntMatrix R M →
 /-- The integral points of U(J) normalise the principal congruence subgroup of U(J) of level u. -/
 lemma unitaryLevel_one_le_normalizer {y} : y ∈ unitaryLevel R 1 J → x ∈ unitaryLevel R u J →
   y * x * y⁻¹ ∈ unitaryLevel R u J
-  | ⟨h, _⟩ => .imp (by aesop) (by simpa using h.isIntMatrix.mul · |>.mul h.isIntMatrix_inv)
+  | ⟨h, _⟩ => .imp (by aesop) (by simpa using h.isIntMatrix.isIntMatrix_mul · |>.isIntMatrix_mul h.isIntMatrix_inv)
 
 lemma mem_besselU : x ∈ T.besselU ↔ ∀ i j, FI.level j ≤ FI.level i → x.1 i j =
   (1 : Matrix ..) i j := .rfl
@@ -195,9 +195,9 @@ isometry x of J with u⁻¹(x − 1) integral lies in the principal congruence s
 u. -/
 lemma IsUnimodular.mem_unitaryLevel [IsStarStable R] (H : IsUnimodular R J) (hu : u.1 ∈ R) (h :
   IsIntMatrix R (u⁻¹ • (x.1.1 - 1))) :
-  x ∈ unitaryLevel R u J := have i := by simpa [← u.smul_def] using (h.isIntMatrix_smul hu).add .one
+  x ∈ unitaryLevel R u J := have i := by simpa [← u.smul_def] using (h.isIntMatrix_smul hu).add .isIntMatrix_one
   ⟨by simpa [i, ← U.form_mul_inv_eq, H.isUnit_det_and_isIntMatrix_inv] using
-    H.isUnit_det_and_isIntMatrix_inv.2.mul (.mul (.isInt_conjTranspose i) H.isUnimodular_isIntMatrix), h⟩
+    H.isUnit_det_and_isIntMatrix_inv.2.isIntMatrix_mul (.isIntMatrix_mul (.isInt_conjTranspose i) H.isUnimodular_isIntMatrix), h⟩
 
 /-- If the Gram matrix T on V_ϱ is hermitian and invertible over the subring R, then so is the
 Gram matrix of the whole space obtained by adding ϱ hyperbolic planes. -/

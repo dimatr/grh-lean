@@ -69,7 +69,7 @@ def cosetRep {A} (γ : Gf E n ⧸ localLevel n A) : supportedOn n A :=
 /-- The doubling map sending (f', f) to the datum f ⊠ conj f' on Hom(S ⊕ S⁻, T),
 conjugate-linear in f' and linear in f. -/
 def doubleDatum : 𝒮 (S.hom T) →L⋆[ℂ] 𝒮 (S.hom T) →L[ℂ] 𝒮 ((S.space_sum S.neg).hom T) :=
-  (boxProd homSigns_sum_source).flip.comp ((exists_theta_negSource S T).choose • negSource.map (V :=
+  (boxProd homSigns_sum_source).flip.comp ((exists_theta_negSource S T).choose • negSource.std_map (V :=
   S.neg.hom T))
 
 attribute [local simp] add_mem localLevel mem_stdLattice coordMatrix add_mul doubleDatum ite_mem
@@ -173,7 +173,7 @@ lemma inner_product_formula (h : 2 * card n < card m) a b {f} (hf : IsClean f) {
   have q g g' h : θ _ (splitWeil _ T (1, h) (d g g')) =
     conj (θ _ (pairWeil S T a b (g', h) f') * y' g') * (θ _ (pairWeil S T a b (g, h) f) * y g) := by
     dsimp [d, u, -θ_apply]; rw [show ∀ c, splitWeil _ T _ =
-      pairWeil _ T (a * (a⁻¹ * upsilonU1 ^ card n)) c (.sum (1, G.g_neg 1), h) by simp [pairWeil,
+      pairWeil _ T (a * (a⁻¹ * upsilonU1 ^ card n)) c (.g_sum (1, G.g_neg 1), h) by simp [pairWeil,
       ← two_mul], pairWeil_boxProd_source, theta_boxProd_source, mul_comm, _root_.smul_apply,
       map_smul, pairWeil_negSource a b, (exists_theta_negSource ..).choose_spec.2,
       ← (pairThetaKer ..).theta_rat_mul _ (hη g') g', ← (pairThetaKer ..).theta_rat_mul _ (hη g) g]
@@ -316,7 +316,7 @@ lemma Modulus.exists_modKernel_flip (c : (Ô E)ˣ) (hc : star c.1.1 * c = -1) V
   have H w := congr(_ • name _ _ $((𝔪.liftFn_single w).trans (by
     ext; simp [boxIndicator, mem_integralBox, mem_Ô, vecToMat, scalarFin, idem_apply]
     congr! 6; grind [generator_spec, disjoint_places_star])) _).trans (pairWeil_name_on (a :=
-    a) (b := b) 𝔪.disjoint_places_star (Ψ := (boxIndicator _ 𝔪.places <| · + -𝔪.generator⁻¹.1 •
+    a) (b := b) 𝔪.disjoint_places_star (Ψ := (boxIndicator _ 𝔪.modulus_places <| · + -𝔪.generator⁻¹.1 •
     (↑) ∘ w)) (g := scalarFin _ (divStar (star 𝔪.generator))) (by simp_all [Gf.atPlace, scalarFin,
     generator_spec, map_mul, Units.ext_iff, map_zero]) (one_mem _) (V.hom S).vacElem).symm
   choose z _ hF using exists_pairTheta_flip (c := -c) (by simpa) (by simp) V S T (1, scalarFin _
@@ -463,10 +463,10 @@ variable {E n m : Type} [Field E] [CMType E] {𝔪 : Modulus E} [Fintype n] [Fin
 /-- Suppose the signs of S agree or 𝔪 ≠ (1), b has trivial tame part off 𝔪, and F ≠ 0 on
 matrices mod 𝔪 has Ly = 1 on its support, L fixed. Then F ⊗ vac is sharp for principal level
 𝔪, at the places dividing 𝔪𝔪̄. -/
-lemma isSharp_modDatum b (hn : (∀ i j, s i = s j) ∨ Nonempty 𝔪.places) (L : Matrix n m 𝔪.ResRing)
+lemma isSharp_modDatum b (hn : (∀ i j, s i = s j) ∨ Nonempty 𝔪.modulus_places) (L : Matrix n m 𝔪.ResRing)
   {F : Matrix m n _ → ℂ} (u : ∀ y, F y ≠ 0 → L * y = 1) {γ ψ} [hb : AutChar.HasWeight b γ ψ] (hψ :
-  ∀ w ∉ 𝔪.places, ψ w = 1) (ne : star F ⬝ᵥ F ≠ 0) : IsSharp b 𝔪.places.conjClosure
-  ((S.hom T).name 𝔪.places (𝔪.liftFn (F ∘ vecToMat)) (Space.vacElem _)) (𝔪.levelOfSubgroup ⊥)
+  ∀ w ∉ 𝔪.modulus_places, ψ w = 1) (ne : star F ⬝ᵥ F ≠ 0) : IsSharp b 𝔪.modulus_places.conjClosure
+  ((S.hom T).name 𝔪.modulus_places (𝔪.liftFn (F ∘ vecToMat)) (Space.vacElem _)) (𝔪.levelOfSubgroup ⊥)
   (star F ⬝ᵥ F / Fintype.card (m × n → 𝔪.ResRing) / Fintype.card (GL n 𝔪.ResRing)) := by
   erw [← comp_equiv_dotProduct_comp_equiv _ _ (.curry ..)] at *
   have q := isPrimitiveMatrix_of_liftFn_ne_zero Prod.mk fun _ ↦ (⟨L, u _ ·⟩)

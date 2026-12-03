@@ -259,7 +259,7 @@ lemma stickelberger (hg : ∀ t, (g t).toMul.1 = gaussSum (χ t) ψ) (hψ : ψ.I
     (w : χ.IsPrimitive) (cp : p.Coprime r) : ∃ S :
     _ →+ QZ, (⇑S).Injective ∧ ∀ t, (S t).fracRep = ordRat ℚ B (g t) := by
   obtain ⟨⟨v, hv, _⟩, K, H⟩ := exists_isPlaceOver_prime hB, smul_gaussSum g hg
-  let S := AddMonoidHom.mk' (QZ.mk <| ordRat ℚ B <| g ·) fun a b ↦ eq_iff_sub_mem.2 (by
+  let S := AddMonoidHom.mk' (QZ.qZ_mk <| ordRat ℚ B <| g ·) fun a b ↦ eq_iff_sub_mem.2 (by
     simpa [← map_add, ← map_sub, ← range_castAddHom, eq_comm] using
       hv.ordRat_int_of_inertia_fixed fun σ :
       Gal(Ω/ℚ) ↦ (by simp [H, cycCharMod_of_mem_inertiaGroup ·, cp.valuation_eq_one hB]; abel))
@@ -273,7 +273,7 @@ lemma stickelberger (hg : ∀ t, (g t).toMul.1 = gaussSum (χ t) ψ) (hψ : ψ.I
     ⟨(lt _ (hg t) h).le, by simpa [*] using lt (.ofNeZero p out - g t) (by
     simpa [field, ← hg] using congr($((gaussSum_mul_gaussSum_eq_card h hψ).symm).val)) (by simpa)⟩)
   use S, .of_ker S fun t e ↦ by
-    simpa [w.zmod_char_eq_one_iff, ← L, e, QZ.mk.map_zero ▸ QZ.fracRep_mk 0] using lt _ (hg t)
+    simpa [w.zmod_char_eq_one_iff, ← L, e, QZ.qZ_mk.map_zero ▸ QZ.fracRep_mk 0] using lt _ (hg t)
 
 /-- Stickelberger: for B above p, some J : ℚ/ℤ → ℚ̄^× satisfies, if M ∣ p−1 and Mx = 0: σJ(x) =
 J(cyc_M(σ)x); J(x) is a unit off p, of order `floorDiff` c x at B, of absolute value 1 in

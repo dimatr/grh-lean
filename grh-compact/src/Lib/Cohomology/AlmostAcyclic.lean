@@ -108,7 +108,7 @@ lemma IsAffinelyCovered.devissage_bijective {M N f} (h : @Devissage C _ M N f) (
     (_, _)).trans mk_ker.ge)⟩, fun d x ↦ ⟨⟨ofHom (liftₐ _ _ (iSup_le fun _ ↦ (h ..).1 (by
     simpa [-Functor.map_comp] using! x.2 ..)))⟩, congr(⟨(⟨$(Sigma.ι_desc (x.1 · |>.1) ·)⟩), _⟩)⟩⟩⟩)
     <;> solve_by_elim [forall_bijective_iff_bijectiveUpTo.1, h.isClosedClass.1,
-    (isZero_kernel_of_mono _).eq_of_src, h.isClosedClass.of_bijective,
+    (isZero_kernel_of_mono _).eq_of_src, h.isClosedClass.isClosedClass_of_bijective,
     pointMap_id_bijective_of_fullyFaithful])) _)) Y k)
 
 /-- Let ι from C to A-algebras be fully faithful, and suppose each A-algebra B with a point in
@@ -222,7 +222,7 @@ lemma one_tmul_eq_zero_of_tensorPush {Φ : _ ⥤ ModuleCat S} [Algebra S V] [Alg
   (e : tensorPush (algHom S V A).toLinearMap x = 0) :
   (1 : A) ⊗ₜ[V] x = 0 := let r D := (cancelBaseChange S V V A (Φ D)).symm.1
   (map_eq_zero_iff _ ((Ten.devissage.isClosedClass.2 _ (relFreeAb.shortExact _).2
-    (Ten.devissage.bijective_range_of_cech _ fun _ ↦ Ten.devissage.isClosedClass.of_bijective _
+    (Ten.devissage.bijective_range_of_cech _ fun _ ↦ Ten.devissage.isClosedClass.isClosedClass_of_bijective _
     (exists_repr_cech ..).choose_spec.choose_spec (Ten.freeAb_reprBy _))).1 (Ten.freeAb_reprBy _)
     n).1).1 ((congrArg (x.push _ · n) (by
     ext D; congrm ⟨$(show mk _ _ _ 1 = r D ∘ₗ rTensor _ _ (Algebra.linearMap ..) by aesop)
@@ -312,7 +312,7 @@ lemma faithfullyFlat_descent [PerfectRing S p] [Algebra S V] (ρ : V →ₐ[S] a
     let η : 𝟭 _ ⟶ E := .mk fun _ ↦ ⟨ofHom TensorProduct.includeRight⟩
     let r (D : PerfectAlg S) := liftBaseChange V (assoc OFlat S S a.1 D.1 _).1
     have y {K F G x γ} β (z : whiskerRight η K = 0) (e : γ = whiskerRight η F ≫ β) : @push _ _ K F G
-      γ n x = 0 := by erw [e, ← pull_id_eq_push, pull_whiskerRight, z]; simp [pull, H.map]
+      γ n x = 0 := by erw [e, ← pull_id_eq_push, pull_whiskerRight, z]; simp [comparison_pull, H.map]
     (F.one_tmul_eq_zero_iff ..).1 (one_tmul_eq_zero_of_tensorPush i x (y (coeffMap (⟨fun D ↦ ↟(r D),
       fun _ _ _ ↦ hom_ext (by ext; rfl : r _ ∘ₗ _ = _ ∘ₗ r _)⟩ : E ⋙ perfectAlmostCoeff N ⋙
       tensorWith V V ⟶ perfectAlmostCoeff N ⋙ tensorWith V a.1)) (relFreeAb.relFreeAb_hom_ext fun _ _ ↦
@@ -337,7 +337,7 @@ lemma isCover_of_points (hN : ∀ x : N, pFlat • x = 0) {b b' : PerfectAlg _} 
   let i : perfectAlgAlong (𝟙 b) ⟶ perfectAlgAlong y := ⟨structureMap⟩
   suffices ∀ n (E : PerfectAlg b.1), Subsingleton (H (relFreeAbOfHom i) (moduleCoeff
     (perfectAlmostCoeff N ⋙ tensorWith _ E.1)) n) from ((show HasUnivPoints (F := ι _ ⋙ moduleCoeff
-    (almostCoeff N)) ⟨R, tensorWith.mk b.1 (1 : b.1) (perfectAlmostCoeff N)⟩ (pointMap (Y
+    (almostCoeff N)) ⟨R, tensorWith.tensorWith_mk b.1 (1 : b.1) (perfectAlmostCoeff N)⟩ (pointMap (Y
     := _ ⋙ reprBy b) ⟨un (𝟙 b)⟩) from fun A w ↦ ⟨_, ⟨⟨structureMap⟩⟩, un _, rfl, fun B x f k ↦
     ⟨⟨ofHom ⟨_, (congr($k.1.1.1 ·).symm.trans (x.1.1.1.2 _))⟩⟩, ⟨congr(⟨⟨$(by ext)⟩⟩), rfl⟩, fun _ ↦
     (·.2 ▸ rfl)⟩, map_bijective.2 ((TensorProduct.lid _ (perfectAlmostCoeff N
@@ -429,7 +429,7 @@ lemma isAcyclicAt_perfectTilt b : IsAcyclicAt perfectTilt (ι _ ⋙ moduleCoeff 
     (lift ..) _) (ConcreteCategory.bijective_of_isIso ((moduleCoeff _).map (𝟙 _)))⟩).elim fun _ ⟨y,
   h, H⟩ ↦ bijectiveUpTo_of_cech_pred rfl (isCover_of_points hN _ h) h.isCover H
   (exists_repr_cech y · |>.elim fun D ⟨_, e⟩ ↦
-  (bijectiveUpTo_congr (comp_id _) (of_bijective e) (of_bijective (by tauto))).2 (ih D))) b)
+  (bijectiveUpTo_congr (comp_id _) (isCohomEquiv_of_bijective e) (isCohomEquiv_of_bijective (by tauto))).2 (ih D))) b)
 
 /-- Almost descent: if π = ξ mod p kills the O^♭-module N and b is a perfect O^♭-algebra, then
 on p-adic tests S the functor Hom(b, S^♭) with coefficients S^♭ ⊗ N ⊗ 𝔪 has cohomology b ⊗ N

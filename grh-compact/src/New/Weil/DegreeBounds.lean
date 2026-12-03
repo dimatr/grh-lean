@@ -41,13 +41,13 @@ variable {P} (D : Data P)
 
 lemma card_besselCoord_mul_factorial_le : Fintype.card D.filling.BesselCoord * (D.data_k - 1)! ^ D.f ≤
   ((√√D.b ^ 5) ^ D.data_k) ^ D.f := by
-  grw [Fintype.card_pi, prod_le_pow_card _ _ ((D.data_k + D.a) ^ D.data_k) fun v _ ↦ ?_, sub_le,
+  grw [Fintype.card_pi, prod_le_pow_card _ _ ((D.data_k + D.data_a) ^ D.data_k) fun v _ ↦ ?_, sub_le,
     factorial_le_pow]; simp [← mul_pow]; gcongr; use D.le_of_hasLogBound
   obtain ⟨_, A, h, ⟨⟩⟩ := (D.filling_fits.1 v).2
   grw [A.square_of_invertible _ ‹_› h,
-    ← card_eq_of_equiv_fintype (schur_one_row_eq_symPowMatrix (a := D.κ v 1) (.refl _)
+    ← card_eq_of_equiv_fintype (schur_one_row_eq_symPowMatrix (a := D.data_κ v 1) (.refl _)
     ..).choose.symm, card_finsuppAntidiag_nat_eq_choose, sub_le, ← choose_symm_add, choose_le_pow]
-  gcongr; all_goals grind [card_X₀, D.le_m, κ]
+  gcongr; all_goals grind [card_X₀, D.le_m, data_κ]
 
 lemma rowParameter_sub_mem v {i l} (h : i < l) :
   (D.rowParameter v i - D.rowParameter v l : ℝ) ∈ Set.Icc 1 ↑(D.w (l + 2 - D.data_k) v) :=

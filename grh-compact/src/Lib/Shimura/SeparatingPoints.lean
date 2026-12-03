@@ -110,7 +110,7 @@ variable {X : _} {Y S} {ι P T : _} {U Q} [FinComplexSpace P] {N :
   LineBundle X ι} [TopologicalSpace T] {s : X ⟶ S} {φ ψ : _ → (_ ⟶ X)} {w₀ : T}
 
 attribute [local simp] IsHomogCoords landsIn_basicOpen algebraMap_eq_inl TrivSqZeroExt.ext_iff
-  fderiv_fun_mul Hom.zero_def LandsIn.comp funext_iff IsJet
+  fderiv_fun_mul Hom.zero_def LandsIn.landsIn_comp funext_iff IsJet
 
 /-- The class Q of functions consists of functions continuous at w₀ and contains every function
 that near w₀ is an analytic function of finitely many members. -/
@@ -205,7 +205,7 @@ lemma comp_base_eq (e : ∀ w, φ w ≫ s = b) : τ ≫ s = specMap (algebraMap 
 
 end IsJet
 
-lemma HolomorphicAt.comp (h : HolomorphicAt φ (g v₀)) (hg : AnalyticAt ℂ g v₀) :
+lemma HolomorphicAt.holomorphicAt_comp (h : HolomorphicAt φ (g v₀)) (hg : AnalyticAt ℂ g v₀) :
   HolomorphicAt (φ <| g ·) v₀ := (.imp (hg.continuousAt ·) (·.comp hg) ∘ @h · · ·)
 
 /-- A family φ of complex points holomorphic at w₀ has a first-order jet τ at w₀ read through ℓ,
@@ -219,7 +219,7 @@ lemma HolomorphicAt.exists_isJet (h : HolomorphicAt φ w₀) ℓ : ∃ τ, IsJet
       (H a _).2.differentiableAt]
   ⟨map (colimit.desc _ ⟨_, by use (ofHom <| j ·.1.2), fun _ V _ ↦ by ext; exact C ((H V.1.2
     0).1.mono fun _ ↦ ofSection_map _ _)⟩) ≫ X.fromSpecStalk _, fun _ _ b ↦ have a :=
-      (landsIn_fromSpecStalk (landsIn_iff_mem.1 b)); ⟨a.comp _, by erw [isRegularOn_ofSection,
+      (landsIn_fromSpecStalk (landsIn_iff_mem.1 b)); ⟨a.landsIn_comp _, by erw [isRegularOn_ofSection,
       ofSection_fromSpecStalk, colimit.ι_desc_apply] <;> tauto⟩⟩
 
 lemma isJet_comp_iff (hg : HasFDerivAt (𝕜 := ℂ) g g' v₀) (h : HolomorphicAt φ (g v₀)) :

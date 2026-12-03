@@ -428,7 +428,7 @@ abbrev HyperbolicBasis.floorQuadric [H : IsHermUnit T.splitGram]
 lemma HyperbolicBasis.isDisintegration_floorVolume [H : IsHermUnit T.splitGram]
     {μ} (v : μ = floorVolume b) :
   IsDisintegration μ T.splitGram (F.floorQuadric b ·) := have k := F.gram_floorBasis b; v ▸
-    F.map_floorBasis_volume b ▸ (isDisintegration_quadricMeasure (by simp)).map k
+    F.map_floorBasis_volume b ▸ (isDisintegration_quadricMeasure (by simp)).isDisintegration_map k
   ((Matrix.mul_assoc ..).trans (congr($k * $k).trans (by simp)))
 
 lemma exists_factor_orbitPoint [StandardBorelSpace Z] [Nonempty Z] {Φ : T.G → Z} (hF : Measurable Φ)

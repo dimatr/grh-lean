@@ -343,18 +343,18 @@ attribute [local simp] prod_eq_zero_iff prod_pos dsKernel abs_of_pos typeKernel 
 principal level `Data.chosenLevel`, on V vanishes if orthogonal to x ↦ φ((x⊕1)g) for all φ of type
 l′, level K(`Data.gridLevelGen`), on V ⊕ ⟨1⟩. -/
 lemma eq_zero_of_petersson_restrict_eq_zero {P : Parameters} {D : Data P} (n : Type) [Fintype n]
-  [Nonempty n] {s : n → ℤˣ} {V : Space D.E n s} (A : ℕ) {L N : ℕ} (β : ℝ) {m : ℝ} {t :
+  [Nonempty n] {s : n → ℤˣ} {V : Space D.data_E n s} (A : ℕ) {L N : ℕ} (β : ℝ) {m : ℝ} {t :
   n ⊕ Unit → ℤˣ} {l : _ → HCParam s} {l' : _ → HCParam t} {e : s ⊕ᵥ 1 = t} (hg : ∀ w,
   (l w).HasLargeGap (4 * A)) (hg' : ∀ w, (l' w).HasLargeGap (2 * A)) (hl : ∀ w i, |l w i| ≤ L)
   (hA : 8 * (Fintype.card n + 1) ^ 2 < A) (hN : N < A) (hA' : 2 * D.f * (Fintype.card n + 1) + 2 ≤
-  A) (hc : D.gProd * cuspConst D.E n D.cycloConductor ^ 2 ≤ β) (hβ : 2000 *
+  A) (hc : D.gProd * cuspConst D.data_E n D.cycloConductor ^ 2 ≤ β) (hβ : 2000 *
   (Fintype.card n + L + 1) ^ 6 ≤ β) (fβ : D.f ≤ β) (hm : β ^ (20 * A * (D.f + 1)) ≤ m) (hR : ∀ w,
   m ^ (3 * Fintype.card n + 2) ≤ ‖Φ w D.gridLevelGen.val‖) (H : ∀ w, ∃ ω : USign _, ‖ω.1.1‖ ^ 2 ≤ β
   ∧ volume.real {r : USign s | ‖r.1.1 - 1‖ ≤ 1} ≤ β ^ N * ‖∫ r : USign s, (l w).dsCoeff r * conj
   ((toHCParam (s ⊕ᵥ 1) (l' w)).dsCoeff (ω⁻¹ * inl s 1 r * ω).1.1)‖) : ∃ g, ∀ y ∈ levelSpace
   (V.formRep (typeKernel l s)) D.chosenLevel, (∀ φ ∈ levelSpace (((V.space_sum (signedSpace ..)).reindex
   (.refl _) e).formRep (typeKernel l' t)) (principalLevel _ D.gridLevelGen), V.petersson y
-  (fun x ↦ φ (G.g_reindex (.refl _) e (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
+  (fun x ↦ φ (G.g_reindex (.refl _) e (.g_sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
   choose ω c H using H
   obtain ⟨rfl, b : 16 ≤ β, ke⟩ := e, hβ.trans' (mod_cast by lia), isCuspKernel_typeKernel hg
   obtain ⟨bm : β ≤ m, r : 2 ≤ β⟩ := by grw [← hm]; bound, by bound
@@ -378,7 +378,7 @@ lemma eq_zero_of_petersson_restrict_eq_zero {P : Parameters} {D : Data P} (n : T
       hA hg' (by bound) x (by
       grw [← z, hc, bm] <;> simp [field, div_pow, NeZero.pos, (one_le_cuspConst ..).trans_lt']
       ring_nf; rfl) (fβ.trans bm) (by bound) ω α).imp_right (·.trans_eq' (congrArg (‖· - _‖)
-      ((exists_kernel_form _ (isCuspKernel_typeKernel hg') (G.sum (x, 1) * (α, 1))⁻¹ _).elim fun Q
+      ((exists_kernel_form _ (isCuspKernel_typeKernel hg') (G.g_sum (x, 1) * (α, 1))⁻¹ _).elim fun Q
       hQ ↦ by simpa [↓conj_petersson, hQ, petersson, tsum_mul_left, ↓tsum_mul_right] using!
       congrArg conj (h0 _ Q.2))))
     have T := (congrArg _ (integral_mul_realConv hy.isBoundedMeasurable (F ω).1 ke.1.2
@@ -419,16 +419,16 @@ Z_{0,0} = Y₀ ⊕ ⟨1⟩.
 Every row pairs with a restriction of explicit level. -/
 lemma Data.eq_zero_of_orthogonal_gridLevelForms {P} (D : Data P) : ∃ g,
   ∀ y ∈ D.principalForms (D.spaceY 0), (∀ φ ∈ D.gridLevelForms 0, (spaceY ..).petersson y (fun x ↦
-  φ (G.g_reindex (.refl _) D.gridSigns_zero.symm (.sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
+  φ (G.g_reindex (.refl _) D.gridSigns_zero.symm (.g_sum (x, 1)) * (g, 1))) = 0) → y.1 = 0 := by
   choose e S using D.exists_isSteep
   obtain ⟨o, a⟩ := pow_right_mono₀ (D.le_of_hasLogBound : 1 ≤ √D.gProd),
     (D.abs_gridParam_le (z := ·) · bot_le bot_le)
   have := D.hasLogLower_of_le (o (D.nat_le_of_hasLogBound : 3 ≤ ⌈D.x⌉₊))
   refine' eq_zero_of_petersson_restrict_eq_zero (D.Y 0) (D.r ^ 4) (√D.gProd ^ ⌈D.x⌉₊)
-    (D.hasGap_signsY_paramW · |>.mono _) (D.hasGap_gridParam · .. |>.hasGap_neg.mono _) (a false) _ _ _ _ _
+    (D.hasGap_signsY_paramW · |>.hasGap_mono _) (D.hasGap_gridParam · .. |>.hasGap_neg.hasGap_mono _) (a false) _ _ _ _ _
     _ le_rfl (have := congr(√‖Φ · $D.piGBar_mul_star‖); _) fun w ↦ .imp (fun ω ⟨c, T, A⟩ ↦
     have b := le_trans (by grw [c]) _; ⟨b, (T.laplace_method (h := D.r ^ 7) _ ((hasGap_gridParam
-      ..).mono _) ((D.gridSigns_zero ▸ hasGap_gridParam ..).hasGap_neg.mono _) D.le_of_hasLogBound
+      ..).hasGap_mono _) ((D.gridSigns_zero ▸ hasGap_gridParam ..).hasGap_neg.hasGap_mono _) D.le_of_hasLogBound
     (a false w) ((abs_neg _).trans_le <| a true w ·) _ _ _ .monoidHom_id _ fun s o ↦ by
       grw [eq_add_of_sub_eq (A s), norm_add_le, norm_mul₃_le, ← b, U.norm_inv, norm_fromBlocks, o]
       simp [sq]).trans_eq congr(_ * ‖$(?_)‖)⟩) ((S _ w).exists_isTwoFactor_restriction (by grind)
@@ -494,7 +494,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
   obtain ⟨⟨t, o⟩, ⟨ι, ν, s⟩, H, κ₀, σ, c₃, g₃, Q⟩ := D.t_odd, gridSpace_subdiag j,
     exists_modKernel_flip_line (gridSpace ..) (-(-1) ^ j), exists_squareLaw_grid false h h
   rw [neg_neg, ← mul_neg_one (_ ^ j), ← pow_succ] at H
-  generalize flipPoly (E := D.E) _ _ = τ at H
+  generalize flipPoly (E := D.data_E) _ _ = τ at H
   choose κ₁ c₁ g₁ H₁ using (descent_past_gridPathMap h · .refl); let N := D.GridIndex false j.succ j
   choose ψ c hc H using fun ϑ ↦
     H (gridModulus ϑ) (gridChar ϑ false j N) (gridChar ϑ true j N) (Modulus.flipScalar _ ^ j)
@@ -509,7 +509,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
     (_, _, _)) (by simp [IsAdmissibleFamily, update, h.ne']; clear * -; bound)
     (by simp [gridPath, legEdges]; clear * - h; grind))
   use Φ₀, by simpa +arith [path, gridPath, Finset.range_add_one] using q₀, fun T X g ↦ ?_
-  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.g_reindex (E := D.E) _ ν).symm
+  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.g_reindex (E := D.data_E) _ ν).symm
   have : Continuous e := G.continuous_reindex _ (by simp [← ν, comp_def])
   have t x := by simpa [e, ← s] using (gridSpace ..).height_reindex _ ν (e x)
   refine (seesaw_periods _ (c := fun x ↦ T x / (c₃ / c) x.1) (T := gridSpace ..) (E <|
@@ -632,7 +632,7 @@ Crude rows: integral twisted lifts and bounded conjugates. -/
 lemma Data.crude_rows : ∃ c : _ → ℂˣ, D.CostsSquares (2 * D.m * D.m) (c ·) ∧ span ℂ {y |
     (∀ ϑ l [Fact l.Prime] ι, l.Coprime ϑ.levelNorm →
   (c ϑ / c 1 : ℂ) • D.iotaAtLevel ϑ y ∈ LevelPlaces.LevelForm.integralForms (l := l) ι) ∧
-  ∀ (σ : ℂ ≃+* ℂ) g, weylNormSq (σ ∘ (D.ι .one y).1 g) ≤ exp (D.x₁ ^ 2 * D.b ^ 2)} = ⊤ := by
+  ∀ (σ : ℂ ≃+* ℂ) g, weylNormSq (σ ∘ (D.ι .tameChar_one y).1 g) ≤ exp (D.x₁ ^ 2 * D.b ^ 2)} = ⊤ := by
   choose Λ q g α r R J using D.exists_isTidy_integral_eq_gridPeriod; choose N n C B using
     D.exists_mul_endPeriod_mem_embValRing
   choose c hc H using D.gridPeriod_climb le_rfl; choose Φ hΦ H using H _ Λ q

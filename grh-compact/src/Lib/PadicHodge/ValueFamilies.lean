@@ -27,12 +27,12 @@ F(1)·N(Q)^m·ρ(ϑ)^{m+1}, ρ = `Data.Pair.ratio`.
 
 Known result: Integral group-ring elements interpolating twisted Hecke L-values, with norm
 relations. -/
-lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F K m, F .one ≠ 0 ∧
+lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F K m, F .tameChar_one ≠ 0 ∧
     (∀ ϑ : D.TameChar, ϑ.IsIntegralMeasure F) ∧ (∀ ϑ ϑ', ∀ v ∉ ϑ.Q, ϑ'.Q = insert v ϑ.Q →
   ϑ'.toAutChar = ϑ.toAutChar → ϑ'.ψ = ϑ.ψ → F ϑ' = F ϑ * ∏ k ∈ K, ∏ ε : ℤˣ,
   (1 - (p.ν * ϑ.toAutChar).baseChange.atUnif v ^ ε.1 / v.q ^ (p.z - @Fin.val 2 k))) ∧
-  ∀ ϑ : D.Twist, F ϑ = F .one * (ϑ.levelNorm ^ m * p.ratio ϑ ^ (m + 1)) := by
-  have s ϑ : ∀ w ∉ (D.𝔪 ϑ 2).places,
+  ∀ ϑ : D.Twist, F ϑ = F .tameChar_one * (ϑ.levelNorm ^ m * p.ratio ϑ ^ (m + 1)) := by
+  have s ϑ : ∀ w ∉ (D.𝔪 ϑ 2).modulus_places,
     (p.ψ * ϑ.ψ) w = 1 := by simp_all [places_modulus_eq_union, p.6, ϑ.5]
   cases' p.z_mem.1.lt_or_eq' with hz hz
   · use p.intAlgPart ⟨card_fin _, hz⟩, {0}, 0, by simp,
@@ -42,7 +42,7 @@ lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F
       @levelNorm_mem_and_notMem_of_mem_Q _ D ϑ' v, @levelNorm_mem_and_notMem_of_mem_Q _ D ϑ'
       (star v), (p.hasWeight.hasWeight_mul ϑ.hasWeight).atUnif_star (w := v)
     simp [mul_assoc, L, *]
-    convert (eulerProd_erase (p.hasWeight.hasWeight_mul ϑ.hasWeight).inv.isHeckeOfType.norm_heckeCoeff_le {v,
+    convert (eulerProd_erase (p.hasWeight.hasWeight_mul ϑ.hasWeight).hasWeight_inv.isHeckeOfType.norm_heckeCoeff_le {v,
       star v}).2.2 p.z (mod_cast hz)
     · simp [funext_iff, heckeCoeff, Set.indicator]; grind [star_star]
     repeat simp_all [atUnif, heckeCoeff, cpow_neg, Ne.symm, places_modulus_eq_union,
@@ -62,7 +62,7 @@ lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F
     ((D.card_classAut_dvd_chosenGroupOrder (by simpa using
       D.nat_le_of_hasLogBound) le_rfl x.1.out).mul_right (_ ^ 0))) fun l _ k j ↦
     congr(‖j (N * $(detKernel_embFin_mul (Pi.single 1 1) ..))‖).ge.trans
-      (@(J _ _ _ (h .one) (h _) D.norm_mul_gProd_pow_mem_modulus (by simp [ite_mem]) _ _ _
+      (@(J _ _ _ (h .tameChar_one) (h _) D.norm_mul_gProd_pow_mem_modulus (by simp [ite_mem]) _ _ _
       (by simp [letterMinor, det_apply', prod_pow_eq_pow_sum, prod_smul, ← smul_sum,
       smul_pow, pow_mul, sq, mul_smul])).1 l _ ⟨j⟩ k (by simp) (exists_mul_mem_integralAbove l (g x)
     1).choose_spec.1 ⟨∏ τ, det (of (.X ⟨τ, ·, ·⟩)) ^ c τ, by simp [letterMinor, det_apply]⟩), by
@@ -125,7 +125,7 @@ lemma exists_isFamily [PadicIso ℓ] {w} (hw : D.IsChosen w) (hℓ : w ∉ place
   have key {I} h {τ} e : val I (TameChar.invAvatar τ) =
     ιℓ (F (tameCharOfAuxiliary I h (⟨(_, _), τ.4, e⟩ ^
     s.1))) := by simp [val, h, b I, ↓k, invAvatar_eq_of_artinMap_eq (Quotient.out_eq _).symm]
-  have k : val ∅ 1 = ιℓ (F .one) := by simp [val, IsAuxiliary, b ∅ nofun, twist_one_spec]
+  have k : val ∅ 1 = ιℓ (F .tameChar_one) := by simp [val, IsAuxiliary, b ∅ nofun, twist_one_spec]
   refine ⟨fun i ↦ ((p.hasWeight.zpow i.2).toAlgebraic 0 (-↑(p.z - i.1))).avatar, val, ⟨by fun_prop,
     fun I h ↦ ⟨_, _, _, _, by simpa using (hc I h · ℓ (coprime_q_of_isAuxiliary h).1 (complexToCp
     ιℓ)), fun _ ↦ finsum_eq_single _ h nofun⟩, ?_, by simpa [k]⟩, fun (i, e) ↦ ?_, fun τ c _ ↦ ?_⟩

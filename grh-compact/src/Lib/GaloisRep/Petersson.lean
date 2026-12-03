@@ -175,7 +175,7 @@ include h'
 with the right translate F'(· x) is conj(e(x))/e(1) times ⟨F, F'⟩. -/
 lemma IsForm.petersson_real_translate x :
   V.petersson F (F' <| · * (x, 1)) = conj (e x) / e 1 * V.petersson F F' := by
-  have t := h'.isBoundedMeasurable.comp (· * (x, 1))
+  have t := h'.isBoundedMeasurable.isBoundedMeasurable_comp (· * (x, 1))
   nth_rw 1 [← conj_petersson, ← h.3, petersson_realConv_right, ← integral_inv_eq_self] <;>
     simp [he.apply_inv, h.petersson_comp_mul_right, h'.1.comp_mul_right,
     ← petersson_realConv_right t, he.1.2, h.isBoundedMeasurable, t]
@@ -187,5 +187,5 @@ lemma IsForm.petersson_realConv_realConv (hα : Integrable α) (hβ : Integrable
   (realConv α F) (realConv β F') = (∫ x, ∫ y, conj (α x) * β y * (conj (e (x⁻¹ * y)) / e 1)) *
   V.petersson F F' := V.conj_petersson ▸ by simp [↓petersson_realConv_right,
   h.petersson_comp_mul_right, mul_assoc, h.petersson_real_translate he, *, h'.1.comp_mul_right,
-  h'.isBoundedMeasurable, h.isBoundedMeasurable, fun x ↦ h.isBoundedMeasurable.comp (· * x),
+  h'.isBoundedMeasurable, h.isBoundedMeasurable, fun x ↦ h.isBoundedMeasurable.isBoundedMeasurable_comp (· * x),
   isAutomorphic_realConv _ _ h'.rat_mul h'.exists_level.choose_spec]

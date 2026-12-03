@@ -312,7 +312,7 @@ lemma exists_line_orbit_sums {ρ : Rep ℂ (GL _ F)} [IsSmoothRep ρ.ρ] {x} {φ
   ∃ y, ∃ z ∈ levelSpace ρ.ρ (blockParahoric (Function.update (min m) m N)),
     φ (compactMean ρ.ρ (blockParahoric (min m)) y) =
     ∑ j ≥ m, a j ∧ ∀ i ≥ m, φ (ρ (permGL (.swap m i)) z) = (1 - q⁻¹) * ∑ j > i, a j + a i := by
-  let κ := (intGL.map (residue _)).comp ((@blockParahoric F _ _ N (min m)).inclusion fun _ ↦ (·.1))
+  let κ := (intGL.intGL_map (residue _)).comp ((@blockParahoric F _ _ N (min m)).inclusion fun _ ↦ (·.1))
   let π k := (κ k · m)
   have M k p : κ k *ᵥ π p = π (k * p) := by simp [π]; rfl
   let X := π.extend (ρ · x) 0

@@ -163,7 +163,7 @@ lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
     genIndex (P.submatrix g id).det := by
   intro g u ⟨A, F, G⟩; choose l H using S'.exists_reduceAboveG_eq
   let Q := @of _ _ (Ô E) (⟨_, ht.isInt_conjTranspose · ·⟩) * (frameImage 1).fromCols
-    (frameImage (intGL.map (.id _) ⟨_, k.2⟩).1)
+    (frameImage (intGL.intGL_map (.id _) ⟨_, k.2⟩).1)
   obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [mul_apply, star_mul])
   have p := genIndex_pos u.unit; simp [← ext_iff, ← conjTranspose_submatrix] at z u p ⊢
   erw [submatrix_map, ← (Ô E).subtype.map_det,
@@ -174,7 +174,7 @@ lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
     ext; simp [H]⟩).1).ge).trans (@index_antitone _ _ _ _ ((Ideal.span_singleton_le_iff_mem _).2
     (funext fun ⟨⟨p, b⟩, h⟩ ↦ ((S'.reduceAboveG _).map_det _).trans (by_contra fun n ↦ (G _ h).elim
     fun x h ↦ x.2 (funext ((wellFounded_gt.fix fun a ih x y h ↦ ?_ : ∀ a x y, frameImage 1 *ᵥ x =
-    frameImage (intGL.map (S'.reduceAboveG _) ⟨_, k.2⟩).1 *ᵥ y → x a = 0) · _ x (by simpa [←
+    frameImage (intGL.intGL_map (S'.reduceAboveG _) ⟨_, k.2⟩).1 *ᵥ y → x a = 0) · _ x (by simpa [←
     intGL_map_reduceAboveG, mul_inclMatrix, Units.smul_def] using! h.symm)))))) ⟨mod_cast p.ne'⟩)
   replace n := by simpa [g, funext_iff, reindex_equiv ρ.symm] using eq_zero_of_mulVec_eq_zero (v :=
     (x ⊕ᵥ -y) ∘ g) n (by simpa [funext_iff, mulVec_eq_sum, sum_univ_castSucc, reindex_equiv ρ.symm,
@@ -193,14 +193,14 @@ lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
   -- the Eichler map over Ô of a multiple of a vector of the flag and a form
   have V a x M (hx : ∀ b ≥ a, x b = 0) (c : ∀ b < a, (m ᵥ* frameImage M) b = 0) : ∃ u :
     S'.latStabilizer, u.1 ∈ besselU ∧ simpleRootSum u.1 = r * A M x ∧
-    ∀ q, let f := S'.reduceAboveG (q, b); (intGL.map f ⟨u, u.2⟩).1 =
+    ∀ q, let f := S'.reduceAboveG (q, b); (intGL.intGL_map f ⟨u, u.2⟩).1 =
       1 + f r • vecMulVec (frameImage 1 *ᵥ f ∘ o ∘ x) (f ∘ o ∘ (m ᵥ* M)) := by
     obtain ⟨⟨v, Z⟩, _, _, τ, i, _, _, e⟩ :=
       exists_star_vecMul_eq (S'.latMiddle _).splitGram (o ∘ (m ᵥ* M)), exists_skew_unit (A := 𝔸f E)
     have : TraceOne (Ô E) := ⟨⟨τ, i⟩, Subtype.ext e⟩
     have ⟨u, n, w, e⟩ :=
       exists_mem_besselU_eq_eichlerMap a (o ∘ x) r Z (by simp [o, hx · ·]) (by simp_all [o, vecMul])
-    use ⟨U.map _ (by simp) (map_splitGram_latMiddle _) u, _, rfl⟩, n.map_mem_unitriangularOn
+    use ⟨U.u_map _ (by simp) (map_splitGram_latMiddle _) u, _, rfl⟩, n.map_mem_unitriangularOn
       _, by simpa [simpleRootSum] using! congr($w.1), fun _ ↦ congr(Matrix.map $e _).trans
       (by simp [eichlerMap, *, vecMulVec_apply, apply_ite, entrywise, vecMul])
   obtain ⟨⟨u, hu, w, e⟩, u', hu', _⟩ := V _ x 1 (ih · · x y h) c, V _ y _ (by simp [n]) c'
@@ -243,9 +243,9 @@ lemma exists_mem_classUnip c {m} [Fintype m] (p : m → _) (u : Matrix 𝔰.Bess
     (S.isUnimodular_latMiddle.isUnimodular_splitGram.mem_unitaryLevel (x := termPosition ..) S.gIdele_mem ?_)⟩
   simp [↓U.val_of_coe, ← e, splitGram, FI.level]
   grind [Finset.sum_eq_zero, star_zero]
-  convert ((X.mul hu.isInt_conjTranspose).sub ((hu.add (X.mul (((hu.isInt_conjTranspose.mul
-    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.mul hu)).isIntMatrix_smul (coe_mem_Ô (S.g * τ :))).sub
-    hs))).mul X.isInt_conjTranspose)).mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix
+  convert ((X.isIntMatrix_mul hu.isInt_conjTranspose).sub ((hu.add (X.isIntMatrix_mul (((hu.isInt_conjTranspose.isIntMatrix_mul
+    (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.isIntMatrix_mul hu)).isIntMatrix_smul (coe_mem_Ô (S.g * τ :))).sub
+    hs))).isIntMatrix_mul X.isInt_conjTranspose)).isIntMatrix_mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix
   simp [↓inv_smul_eq_iff, coe_termPosition, Matrix.map_add, Matrix.map_sub, gIdele, Units.smul_def,
     ← classCoord_conj_splitGram c]
 
@@ -258,7 +258,7 @@ lemma exists_eichler_classUnip c a {l} (h : ∀ j, ¬IsFreeEntry (a, j) → l j 
     (Matrix.ext (by simp [← coe_star_ringOfIntegers]))
     (S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnit_det_and_isIntMatrix_inv.rec fun _
     i ↦ by simpa [← classCoord_conj_splitGram c, *, -cons_mul] using
-    (IsIntMatrix.mul (M := finAdeleMat (of ![u] * S.ratGram) * (classBasis c).1) (fun 0 ↦
+    (IsIntMatrix.isIntMatrix_mul (M := finAdeleMat (of ![u] * S.ratGram) * (classBasis c).1) (fun 0 ↦
     k) i).isInt_conjTranspose) (fun 0 0 ↦ coe_mem_Ô _) rfl
   use ⟨_, h⟩, by simp [e, splitGram, vecMul_eq_sum]; clear * -; aesop
 
@@ -295,7 +295,7 @@ variable [IsCMField E'] [StablyUnram E'] {c : (𝔸f E')ˣ} (j : Fin (𝔰.ϱ + 
 
 lemma submoduleIndex_smul_intVectors (hc : ↑c ∈ Ô E') : submoduleIndex (c • intVectors (Ô E') ι)
   (intVectors ..) = genIndex c.1 ^ card ι := by simpa [colLattice,
-  c.smul_def] using! submoduleIndex_colLattice_intVectors (n := ι) (M := c • 1) (.isIntMatrix_smul hc .one)
+  c.smul_def] using! submoduleIndex_colLattice_intVectors (n := ι) (M := c • 1) (.isIntMatrix_smul hc .isIntMatrix_one)
 
 lemma submoduleIndex_smul_ne_zero (hc : ↑c ∈ Ô E') :
   submoduleIndex (c • intVectors (Ô E') ι) (intVectors ..) ≠ 0 := mod_cast
@@ -534,7 +534,7 @@ lemma tsum_classCutoff_box_le {c s α y y' x} {k γ δ w : α → _} (hi : ∀ {
   grw [one_le_pow₀ ‹_›, ← two_mul, o, ← pow_succ']; gcongr; nlinarith [S.ϱ_le]
   set g := _ * γ q; let F u v := frameVector ((S.ratToInf u v)⁻¹ * ((S.ratToInf (γ p))⁻¹ * y) v)
   have J {f : _ → E} (z : ∀ {s c γ}, γ ∈ S.termsOver _ s c → IsIntegral ℤ (f γ)) a (h : ∀ v, _ ≤ _
-    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.mul (.termsOver_inv (K p))
+    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.termsOver_mul (.termsOver_inv (K p))
     (K q))).sub (z (S.classUnip _).one_mem.2)) fun v ↦ (h v).trans_lt
     ((lt_div_iff₀' ε).1 (by simp_all [g, F, pi_norm_lt_iff])))
   suffices _ from Matrix.ext (Sum.rec (WellFoundedGT.fix fun a I b ↦ J (f := (·.1 _ _))

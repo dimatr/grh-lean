@@ -104,7 +104,7 @@ lemma IsFillingLevel.exists_intermediateGroup_lines [WeilData E]
   have A {p : T → Prop} : (∀ w, p w) ↔ ∀ i (w : T' i), p ⟨w, by grind⟩ := by aesop
   choose P' F' h' using (S.exists_isFillingLevel <| T' ·)
   choose Z b c using fun i ↦ (h' i).exists_intermediateGroup_one_prime Sg i d hT.1 (by aesop)
-  let φ := MonoidHom.pi fun i ↦ U.map (e i) (by tauto) (S.map_splitGram_latMiddle _)
+  let φ := MonoidHom.pi fun i ↦ U.u_map (e i) (by tauto) (S.map_splitGram_latMiddle _)
   have ψ x : S.charOnPlaces T x = ∏ i, S.charOnPlaces _ (e i x) := by
     with_unfolding_all refine
       (congrArg S.selfDualChar ?_).trans (map_sum S.selfDualChar.toAddMonoidHom ..)
@@ -123,14 +123,14 @@ lemma IsFillingLevel.exists_intermediateGroup_lines [WeilData E]
     ext; simp [Q, unitaryLevel, Subgroup.mem_pi, mem_intGL, IsIntMatrix, mem_O_locProd, ↓A,
       Units.smul_def, forall_and, ite_apply, -coe_units_inv, -Sum.forall, ↓@forall_comm (Option _)]
     rfl
-  have B x : x ∈ besselU ↔ ∀ i, φ x i ∈ besselU := by simp [mem_besselU, φ, U.map,
+  have B x : x ∈ besselU ↔ ∀ i, φ x i ∈ besselU := by simp [mem_besselU, φ, U.u_map,
           funext_iff, ↓A, e, ite_apply, @forall_comm (Option _), -Sum.forall]
   have w a x : phase a x = ∏ i, phase (a.map (e i)) (φ x i) := by
     by_contra! n; obtain ⟨u, hu, k⟩ := (n.ne_or_ne 0).elim exists_besselU_of_phase_ne_zero
       fun k ↦ by simpa [*, Q, Subgroup.mem_pi, forall_and, ↓skolem, su.exists] using!
       (exists_besselU_of_phase_ne_zero <| prod_ne_zero_iff.1 k · (by simp))
     simp [phase_eq hu k, h.psi_eq, (h' _).psi_eq, ψ, simpleRootSum, φ,
-      U.map, -Units.val_inv_eq_inv_val, ↓fun i ↦
+      U.u_map, -Units.val_inv_eq_inv_val, ↓fun i ↦
       phase_eq (y := φ x i) ((B u).1 hu i) (by simpa using! (K _).le k i ⟨⟩)] at n
   have _ i := (h' i).isHaarMeasure_groupMeasure.sigmaFinite
   obtain ⟨t, ht⟩ := exists_eq_smul_haar (.pi (F' · |>.groupMeasure)) ⟨su.forall.2 fun g ↦
@@ -475,7 +475,7 @@ lemma Filling.terms_of_class_spec δ (m : δ ∈ doubleCoset γ (S.classUnip₀ 
   i ∈ S.gIdele • colLattice (Ô E) (xRows ((S.latMiddle _).frameGram (S.termPosition c c' γ)))ᴴ := by
   obtain ⟨u, ⟨U, hu⟩, x, ⟨X, hx⟩, rfl⟩ := mem_doubleCoset.1 m
   refine ⟨(isStable_hasLevel j _ (inv_mem hu.1) _ hx.1 _).2 h, (frameGram_inv_mul_mul (inv_mem hu.1)
-    hx.1).trans (by simp_all [mem_besselU0_iff.1]), by simpa using termsOver.mul (.mul U.2 hk) X.2,
+    hx.1).trans (by simp_all [mem_besselU0_iff.1]), by simpa using termsOver.termsOver_mul (.termsOver_mul U.2 hk) X.2,
     fun i ↦ ⟨_, ⟨_, (star_mem_Ô <| (S.principalLevel_eq_unitaryLevel.le (x :=
     termPosition ..) U.2).2 (.inr (.inl i)) <| eStar ·), rfl⟩, ?_⟩⟩
   rw [frameMiddle, show frameImage _ = frameImage (S.termPosition c c u * S.termPosition c c' γ) by
@@ -656,7 +656,7 @@ lemma sum_latticeDisc_inv_le [StablyUnram E]
   obtain ⟨w, p, z⟩ := sublatticeDisc_mul_index_sq_le u.1.3 _ (r φ) (P.finrank_map_eq T).symm
     (fun | _, ⟨v, rfl⟩ => ⟨_, hx.le ⟨v, rfl⟩, mulVec_mulVec ..⟩) a (by simp [e, ← genIndex_det_conj,
     finAdeleMat_conjTranspose, by simpa using U.gram_invariant η x x])
-    d (by simpa [y] using (y φ).2.isIntMatrix.mul V.1) (K := .comap (.proj ()) (_ ∙ _)) (by
+    d (by simpa [y] using (y φ).2.isIntMatrix.isIntMatrix_mul V.1) (K := .comap (.proj ()) (_ ∙ _)) (by
     simpa [r, y, ← Matrix.mul_assoc] using! V.2)
   grw [← Real.le_sqrt_of_sq_le w]; simp [*, mul_pow, P.finrank_map_eq]
   lift f to S.Classes → NNReal using Quot.ind (div_mul_cancel · _ ▸
@@ -742,7 +742,7 @@ lemma tsum_invPowWeight_le_of_codim_le [StablyUnram E]
   have iY :
     IsIntMatrix O Y := by simp [O, Y, paddedLeading, ite_mem, isIntegral_frameProducts (K (hA h₀))]
   let M := S.levelPrime 0 ^ 𝔰.n ^ 4
-  have iy := nsmul_mem (iY.mul iY.isInt_conjTranspose).det_mem S.g
+  have iy := nsmul_mem (iY.isIntMatrix_mul iY.isInt_conjTranspose).det_mem S.g
   have n0 : M • S.g • (Y * Yᴴ).det ≠ 0 := by simp [M, Y, D]
   let d := principalIdele n0.isUnit.unit
   have hd : ↑d ∈ Ô E := nsmul_mem iy M
@@ -767,7 +767,7 @@ lemma tsum_invPowWeight_le_of_codim_le [StablyUnram E]
     [middleGram, Fin.forall_fin_succ', Subgroup.coe_mul, ← ext_iff, frameGram])
   grw [tsum_le_of_colouring (fun p ↦ (frameImage (S.termPosition c p.1 (u p * p.2)).1.1).toRows₁)
     (submoduleIndex_smul_ne_zero hd) (fun _ a _ _ ↦ termsOver.isIntMatrix_termPosition
-    (.mul (hu _ a).1.2 (K (hA (hB a)))) _ _) (fun _ ↦ 1) 1, submoduleIndex_smul_intVectors hd, nd]
+    (.termsOver_mul (hu _ a).1.2 (K (hA (hB a)))) _ _) (fun _ ↦ 1) 1, submoduleIndex_smul_intVectors hd, nd]
   simp; norm_cast; simp [Set.encard_le_one_iff]
   intro C hC _ _ H' p q a b
   let ξ := (frameImage (u q * q.2) - frameImage (u p * p.2).1.1).toRows₁
@@ -784,7 +784,7 @@ lemma tsum_invPowWeight_le_of_codim_le [StablyUnram E]
       congr(submatrix $((u q * q.2).2.trans (u p * p.2).2.symm) 𝔰.besselFrame 𝔰.besselFrame) :
       ξᴴ * P = Pᴴ * -ξ))))
   have z i k (J : ↑j ≤ k.1) : (X * Y.adjugate) i k = 0 := (mul_eq_zero_iff_left (by simp [Y, D])).1
-    (eq_zero_of_norm_Φ (algebraMap_mem_Ô.1 ((iX.mul iY.adjugate).isIntMatrix_smul iy i k)) fun v ↦ by
+    (eq_zero_of_norm_Φ (algebraMap_mem_Ô.1 ((iX.isIntMatrix_mul iY.adjugate).isIntMatrix_smul iy i k)) fun v ↦ by
     have t p h := (F (hB h)).2 ▸ HasLevel.norm_shared_vector_lt ((F (hB h)).1.1.imp And.left id) (hu
       p h).2 J rfl v i
     have := congr(‖Φ v (($x * Y.adjugate) i k)‖).ge
@@ -800,7 +800,7 @@ lemma tsum_invPowWeight_le_of_codim_le [StablyUnram E]
     _)) : P * α = Y.det • 1 ∨ T * P = X * Y.adjugate * Y) <;> simp [σ, adjugate_mul, *] <;> module
   have ⟨r, _, hr, τ, er⟩ := S.exists_mem_classUnip c id 0 _ (by simp) (by simp [σ, s]; module)
     (by simp) (show IsIntMatrix O σ by apply_rules (transparency := .reducible) [IsIntMatrix.isIntMatrix_smul,
-    IsIntMatrix.sub, IsIntMatrix.mul, IsIntMatrix.isInt_conjTranspose, IsIntMatrix.det_mem] <;>
+    IsIntMatrix.sub, IsIntMatrix.isIntMatrix_mul, IsIntMatrix.isInt_conjTranspose, IsIntMatrix.det_mem] <;>
     simp [α, iY.adjugate _, O, P, isIntegral_frameProducts (K (hA h₀)), f]) rfl
   apply (F (hB a)).1.eq_of_frameImage_eq (mul_mem (hr (by simp)) (hu _ a)) (hu _ b) (F (hB b)).1
   simpa [↓frameImage_mul (s := r), ← ext_iff, er, eu, a, b, P, frameGram, ξ,
@@ -876,7 +876,7 @@ lemma sum_pairWeight_le : ∑ c, ∑ c', ∑' (γ) (γ'), S.pairWeight j c c' γ
           -neg_add_rev] using mem_link_iff_orthogonal.1 l _ l)
       use (y.2.1.1 *ᵥ (a ⊕ᵥ (z ∘ .inr ⊕ᵥ 0))) ∘ .inl ⊕ᵥ (u ∘ .inl - a); show _ = _ *ᵥ u - _
       simp [funext_iff, mulVec_eq_sum, sub_mul, P, w.1] at e' ⊢; grind-linarith only
-    refine ⟨_, ⟨((S.principalLevel_eq_unitaryLevel.le ⟨k' * k⁻¹, by simp [*], rfl⟩).2.mul (N :=
+    refine ⟨_, ⟨((S.principalLevel_eq_unitaryLevel.le ⟨k' * k⁻¹, by simp [*], rfl⟩).2.isIntMatrix_mul (N :=
       S.classCoord c * (finAdeleMat P * a.1)) (by simpa [IsIntMatrix, P,
       classCoord_eq_fromBlocks] using hb)).isIntMatrix_neg.mulVec hy, -(S.gIdele⁻¹ • finAdeleMat w * a.1) *ᵥ r,
       ?_⟩, ?_⟩ <;> simp [-sub_mulVec, ← smul_mulVec, -coe_units_inv] <;> congr
@@ -984,7 +984,7 @@ lemma enorm_amplitudeSum_le_classSize (hT : S.IsStable T) {j} (h : ∀ γ ∈ T,
   cases show j = ⊤ by grind [HasLevel]
   split <;> simp [*, classGauge, k.out.le, Function.extend_val_apply]
   exact fun γ ⟨⟨t, w⟩, z⟩ ↦ (mk_out_eq_mul _ _ γ).elim fun u ⟨a, v, b, o⟩ ↦ mem_biUnion ⟨o ▸
-    ⟨(sK u⁻¹ (inv_mem a.1.1) _ b.1.1 _).2 t, by simpa using termsOver.mul (.mul a.1.2 w) b.1.2⟩,
+    ⟨(sK u⁻¹ (inv_mem a.1.1) _ b.1.1 _).2 t, by simpa using termsOver.termsOver_mul (.termsOver_mul a.1.2 w) b.1.2⟩,
     o ▸ .mul_of_mem_besselU0 (((pow_ne_zero 2 z).pos.trans_le amplitudeAbs_sq_le).ne'.imp_symm
     (by simp +contextual [schurIntegral, schurWeight, boxCutoff, indicator, IsNear, -mul_ite])) a.2
     b.2, by simp⟩ ((mem_quotToDoubleCoset_iff ..).2 rfl)
@@ -1609,7 +1609,7 @@ lemma sum_norm_amplitudeSum_le [StablyUnram E] i {x} (hx : IsCentralProj x) : �
   choose p σ₀ h₀ h₁ using (exists_besselS_mem_termsOver · (mem_filter.1 h).2)
   apply congr(∑ c, $(sum_bijective p (Finite.injective_iff_bijective.1 fun c d h ↦
     (eq_and_mem_classUnip_of_besselS (by aesop)
-    (mul_inv_cancel σ ▸ termsOver.mul (h₁ c) (.termsOver_inv (h ▸ h₁ d)))).1) _ _ fun d ↦ .symm ?_)).le
+    (mul_inv_cancel σ ▸ termsOver.termsOver_mul (h₁ c) (.termsOver_inv (h ▸ h₁ d)))).1) _ _ fun d ↦ .symm ?_)).le
   obtain ⟨u, hu, η, hη, e⟩ := mem_besselS.1 (h₀ d)
   choose k hk using fun v ↦ exists_toBesselH_eq (hη.ratToInf_mem_unitriangularOn v)
   let A v := (S.besselSys v).rep (k v); let := @instDecidableEqProd

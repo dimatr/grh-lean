@@ -72,12 +72,12 @@ lemma isMatchingPair_congruence_level {O R n : Type} [CommRing O] [CommRing R] [
     (g := cutAt iu su s) (by simp [*]; module)
   use fun s hs hN ↦ ?_, by simp +contextual [mul_mem_cancel_left, mul_mem_cancel_right,
     hφ], fun | _, ⟨g, h, rfl⟩, _ => ?_
-  · set e := map (n := n) ι hι _
+  · set e := u_map (n := n) ι hι _
     choose t W ht hW using unitary_hilbert90_at_level hO he hc uc hτ _ sM t (hS s hs)
       (map_injective inj congr($(show e _ = e 1 by rw [map_twistedNorm (σ := mapEnd hσ), eS,
-      ← map_twistedNorm, hN] <;> simp [Units.ext_iff, *, e, U.map])))
-    refine ⟨e t, (hL _).2 ⟨u • W, ?_⟩, ?_, by simpa [e, U.map, *, -hW, add_mul, mul_assoc, smul_sub]
-      using (congr(ι u • (e (t⁻¹ * $ht)).1.1))⟩ <;> simp [e, U.map, *, mul_comm v]
+      ← map_twistedNorm, hN] <;> simp [Units.ext_iff, *, e, U.u_map])))
+    refine ⟨e t, (hL _).2 ⟨u • W, ?_⟩, ?_, by simpa [e, U.u_map, *, -hW, add_mul, mul_assoc, smul_sub]
+      using (congr(ι u • (e (t⁻¹ * $ht)).1.1))⟩ <;> simp [e, U.u_map, *, mul_comm v]
   have hg : g ∈ L := by simp at h; clear * - hφ h; grind [twistedNorm_mem]
   let q := (compRingHom (v • (X - 1))).comp (mapRingHom ι)
   have F {B} [Ring B] [Algebra R B] (A : B) r := by simpa [q, ← hY g hg,

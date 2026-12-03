@@ -102,7 +102,7 @@ lemma IsFrameFor.conj_iff : IsFrameFor (zᴴ * β * z.1) x ↔
 
 /-- If `IsSignedFrame` holds for (x, J), then for z in GL_n(E) and a unitary similitude g in
 `GU` it holds for (zxg, zJz⁻¹), with z acting on J through the embedding Φ v₀. -/
-lemma IsSignedFrame.mul {x J} (h : IsSignedFrame x J) z {g} : g ∈ GU E n →
+lemma IsSignedFrame.isSignedFrame_mul {x J} (h : IsSignedFrame x J) z {g} : g ∈ GU E n →
   IsSignedFrame (toFinGL z * x * g) (ratConj z J) | ⟨c, a, k⟩ => h.rec fun _ ⟨h, H⟩ ↦
   ⟨_, ((IsFrameFor.conj_iff _ z⁻¹).2 (by simpa)).isFrameFor_mul_iff.2 k, fun w ↦ by
   split <;> simpa [ratConj, units_smul_def, mul_assoc, ↓map_smul', ↓map_conjTranspose_mul_mul, *,

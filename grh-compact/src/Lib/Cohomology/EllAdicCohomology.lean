@@ -26,9 +26,9 @@ abbrev ellAdicCoeff := moduleCoeff (asModules ((testIncl ⋙ locConstAlg) ⋙ wi
 def ellAdicPull n {M N} := AddMonoidHom.mk' (fun α : M ⟶ N ↦ (H.mapₗ ℤ_[ℓ] ellAdicCoeff α
   n).baseChange ℚ_[ℓ]) (by aesop (add simp [H.mapₗ, H.map, Abelian.Ext.mk₀_add, tmul_add]))
 
-attribute [local simp] ellAdicPull H.mapₗ H.map_comp
+attribute [local simp] ellAdicPull H.mapₗ H.h_map_comp
 
-lemma ellAdicPull.comp {M N K} α β x : @ellAdicPull ℓ _ n M N α (@ellAdicPull ℓ _ n N K β x) =
+lemma ellAdicPull.ellAdicPull_comp {M N K} α β x : @ellAdicPull ℓ _ n M N α (@ellAdicPull ℓ _ n N K β x) =
   ellAdicPull n (α ≫ β) x := by induction x <;> simp_all
 
 /-- The functor sending an R-scheme X to the functor of points X_Ω, whose points in B are pairs
@@ -47,11 +47,11 @@ def ellAdicCohom n := (geomPoints R Ω).op ⋙ .mk _ fun u ↦
 def ellAdicCohom.galoisAction X n : Representation ℚ_[ℓ] Γ (ellAdicCohom R Ω n ⟨X⟩) :=
   .comp ⟨⟨fun g : Ω ≃ₐ[R] Ω ↦ ellAdicPull n (freeAb.map (mapOnTests
   (baseChangeTransition _ (ofHom g) (by aesop)))), congr($((ellAdicCohom ..).map_id _).1)⟩,
-  by intros; ext; erw [ellAdicPull.comp, ← freeAb.4]; rfl⟩ (MulSemiringAction.toAlgAut ..)
+  by intros; ext; erw [ellAdicPull.ellAdicPull_comp, ← freeAb.4]; rfl⟩ (MulSemiringAction.toAlgAut ..)
 
 lemma ellAdicCohom.map_galoisAction {X Y} (f : X ⟶ Y) (g : Γ) x :
   (ellAdicCohom R Ω n).map f.op ((galoisAction ..) g x) = (galoisAction ..) g ((ellAdicCohom
-  ..).map f.op x) := by (repeat erw [ellAdicPull.comp, ← freeAb.4]); rfl
+  ..).map f.op x) := by (repeat erw [ellAdicPull.ellAdicPull_comp, ← freeAb.4]); rfl
 
 /-- For every k there is a map q from the coefficient functor ℤ_ℓ on test rings to the locally
 constant functions with values in W_k(𝔽_ℓ) making 0 → ℤ_ℓ → ℤ_ℓ → W_k(𝔽_ℓ) → 0 exact, the

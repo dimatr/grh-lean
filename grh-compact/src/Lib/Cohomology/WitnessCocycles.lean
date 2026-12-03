@@ -56,7 +56,7 @@ def relFreeAb := abCoker (freeAb.map U.ι)
 def relFreeAb.relFreeAb_π : freeAb Y ⟶ relFreeAb U := abCoker.π _
 
 /-- For x∈V(A), the class of the generator [x] in Z[V(A)]/Z[U(A)]. -/
-abbrev relFreeAb.mk {A} x := relFreeAb_π U A (.of x)
+abbrev relFreeAb.relFreeAb_mk {A} x := relFreeAb_π U A (.of x)
 
 variable {U α} {g : N ⟶ F}
 
@@ -74,7 +74,7 @@ lemma shortExact_of_app (i : ∀ A, Injective (α A)) (e : ∀ A, Exact (α A) (
 def abCoker.abCoker_desc (f : N ⟶ F) (h : α ≫ f = 0) : abCoker α ⟶ F := ⟨fun A ↦ ofHom (lift _ (f A).hom
   (by simp [LE.le, ← comp_app_apply, h])), by delta abCoker; aesop⟩
 
-lemma relFreeAb.relFreeAb_hom_ext {f g : _ ⟶ F} (h : ∀ A x, f A (mk U x) = g A (mk U x) := by tauto) :
+lemma relFreeAb.relFreeAb_hom_ext {f g : _ ⟶ F} (h : ∀ A x, f A (relFreeAb_mk U x) = g A (relFreeAb_mk U x) := by tauto) :
     f = g := (cancel_epi (abCoker.π _)).1 freeAb.hom_ext
 
 end
@@ -164,7 +164,7 @@ lemma exists_map_extClass_comp {S T} (h : ShortExact S) (k : ShortExact T) (β :
   simp [← comp_assoc_of_third_deg_zero, ← h.extClass_naturality _ ⟨z, γ, y, e', e.symm⟩]
 
 lemma map_cocycleClass Φ [IsExactFunctor Φ] (β : Φ F ⟶ F') {α} (q : ∀ _, _ ⟶ Φ (freeAb _)) (h₀ :
-  ∀ A x, (α ≫ Φ.map (fromRel hU)) A (relFreeAb.mk U' x) = (q 0 ≫ Φ.map (π _)) A
+  ∀ A x, (α ≫ Φ.map (fromRel hU)) A (relFreeAb.relFreeAb_mk U' x) = (q 0 ≫ Φ.map (π _)) A
   (of ((noWitness _).2 A x))) (h : ∀ m n g, freeAb.map (reindexWitness R' g) ≫ q m =
   q n ≫ Φ.map (freeAb.map (reindexWitness R g))) y : ∃ y', π _ ≫ y' = q n ≫ Φ.map (π _ ≫ y) ≫ β ∧
   .map _ α n (push _ β n ((cocycleClass hU y).mapExactFunctor Φ)) = cocycleClass hU' y' :=
@@ -180,8 +180,8 @@ lemma map_cocycleClass Φ [IsExactFunctor Φ] (β : Φ F ⟶ F') {α} (q : ∀ _
 
 lemma pull_cocycleClass (c : Comparison F F') (u : _ ⟶ _ ⋙ V) (v : _ ⟶ _ ⋙ L) (h : ∀ A, ∀ x ∈ R' A,
   (u A x.1, v A x) ∈ R _) {y : _ ⟶ F} {y'} (e : ∀ A t, c.coeffHom A ((π _ ≫ y) _ (of ⟨(u A t.1.1,
-  _), h A _ ∘' t.2⟩)) = (π _ ≫ y') A (of t)) {α} (hα : ∀ A x, α A (relFreeAb.mk U' x) = relFreeAb.mk
-  U (u A x)) : c.pull α n (cocycleClass hU y) = cocycleClass hU' y' := have ⟨_, a, b⟩ :=
+  _), h A _ ∘' t.2⟩)) = (π _ ≫ y') A (of t)) {α} (hα : ∀ A x, α A (relFreeAb.relFreeAb_mk U' x) = relFreeAb.relFreeAb_mk
+  U (u A x)) : c.comparison_pull α n (cocycleClass hU y) = cocycleClass hU' y' := have ⟨_, a, b⟩ :=
     (map_cocycleClass hU hU' (restrictAlong _) c.coeffHom (fun _ ↦ freeAbMap ⟨fun A ↦ ↾fun t ↦ ⟨(u A
     t.1.1, _), h A _ ∘' t.2⟩, by intros; ext; congrm ⟨($(u.2 _) _, fun _ ↦ $(v.2 _) (_, _)), _⟩⟩)
     (hα · · |> congrArg _ |>.trans congr(⟦of ⟨⟨_, $(funext nofun)⟩, _⟩⟧)) (fun _ _ _ ↦ hom_ext) y)

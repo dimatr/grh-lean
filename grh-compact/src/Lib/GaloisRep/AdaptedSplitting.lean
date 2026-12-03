@@ -166,7 +166,7 @@ splittings; the standard splitting of a space plus hyperbolic planes. -/
 
 open Classical ComplexOrder Fintype MatMul Matrix Sgn Space Splitting
 
-attribute [local simp] Splitting.comp Splitting.zeroTerm_apply iAdelic kAdelic Space.ratMap
+attribute [local simp] Splitting.splitting_comp Splitting.zeroTerm_apply iAdelic kAdelic Space.ratMap
   funext_iff
 
 variable {E n n₀ p n₁ q : Type*} [Field E] [CMType E] [Fintype n] {s : n → ℤˣ} [Fintype n₀]
@@ -188,13 +188,13 @@ variable [Fintype p] [Fintype q]
 variable {V V₀} [WeilData E] (D : V.Splitting V₀ p) (D' : V₀.Splitting V₁ q)
 
 omit [WeilData E] in
-lemma Space.Splitting.comp_kAdelic : (D.comp D').kAdelic =
+lemma Space.Splitting.comp_kAdelic : (D.splitting_comp D').kAdelic =
   D.kAdelic.fromCols (D.iAdelic * D'.kAdelic) := by simp
 
 /-- Zero terms can be taken in stages: for splittings of V over V₀ and of V₀ over V₁, the zero
 term of the composite splitting is the zero term of the second applied after that of the
 first. -/
-lemma Space.Splitting.zeroTerm_comp f : (D.comp D').zeroTerm f = D'.zeroTerm (D.zeroTerm f) := by
+lemma Space.Splitting.zeroTerm_comp f : (D.splitting_comp D').zeroTerm f = D'.zeroTerm (D.zeroTerm f) := by
   ext; rw [zeroTerm_apply, ← quotMean_quotMean (_root_.ratVectors ..) _ (_root_.ratVectors ..)
     (.mk' ..) (Homeomorph.sumArrowHomeomorphProdArrow.3.comp continuous_swap) _ (⟨(_, _),
     Sum.elim_comp_inl_inr ·⟩)] <;> simp_all [↓isContPeriodic_along_k, mem_ratVectors]; ac_nf

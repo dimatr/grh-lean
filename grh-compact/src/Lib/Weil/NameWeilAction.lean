@@ -137,24 +137,24 @@ end
 
 /-- For a change of coordinates φ with twist σ, the continuous σ-semilinear map from 𝒮(V₁) to
 𝒮(V) sending the coefficient function c to σ∘c∘φ. -/
-noncomputable def Std.map : 𝒮 V₁ →SL[σ] 𝒮 V := transport D.beta_phi D.vacuumFn_apply
+noncomputable def Std.std_map : 𝒮 V₁ →SL[σ] 𝒮 V := transport D.beta_phi D.vacuumFn_apply
 
 /-- For a vacuum-preserving change of coordinates D with underlying map φ, the induced map from
 𝒮(V₁) to 𝒮(V) intertwines the Heisenberg operators: it sends ϱ(φx)f to ϱ(x) applied to the
 image of f, for all x and f. -/
-lemma Std.map_ϱ x f : D.map (V₁.ϱ (D.φ x) f) = V.ϱ x (D.map f) := IsVacuum.ext fun _ ↦ by
+lemma Std.map_ϱ x f : D.std_map (V₁.ϱ (D.φ x) f) = V.ϱ x (D.std_map f) := IsVacuum.ext fun _ ↦ by
   repeat erw [heisOp_apply, transport_apply]
   simp [beta_phi]
 
 /-- The transport c ↦ c^φ from 𝒮(V₁) to 𝒮(V) attached to a change of coordinates D sends the
 vacuum of V₁ to the vacuum of V. -/
-@[simp] lemma Std.map_vacElem : D.map V₁.vacElem = V.vacElem :=
+@[simp] lemma Std.map_vacElem : D.std_map V₁.vacElem = V.vacElem :=
   IsVacuum.ext (map_integral_and_map_vacuum D.beta_phi D.vacuumFn_apply).2
 
 /-- Let φ be a vacuum-preserving change of coordinates with twist σ. If φ(gx) = g₁φ(x) for all x
 and σ(Δ(g₁)) = c·Δ(g), then (ω(g₁)f)^φ = c·ω(g)(f^φ) for all f in 𝒮(V₁). -/
 lemma Std.ω_map {g g₁} (h : ∀ x, D.φ (g.mat *ᵥ x) = g₁.mat *ᵥ D.φ x) {c} (hc : σ (weilMultiplier
-  g₁) = c * weilMultiplier g) f : D.map (V₁.ω g₁ f) = c • V.ω g (D.map f) := IsVacuum.ext fun _ ↦ by
+  g₁) = c * weilMultiplier g) f : D.std_map (V₁.ω g₁ f) = c • V.ω g (D.std_map f) := IsVacuum.ext fun _ ↦ by
   erw [transport_apply]; show _ =
     c * _; repeat erw [Space.ω, weilRep, IsVacuum.smul_apply, integrated_apply_eq_integral]
   simp [hc, ← h, ← map_sub, beta_phi,
@@ -164,7 +164,7 @@ lemma Std.ω_map {g g₁} (h : ∀ x, D.φ (g.mat *ᵥ x) = g₁.mat *ᵥ D.φ x
 map of Fock spaces sending v to σ∘v∘A. -/
 noncomputable def Std.realMap := transport D.beta_realEquiv D.vac_realEquiv
 
-lemma Std.std_map_integrated v f : D.map (V₁.integrated v f) = V.integrated (D.realMap v) (D.map f) :=
+lemma Std.std_map_integrated v f : D.std_map (V₁.integrated v f) = V.integrated (D.realMap v) (D.std_map f) :=
   IsVacuum.ext fun _ ↦ by
   erw [transport_apply, ← valueAt_apply, Rep.map_integrated_eq_integral,
     (map_integral_and_map_vacuum D.beta_realEquiv D.vac_realEquiv).1, ← valueAt_apply,
@@ -193,7 +193,7 @@ omit [Fintype n] in
 lemma Std.map_name {σ} [RingHomIsometric σ] (D : Std E σ _ s) {S'} (h : ∀ x, D.finEquiv (idem S' •
   x) = idem S • D.finEquiv x) (h' : ∀ x, D.finEquiv (idem S'.conjClosure • x) = idem S.conjClosure •
   D.finEquiv x) (hS : S.IsConjDisjoint) (hS' : S'.IsConjDisjoint) [hΨ : IsSchwartzBruhat S Ψ] :
-  D.map (V₁.name S Ψ V₁.vacElem) = V.name S' (σ <| Ψ <| D.finEquiv ·) V.vacElem := by
+  D.std_map (V₁.name S Ψ V₁.vacElem) = V.name S' (σ <| Ψ <| D.finEquiv ·) V.vacElem := by
   obtain ⟨c, ⟨⟩⟩ := exists_schrodingerComb_eq hS hΨ
   rw [(_ : (fun x ↦ _) = c.sum fun y ↦
     (σ · • schrodingerAct S' (D.finEquiv.symm y) (boxIndicator n S')))]

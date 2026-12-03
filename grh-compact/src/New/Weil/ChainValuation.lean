@@ -41,7 +41,7 @@ lemma detKernel_embFin_mul [h : α.HasWeight (-c ·) ψ] Ψ γ g : detKernel n �
 /-- If α has tame part ψ trivial off 𝔪, then `detPeriod` is the class sum at level K₀ of g ↦
 Σ_y `detKernel`(1₁)(gỹ), over y in GL_n(O_E/𝔪), with ỹ the lift `liftMod` and 1₁ the
 indicator of the unit matrix. -/
-lemma detPeriod_eq_stdClassSum_sum [h : α.HasWeight (-c ·) ψ] (hψ : ∀ w ∉ 𝔪.places, ψ w = 1) :
+lemma detPeriod_eq_stdClassSum_sum [h : α.HasWeight (-c ·) ψ] (hψ : ∀ w ∉ 𝔪.modulus_places, ψ w = 1) :
     detPeriod n α c 𝔪 ψ = stdClassSum (Kf E n) fun g ↦ ∑ y : GL n 𝔪.ResRing,
   detKernel n α c 𝔪 (Pi.single 1 1) (g * liftMod y) := by rw [detPeriod, pi_eq_sum_univ fun _ ↦ _,
   ← sum_of_injective _ Units.val_injective _ _ _ (by tauto)] <;> simp +contextual +unfoldPartialApp
@@ -52,8 +52,8 @@ open Fint in
 /-- Let α have weight −c and tame part ψ trivial off 𝔪, and let 𝔪' have exactly one more prime
 v. If X is the inverse of `AutChar.frobValue` α n v, then `detPeriod` for 𝔪' is ∏_{l<n}(1 −
 q_v^l X) times that for 𝔪. -/
-lemma detPeriod_insert {𝔪' : Modulus E} [h : α.HasWeight (-c ·) ψ] (hψ : ∀ w ∉ 𝔪.places, ψ w = 1) v
-  (hv : v ∉ 𝔪.places) (hS : 𝔪'.places = insert v 𝔪.places) : detPeriod n α c 𝔪' ψ = trivialHecke v.q
+lemma detPeriod_insert {𝔪' : Modulus E} [h : α.HasWeight (-c ·) ψ] (hψ : ∀ w ∉ 𝔪.modulus_places, ψ w = 1) v
+  (hv : v ∉ 𝔪.modulus_places) (hS : 𝔪'.modulus_places = insert v 𝔪.modulus_places) : detPeriod n α c 𝔪' ψ = trivialHecke v.q
   (card n) (α.frobValue n v)⁻¹ * detPeriod n α c 𝔪 ψ := have d := hS ▸ 𝔪'.disjoint_places_star
   have hw := d.notMem_of_mem_left (by simp) ∘ .inl
   have u := h.charUnramifiedAt (hψ v hv) (by simp_all)
@@ -72,7 +72,7 @@ lemma detPeriod_insert {𝔪' : Modulus E} [h : α.HasWeight (-c ·) ψ] (hψ : 
     erw [hψ v hv, MulChar.trivial_apply]
     split <;> simp_all [rank_of_isUnit, card_sub_rank, prod_eq_zero (i := 0), zero_lt_iff,
       coe_mulVecLin, LinearMap.ker_eq_bot, mulVec_injective_iff_isUnit, ↓← isUnit_iff_isUnit_det])
-  have s {𝔪} (u : ∀ w ∉ 𝔪.places, ψ w = 1) : Kf .. ≤ rightStab
+  have s {𝔪} (u : ∀ w ∉ 𝔪.modulus_places, ψ w = 1) : Kf .. ≤ rightStab
     (detKernel n α c 𝔪 (𝔪.charOfTamePart ψ ·.det)) := Subtype.forall'.2 (by simp [detKernel,
     modKernel_mul_Kf_right, Pi.smul_def, h.apply_det_eq_charOfTamePart u, ←map_mul, ← det_mul])
   by rw [detPeriod, stdClassSum, ← classIntegral_eq_classSum (s (by simp_all)),
@@ -122,7 +122,7 @@ lemma span_isShort_eq_top [Nonempty n] (free : ∀ g, classAut stdRatPoints K g 
   grw [mul_one, weylGauge_deltaForm_le (by simp)]; erw [weylGauge, (m _).1]; simp [weylRep,
     Units.smul_def, A,
     -map_inv, norm_smul, ← mul_assoc, ← prod_mul_distrib, ← map_zpow, -coe_units_zpow]
-  grw [Finset.prod_le_one₀ (by bound) fun τ ↦ ?_, norm_schur_mulVec_le .refl fun τ ↦ by
+  grw [Finset.prod_le_one₀ (by bound) fun τ ↦ ?_, norm_schur_mulVec_le .fitsRanks_refl fun τ ↦ by
     simpa [mul_apply] using (norm_adeleExtension_le_one (weightEmbedding ιₚ τ) <| b c.out · ·)]
   simpa [pi_norm_le_iff_of_nonneg, weylEval, ← map_nablaBasis (Int.castRingHom ℂ_[p]),
     -map_nablaBasis] using! fun _ ↦ eval₂_mem (s := NormedField.valuation.integer) (by simp) (m _).2
@@ -132,12 +132,12 @@ lemma span_isShort_eq_top [Nonempty n] (free : ∀ g, classAut stdRatPoints K g 
   have r : Fintype.card n ≤ R :=
     Nat.mono_cast (Nat.le_of_dvd Fin.pos' (by simp [sq, Dvd.dvd.mul_left]))
   have : 1 ≤ R := Nat.one_le_cast.2 Fin.pos'
-  choose ρ hρ H using weylNormSq_schur_le (κ := κ) .refl (PolyRep.squarePart (PolyRep.rowPos n) _)
+  choose ρ hρ H using weylNormSq_schur_le (κ := κ) .fitsRanks_refl (PolyRep.squarePart (PolyRep.rowPos n) _)
   grw [weylNormSq_deltaForm_le (by simp)]; erw [free, (m σ.toRingHom).1, smul_mulVec,
     weylNormSq_smul]; simp [weylRep]
-  grw [schur_mulVec_weylEval_of_detExp_zero .refl (by simp), ← PolyRep.schur_squarePart_mulVec, H,
+  grw [schur_mulVec_weylEval_of_detExp_zero .fitsRanks_refl (by simp), ← PolyRep.schur_squarePart_mulVec, H,
     PolyRep.weylNormSq_weylEval_permArray, ← hB, ← hM]
-  simp [pow_add, ← FitsRanks.refl.sum_diagramWeight_eq_boxes, ← prod_pow_eq_pow_sum, pow_mul,
+  simp [pow_add, ← FitsRanks.fitsRanks_refl.sum_diagramWeight_eq_boxes, ← prod_pow_eq_pow_sum, pow_mul,
     ← prod_pow, prod_prod_type, prod_range]
   erw [← prod_const]; gcongr
   grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply (by apply hZ _ (weightEmbedding σ _)), ← sq,
@@ -190,7 +190,7 @@ lemma scalarFin_centralGen_mem n [Fintype n] : scalarFin n (D.centralGen w) ∈ 
 
 /-- The representation of the norm-one finite adeles U(1)(𝔸_f) on columns, by right translation
 by scalar matrices. -/
-noncomputable def data_centralRep : Representation ℂ (unitary (𝔸f D.E)) D.Column := algFormCentralRep
+noncomputable def data_centralRep : Representation ℂ (unitary (𝔸f D.data_E)) D.Column := algFormCentralRep
 
 /-- For a set s of primes dividing π, the operator ∏_{w∈s}(1 − z_w) on columns, z_w the
 translation by the scalar `Data.centralGen` at w. -/
@@ -208,8 +208,8 @@ lemma exists_eq_sub_centralGen {φ} : φ ∈ D.ramifiedColumns → ∃ ψ : D.Co
   ψ.1 - algFormRep _ _ (scalarFin _ (D.centralGen w)) ψ := fun ⟨_, h⟩ ↦
   ⟨_, by simp [← h, ramifyingOp, ↓prod_eq_mul_prod_compl w]; rfl⟩
 
-lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.κ τ h ≤ D.a := by
-  grind [sum_eq_ite 1, card_X, data_n, κ]
+lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.data_κ τ h ≤ D.data_a := by
+  grind [sum_eq_ite 1, card_X, data_n, data_κ]
 
 lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.data_centralRep (D.centralGen w)).ker ≤
   (D.N - 1 : ℝ)⁻¹ * finrank ℂ D.Column :=
@@ -328,7 +328,7 @@ lemma IsGoodDatum.gaugeLe_chain (H : IsGoodDatum ϑ Ψ) (hQ : p.Coprime ϑ.level
   t j (translateDatum x j) ∈ (D.liftKernel ϑ j).raises (d j) (d _) (p ^ r j)) {φ : D.Column} (hφ :
   GaugeLe (d 0) 1 φ.1) : GaugeLe (d _) (p ^ ∑ j ∈ .range D.m,
   r j) (chainComb ϑ Ψ (fun x j ↦ t j (translateDatum x j)) D.m φ) := (exists_chain_eq_sum
-  (by simpa +contextual [*] using H.joint_invariant · · <| · ∘ₗ TensorChain.map ..)
+  (by simpa +contextual [*] using H.joint_invariant · · <| · ∘ₗ TensorChain.tensorChain_map ..)
   (fun j g ↦ weylGauge _ (D.lastEntry j) (g * d j)) (by simp) h hφ · |>.rec fun _ b ↦ b.2 ▸ by
     repeat grw [weylGauge_sum_le]; bound; intros
     grw [weylGauge_smul, b.1, ← one_nsmul (Ψ _), nsmul_eq_mul, H.integral _ _ hQ] <;>

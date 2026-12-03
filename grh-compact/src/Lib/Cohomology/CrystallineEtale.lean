@@ -143,7 +143,7 @@ lemma hasCrysComparison_of_witt (b : FullSubcategory IsPerfectTorsionFree) {T} (
     (pointMap ⟨k ≫ algBaseChangeAdj.1.1 _⟩)) (v := tilt.whiskerLeft (pointMap (Y := periodAlg .. ⋙
     reprBy _) ⟨𝟙 _⟩) ≫ .mk fun _ ↦ by exact ↾(⟨⟨·.1⟩⟩)) (by ext; exact up_inj.2 (ext_apply fun _ ↦
     (congrArg _ (thetaIso_hom_one_tmul ..)).trans ((testToThickening_theta ..).trans
-    (congrArg _ (.symm (adicMap_algebraMap ..)))))) (.of_bijective fun E ↦ ULift.map_bijective.2
+    (congrArg _ (.symm (adicMap_algebraMap ..)))))) (.isCohomEquiv_of_bijective fun E ↦ ULift.map_bijective.2
     ((hk.comp_bijective _ (by erw [E.p_eq_zero_mod_pdIdeal, span_zero]; tauto)).comp
     ((Bijective.of_existsUnique (· ≫ toPdReduction E) (by
     rintro ⟨f, c⟩
@@ -156,7 +156,7 @@ lemma hasCrysComparison_of_witt (b : FullSubcategory IsPerfectTorsionFree) {T} (
       fun g k ↦ ext_apply (RingHom.congr_fun (H _ (congr($k.1 ·)))))).comp
     ((algBaseChangeAdj.homEquiv ..).bijective.comp ((isBijOnCompletion_completion.comp_bijective
     ((algCompletion.algCompletion_of ..).1 _) E.2.2).comp InducedCategory.homEquiv.bijective)))))
-    (.of_bijective fun c ↦ ((ULift.map_bijective.2 (hk.comp_bijective _
+    (.isCohomEquiv_of_bijective fun c ↦ ((ULift.map_bijective.2 (hk.comp_bijective _
     c.isAdicComplete_prodRing)).comp (pointMap_algBaseChange_unit_bijective ..)).comp
     (homTiltIso.app _).toEquiv.bijective)) (.transfer (CoeffCompBij.periodAlg_of_almostCoeff
     (β := 𝟙 (ObjectProperty.lift _ _ isPerfectTorsionFree_tilt ⋙ ι _)) (α :=

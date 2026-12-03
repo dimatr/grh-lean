@@ -137,7 +137,7 @@ lemma Space.exists_isCompact_of_bounded_frame {C} (c : IsCompact C) (H : Subgrou
     fun T ↦ ((f.invFun T).1.map toAdele).inv * V.x).isCompact)).inv, fun g r h ↦
     ⟨⟨_, gram_mul_of_gram_eq (f.invFun_eq ⟨r, rfl⟩) (gram_inv_of_gram_eq rfl)⟩, ⟨_, ⟨_, h,
     rfl⟩, _, ⟨f r, ⟨_, h, by simp [↓U.gram_invariant, f]⟩, rfl⟩, by simp [ratEmbed, toRatCoords,
-    G.mat, mul_assoc, U.map]⟩, (_ * r⁻¹).2⟩⟩
+    G.mat, mul_assoc, U.u_map]⟩, (_ * r⁻¹).2⟩⟩
 
 /-- Mahler's criterion: for every real R there is a compact C ⊂ G such that each g in G of
 height ht(g) ≤ R has a translate γg in C with γ ∈ Γ.

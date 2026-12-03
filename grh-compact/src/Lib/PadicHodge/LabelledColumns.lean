@@ -31,7 +31,7 @@ lemma norm_pow_sub_pow_eq_one {x : PadicAlgCl ℓ} (h : IsOfFinOrder x) a b (H :
     (H u)).trans ((Valuation.integer.integers _).le_of_dvd
     (sub_dvd_pow_sub_pow (z ^ a) (z ^ b) _)))) <;> rw [← pow_mul, ← e, pow_right_comm] <;> simp
 
-variable [PadicIso ℓ] {O : AuxPair D.E r n} {ϑ c} (m) [Fintype m]
+variable [PadicIso ℓ] {O : AuxPair D.data_E r n} {ϑ c} (m) [Fintype m]
 
 /-- For apt c and A above g_l, some γ (the tame generator at chosen places) works: each inertial
 s has r + t numbers y, with y^(g_l^{r!} − 1) = 1, y^(g_l^d − 1) = 1 for some 1 ≤ d ≤ D.r, y
@@ -144,7 +144,7 @@ lemma normalisedRep_quadratic_on_inertia [Nonempty n] (hc : IsApt O c ϑ) (hQ :
     (·.2 _ ?_ _ q)) <;> simp_all [eq_inv_of_mul_eq_one_left (avatar_conjGal_mul _ 0 0 s)]
   obtain ⟨⟨i, rfl⟩ : ∃ i, O.twistPlace i = w, y, G, -⟩ := hc.1 ▸ ⟨⟨_, hw⟩, rfl⟩,
     (exists_isTameExponent (faithfulChar (ResField w)) hA _).2 s hs
-  have := isLabelledAt_avatar ϑ.hasWeight.inv 0 0 (by simp_all [ϑ.1.5, ϑ.1.6]) (by grind) G
+  have := isLabelledAt_avatar ϑ.hasWeight.hasWeight_inv 0 0 (by simp_all [ϑ.1.5, ϑ.1.6]) (by grind) G
   refine (h.isLabelledAt f.2 he (HasParahoricType.hasProductLabel (χ := ![1, _⁻¹]) (σ := 1)
     (c := 1) 1 (by tauto) ?_ (by simpa [congrFun hc.tame_part_eq.choose_spec.2 _,
     D.omega_eq_one_of_not_isChosen (D.levelNorm_mem_and_notMem_of_mem_Q _ ‹_›).2.1] using! p i)
@@ -157,7 +157,7 @@ lemma normalisedRep_quadratic_on_inertia [Nonempty n] (hc : IsApt O c ϑ) (hQ :
 end
 
 variable {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data P} {r n m : Type} [Fintype r] [Fintype n]
-  [Fintype m] {O : AuxPair D.E r n} {ϑ} {c : ∀ _, _} {R : GalRep ℓ D.E m} {k S} {A : ClosurePlace}
+  [Fintype m] {O : AuxPair D.data_E r n} {ϑ} {c : ∀ _, _} {R : GalRep ℓ D.data_E m} {k S} {A : ClosurePlace}
 
 attribute [local simp] Units.smul_def Units.ext_iff cycInv
 

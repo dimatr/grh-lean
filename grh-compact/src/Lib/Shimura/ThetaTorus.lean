@@ -22,7 +22,7 @@ lemma HasProjEmbedding.hasProjEmbedding_pi {S ι W} [Finite.{1} ι] {A : ι → 
     [AlgebraicGeometry.IsClosedImmersion i.left] [h : ∀ i, HasProjEmbedding (A i).hom] :
   HasProjEmbedding W.hom := by
   choose _ _ _ h using ((hasProjEmbedding_iff _).1 <| h ·)
-  exact ⟨i.w ▸ (LineBundle.isProjEmbedding_pi _ h (Limits.Pi.hom_ext _ _)).comp _⟩
+  exact ⟨i.w ▸ (LineBundle.isProjEmbedding_pi _ h (Limits.Pi.hom_ext _ _)).isProjEmbedding_comp _⟩
 
 /-- For a polarised period map for (g, ℓ) with matrix β: g is a frame for β, and Φ_{v₀}(β)·ℓ and
 the Φ_w(β), w ≠ v₀, are positive definite (`IsSignedFrameFor`). -/

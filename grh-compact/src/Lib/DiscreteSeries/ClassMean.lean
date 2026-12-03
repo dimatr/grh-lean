@@ -96,7 +96,7 @@ variable [IsTopologicalGroup G] [H : HasFiniteType Γ K]
 
 /-- The finiteness condition `HasFiniteType` for Γ and K (K open and compact, finitely many
 double cosets, finite stabilisers) passes to every subgroup K' of K that is open in G. -/
-lemma HasFiniteType.of_le (h : K' ≤ K) (o : @IsOpen G _ K') : HasFiniteType Γ K' := ⟨have :=
+lemma HasFiniteType.hasFiniteType_of_le (h : K' ≤ K) (o : @IsOpen G _ K') : HasFiniteType Γ K' := ⟨have :=
               (finite_of_card_ne_zero (H.4.relIndex_ne_zero o)); .of_surjective _
     (surjective_doubleCoset_mk_mul _ K _),
   (H.2 · |> Set.Finite.subset <| by aesop), o, H.4.of_isClosed_subset (isClosed_of_isOpen _ o) h⟩
@@ -148,7 +148,7 @@ lemma classSum_one_pos : (0 : ℝ) < classSum Γ K 1 := by simp; positivity
 include hl in
 lemma classIntegral_eq_classSum_mul a (h : K'.comap (conj a) ≤ rightStab f ⊓ K) (h' : K' ≤ K) :
     classIntegral Γ K f = (K'.relIndex K : ℚ)⁻¹ • classSum Γ K' (f <| · * a) := by
-  rcases H.of_le (by simp) (isOpen_mono h (J.3.preimage (continuous_conj a))),
+  rcases H.hasFiniteType_of_le (by simp) (isOpen_mono h (J.3.preimage (continuous_conj a))),
     (classSum_one_of_le (Γ := Γ) h').symm, classSum_one_pos (H := J).ne'
   simp_all [classSum_eq_relIndex_smul (f := f) h a rfl, apply_doubleCoset_out hl, -classSum.eq_1,
     field,
@@ -165,7 +165,7 @@ L_i(integral of f_i). -/
 lemma classIntegral_sum {ι F} s (L : ι → W →+ W') (a : ι → G) {f : ι → _} (hf : ∀ i,
   f i ∈ smoothInvariants Γ) (o : ∀ g, F g = ∑ i ∈ s, L i (f i (g * a i))) : classIntegral Γ K F =
   ∑ i ∈ s, L i (classIntegral Γ K (f i)) := by
-  have := H.of_le (K' := K ⊓ ⨅ i : s, comap ↑(conj (a i)⁻¹) (rightStab (f i) ⊓ K)) inf_le_left
+  have := H.hasFiniteType_of_le (K' := K ⊓ ⨅ i : s, comap ↑(conj (a i)⁻¹) (rightStab (f i) ⊓ K)) inf_le_left
     (H.3.inter (coe_iInf.substr (isOpen_iInter_of_finite fun i ↦ ((hf i).2.inter H.3).preimage
     (continuous_conj _))))
   rw [classIntegral_eq_of_le (J := this)] <;> simp +contextual [o, s.sum_comm,

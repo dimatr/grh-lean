@@ -29,11 +29,11 @@ lemma IsHomogSolution.of_ker {D} [CommRing D] [Algebra k D] (ψ : A →ₐ[k] D)
   ψ r = 0) → IsHomogSolution k g (φ ∘ v) →
   IsHomogSolution k g (ψ ∘ v) := by simp [IsHomogSolution, comp_def, ← comp_aeval_apply]; tauto
 
-lemma IsHomogSolution.map : IsHomogSolution k g v → IsHomogSolution k g (φ ∘ v) :=
+lemma IsHomogSolution.isHomogSolution_map : IsHomogSolution k g v → IsHomogSolution k g (φ ∘ v) :=
   of_ker 1 φ (by simp)
 
 lemma IsHomogSolution.isHomogSolution_smul (u : C) : IsHomogSolution k g v → IsHomogSolution k g (u • φ ∘ v) :=
-  (by grind [IsHomogSolution]) ∘ map φ
+  (by grind [IsHomogSolution]) ∘ isHomogSolution_map φ
 
 @[simp] lemma evalForms_map v : evalForms Λ (φ ∘ v) =
   φ ∘ evalForms Λ v := by simp [comp_aeval_apply, comp_def]
@@ -182,7 +182,7 @@ abbrev IsUnimodCoords := L.IsHomogCoords x.1.left v ∧ ∃ i, IsUnit (v i)
 omit [Finite ι] in
 lemma IsUnimodCoords.exists_chart_coords (hK :
   IsField A) {d} [IsChartCovered d (algPointsOf k R Y)] : ∃ᵉ (c : EtaleChart d _)
-  (κ) (w), .map κ c.point = x ∧ IsUnimodCoords L c.point w := let := hK.toField
+  (κ) (w), .pointsIn_map κ c.point = x ∧ IsUnimodCoords L c.point w := let := hK.toField
   ((isOpenSub_of_landsIn (·.1.1) (by tauto) ⟨_, by tauto⟩ fun _ _ ↦
     .rfl).exists_chart_le hK (L.exists_landsIn
     _).choose_spec).imp fun a ⟨⟨_, E⟩, I⟩ ↦ ⟨_, _, E, hL.1.1.2 I, _, L.isUnit_transition I I⟩
@@ -199,11 +199,11 @@ section
 omit [Finite ι]
 
 lemma IsUnimodCoords.map_unit_smul (h : IsUnimodCoords L x v) (φ : A ⟶ B) (u : Bˣ) :
-  IsUnimodCoords L (x.map φ) (u • φ ∘ v) :=
-  ⟨(h.1.map hL.1.1 h.2.choose_spec _).isHomogCoords_smul u.isUnit, h.2.imp (by simp_all [IsUnit.map])⟩
+  IsUnimodCoords L (x.pointsIn_map φ) (u • φ ∘ v) :=
+  ⟨(h.1.isHomogCoords_map hL.1.1 h.2.choose_spec _).isHomogCoords_smul u.isUnit, h.2.imp (by simp_all [IsUnit.map])⟩
 
-lemma IsUnimodCoords.comp (h : IsUnimodCoords L x v) (φ : A ⟶ B) :
-  IsUnimodCoords L (x.map φ) (φ ∘ v) := by simpa using h.map_unit_smul φ 1
+lemma IsUnimodCoords.isUnimodCoords_comp (h : IsUnimodCoords L x v) (φ : A ⟶ B) :
+  IsUnimodCoords L (x.pointsIn_map φ) (φ ∘ v) := by simpa using h.map_unit_smul φ 1
 
 lemma IsUnimodCoords.isUnimodCoords_ext (h : IsUnimodCoords L x v) (H : IsUnimodCoords L x' v) : x =
   x' := congr(⟨$(OverMorphism.ext
@@ -214,7 +214,7 @@ end
 include hξ
 
 lemma IsUnimodCoords.exists_descend_of_injective (φ : A ⟶ _) (I : Injective φ) (e : g i • φ ∘ v =
-  g) : ∃ x, IsUnimodCoords L x v ∧ ξ = x.map φ := by
+  g) : ∃ x, IsUnimodCoords L x v ∧ ξ = x.pointsIn_map φ := by
   have hi := isUnit_of_mul_isUnit_left (e ▸ hξ).2.choose_spec
   have hv := (map_eq_one_iff _ I).1 (hi.mul_eq_left.1 congr($e i)) ▸ isUnit_one
   obtain ⟨⟨j, _, a, rfl⟩, t, b, ht⟩ := hL.1.exists_isClosedImmersion,
@@ -222,13 +222,13 @@ lemma IsUnimodCoords.exists_descend_of_injective (φ : A ⟶ _) (I : Injective �
   obtain ⟨x, rfl⟩ := (exists_ideal_le_ker_iff_factors j t).elim fun _ H ↦ by simpa using ((H.2
     (.id _)).1 (.trans ((H.2 φ.1.1).2 ⟨_, isProjEmbedding_projSpace.eq_of_isHomogCoords
     (by erw [assoc, a, assoc, b, w, ((specAlg ..).map φ).1.w]) hξ.1
-    (e ▸ (ht.map (isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) hv _).isHomogCoords_smul hi)⟩) (by aesop_cat)))
+    (e ▸ (ht.isHomogCoords_map (isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) hv _).isHomogCoords_smul hi)⟩) (by aesop_cat)))
   exact ⟨⟨homMk x⟩, by tauto, hξ.isUnimodCoords_ext (e ▸ map_unit_smul (by tauto) _ hi.unit)⟩
 
 lemma IsUnimodCoords.exists_universal_chart (hv : IsHomogSolution k g v) (h : v i ≠ 0) : ∃ D y,
-  ∃ (j : D ⟶ of k F) (G : D → MvPolynomial ι k), (Injective j ∧ ξ = .map j y) ∧ ∀ {C w},
+  ∃ (j : D ⟶ of k F) (G : D → MvPolynomial ι k), (Injective j ∧ ξ = .pointsIn_map j y) ∧ ∀ {C w},
   IsHomogSolution k g w → IsUnit (w i) → ∃ φ :
-  D ⟶ C, (∀ d, Associated (aeval w (G d)) (φ d)) ∧ IsUnimodCoords L (y.map φ) w := by
+  D ⟶ C, (∀ d, Associated (aeval w (G d)) (φ d)) ∧ IsUnimodCoords L (y.pointsIn_map φ) w := by
   have h := Ne.isUnit (by simpa [h] using hv (isHomogeneous_X _ i))
   choose G hG E using (exists_homogenization (isHomogeneous_X k i) · .refl)
   choose φ a b using fun {C : CommAlg k} {w} (u : IsUnit (w i)) ↦

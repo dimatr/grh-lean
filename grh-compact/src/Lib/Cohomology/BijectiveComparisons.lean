@@ -66,7 +66,7 @@ lemma H.pi_bijective n : Bijective fun x i ↦ push N (piAbFunctor_π F i) n x :
 
 variable {C : _} [Category C] {Y E W V : C ⥤ Type 1} {p : E ⟶ Y} {u : W ⟶ Y} {q : V ⟶ W} {v}
 
-lemma IsCohomEquiv.of_bijective {F} (h : AllBijective (p ·)) : IsCohomEquiv F (freeAb.map p) :=
+lemma IsCohomEquiv.isCohomEquiv_of_bijective {F} (h : AllBijective (p ·)) : IsCohomEquiv F (freeAb.map p) :=
   of_isIso (freeAb.map (isoOfAppBijective p h).1)
 
 @[local simp] lemma isPullback_iff : IsPullback v q p u ↔ (∀ B z, p B (v B z) = u B
@@ -88,7 +88,7 @@ variable {C : _} {C' C''} [Category C] [Category C'] [Category C''] {F G N :
 
 /-- For a comparison (φ,β) from F to F' and α: N' → N∘φ, the property that Ext^n(N,F) →
 Ext^n(N',F') is bijective for every n. -/
-def Comparison.IsBijective {N N'} α := ∀ n, Bijective (c.pull (N := N) (N' := N') α n)
+def Comparison.IsBijective {N N'} α := ∀ n, Bijective (c.comparison_pull (N := N) (N' := N') α n)
 
 /-- A map α: N → G of functors from C to abelian groups is an equivalence for F if and only if
 the identity comparison from F to itself is bijective along α in every degree. -/
@@ -125,11 +125,11 @@ variable {c} {c' : Comparison F' F''} {α : N' ⟶ _ ⋙ N} {α' : N'' ⟶ _}
 α'. Then c is bijective along α exactly if the composite comparison is bijective along γ,
 the composite of α' with α∘φ'. -/
 lemma IsBijective.trans_iff (h : c'.IsBijective α') {γ} (e : α' ≫ whiskerLeft _ α =
-  γ := by exact freeAb.hom_ext) : (c.trans c').IsBijective γ ↔
+  γ := by exact freeAb.hom_ext) : (c.comparison_trans c').IsBijective γ ↔
   c.IsBijective α := by simp [IsBijective, ← (h _).of_comp_iff', comp_def, pull_trans, e]
 
 lemma IsBijective.trans (h : c.IsBijective α) (h' : c'.IsBijective α') {γ} (e : α' ≫ whiskerLeft _
-  α = γ := by exact freeAb.hom_ext) : (c.trans c').IsBijective γ := (h'.trans_iff e).2 h
+  α = γ := by exact freeAb.hom_ext) : (c.comparison_trans c').IsBijective γ := (h'.trans_iff e).2 h
 
 lemma isBijective_iff_of_coeff_iso {β} (γ : F ⟶ G) (γ' : _ ⟶ G') [IsIso γ] [IsIso γ'] (w :
   whiskerLeft _ γ ≫ β = c.coeffHom ≫ γ') : c.IsBijective α ↔ IsBijective ⟨_, β⟩ α := by
@@ -161,14 +161,14 @@ variable {u : Y' ⟶ _ ⋙ Y} {v : E' ⟶ _ ⋙ E} {p : _} {p'} (w : p' ≫ u = 
 
 lemma IsBijective.precomp_of_bijective (h : c.IsBijective (freeAbMap u)) {v} (p' : E' ⟶ _) (w :
   p' ≫ u = v) : AllBijective (p' ·) →
-  c.IsBijective (freeAbMap v) := w ▸ (h.trans <| bij <| of_bijective ·)
+  c.IsBijective (freeAbMap v) := w ▸ (h.trans <| bij <| isCohomEquiv_of_bijective ·)
 
 /-- Let u lift to v between covers p', p. If the comparison along v is bijective in all degrees and
 those on all fibre powers of the covers satisfy `BijectiveUpTo` at level r, the comparison along u
 satisfies it at level r+1. -/
 lemma bijectiveUpTo_of_cech_pred (hp : IsCover F p) (hp' : IsCover F' p') (hv :
-  c.IsBijective (freeAbMap v)) (H : ∀ m, BijectiveUpTo (c.pull (freeAbMap (Y := cech p m) (Y' :=
-  cech p' m) ((cechFunctor m).map (homMk' v u w.symm))) ·) (r - 1)) : BijectiveUpTo (c.pull
+  c.IsBijective (freeAbMap v)) (H : ∀ m, BijectiveUpTo (c.comparison_pull (freeAbMap (Y := cech p m) (Y' :=
+  cech p' m) ((cechFunctor m).map (homMk' v u w.symm))) ·) (r - 1)) : BijectiveUpTo (c.comparison_pull
   (freeAbMap u) ·) r := (congr hp hp' map_pull_eq_pull_map).2 (cech_descent_step leftToRight
   (c.comparison_devissage ((whiskeringLeft ..) (toArrowFunctor (.mk p))) ((whiskeringLeft ..).2
   (toArrowFunctor.2 (homMk' v u w.symm)))).1 (forall_bijective_iff_bijectiveUpTo.1 hv r) H)
@@ -230,8 +230,8 @@ lemma isBijective_of_adj {U} (a : φ ⊣ U) : IsBijective (F := φ ⋙ F) ⟨U,
 
 include w e e'
 
-lemma bijectiveUpTo_congr : BijectiveUpTo (c.pull (freeAbMap u) ·) r ↔ BijectiveUpTo
-  (c.pull (freeAbMap v) ·) r := congr e e' (map_pull_eq_pull_map (freeAb.map_commSq ⟨w⟩).1)
+lemma bijectiveUpTo_congr : BijectiveUpTo (c.comparison_pull (freeAbMap u) ·) r ↔ BijectiveUpTo
+  (c.comparison_pull (freeAbMap v) ·) r := congr e e' (map_pull_eq_pull_map (freeAb.map_commSq ⟨w⟩).1)
 
 lemma isBijective_congr : c.IsBijective (freeAbMap u) ↔ c.IsBijective (freeAbMap v) := by simp_all
   [IsBijective, forall_bijective_iff_bijectiveUpTo, bijectiveUpTo_congr w]

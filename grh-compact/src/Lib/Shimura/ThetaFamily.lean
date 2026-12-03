@@ -36,7 +36,7 @@ lemma exists_factor_through_isogeny {k} [CommRing k] [IsArtinianRing k] {A B C} 
   have : ι ≫ g = 0 := by
     simpa [eq_zero_iff_factors_zero_section] using (r (.id _)).1 (eq_zero_of_localization ·
       fun J _ ↦ (r _).2 (eq_zero_iff_factors_zero_section.1 (@h _ _ _ _ .of_quasiFinite
-      (EssFiniteType.isNoetherianRing k _) (specOver.map ⟨_, by tauto⟩ ≫ ι) (by simp [o]))) ·)
+      (EssFiniteType.isNoetherianRing k _) (specOver.specOver_map ⟨_, by tauto⟩ ≫ ι) (by simp [o]))) ·)
   peel exists_hom_of_rel g _ (by bound) (by simp) (H · · |>.elim (by aesop))
     (.singleton f.1) (by simp) fun _ _ ⟨⟩ ↦ ⟨homMk (𝟙 _), rfl⟩
   simp [this _ (𝟙 _)]
@@ -308,7 +308,7 @@ lemma FullStructure.exists_pullback [IsLocalHom φ] (e : y.FullStructure) : ∃ 
     e.exists_isTranslationLift a, e.exists_isTranslationLift b, isSectionLift_pullSections _
     h.schemeMap.w (h.lineBundle_pow_eq_pull m), .isLinearSystem_pi fun _ ↦ y.isProjEmbedding.1, H
   refine ⟨_, g, fun Φ Ψ c d l i ↦ ?_⟩
-  have U {z Φ Ψ} c c' := (h.isGroupBaseChange.translation_comp z ▸ IsSectionLift.comp (Θ :=
-    Φ) c P).exists_eq_smul (hasConstFunctions_of_isPullback .of_id_fst) (P.comp (Φ := Ψ) c')
+  have U {z Φ Ψ} c c' := (h.isGroupBaseChange.translation_comp z ▸ IsSectionLift.isSectionLift_comp (Θ :=
+    Φ) c P).exists_eq_smul (hasConstFunctions_of_isPullback .of_id_fst) (P.isSectionLift_comp (Φ := Ψ) c')
   obtain ⟨⟨⟩, ⟨⟩⟩ := U c c', U d d'; simp_all
     [← pullSections_coordSection L _ h.schemeMap.w (h.lineBundle_pow_eq_pull m)]; module⟩, rfl⟩

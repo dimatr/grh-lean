@@ -92,12 +92,12 @@ lemma Space.isSampleTotal_twisted_trace {E n} [Field E] [CMType E] [Fintype n] (
       p.1 ∈ K ∧ g⁻¹ * q.2 * τ g = p.2}) (fun y ↦ φ (y.1⁻¹ * j y.2 * σ y.1) * (ρ y.2 * s).trace ℂ _)
       c ((T * ((s.compLeft _ ∘ₗ funLeft ℂ _ σ.symm).restrict h).restrict h').trace ℂ _) := by
   intro j ρ hτ s hs
-  have := V.hasFiniteType_of_isLevel.of_le hK (isOpen_mono hL oL)
+  have := V.hasFiniteType_of_isLevel.hasFiniteType_of_le hK (isOpen_mono hL oL)
   refine ⟨_, Nat.cast_ne_zero.2 (this.4.relIndex_ne_zero oL), fun _ h ↦ ⟨(comap σ.symm.toMonoidHom
     _).isOpen_mono (by aesop_cat) (cσ.1 _ h.1), (reindex_equiv τ).1.2 (by simp_all [j, ρ, forms,
     SmoothForm, DFunLike.ext_iff])⟩, fun _ h k ↦ ?_, fun ⟨a, e, C⟩ ↦ e.substr ?_⟩
   ext; simpa [LinearMap.restrict] using congr(s ($(h ⟨σ.symm k, hσ.le (by simp)⟩).1 _) _)
-  have := this.of_le hL oL
+  have := this.hasFiniteType_of_le hL oL
   choose S hS cS using exists_transporter V.Γf Fact.out .rfl
   have N {J} [HasFiniteType V.Γf J] h x := classSum_eq_relIndex_smul (L := L) (f := fun y ↦ (#(S J x
     y) : ℂ)) h 1 (by simp; rfl) fun y ↦ (by rw [cS, cS, out_eq', mul_one] : _ = (#(S J x y) : ℂ))
@@ -248,7 +248,7 @@ noncomputable def Weight.weight_baseChange (κ : Weight E) : Weight E' :=
 representation, some s has sρ(δ) = ρ(σδ)s, and tr(ρ(δ)s) is the character of weight κ at γ
 whenever δσ(δ)⋯σ^{p−1}(δ) = γ. -/
 lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').Prime] [CMType E] [c :
-  CMOver E E'] (κ : Weight E) : let j := U.map (J := 1) (algebraMap E E') (map_star_CM _)
+  CMOver E E'] (κ : Weight E) : let j := U.u_map (J := 1) (algebraMap E E') (map_star_CM _)
   let ω := U.mapEnd (map_star_CM σ)
   let ρ := (stdSpace _ n).weightRep κ.weight_baseChange.1 κ.weight_baseChange.2
   ∃ s, (∀ δ, s * ρ δ = ρ (ω δ) * s) ∧ ∀ δ γ, twistedNorm ω (finrank E E') δ = j γ →
@@ -275,7 +275,7 @@ lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').
     simp [G, val_add, ← hE, ← IsGalois.card_aut_eq_finrank]; rfl)), fun δ γ h ↦ .symm ?_
   simp [trace, reindex_equiv A.symm, prod_univ_succ, ← cycleRange_last]
   trans (G 0 (j γ)).trace
-  simp [LinearMap.ext (g := toLin' _) (stdSpace_weightRep_apply γ), G, j, U.map, weylRep,
+  simp [LinearMap.ext (g := toLin' _) (stdSpace_weightRep_apply γ), G, j, U.u_map, weylRep,
     Units.smul_def, comp_def]
   simp [*, twistedNorm, ← h]
   refine k.rec ?_ ?_ δ (G 0 δ) <;> intros <;> simp [reindex_equiv (consEquiv _), ← mul_assoc,

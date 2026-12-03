@@ -193,7 +193,7 @@ lemma integral_conj_weightMinors_mul_dsCoeff {n} [Fintype n] {ε l h} (hg : @Has
     simpa [S, mul_assoc, ← maxCompactU.coe_inv] using U 1 k
   · congr with θ; set s := θ.toCircle; have :=
       D.weightMinors_mul_borel I (P k s s.norm_coe.le j).det_ne_zero
-      (by simp) (((isBorelMatrix_diagonal s).mul (tC k)).mul (isBorelMatrix_diagonal s⁻¹))
+      (by simp) (((isBorelMatrix_diagonal s).isBorelMatrix_mul (tC k)).isBorelMatrix_mul (isBorelMatrix_diagonal s⁻¹))
     simp at this; rw [mul_assoc, ← (A k s).mul_assoc, ← e] at this
     simp [G, S, mul_assoc, conj_weightMinors, dotProduct, diagChar, hN, ← _root_.zpow_mul,
       ← zpow_sum_of_ne_zero,
@@ -338,7 +338,7 @@ lemma norm_dsCoeff_sq_mul_det_pow_le_one : ‖l.dsCoeff g‖ ^ 2 * ‖(blockDiag
     suffices ‖weightMinors v (blockDiagPart ε g)‖ ≤ ‖_ * weightMinors (paramAddRho l) g *
       weightMinors v g⁻¹‖ by simpa [v, principalMinor_of_forall, ↓weightMinors_add_ite,
       weightMinors_neg, weightMinors_unitary_inv, q.isAccretive, field]
-    obtain ⟨⟨⟩, ⟨B⟩⟩ := hg.mono hc, Finite.exists_le (|paramAddRho l| ⊔ |v|)
+    obtain ⟨⟨⟩, ⟨B⟩⟩ := hg.hasGap_mono hc, Finite.exists_le (|paramAddRho l| ⊔ |v|)
     norm_cast at *
     simp_all [abs_le, jacobi_complementary_minor, weightMinors_eq_det_zpow_mul_prod _ (-B) B,
       mul_assoc, ← prod_mul_distrib]

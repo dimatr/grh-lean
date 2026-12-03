@@ -85,7 +85,7 @@ lemma mul_shift_mem_sizes : φ ∈ B.sizes v → ψ ∈ B'.sizes v → ∀ w, (f
   ⟨w, r, o⟩ => by simpa [← c.sizeAt_thetaShift] using! LatticeForm.sizes.of_mem_thetaSpace ⟨a.isAppellHumbert_add
   (.isAppellHumbert_shift w), by simp_all [pr_iff, add_pos], n * m * r, by aesop,
   fun l h ↦ by simpa [mul_pow, pow_mul, pow_right_comm _ n, ← exp_nsmul, *, mul_assoc] using
-  (c.exp_riemannForm_pow_eq_one (nsmul_mem h (n * m)) o.2)⟩ (mul b (c.thetaShift_mem d w))
+  (c.exp_riemannForm_pow_eq_one (nsmul_mem h (n * m)) o.2)⟩ (thetaSpace_mul b (c.thetaShift_mem d w))
 
 variable [IsFullRankLattice L]
 
@@ -183,7 +183,7 @@ lemma LatticeForm.HasShiftBound.of_isPosRiemann_sub (G : IsAmpleType B χ) (P : 
     ⟨(B.riemannForm.toDual G.nondegenerate).symm (B'.riemannForm (s - x)), (s - x).2.imp' (N * ·)
     fun r o ↦ ⟨by aesop, mul_smul N r (_ : V) ▸ n _ (by simpa using K.le_dualLattice o.2 ·)⟩⟩
   grw [← mul_pow, (by simpa [↓sizeAt_mul, ↓K.sizeAt_thetaShift,
-    H.sizeAt_thetaShift, ↓Pi.mul_apply] using ((by simp : B' + (B + -B') = B) ▸ h :) _ ((mul
+    H.sizeAt_thetaShift, ↓Pi.mul_apply] using ((by simp : B' + (B + -B') = B) ▸ h :) _ ((thetaSpace_mul
     (K.thetaShift_mem T ↑(u - (s - x))) (H.thetaShift_mem hg u)).imp id
     fun k l m ↦ by have := K.ne_zero m; simp [↓k, u, riemannForm_swap _ l, m,
     exp_sub, field, mul_sub,

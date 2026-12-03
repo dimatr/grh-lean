@@ -225,7 +225,7 @@ lemma PolyRep.coord_mem_of_coeff_mem {x : _ → R} (H : ∑ j,
     x ·) (by ext1; simpa [φ, coeff_sum, E R, E (TrivSqZeroExt ..)] using congr(φ $(h _))) i).snd)
 
 omit [Fintype Φ] in
-@[simp] lemma FitsRanks.refl : FitsRanks n n κ := by grind
+@[simp] lemma FitsRanks.fitsRanks_refl : FitsRanks n n κ := by grind
 
 omit [Fintype Φ] in
 @[simp] lemma schurDetExp_self : schurDetExp n n κ = 0 := funext (by simp [schurDetExp])

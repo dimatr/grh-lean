@@ -77,7 +77,7 @@ variable {p : ℕ} {Γ R R' T T' : Type _} {c : Γ → T} [ThePrime p] [Group Γ
   [IsScalarTower ℤ_[p] R T] [AddCommGroup T'] [Module R' T'] [Module ℤ_[p] T']
   [IsScalarTower ℤ_[p] R' T'] [OverGp Γ p] {ρ : Representation R Γ T} {σ : Representation R' Γ T'}
 
-lemma crysCocycles.map (h : c ∈ crysCocycles ρ) (f : T →ₗ[ℤ_[p]] _) (e : ∀ g x, f (ρ g x) =
+lemma crysCocycles.crysCocycles_map (h : c ∈ crysCocycles ρ) (f : T →ₗ[ℤ_[p]] _) (e : ∀ g x, f (ρ g x) =
   σ g (f x)) : f ∘ c ∈ crysCocycles σ := h.imp' (f.baseChange _) (by grind
   [tensorAction_periodTensorMap, =_ f.baseChange_tmul, baseChange_eq_periodTensorMap])
 

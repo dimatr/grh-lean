@@ -44,7 +44,7 @@ lemma smooth_of_immersion {d X R b u k} {φ : (Fin d → ℂ) → _} {V : Valuat
   let A := MvPolynomial (Fin d) R
   let e := mvPolynomialBasis R (Fin d)
   algebraize [(Ideal.ResidueField.liftₐ p.1 (ofId ..) le_rfl fun _ ↦ .mk0 _).1, (eval₂AlgHom R z).1]
-  obtain ⟨hw, _, _, _ : IsIntegrallyClosed (MvPolynomial (Fin d) R)⟩ := ha ▸ hb.comp _,
+  obtain ⟨hw, _, _, _ : IsIntegrallyClosed (MvPolynomial (Fin d) R)⟩ := ha ▸ hb.landsIn_comp _,
     FiniteType.of_restrictScalars_finiteType R A B, IsStandardSmooth.of_basis_kaehlerDifferential e
     (by simp [e]), d.rec (.of_equiv (isEmptyRingEquiv ..).symm) fun _ _ ↦ .of_equiv
     (finSuccEquiv R _).symm.toRingEquiv

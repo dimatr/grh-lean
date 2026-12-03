@@ -68,7 +68,7 @@ abbrev PointsIn X A := algPointsOf k R X A
 
 /-- For a k-algebra homomorphism φ: A → B and a point y in W(A), the point in W(B) obtained by
 composing y with Spec φ. -/
-noncomputable abbrev PointsIn.map (φ : A ⟶ B) : PointsIn W A → PointsIn W B :=
+noncomputable abbrev PointsIn.pointsIn_map (φ : A ⟶ B) : PointsIn W A → PointsIn W B :=
   (algPointsOf ..).map φ
 
 /-- For some finitely generated k-module T of rank d, v in W(k ⊕ T^*) over y and A in End T: on

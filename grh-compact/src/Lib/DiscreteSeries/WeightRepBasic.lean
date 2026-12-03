@@ -110,9 +110,9 @@ lemma stdSpace_weightRep_apply : (stdSpace E n).weightRep κ e γ v =
 compact groups U(n), acting in weight (κ, e). -/
 lemma gramForm_conjWeylRep (x : T → USign 1) ξ η :
   gramForm (n := n) (conjWeylRep κ e x ξ) (conjWeylRep κ e x η) = gramForm
-  ξ η := have d τ := congr((fun M ↦ (M, star M.det)) $((U.map conj (by simp) rfl (x τ)).2))
+  ξ η := have d τ := congr((fun M ↦ (M, star M.det)) $((U.u_map conj (by simp) rfl (x τ)).2))
   by simp_all [gramForm, conjWeylRep, weylRep, Units.smul_def, star_mulVec_dotProduct, ← mul_zpow,
-    PolyRep.schur_conjTranspose_weylGram_schur .refl, ← mul_assoc, ← Finset.prod_mul_distrib, U.map]
+    PolyRep.schur_conjTranspose_weylGram_schur .fitsRanks_refl, ← mul_assoc, ← Finset.prod_mul_distrib, U.u_map]
 
 lemma map_weightRep (σ : ℂ →+* R) γ v : σ ∘ (stdSpace E n).weightRep κ e γ v =
   weylRep κ e (fun τ ↦ .map ((σ.comp (PlaceEmbedding.Φ τ)).comp conj) γ) *ᵥ σ ∘
@@ -120,5 +120,5 @@ lemma map_weightRep (σ : ℂ →+* R) γ v : σ ∘ (stdSpace E n).weightRep κ
 
 lemma gramForm_map_weightRep : gramForm (σ ∘ (stdSpace E n).weightRep κ e γ u)
   (σ ∘ (stdSpace ..).weightRep κ e γ v) = gramForm (σ ∘ u)
-  (σ ∘ v) := by convert gramForm_conjWeylRep (e := e) (fun τ ↦ U.map (σ.comp (Φ τ)) _ _ γ) ..
+  (σ ∘ v) := by convert gramForm_conjWeylRep (e := e) (fun τ ↦ U.u_map (σ.comp (Φ τ)) _ _ γ) ..
   <;> simp [map_weightRep, conjWeylRep] <;> congr with <;> apply map_star_complex (σ.comp _)

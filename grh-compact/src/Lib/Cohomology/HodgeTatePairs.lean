@@ -61,7 +61,7 @@ def HodgeTatePair.toTest : HodgeTatePair ⥤ PadicTest := .mk test (·.1)
 /-- The functor (S,M) ↦ (T,M) to the tests of Hodge cohomology, sending (f,φ) to the ring map
 induced by f and the second component of φ. -/
 def HodgeTatePair.toHodgeTest : HodgeTatePair ⥤ HodgeTest k := by refine ⟨(⟨·.hodgeTatePair_GenericRing, _⟩),
-  (⟨_, .snd .. ∘ₛₗ ·.2⟩), ?_, ?_⟩ <;> intros <;> apply HodgeTest.hom_ext <;> aesop
+  (⟨_, .snd .. ∘ₛₗ ·.2⟩), ?_, ?_⟩ <;> intros <;> apply HodgeTest.hodgeTest_hom_ext <;> aesop
 
 /-- For a pair (S,M), the k-algebra B_S ×_T (T ⊕ M), with B_S as in `thickeningOver` and T ⊕ M the
 trivial square-zero extension. -/

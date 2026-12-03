@@ -16,7 +16,7 @@ joint harmonic, the images of the row operators E_aa − Λ_a and compact loweri
 each row K-highest P of weight outside Λ + `HCParam.rootCone`. Then G is everything. -/
 lemma IsJointHarmonic.howe_argument {R C ι} [Fintype R] [Fintype C] [Fintype ι] {ε ε' l l' y}
     {T : @FockDualPair R C ε ε' ι} (hΦ : IsJointHarmonic T l l' y) G (hG : ∀ X,
-  G ∈ (T.swap.oscRows X).invtSubmodule) (h0 : y ∈ G) (hc : ∀ {ν} P X, l.IsKHighest T.oscRows ν P →
+  G ∈ (T.fockDualPair_swap.oscRows X).invtSubmodule) (h0 : y ∈ G) (hc : ∀ {ν} P X, l.IsKHighest T.oscRows ν P →
   ν - l.lowestKType ∉ l.rootCone → T.oscRows X P ∈ G) (K : ∀ a b {P}, ε a = ε b → l b < l a →
   T.oscRows.glModule_E b a P ∈ G) (L : ∀ a {P}, T.oscRows.glModule_E a a P - (l.lowestKType a : ℂ)
   • P ∈ G) : G = ⊤ := eq_top_iff'.2 fun _ ↦ (@Int.strongRec 0 (polyDegreeLE · ≤ G) (by
@@ -28,7 +28,7 @@ lemma IsJointHarmonic.howe_argument {R C ι} [Fintype R] [Fintype C] [Fintype ι
     (fun _ h ↦ (G.sub_mem_iff_left (G.smul_mem _ h)).1 (L a)) hy) (smul_mem _ _ hy)) (L a))
   have t a b e f :=
     eq_zero_of_mem_perpInDegree (mapsTo_perpInDegree e (fun _ _ ↦ K a b e f) hy) mem_top
-  have D : T.swap.IsRowHarmonic y := fun _ _ ↦ (fockLaplacian_eq_zero ih hy · rfl (hG _ ·))
+  have D : T.fockDualPair_swap.IsRowHarmonic y := fun _ _ ↦ (fockLaplacian_eq_zero ih hy · rfl (hG _ ·))
   have V c s := (polarisation_eq_of_isCompactPrimitive hΦ.gap.1 t D ..).2 (w c) ∘
     hΦ.sign_mul_lowestKType_sub_nonneg c s
   grind [smul_mem, eq_zero_of_mem_perpInDegree, hΦ.isMatch_unique ⟨o, k,
@@ -63,7 +63,7 @@ include hp
 omit [Nonempty R] in
 /-- If π, π' is an oscillator pair for T, then π', π is one for the data `FockDualPair.swap` T: rows
 and columns exchanged, sign −σ, integers γ', γ. -/
-lemma oscillatorPair_swap : OscillatorPair T.swap π' π := by grind [OscillatorPair, T.swap_swap]
+lemma oscillatorPair_swap : OscillatorPair T.fockDualPair_swap π' π := by grind [OscillatorPair, T.swap_swap]
 
 include hΦ
 
@@ -74,7 +74,7 @@ lemma re_inner_integratedRep_pos : 0 < (realInner Φ (integratedRep π l.dsKerne
   (hp.inner_pos Φ · hΦ.2.1 hΦ.2.2.2.1)
 
 lemma isDerivedAction_integratedRep :
-  IsDerivedAction π' ((integratedRep π l.dsKernel).1 ∘ₗ polyVector η) T.swap.oscRows :=
+  IsDerivedAction π' ((integratedRep π l.dsKernel).1 ∘ₗ polyVector η) T.fockDualPair_swap.oscRows :=
   let m := map_integratedRep hp.unitary_rep hΦ.hasLargeGap.integrable_norm_pow_smul_dsKernel; fun _
     _ ↦ funext (fun _ ↦ (m ..).trans
   ((m 1 _).trans congr(∫ _, _ • $(hp.3 ..) _)).symm) ▸ (hp.column_rep.derives ..).map_clm _
@@ -89,7 +89,7 @@ g, then π′(f) fixes π(e_λ)Φ. -/
 lemma integratedRep_fix {f : _ → ℂ} (hf : Integrable fun g ↦ f g * ‖g.1.1‖ ^ card I) (hr : ∀ g, ∫ y,
     f y * l'.dsKernel (y⁻¹ * g) =
   l'.dsKernel g) : letI v := integratedRep π l.dsKernel Φ; integratedRep π' f v = v := by
-  obtain ⟨q, Q, -, u, -, w, -⟩ := hp.oscillatorPair_swap, hΦ.swap, hΦ.2
+  obtain ⟨q, Q, -, u, -, w, -⟩ := hp.oscillatorPair_swap, hΦ.isJointHarmonic_swap, hΦ.2
   have := sum_congr _ _ w.1
   apply fun κ k ↦ integratedRep_fix_of_isKHighest Q.hasLargeGap q.unitary_rep
     (hp.isDerivedAction_integratedRep hΦ) hf u ((congrArg _ (eq_sub_of_add_eq' (c := κ • Φ)
@@ -120,7 +120,7 @@ lemma exists_bump_integratedRep_eq P : ∃ α : Bumps ε', integratedRep π l.ds
   refine ((hΦ.howe_argument (G.range.comap ι) (fun Y y ⟨β, e⟩ ↦
     ⟨bumpDeriv Y β, eq_unitaryLiePart_add_I_smul ε' Y ▸ by simp [G, map_add, fun Y ↦
     (d Y y).unique (by simpa [map_integratedRep v (integrable_bump_inv_smul ..) (π' _), ← e,
-    ← a] using (hasDerivAt_smear _ β (v.1 _) (hasDerivAt_expU Y 1 0)))]⟩) ((hΦ.swap.hasLargeGap
+    ← a] using (hasDerivAt_smear _ β (v.1 _) (hasDerivAt_expU Y 1 0)))]⟩) ((hΦ.isJointHarmonic_swap.hasLargeGap
     le_rfl).exists_bump_conv_dsKernel.imp (a · ▸ hp.integratedRep_fix hΦ
     (integrable_bump_inv_smul ..) ·)) (fun Q Y h k ↦ eq_unitaryLiePart_add_I_smul ε Y ▸
     by simp [ι, integratedRep_eq_zero_of_notMem_rootCone hΦ.hasLargeGap hp.unitary_rep hp.derives h

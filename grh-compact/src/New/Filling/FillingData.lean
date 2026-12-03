@@ -86,7 +86,7 @@ open Equiv Grading Matrix
 namespace Filling.Fits
 
 attribute [local simp] adelicEquiv adelicToFin inclHFin basisScale inclX Shape.besselIndexEquiv
-  U.map U.u_reindex U.u_sum Units.ext_iff toBesselH
+  U.u_map U.u_reindex U.u_sum Units.ext_iff toBesselH
 
 variable {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε l kw V Y η} [Frame 𝔰 ε]
   (h : S.Fits V l kw Y η)
@@ -826,33 +826,33 @@ numbers `Data.κ` v, in the sense of `Filling.IsBessel`.
 
 Real-place Bessel integrals: band limits, energy and open-cell bound. -/
 lemma Data.exists_besselSystem v : ∃ B : BesselSystem _ D.b D.f,
-  IsBessel B (D.paramW v) (D.κ v) := by
-  let w (_ : Unit) := D.κ v
-  obtain ⟨ck : Fintype.card D.shape.κ = _, _, _ : D.data_k ≤ D.a, b1 : 1 ≤ D.b, u, h⟩ := D.card_X₀,
+  IsBessel B (D.paramW v) (D.data_κ v) := by
+  let w (_ : Unit) := D.data_κ v
+  obtain ⟨ck : Fintype.card D.shape.κ = _, _, _ : D.data_k ≤ D.data_a, b1 : 1 ≤ D.b, u, h⟩ := D.card_X₀,
     @isHermInvolution_J₁ D.shape, D.nat_le_of_hasLogBound, D.le_of_hasLogBound,
     Exists.intro _ (isHCParam_hcParameter D.shape.κ w 0)
-  have hL i : |D.paramW v i| ≤ ↑(3 * D.a) :=
+  have hL i : |D.paramW v i| ≤ ↑(3 * D.data_a) :=
     (D.abs_gridParam_le (z := false) v bot_le bot_le i).trans (mod_cast D.nat_le_of_hasLogBound)
-  obtain ⟨hg : HCParam.HasLargeGap _ (D.r ^ 7), i, _⟩ := (D.hasGap_signsY_paramW v).mono
+  obtain ⟨hg : HCParam.HasLargeGap _ (D.r ^ 7), i, _⟩ := (D.hasGap_signsY_paramW v).hasGap_mono
     D.le_of_hasLogBound, h.exists_decrPosition_eq () Fintype.card_pos
-  have L j : (toHCParam 1 (u ())).lowestKType j = ite (j = i) (D.κ v 1) 0 ∧ |u () j| ≤
-    ↑(3 * D.a) := by have := h.eq_hcParameter () j; rw [h.lowestKType_eq, hcParameter,
-    diagramWeight_apply, sum_eq_ite 1, Pi.zero_apply] at * <;> grind [κ, (h ()).1, decrPosition]
+  have L j : (toHCParam 1 (u ())).lowestKType j = ite (j = i) (D.data_κ v 1) 0 ∧ |u () j| ≤
+    ↑(3 * D.data_a) := by have := h.eq_hcParameter () j; rw [h.lowestKType_eq, hcParameter,
+    diagramWeight_apply, sum_eq_ite 1, Pi.zero_apply] at * <;> grind [data_κ, (h ()).1, decrPosition]
   obtain ⟨d1, ⟨p, q⟩, ⟨_, ⟨B, rfl⟩, hG⟩, K, ⟨dq⟩, _, _, x, hR, T⟩ := _root_.formalDegree_pos hg,
     exists_equiv_decrPosition (h ()).1,
     CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 (weylGram_posDef.isStrictlyPositive
     (n := WeylIndex D.shape.κ w)), isIdempotentKernel_psiInFrame (p := D.unitarySignFrameY.1) hg,
-    Orbital.harish_chandra_degree_and_orbital (hg.mono D.le_of_hasLogBound),
+    Orbital.harish_chandra_degree_and_orbital (hg.hasGap_mono D.le_of_hasLogBound),
     D.shape.besselGraphMeasure_isMulRightInvariant, D.shape.besselGraphMeasure_finiteOnCompacts,
     ((D.exists_isSteep false).choose_spec v).exists_isTwoFactor_besselPairHom (b :=
     D.b) (.swap (.inr ()) i) (by simpa using (L · |>.1)) D.le_of_hasLogBound
-    (by grw [show D.κ .. ≤ D.a by grind [κ]]; use D.le_of_hasLogBound) D.le_of_hasLogBound
+    (by grw [show D.data_κ .. ≤ D.data_a by grind [data_κ]]; use D.le_of_hasLogBound) D.le_of_hasLogBound
   let φ := MulSemiringAction.toAlgEquiv ℂ (type_of% B.1) (ConjAct.toConjAct B)
   -- `rep` is Sym^(κ v 1) in an orthonormal basis for the Gram form
   let rep : U (1 : Matrix D.shape.κ _ ℂ) →* unitaryGroup _ ℂ := .mk' (fun h ↦ ⟨φ (schur w fun _ ↦
     h), by simpa [mem_unitaryGroup_iff', φ, hG, star, ← U.inv_val_eq_conjTranspose,
     conjTranspose_nonsing_inv, mul_assoc]
-    using congr(B.1ᴴ⁻¹ * $(PolyRep.schur_conjTranspose_weylGram_schur .refl (κ := w) (fun _ ↦ h.1.1)
+    using congr(B.1ᴴ⁻¹ * $(PolyRep.schur_conjTranspose_weylGram_schur .fitsRanks_refl (κ := w) (fun _ ↦ h.1.1)
              fun _ ↦ h) * B⁻¹)⟩) (by simp [schur_mul_left])
   obtain ⟨Y, hS⟩ := exists_isBesselFunction (rep := rep) (by simp [rep, φ]; fun_prop) (v :=
     .toLp ..) (fun k ↦ (dotProduct_comm (_ *ᵥ B.1 *ᵥ highestVector w u) (star (_ *ᵥ _))).trans (by

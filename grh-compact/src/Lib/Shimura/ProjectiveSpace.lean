@@ -182,7 +182,7 @@ lemma ProjSpace.isLinearSystem_hyperplaneBundle : (hyperplaneBundle ι).IsLinear
   ((ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply _ ⟨_, h hx⟩ _).2.mt ((((hyperplaneBundle
   ι).opens i).toSpecΓ_preimage_basicOpen _).ge ((landsIn_basicOpen h _).2 u hx)))⟩⟩
 
-attribute [local simp, local grind] IsRegularOn LandsIn.comp IsLinearSystem IsSection IsHomogCoords
+attribute [local simp, local grind] IsRegularOn LandsIn.landsIn_comp IsLinearSystem IsSection IsHomogCoords
 
 lemma LineBundle.IsLinearSystem.ext_of_transition_eq_mul (h : L'.IsLinearSystem) (hM :
   M.IsLinearSystem) (H : ∀ i j k A t, LandsIn t (L'.opens i) → LandsIn t (M.opens j) → M.transition
@@ -209,7 +209,7 @@ lemma LineBundle.IsHomogCoords.pull_iff {p : Y ⟶ X} {t} : (L.pull p).IsHomogCo
 lemma LineBundle.IsHomogCoords.isHomogCoords_smul (l : L.IsHomogCoords t v) {u : A} : IsUnit u →
   L.IsHomogCoords t (u • v) := by simp; grind
 
-lemma LineBundle.IsHomogCoords.map {i : ι} {L : LineBundle X ι} {t : Spec A ⟶ X} {v : ι → A} (l :
+lemma LineBundle.IsHomogCoords.isHomogCoords_map {i : ι} {L : LineBundle X ι} {t : Spec A ⟶ X} {v : ι → A} (l :
   L.IsHomogCoords t v) {R} :
   L.IsLinearSystem → IsUnit (v i) → ∀ φ, L.IsHomogCoords (@Spec.map A R φ ≫ t) (φ ∘ v) := by grind
 
@@ -278,7 +278,7 @@ lemma LineBundle.exists_picClass_eq_pull_hyperplane [Finite κ] [o : Surjective 
     LandsIn t (L.opens i) ∧ IsUnit (s j i A t)); choose F e r using fun {p A t} h ↦
     @ProjSpace.exists_isHomogCoords X _ _ (Prod.snd p) (s · p.1 A t) t (N.1 h).2; refine
     (exists_hom_of_cover (mk _ 1 ?c) @F fun _ q _ _ φ _ a _ ↦ isProjEmbedding_projSpace.2.2 (i :=
-    q.2) (have := (r a).map (ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) (N.1
+    q.2) (have := (r a).isHomogCoords_map (ProjSpace.isLinearSystem_hyperplaneBundle.isLinearSystem_pull _) (N.1
       a).2 φ; ?_) ?_).imp' (· ≫ fst) fun _ _ ↦ (⟨picClass_eq_iff.2
     ⟨s.uncurry ∘ .swap, ?_, ·⟩, ?_⟩) fun _ _ _ a ↦ (N.1 (a.landsIn_mono (le_of_cover (mk _ 1 ?c) ?_))).2
   simpa [SetLike.ext_iff, o.1.forall] using fun x ↦ flip Exists.imp (L.exists_landsIn

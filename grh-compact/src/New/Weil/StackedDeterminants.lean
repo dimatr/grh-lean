@@ -226,7 +226,7 @@ def conjKernel g h := IsLinearMap.mk' (R := ℂ) (fun ξ ↦ conj
 
 /-- The linear map from forms Ξ on V to functions on U(W)(𝔸): θΞ(g) is the class sum, at the
 level of O, of h ↦ `AuxPair.conjKernel` g h (Ξ(h)). -/
-def θ : O.FormV →ₗ[ℂ] G E O.signs → ℂ := by use ⟨fun Ξ g ↦ stdClassSum O.levelGroup fun h ↦
+def auxPair_θ : O.FormV →ₗ[ℂ] G E O.signs → ℂ := by use ⟨fun Ξ g ↦ stdClassSum O.levelGroup fun h ↦
   O.conjKernel g h (Ξ h), ?_⟩ <;> simp [apply_eq_evalForm, classSum, Finset.mul_sum, funext_iff]
 
 variable {w : FinPlace E} (hw : _ ≠ w) (hS : w ∉ O.places.conjClosure)
@@ -267,15 +267,15 @@ variable {E r n N m a : Type} [Field E] [NumberField E] [IsCMField E] [Fintype r
 /-- The modulus M², where M is the product of the primes of the family M of S. -/
 abbrev LevelPlaces.chosenModulusSq (S : LevelPlaces E) := S.levelModulus 2 false
 
-lemma map_block_eq_blockGL {R} [CommRing R] f ε (k : Kf E N) (l : Kf E m) : ∃ h, Kf.map (S := R) n f
-  ⟨U.block ε (k, l), h⟩ = reindexGL ε (blockGL (Kf.map N f k, Kf.map m f l)) := by simp [mem_Kf,
+lemma map_block_eq_blockGL {R} [CommRing R] f ε (k : Kf E N) (l : Kf E m) : ∃ h, Kf.kf_map (S := R) n f
+  ⟨U.block ε (k, l), h⟩ = reindexGL ε (blockGL (Kf.kf_map N f k, Kf.kf_map m f l)) := by simp [mem_Kf,
   mem_Kf.1, Units.ext_iff, ← ext_iff, reindex_equiv ε, ← ZeroMemClass.zero_def]
 
 lemma levelModulus_ideal_le : (S.levelModulus 2).ideal ≤ S.chosenModulusSq.ideal :=
   mul_mono_right (by simp)
 
-lemma places_levelModulus_false {c} [NeZero c] : (S.levelModulus c false).places =
-  Set.range S.chosenPlace := Set.ext (by simp [Modulus.places, levelModulus,
+lemma places_levelModulus_false {c} [NeZero c] : (S.levelModulus c false).modulus_places =
+  Set.range S.chosenPlace := Set.ext (by simp [Modulus.modulus_places, levelModulus,
   IsPrime.pow_le_iff NeZero.out, _root_.prod_places_le_iff])
 
 /-- The reduction homomorphism from the ring R₁ modulo M²Q to the ring R₀ modulo M². -/

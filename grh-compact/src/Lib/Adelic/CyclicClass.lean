@@ -169,9 +169,9 @@ lemma val_smul_lt_one (g : Γ) {x} : (g • A) (g • x) < 1 ↔ A x < 1 := by r
 
 include e
 
-lemma decompGroup.map : s ∈ decompGroup _ A' → φ s ∈ decompGroup Γ (A'.comap j) := by aesop
+lemma decompGroup.decompGroup_map : s ∈ decompGroup _ A' → φ s ∈ decompGroup Γ (A'.comap j) := by aesop
 
-lemma IsFrob.map : IsFrob A' q s → IsFrob (A'.comap j) q (φ s) := by simp_all
+lemma IsFrob.isFrob_map : IsFrob A' q s → IsFrob (A'.comap j) q (φ s) := by simp_all
 
 omit e
 include h
@@ -223,7 +223,7 @@ instance : TopologicalSpace QZ := ⊥
 instance : DiscreteTopology QZ := ⟨rfl⟩
 
 /-- The quotient homomorphism ℚ → ℚ/ℤ. -/
-def QZ.mk : ℚ →+ QZ := QuotientAddGroup.mk' _
+def QZ.qZ_mk : ℚ →+ QZ := QuotientAddGroup.mk' _
 
 variable (a : QZ) {R} (G) {M} [CommRing R] [Group G] [TopologicalSpace G] [AddCommGroup M]
   [Module R M] [TopologicalSpace M] [DiscreteTopology M] (ρ : Representation R G M)
@@ -235,9 +235,9 @@ def QZ.fracRep := (a.equivIco 1 0).1
 equal to 0 or 1. -/
 def QZ.carry b := ⌊fracRep a + fracRep b⌋
 
-@[simp] lemma QZ.mk_fracRep : mk a.fracRep = a := a.coe_equivIco
+@[simp] lemma QZ.mk_fracRep : qZ_mk a.fracRep = a := a.coe_equivIco
 
-lemma QZ.fracRep_mk r : fracRep (mk r) = Int.fract r := toIcoMod_zero_one r
+lemma QZ.fracRep_mk r : fracRep (qZ_mk r) = Int.fract r := toIcoMod_zero_one r
 
 @[push_cast] lemma QZ.cast_carry b : carry a b = fracRep a + fracRep b - fracRep (a + b) := by
   simp [carry, ← Int.self_sub_fract, ← fracRep_mk]

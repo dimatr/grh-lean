@@ -46,8 +46,8 @@ lemma hasLeftInv_invLastRows_transpose : HasLeftInv (invLastRows e k)ᵀ :=
 
 lemma IsPrimitiveMatrix.isPrimitiveMatrix_mul_iff {x : Matrix b a R} : IsPrimitiveMatrix O y →
   (IsPrimitiveMatrix O (y * x) ↔ IsPrimitiveMatrix O x) := by
-  use fun ⟨i, s, r, _⟩ ↦ .and ⟨(cast ?_ <| r.mul ·), i.mul⟩ ⟨.imp' (· * y) ?_, .imp' (· * s)
-    ?_⟩ <;> simp +contextual [← s.mul_assoc, IsIntMatrix.mul, *]
+  use fun ⟨i, s, r, _⟩ ↦ .and ⟨(cast ?_ <| r.isIntMatrix_mul ·), i.isIntMatrix_mul⟩ ⟨.imp' (· * y) ?_, .imp' (· * s)
+    ?_⟩ <;> simp +contextual [← s.mul_assoc, IsIntMatrix.isIntMatrix_mul, *]
 
 lemma isPrimitiveMatrix_iff_mem_intGL : IsPrimitiveMatrix O k.1 ↔
   k ∈ intGL n O := by simp [isPrimitiveMatrix_iff, Units.val_inj]

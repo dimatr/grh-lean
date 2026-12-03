@@ -105,7 +105,7 @@ lemma exists_near_max {E n} [Field E] [CMType E] [Fintype n] {s : n → _} [None
   let c := of fun k l ↦ ite (o k < o l) (v k * τ * β l) (ite (k = l) (r l * p (o l)) 0)
   have d : IsBorelMatrix o c := ⟨?D,
     det_eq_prod_diag_of_blockTriangular hi ?D ▸ by simp [prod_ne_zero_iff, c, r, *]⟩
-  use U.of IsHermInvolution.isUnit (M * c) (ext fun i l ↦ ?_), c⁻¹, d.inv, by simp [d.2]
+  use U.of IsHermInvolution.isUnit (M * c) (ext fun i l ↦ ?_), c⁻¹, d.isBorelMatrix_inv, by simp [d.2]
   have K := univ.sum_nonneg fun k _ ↦ show 0 ≤ L k * (ite (τ ≤ 0) ↑(u w m + (s m).1.toNat) B -
     ite (s k = 1) (ite (τ ≤ 0) 1 (2 * B)) 0 - u w k) by
     simp [L, ↓mul_nonneg_iff, p0, log_le_log_iff]; split <;> simp [*, mul_nonneg_iff,
@@ -228,7 +228,7 @@ at each class. For each x, ψ ↦ ∫ψ(xh)m(h)dh on rapid level-N ψ combines t
 
 Known result: Basis problem in the stable range, as a reproducing formula. -/
 lemma reproducing_formula_modKernel [WeilData E] {𝔪 N} [Fact (N ≠ 0)] (hN : 𝔪.ideal =
-  .span {N}) (h𝔪 : Nonempty 𝔪.places) (S : Space E n s) {c b γ' γ u} (hc : c.HasWeight γ' 1) (hb :
+  .span {N}) (h𝔪 : Nonempty 𝔪.modulus_places) (S : Space E n s) {c b γ' γ u} (hc : c.HasWeight γ' 1) (hb :
   b.HasWeight γ 1) (hd : ∀ w, IsKDominant s O (u w)) (hi : Integrable (holMinorsPi s u)) (hn : 2 *
   card n < card n') (e : n ↪ n') {Q₀} (hQ : Q₀ ≠ 0 ∧ polyVector _ Q₀ ∈ holomorphicData s 1 O u γ' γ)
   {ι} [Fintype ι] (Q : StdClasses (principalLevel _ N) → ι → _) (hs : ∀ p y, realPairWeil (s :=
@@ -312,16 +312,16 @@ log|σ(‖Ξ‖²)| = c + r + ∑_τ (log λ_τ! − λ_τ log(Ω/g)), λ_τ = c
 4f if all λ_τ = 0. -/
 lemma Data.Pair.log_norm_map_norm_sq_trivialLift {P} (D : Data P) n [Fintype n] (σ : Gal(ℂ/K P)) :
     ∃ c, ∀ (p : D.Pair) (H : p.HasLiftRank n), ∃ r : ℝ, -(4 * D.f) ≤ r ∧ (p.IsFlat n →
-  r ≤ 4 * D.f) ∧ log ‖σ (‖pair_trivialLift H .one‖ ^ 2)‖ = c + r + ∑ τ, D.jetSize (p.c τ - p.z) := by
-  choose t c z _ _ J using map_trivialLift n (D.levelPlaces .one) ⟨nofun⟩
+  r ≤ 4 * D.f) ∧ log ‖σ (‖pair_trivialLift H .tameChar_one‖ ^ 2)‖ = c + r + ∑ τ, D.jetSize (p.c τ - p.z) := by
+  choose t c z _ _ J using map_trivialLift n (D.levelPlaces .tameChar_one) ⟨nofun⟩
   constructor; intro p H
-  let X := lValueData H .one
+  let X := lValueData H .tameChar_one
   choose ν hν hb using X.hasWeight.exists_conj (σ := σ) placePerm_spec
   let Y := LValueData.mk X.1 _ ν _ hν X.6 (by clear * -; simp_all [X.7])
   obtain ⟨C, h⟩ := Y.inner_trivialLift_self_eq_L H.1.symm H.2
   set ℓ := ν⁻¹.L ..
   have : ℓ ≠ 0 ∧ _ :=
-    abs_log_norm_eulerProd_le hν.inv.isHeckeOfType.norm_heckeCoeff_le le_rfl (mod_cast H.2)
+    abs_log_norm_eulerProd_le hν.hasWeight_inv.isHeckeOfType.norm_heckeCoeff_le le_rfl (mod_cast H.2)
   simp [finrank_eq_two_mul_card_infinitePlace, abs_le, -Set.Sum.elim_range] at this C
   use log (Fintype.card (WeylIndex n Y.auxPair.κ)) +
     log ‖ℓ‖, by grw [← log_natCast_nonneg]; linarith!,
@@ -632,7 +632,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
       sum_mem, hr]) (fun _ ↦ D.m) eb fun _ ↦ by simp [linePoly, prod_pow_eq_pow_sum, -card_sum,
     linSubst_letterMinor (hr.2.2 _) inl_injective, linSubst_letterMinor hr.2.1 inr_injective]; rfl
   extract_lets v k C at pe
-  let ι y : GInf D.E (padSigns j) := (G.sum ((y, 1), 1)).1
+  let ι y : GInf D.data_E (padSigns j) := (G.g_sum ((y, 1), 1)).1
   have ⟨J, H⟩ := integral_mul_holMinorsPi_le (m := nStar D) (B := 5 * D.b) (by grw [h4])
     D.le_of_hasLogBound D.le_of_hasLogBound ho (w := ς) (k := k) (by simp [ς]) (by simp [k])
     (by simp [ς, reducedHalfGap]; lia) (by simp [k, -Nat.cast_sum]; grind [reducedHalfGap])
@@ -640,7 +640,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
   obtain ⟨v0, _, _, _, c, hc⟩ := RingOfIntegers.coe_ne_zero_iff.2 (pow_ne_zero 2 D.piGBar_ne_zero),
     NeZero.ne D.cycloConductor, D.t_odd.pos, ((signedSpace ..).move x).firstMinimum_pos,
     reproducing_formula_modKernel ho D.ideal_untwistedModulus_eq_span nonempty_modulus_places _
-    (hasWeight_upsilonU1_pow D.m) .one (u :=
+    (hasWeight_upsilonU1_pow D.m) .hasWeight_one (u :=
     ς) (by simp [ς]) (by simpa using H 1 (by fun_prop) 1 0 : _ ∧
     _).1 (by simp; omega) e (prod_letterMinor_mem_holomorphicData ho (.trans .inl e) ..) _ (fun p ↦
     realPairWeil_mem_span_pairedDetProd (Y := D.shortRows (p, 0)) _ (by simp [shortRows]) _ _) x
@@ -648,7 +648,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     Continuous A := by fun_prop [modKernel]) := H
     _ ((cH x).isHolOfWeight_continuous.fun_mul a) _ N l fun u ↦ by grw [norm_mul, xm, h, mul_comm, mul_right_comm]
   choose _ _ _ l a r using (isUnitaryRep_detTwist (ε :=
-    realSigns D.E (homSigns (n := D.CarrierIndex) (1 ⊕ᵥ -1) (padSigns j)))
+    realSigns D.data_E (homSigns (n := D.CarrierIndex) (1 ⊕ᵥ -1) (padSigns j)))
     (f := .id _) (γ := 0) (one_mul _).ge).exists_innerProductSpace; simp at r
   have k0 y :=
     key (A := (C · y)) 0 bot_le fun _ ↦ by simp [C, realPairWeil, ← a]; grw [norm_inner_le_norm, r]
@@ -659,7 +659,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
   simp [mul_assoc _ (C .. * _), ← pe, mul_right_comm _ _ (C ..)] at e1
   refine ⟨_, _, _, ?_, (ι · |> k0 |>.2), fun g hl ↦ (norm_modKernel_sub_realInner_le ((D.spaceW
     j).space_sum ((stdSpace ..).neg.space_sum (stdSpace ..))) (hasWeight_upsilonU1_pow _) pb (div_ne_zero
-    (NeZero.ne (D.data_N₁ : D.E)) v0) ?_ (.sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
+    (NeZero.ne (D.data_N₁ : D.data_E)) v0) ?_ (.g_sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
     (fun w ↦ ?_) (by grw [card_prod, card_prod, h4, n]; use D.nat_lt_of_hasLogBound) (linePoly j)
     rfl _ fun _ _ ↦ by simp [-sum_add_distrib, -prod_mul_distrib, linePoly, letterMinor, det_apply',
     ← Complex.coe_smul, -smul_eq_mul, ← smul_sum, ← pow_mul, ← pow_add,
@@ -669,7 +669,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     i q ↦ (congrArg _ (sub_eq_of_eq_add (.trans (.trans ?_ ((hc _ (mul_modKernel_mem_rapidOfLevel
     D.ideal_untwistedModulus_eq_span (hb := pb) (cl _) ..)).symm.trans
     (by congr with; simp [field]))) (MeasureTheory.integral_add i (k0 _).1)))).trans_le (q.trans
-    (by simp_rw [mul_assoc]; grw [← mul_assoc 3, show maxOpNorm _ ≤ maxOpNorm y by simp [ι, G.sum,
+    (by simp_rw [mul_assoc]; grw [← mul_assoc 3, show maxOpNorm _ ≤ maxOpNorm y by simp [ι, G.g_sum,
     U.u_sum, pi_norm_le_iff_of_nonempty, one_le_maxOpNorm, norm_le_pi_norm (y · |>.1.1)]]; rfl))⟩
   grw [show ι 1 = 1 by simp [ι], e1 (k0 _).1, (?_ : _ / _ ≤ (D.b ^ 12)⁻¹)]
   simp [C, abs_of_pos J, field, ← a, linePoly]
@@ -684,7 +684,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     mul_right_comm _ α.1, ← map_pow, ← map_mul, -Nat.cast_mul, ↓div_mul_cancel₀ _ v0,
     -Subtype.exists] using! fun z : Ô _ ↦ mul_right_comm _ _ z.1 ▸ mul_mem P.N₁_mul_α_mem z.2
   · grw [← firstMinimum_mul_le_hom _ P.cycloConductor_mem_different, Space.shortBasisConst,
-      ← inf_le_firstMinimum_sum, ← G.sum.map_one, ← inf_le_firstMinimum_sum, ← ((stdSpace ..).move
+      ← inf_le_firstMinimum_sum, ← G.g_sum.map_one, ← inf_le_firstMinimum_sum, ← ((stdSpace ..).move
       _).one_le_firstMinimum, ← ((stdSpace ..).neg.move _).one_le_firstMinimum, inf_idem,
       inf_of_le_left (by simp), ← hl, ← xl _ le_rfl, h4, n, show ‖_‖ = (D.data_N₁ : ℝ) / D.gProd by
       simpa [sq, -Nat.cast_mul] using congr(D.data_N₁ / ‖Φ w $D.piGBar_mul_star‖)]
@@ -692,7 +692,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
   · simp_rw [sum_prod_type_right (α₂ := _ × _), mul_assoc (c _), ← mul_sum, fNatural, Pi.mul_apply]
     congr! 2; rw [← integral_mul_sum_const_mul fun t ↦
       mul_modKernel_mem_rapidOfLevel D.ideal_untwistedModulus_eq_span (cl _) ..]; congr with
-    simp_rw [mul_assoc, ← modKernel_sum_right, ← hf, ← modKernelBilin_apply]; simp [ι, G.sum,
+    simp_rw [mul_assoc, ← modKernel_sum_right, ← hf, ← modKernelBilin_apply]; simp [ι, G.g_sum,
       ← map_mul]; left; rfl
 end
 
@@ -720,7 +720,7 @@ seal Finset.univ Finset.sum Finset.prod
 open NumberField Multiset Data Int Fintype Real WeilData Data.Pair Additive Function Matrix Sum
 variable {P} {D : Data P}
 
-@[simp] lemma cmSign_star σ : @cmSign D.E _ _ (star σ) = -cmSign σ := by
+@[simp] lemma cmSign_star σ : @cmSign D.data_E _ _ (star σ) = -cmSign σ := by
   grind [cmSign, neg_neg, Φ_eq_or, InfinitePlace.mk_eq_iff]
 
 /-- For 1 ≤ j ≤ m, the multisets of the r integers ⌊t/2⌋ − sgn(σ)(ς_q + w_j), 0 ≤ q < r, at the
@@ -729,7 +729,7 @@ type, else −1. -/
 lemma isRowType_auxPair {j} (hj : j ∈ D.LiftIndex) : IsRowType D D.r D.t fun σ ↦ (Multiset.range
   D.r).map fun q ↦ D.t / 2 - cmSign σ * (D.rowParameter (.mk σ) q + D.w j (.mk σ)) := by
   use ⟨D.nat_le_of_hasLogBound, .refl⟩, .refl, ⟨j, hj.2, by simpa using fun σ p _ ↦ by grind
-    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.data_k + j < D.t) D.h).trans
+    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.data_k + j < D.t) D.data_h).trans
     (D.nat_le_of_hasLogBound (B := D.h₂ ^ 2))]⟩, fun σ ↦ (mul_le_mul' (?_ : _ ≤ D.r + 1 - D.data_k)
     D.k_le_r).trans (by grind), fun σ ↦ ?_ <;> induction D.r <;> simp_all [countP_cons] <;> grind
     [rowParameter, units_natAbs, !(D.nat_lt_of_hasLogBound : 2 * D.h₂ ^ 2 + D.h₂ < D.w _ _)]
@@ -747,7 +747,7 @@ noncomputable def Data.linePair {P : Parameters} {D : Data P} (j : D.LiftIndex) 
   let n := j + (D.t - 11 * D.m - 1) / 2
   refine' Option.rec (.mk _ (D.w j · - n) _ D.heckeCount (((D.mu₀_hasWeight j).mul_upsilonU1_pow
     n).of_weight_eq _) ..) fun s ↦ ⟨_ * _ ^ (s.1 * j), fun _ ↦ D.eSign s, _, D.eSign s, by
-    simpa using! (WeilData.hasWeight_upsilonU1_pow _).inv.hasWeight_mul (D.chi_hasWeight.zpow _), _, _, _, _⟩
+    simpa using! (WeilData.hasWeight_upsilonU1_pow _).hasWeight_inv.hasWeight_mul (D.chi_hasWeight.zpow _), _, _, _, _⟩
   any_goals refine' fun v ↦ .trans (b := (D.w j v : ℝ)) (Nat.mono_cast _) _
   all_goals grind [heckeCount, eSign, omega_eq_one_of_not_isChosen, _root_.one_zpow, Pi.pow_apply,
     w_le_two_mul_b]
@@ -767,7 +767,7 @@ places, equals ν·υ^z for a pair (ν, z) of parallel weight −z with the same
 lemma exists_isFlat n [Fintype n] (hn : 4 ≤ Fintype.card n ∧ Fintype.card n ≤
   D.t ∧ 2 ∣ Fintype.card n := by simp; grind) (χ : AutChar.tameChars D.finite_isChosen.toFinset) :
   ∃ p : D.Pair, (rankTwist p.ν n = χ.1.1 ∧ p.ψ = χ.1.2) ∧ p.IsFlat n := ⟨⟨_, _, _, Fintype.card
-  n / 2, by simpa using! χ.2.1.hasWeight_mul (hasWeight_upsilonU1_pow _).inv, by simp_all [χ.2.2], by
+  n / 2, by simpa using! χ.2.1.hasWeight_mul (hasWeight_upsilonU1_pow _).hasWeight_inv, by simp_all [χ.2.2], by
     grind, fun _ ↦ le_rfl, fun _ ↦
   .trans (mod_cast by lia) (D.le_of_hasLogBound : ↑D.t ≤ _)⟩, by simp [rankTwist]; lia⟩
 
@@ -775,9 +775,9 @@ lemma exists_isFlat n [Fintype n] (hn : 4 ≤ Fintype.card n ∧ Fintype.card n 
 `Data.Pair.trivialLift`, as a constant family, has height (`HeightLe`) at most B₀ − ∑_τ st(w₀(τ)),
 st = `Data.jetSize`. -/
 lemma heightLe_norm_trivialLift_sq {j p} (H : @IsRankOne P D p j) :
-    HeightLe (D.B₀ - ∑ τ, D.jetSize (D.w 0 τ)) fun _ ↦ ‖pair_trivialLift H.1 .one‖ ^ 2 := by
+    HeightLe (D.B₀ - ∑ τ, D.jetSize (D.w 0 τ)) fun _ ↦ ‖pair_trivialLift H.1 .tameChar_one‖ ^ 2 := by
   obtain ⟨q, -, h⟩ := D.exists_isFlat (RankOneIndex p.z) (by grind [IsRankOne]) 1
-  refine ⟨q.intAlgPart h.2 .one / ‖pair_trivialLift H.1 .one‖ ^ 2, _, 0, by simp,
+  refine ⟨q.intAlgPart h.2 .tameChar_one / ‖pair_trivialLift H.1 .tameChar_one‖ ^ 2, _, 0, by simp,
     (P.exists_algEquiv_norm_eq · |>.elim fun σ e ↦
     (log_norm_map_norm_sq_trivialLift D (RankOneIndex p.z) σ).elim fun _ k ↦
     le_exp_of_log_le ?_), by simp [(isIntegralMeasure_intAlgPart ..).norm_apply_one_le], by aesop⟩
@@ -807,7 +807,7 @@ lemma Data.cosetKernelSum_eq_fNatural {P} {D : Data P} {a} [Fintype a] j : ∃ C
   have e ϑ : bigChar ϑ j * WeilData.upsilonU1 ^ D.m = twistedChi ϑ j * carrierChar j := ?_
   have' := (explicit_matching _ (.refl _) · 1 (posEquiv j) _ hs _ _ (DetIndex j))
   choose _ _ _ hK using this
-  choose _ _ _ hM using stdClassSum_carrierXi_eq_carrierForm D.E D.m_even
+  choose _ _ _ hM using stdClassSum_carrierXi_eq_carrierForm D.data_E D.m_even
   repeat constructor
   refine fun ϑ ↦ let hν := (isTameFor_twistedChi j ϑ).isTameFor_mul (carrierChar_hasWeight ..); .symm ⟨fun u i
       g w H ↦ .symm (.trans ?_ (explicit_matching_of_sum _ _ hν (hM (isTameFor_twistedChi j _))
@@ -897,10 +897,10 @@ lemma Data.eq_zero_of_integral_fNatural_tableTheta {P} {D : Data P} {j : D.LiftI
     D.fitsParams_auxPair _ j, exists_fNatural_approx j
   have H : IsAdelicHol (orderW j) (conjHolWeight j) (star <| F.1.1 ·) := by
     obtain ⟨⟨_, e'⟩, _, J, k, _⟩ := (_ ∘ₗ _).surjective_of_injective
-      ((LinearMap.self_comp_adjoint_injective_iff _).2 (D.auxLift_injective .one)) F.1,
+      ((LinearMap.self_comp_adjoint_injective_iff _).2 (D.auxLift_injective .tameChar_one)) F.1,
       G.exists_isJointHarmonic
     erw [← e', (exists_theta_to_principalForms ..).choose_spec j.2]
-    simpa [θ, AuxPair.conjKernel, classSum, Rat.smul_def] using! (.sum _ fun _ ↦
+    simpa [auxPair_θ, AuxPair.conjKernel, classSum, Rat.smul_def] using! (.sum _ fun _ ↦
       isAdelicHol_pairTheta (mem_holomorphicData_of_highestVector (_ ∘ₗ _) (J · |>.gap.1)
       (realPairWeil_harmonicPoly _) (congr(polyVector _
       $k).substr (prod_mem_holomorphicData o paramW_lt_of_orderW_lt (J · |>.2) rfl).2)) ·)

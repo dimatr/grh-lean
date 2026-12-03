@@ -171,11 +171,11 @@ lemma HasGoodReduction.normBall_pow (R : HasGoodReduction (r • B) (χ ^ r) v r
     le_iff_exists_add'.1 G.one_lt.le
   exact le_antisymm (by delta normBall; exact a.rec (by simp) fun _ h ↦ (mul_left_mono h).trans (by
     simpa [↓thetaNorm_pow, pow_add, add_smul, ↓Submodule.mul_le] using fun _ i k _ j l ↦
-      ⟨thetaSpace.mul i j, fun i ↦ (v.map_mul ..).trans_le (mul_le_mul' (k i) (l i))⟩)) fun x h ↦
+      ⟨thetaSpace.thetaSpace_mul i j, fun i ↦ (v.map_mul ..).trans_le (mul_le_mul' (k i) (l i))⟩)) fun x h ↦
     R.mem_of_mem_normBall (p _) le_rfl R.isAppellHumbert (p _) h.1 (fun b k ↦ by
-    apply R.mem_of_mem_normBall (succ_nsmul B _ ▸ thetaSpace.mul (p a)
+    apply R.mem_of_mem_normBall (succ_nsmul B _ ▸ thetaSpace.thetaSpace_mul (p a)
       (G.thetaShift_mem_of_dual (mem_dualLattice_nsmul.1 k) hf)) (by solve_by_elim [nsmul_mem])
-      (Y.isAppellHumbert_shift b) ((thetaSpace.mul (P a) (Z.thetaShift_mem Hf _)).imp_right (by
+      (Y.isAppellHumbert_shift b) ((thetaSpace.thetaSpace_mul (P a) (Z.thetaShift_mem Hf _)).imp_right (by
       simp; grind)) <;> grind [Y.thetaShift_mem, Submodule.mul_mem_mul, Submodule.pow_mem_pow,
       thetaShift_mul, (dualLattice_nsmul_le _ dv ·), thetaShift_pow, succ_nsmul,
       mem_dualLattice_nsmul, HasGoodReduction, sizeAt_mul, G.thetaNorm_thetaShift,

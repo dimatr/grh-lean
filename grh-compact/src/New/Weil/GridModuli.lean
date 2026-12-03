@@ -71,7 +71,7 @@ kernel on V°. -/
   (BigIndex j) (D.signsW j) (untwistedAuxPair j).ord (Pi.single 1 ((untwistedAuxPair j).colsPlus τ))
   (-(bigCharExp j + -D.w j τ)) + kernelWeight j τ := by
   ext c; erw [conjHolWeight, eq_comm,
-    (D.fitsParams_auxPair .one j).exists_isJointHarmonic.choose_spec.2.2]
+    (D.fitsParams_auxPair .tameChar_one j).exists_isJointHarmonic.choose_spec.2.2]
   cases Int.units_eq_one_or (D.signsW j c) <;> simp [*, -Fintype.card_sum, data_auxPair] <;>
     rw [Finset.sum_subset (s₂ := .Ioo ((untwistedAuxPair j).ord c) (6 * D.r))] <;> grind
 
@@ -99,7 +99,7 @@ instance instFactNeRingOfIntegersEHPowGbOfNat (c) : Fact (D.piGBar ^ c ≠ 0) :=
 /-- For c ≠ 0 and a tame character ϑ, the finite places of E dividing the modulus M^c·Q attached
 to ϑ are exactly the chosen places (`Data.IsChosen`) together with the places in the set Q of
 ϑ. -/
-lemma places_modulus_eq_union ϑ : (D.𝔪 ϑ c).places =
+lemma places_modulus_eq_union ϑ : (D.𝔪 ϑ c).modulus_places =
   {w | D.IsChosen w} ∪ ϑ.Q := by simp [places_levelModulus, levelPlaces, range_chosen]
 
 lemma isTameFor_of_hasWeight {ν γ ψ} (ϑ : D.Twist) (H : ν.HasWeight γ (ψ * ϑ.ψ)) (b : ∀ w, ψ w ≠ 1 ↔

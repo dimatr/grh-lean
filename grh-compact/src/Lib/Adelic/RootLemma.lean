@@ -48,7 +48,7 @@ abbrev twistingData_q := T.P ^ N
 
 /-- For twisting data over R and a ring map φ: R→R', the twisting data over R' obtained by
 composing each ι_s with φ and replacing w by φ(w). -/
-def map := {T with
+def twistingData_map := {T with
   ι := φ.comp ∘ T.ι, w := φ T.w, w_sq := by simp [← map_pow, w_sq]
   frobenius_congr := by simpa using (map_dvd φ <| T.frobenius_congr · ·)}
 
@@ -141,7 +141,7 @@ lemma polyAction_polyOfCoeffs F : T.polyAction g (polyOfCoeffs F) =
   simpa [monomial_eq, coeff_map, -univ_eq_attach] using congr(∑ α, F α • ∏ s, rename (·, s)
     $(sum_monomials_eq_of_isHomogeneous ((α s).isHomogeneous_linSubst (T.letterMatrix s g)))).symm
 
-lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by aesop
+lemma letterRep_map : (T.twistingData_map φ).letterRep n g = (T.letterRep n g).map φ := by aesop
 
 @[simp] lemma one_add_val_sub_one_sub : 1 + (s - 1 - i).val = ite (s = i) N (s - i).val := by
   zify; simp [sub_right_comm, ZMod.cast_sub_one]

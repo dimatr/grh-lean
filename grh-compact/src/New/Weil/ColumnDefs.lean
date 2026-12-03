@@ -17,7 +17,7 @@ variable {P} (D : Data P) {p : ℕ}
 
 /-- Admissible pairing data, with σ* = −p^{i_σ}σ: y_σ ≠ 0 forces i_σ odd and (p/d) = −1; if y_σ,
 y_t ≠ 0, j ≤ i_σ odd, −p^j t = σ*, then (t,j) = (σ,i_σ); p^{i_t}y_t + ∑_{σ* = t} y_σ ≤ n_t. -/
-def IsFrobPacking {s} (p : ℕ) (n i y : P.Φ s → ℕ) := let pr j σ := P.parameters_placeOfInt s (-p ^ j) * σ
+def IsFrobPacking {s} (p : ℕ) (n i y : P.parameters_Φ s → ℕ) := let pr j σ := P.parameters_placeOfInt s (-p ^ j) * σ
   (∀ σ, y σ ≠ 0 → Odd (i σ) ∧ chiK P.d p = -1) ∧ (∀ σ t, ∀ j < i σ, y σ ≠ 0 → y t ≠ 0 → Odd j
            → pr j t ≠ pr (i σ) σ) ∧ ∀ t, p ^ i t * y t + ∑ σ with pr (i σ) σ = t, y σ ≤ n t
 
@@ -43,7 +43,7 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
   chiK P.d p = -1 ∧ i = 1 ∧ ∑ s, (padicValNat p (n s)! - y s : ℝ) ≤ L ∨
                ∑ s, ((1 / (p - 1) - nonsplitWeight P.d p) * n s + D.b₂ * 4 - y s) ≤ L := by
   rcases P.thirteen_le_of_chiK_ne_one hp h, Fact.mk hp,
-    (D.le_of_hasLogBound : D.x ^ 42 + 1 ≤ D.a / D.x₁)
+    (D.le_of_hasLogBound : D.x ^ 42 + 1 ≤ D.data_a / D.x₁)
   obtain ⟨hl, v⟩ := chiK_cases P.d p, @factorization_le_factorization_of_dvd_right p, D.k_pos
   simp [IsFrobPacking, forcedPart, localAsk, depthLossInt, ← sum_add_distrib,
     factorization_def, *] at v hl ⊢
@@ -79,7 +79,7 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
   · specialize hyn s; grw [← le_pow, ← hp.two_le] at hyn; rw [sum_eq_single s, show y t = 0 by
       grind [by simpa [pow_add, mul_assoc] using (N s).1 (i s) (i t + i s)]]
     rify at *; repeat grind [nominalWeight, D.nominalWeight_mem_Icc t, mul_right_inj]
-  have hθ e (h : e ≤ D.s) : (D.b₂ + D.a / D.x₁) * 2 ≤ c / p / 2 / 2 ^ e := by
+  have hθ e (h : e ≤ D.s) : (D.b₂ + D.data_a / D.x₁) * 2 ≤ c / p / 2 / 2 ^ e := by
     grw [hk, h]; simpa using D.le_of_hasLogBound; simp
   have := hasSum_le (fun e ↦ ?_) (hasSum_live_inv_pow h (n s))
     (((D.summable_localAsk h (D.nominalWeight s)
@@ -123,7 +123,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
   grw [← mul_one (seriesToCp Q), ← map_mul_eq_one (rescale fun _ ↦ ϖ) (Θ.inv_mul_cancel
     (by simp [*])), mul_left_comm, coeff_mul, (nonempty_antidiagonal _).norm_sum_le_sup'_norm] at q
   obtain ⟨γ, β, h, le⟩ := by simpa using q
-  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).hasLargeSplit_mul (h0 (β + τ ⊤))).mono ?_⟩
+  refine ⟨_, ?A, _, .trans (le_add_left le_add_self) ?A, ?_, ?_, ((r γ).hasLargeSplit_mul (h0 (β + τ ⊤))).hasLargeSplit_mono ?_⟩
   iterate 3 simp +zetaDelta [Fintype.sum_sigma, mul_add, -single_mul, le_def, h,
     single_apply, ← add_assoc, mul_comm, by simpa [sum_filter, mul_comm] using A.2.2]
   have e := (g (.monomial β 1)).le
@@ -169,7 +169,7 @@ instance Data.finite_pair : Finite (@Pair P D) := .of_injective (β := Set.Iic (
   Set.Icc 1 _ × AutChar.tameChars D.finite_isChosen.toFinset) (fun p ↦
   ⟨⟨_, id (Nat.le_floor <| p.9 ·)⟩, ⟨_, p.7⟩, (_, _),
   id ⟨by simpa [Set.apply_rangeSplitting Pair.c] using p.hasWeight.hasWeight_mul (Set.rangeSplitting
-  Pair.c ⟨_, p, rfl⟩).hasWeight.inv, by simp_all [Pair.ψ_eq_one]⟩⟩) (by rintro ⟨⟩ ⟨⟩; aesop)
+  Pair.c ⟨_, p, rfl⟩).hasWeight.hasWeight_inv, by simp_all [Pair.ψ_eq_one]⟩⟩) (by rintro ⟨⟩ ⟨⟩; aesop)
 
 /-- For a tame character ϑ and a natural number n, the tame character ϑⁿ, with the same set Q
 and tame part ψⁿ. -/
@@ -217,12 +217,12 @@ open Matrix Finset Subgroup Ideal Fintype
 namespace Data
 
 variable {P} (D : Data P) (j) {w}
-attribute [local grind] κ keptColumns lastEntry data_n reducedHalfGap
+attribute [local grind] data_κ keptColumns lastEntry data_n reducedHalfGap
 
 @[simp] lemma π_ne_zero : D.data_π ≠ 0 := by grind [data_π, NeZero.natCast_ne]
 
 /-- The finite set of primes w of E dividing π = `Data.π`, where ππ̄ = N (`Data.π_mul_star`). -/
-def piPlaces : Finset (FinPlace D.E) :=
+def piPlaces : Finset (FinPlace D.data_E) :=
   (finite_factors (span_singleton_eq_bot.ne.2 D.π_ne_zero)).toFinset
 
 lemma mem_piPlaces : w ∈ D.piPlaces ↔ D.data_π ∈ w.1 := by simp [piPlaces]
@@ -257,7 +257,7 @@ def lastIndexEquiv : D.Y D.m ≃ D.InitIndex D.m := equivOfCardEq (by simp; grin
 branching properties (GL_{n+1} to GL_n) of `exists_branching_matrix`. -/
 def branching := Classical.indefiniteDescription _ (exists_branching_matrix (fun _ ↦
   D.lastIndexEquiv.sumCongr (.refl _)) D.columnsY D.data_k (D.lastEntry D.m) (D.lastEntry D.m)
-  (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.κ))
+  (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.data_κ))
   (by bound) (by grind) (by simp (disch := grind [dvd_mul_left]) [ite_eq_right, card_congr
   D.lastIndexEquiv, keptColumns, reducedHalfGap, data_n, Nat.sub_right_comm _ 1, Nat.dvd_sub_iff_right]))
 
@@ -268,24 +268,24 @@ lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 
 
 /-- The space of columns: algebraic forms on X_0 of weight (κ, 0) fixed by the level
 `Data.columnLevel` of stage 0. -/
-abbrev Column := levelSpace (algFormRep D.κ (D.lastEntry 0)) (D.columnLevel 0)
+abbrev Column := levelSpace (algFormRep D.data_κ (D.lastEntry 0)) (D.columnLevel 0)
 
 /-- The space of smooth algebraic forms on X_j of weight (κ, e_j), with e_j = `Data.lastEntry` j. -/
-abbrev Stage := AlgForm (D.X j) D.κ (D.lastEntry j)
+abbrev Stage := AlgForm (D.X j) D.data_κ (D.lastEntry j)
 
 /-- The branching exponent n_τ: the sum over heights 1 ≤ h < 𝗇_m of κ_τ(h) − `Data.keptColumns` h,
 plus the determinant exponent `Data.lastEntry` at stage m. -/
 def branchExp τ :=
-  diagramWeight (rankAt (D.X D.m)) (D.κ - fun _ ↦ D.keptColumns) (τ, 0) + D.lastEntry D.m τ
+  diagramWeight (rankAt (D.X D.m)) (D.data_κ - fun _ ↦ D.keptColumns) (τ, 0) + D.lastEntry D.m τ
 
 /-- At every infinite place τ, the exponent n_τ (`Data.branchExp`) is at least κ_τ(1) − 2b, where
 κ_τ(1) is the number of columns of height one at τ. -/
-lemma le_branchExp τ : D.κ τ 1 - 2 * D.b ≤ D.branchExp τ := by grw [branchExp,
+lemma le_branchExp τ : D.data_κ τ 1 - 2 * D.b ≤ D.branchExp τ := by grw [branchExp,
   PolyRep.diagramWeight_eq_succ_add, ← D.w_le_two_mul_b .refl τ]; simp; norm_cast; grind
 
 /-- The homomorphism g ↦ diag(g, 1) from the finite adelic unitary group of Y_m to that of X_m,
 along the bijection `Data.lastIndexEquiv`. -/
-def borderU := (U.block (R := 𝔸f D.E) (D.lastIndexEquiv.sumCongr (.refl Unit))).comp (.inl ..)
+def borderU := (U.block (R := 𝔸f D.data_E) (D.lastIndexEquiv.sumCongr (.refl Unit))).comp (.inl ..)
 
 seal Finset.univ Finset.sum Finset.prod in
 /-- The restriction of algebraic forms from X_m to Y_m: restrict to points diag(h,1), apply the

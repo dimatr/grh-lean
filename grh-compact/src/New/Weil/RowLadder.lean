@@ -120,7 +120,7 @@ def gridPathMap : ∀ a b, D.GridForm z 0 D.m →ₗ[ℂ] D.GridForm z a b
 /-- The bilinear period (f, F) ↦ ∫ f(x) F((x ⊕ u^j)g) dx over [U(V_{j,j})], for a real point g and
 u = `Modulus.flipScalar` of `Data.gridModulus`. -/
 @[simp] def diagonalPeriodForm h g := (Space.periodPairing (isConjKernelPair_gridKernel ⟨h, h⟩) ⟨1,
-  ⟨fun x ↦ .g_reindex (D.gridDiagEquiv j) _ (.sum (x, 1, (gridModulus ϑ₁).flipScalar ^ j)), by
+  ⟨fun x ↦ .g_reindex (D.gridDiagEquiv j) _ (.g_sum (x, 1, (gridModulus ϑ₁).flipScalar ^ j)), by
   fun_prop⟩, ⟨1, 0, by simp⟩, _, fun _ ↦ gridSpace_diag h ▸ (Space.height_reindex ..).trans_le
   (Space.height_sum_le ..)⟩ g : D.GridForm .. →ₗ[ℂ] GridForm .. →ₗ[ℂ] ℂ)
 
@@ -169,7 +169,7 @@ def endWeightData : let ι := D.EndIndex z; Σ' κ, Σ' e : ℕ → _, (∀ j,
   have s :=
     @strictMono_nat_of_lt_succ _ _ (Fintype.card <| ι ·) (by simp [ι, card_gridIndex, D.t_odd.pos])
   choose κ H using exists_isHCParam_of_le (e := D.gridWeight z 0 (ι 1)) (fun _ ↦
-    (Set.range (Fintype.card <| ι ·)).indicator fun _ ↦ D.h - D.t - z.toNat)
+    (Set.range (Fintype.card <| ι ·)).indicator fun _ ↦ D.data_h - D.t - z.toNat)
     (D.hasGap_gridParam · z 0 D.m |>.hasGap_neg) (hp 0 D.nat_le_of_hasLogBound · |>.rec (by
     simp [IsMatchedPair, pairSign, gridSigns_eq_one]; grind-ring -linarith -ac -order))
   refine ⟨κ, _, (⟨·, Nat.rec (fun _ ↦ H.1) (by grind [IsHCParam.paramsCorrespond_iff,

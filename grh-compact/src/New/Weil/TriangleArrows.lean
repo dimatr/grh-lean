@@ -78,7 +78,7 @@ lemma hasSum_inner_triLift (h : i < D.m) : ∃ C,
   ∀ ϑ (y : D.triBase z), let a y := D.triLift z ϑ i 0 (D.triNegEquiv z i y)
   (∀ v, (∀ x, ⟪v, x⟫ = ⟪a y, a x⟫) → v ∈ D.triBase z ∧ (v = 0 → y = 0)) ∧ ∀ x, HasSum (fun γ ↦ C *
     (cosetTerm (card (D.GridIndex z 0 1)) (gridChar ϑ (!z) i (D.GridIndex z 0 1))
-    (triangleModulus z ϑ).places.conjClosureᶜ x y γ / card (D.GridIndex z 0 1 × D.GridIndex z 0 0 →
+    (triangleModulus z ϑ).modulus_places.conjClosureᶜ x y γ / card (D.GridIndex z 0 1 × D.GridIndex z 0 0 →
     (triangleModulus z ϑ).ResRing))) (triangleOrder z ϑ 0 * ⟪a x, a y⟫) := by
   have e := D.paramsCorrespond_grid false z i 0 0 rfl
   obtain ⟨C, -, H⟩ := rallis_inner_product_euler (T :=
@@ -127,8 +127,8 @@ theorem exists_isTriangle : ∃ d, IsTriangle D.m (D.triangleOrder z) D.CostsSqu
     ((D.triNegEquiv z i.succ).symm.inner_map_eq_flip ..).trans (H i h ..).symm).elim (⟨⟨_, ·⟩,
     (D.triNegEquiv z i.succ).right_inv _, · ∘ Subtype.ext_iff.1⟩)⟩
   obtain ⟨⟨H, g⟩, h₀, h₁, h₀', h₁', ⟨P, h₂⟩, _, h₂'⟩ := exists_isTameFor_costsSquares_one ⟨_,
-    fun _ ↦ (n + 1) * D.h, _, _, by simpa using!
-    (hasWeight_upsilonU1_pow (n.succ * D.h)).inv.hasWeight_mul (D.chi_hasWeight.zpow n.succ), by simp_all,
+    fun _ ↦ (n + 1) * D.data_h, _, _, by simpa using!
+    (hasWeight_upsilonU1_pow (n.succ * D.data_h)).hasWeight_inv.hasWeight_mul (D.chi_hasWeight.zpow n.succ), by simp_all,
     ⟨D.nat_le_of_hasLogBound, le_rfl⟩, by clear * -; grind, fun _ ↦ by
     grw [le_of_add_le_right h.le]; use D.le_of_hasLogBound⟩ (D.omega_zpow_ne_one _) (cond z D.b₁ 1)
     ⟨_, n.succ_pos, by omega⟩, @L (i + 1) n (by lia), L h, F _ _ h.le, F _ _ h, R h, R h.le
@@ -147,7 +147,7 @@ theorem exists_isTriangle : ∃ d, IsTriangle D.m (D.triangleOrder z) D.CostsSqu
       entrySign_eq]
     grind
   case t | t' | e => clear * -; simp [card_neg_gridSigns_eq_sum, card_gridIndex]; grind [Bool]
-  case u | u' => cases z <;> simp [card_gridIndex, Data.h, D.t_odd.pos] <;>
+  case u | u' => cases z <;> simp [card_gridIndex, Data.data_h, D.t_odd.pos] <;>
     nlinarith [D.k_add_t_add_one_le_h₂, D.r_add_six_le_t]
   case v | v' =>
     clear * -; intros; apply_fun Additive.ofMul

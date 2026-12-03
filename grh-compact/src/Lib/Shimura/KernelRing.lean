@@ -22,7 +22,7 @@ lemma LineBundle.IsProjEmbedding.isProjEmbedding_ext (h : L.IsProjEmbedding s) {
 /-- If the linear system L embeds X projectively over S along s: X → S
 (`LineBundle.IsProjEmbedding`) and p: Y → X is a closed immersion, then p*L embeds Y projectively
 over S along s∘p. -/
-lemma LineBundle.IsProjEmbedding.comp : L.IsProjEmbedding s → ∀ p [@IsClosedImmersion Y X p],
+lemma LineBundle.IsProjEmbedding.isProjEmbedding_comp : L.IsProjEmbedding s → ∀ p [@IsClosedImmersion Y X p],
   (L.pull p).IsProjEmbedding (p ≫ s)
   | ⟨l, _, H⟩, p, _ => ⟨l.isLinearSystem_pull p, {}, ((cancel_mono p).1 <| H · ·)⟩
 
@@ -57,7 +57,7 @@ lemma LineBundle.IsProjEmbedding.exists_affine_chart [Finite ι] {R s} (h :
   use have T := (k i).1.2 (by simp); (f.app_surjective _ W).forall.2 fun s ↦ ⟨_,
       (isRegularOn_ofSection s (ofHom (eval₂Hom ..)) t T).symm.trans
       ((congrArg _ (?_ : _ = _ ≫ f)).trans (ofSection_map_fromSpec u _ (𝟙 _)))⟩
-  refine isProjEmbedding_projSpace.2.2 ⟨T.comp _,
+  refine isProjEmbedding_projSpace.2.2 ⟨T.landsIn_comp _,
     I, ?_⟩ ?_ <;> simp_all [↓((isLinearSystem_hyperplaneBundle.isLinearSystem_pull _).1 ..).1 _, ↓k i,
     ← Spec.map_comp, ← ofHom_comp, update, apply_ite, transition_self]
 
@@ -226,15 +226,15 @@ variable {R C D : Type} [CommRing R] [CommRing C] [CommRing D] [Algebra R C] [Al
 
 /-- For an R-algebra homomorphism φ: C→D, the induced morphism Spec D → Spec C of schemes over
 Spec R. -/
-def specOver.map : specOver R D ⟶ specOver R C :=
+def specOver.specOver_map : specOver R D ⟶ specOver R C :=
   Over.homMk (Spec.map (ofHom φ)) (by simp [← Spec.map_comp, ← ofHom_comp])
 
-@[reassoc] lemma specOver.map_comp : map ψ ≫ map φ = map (ψ.comp φ) :=
+@[reassoc] lemma specOver.map_comp : specOver_map ψ ≫ specOver_map φ = specOver_map (ψ.comp φ) :=
   OverMorphism.ext (Spec.map_comp ..).symm
 
-@[simp] lemma specOver.specOver_map_id : map (.id R C) = 𝟙 _ := OverMorphism.ext (Spec.map_id _)
+@[simp] lemma specOver.specOver_map_id : specOver_map (.id R C) = 𝟙 _ := OverMorphism.ext (Spec.map_id _)
 
-lemma specOver.map_bijective : (map : (C →ₐ[R] D) → _).Bijective := ((Equiv.mk
+lemma specOver.map_bijective : (specOver_map : (C →ₐ[R] D) → _).Bijective := ((Equiv.mk
   (CommAlgCat.ofHom · |>.op) (·.1.1)).trans (@algSpec.fullyFaithful ⟨R⟩).homEquiv).bijective
 
 variable {R : _} [CommRing R] {A B : Over (Spec ⟨R⟩)} {f : A ⟶ B}

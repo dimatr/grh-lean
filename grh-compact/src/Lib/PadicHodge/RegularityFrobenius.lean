@@ -153,7 +153,7 @@ equivariant for s and for all g near 1. Then 1⊗f: B⊗T → B⊗T' intertwines
 lemma baseChange_linearFrob (h' : IsPotCrys ρ') (f : T →ₗ[_] _) (hf : ∀ᶠ g in nearOne Γ ⊔ pure s,
   ∀ x, f (ρ g x) = ρ' g (f x)) x : f.baseChange _ (linearFrob ρ s m x) = linearFrob ρ' s m
   (f.baseChange _ x) := by induction eq_top_iff'.1 h x using span_induction <;> simp_all
-  [fixedPeriods.map hf.1, tensorAction_periodTensorMap hf.2, baseChange_eq_periodTensorMap]
+  [fixedPeriods.fixedPeriods_map hf.1, tensorAction_periodTensorMap hf.2, baseChange_eq_periodTensorMap]
 
 lemma commute_coefEnd_linearFrob a : Commute (coefEnd R T a) (linearFrob ρ s m) :=
   ext (baseChange_linearFrob h hs h _ (by simp))

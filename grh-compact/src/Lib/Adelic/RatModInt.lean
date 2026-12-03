@@ -15,7 +15,7 @@ lemma Continuous.of_isOpen_ker (f : G →* H) (h : f.ker.IsOpen) : Continuous f 
 lemma QZ.isAddTorsion : IsAddTorsion QZ :=
   Quot.ind (isOfFinAddOrder_iff_exists_rat_eq_div.2 ⟨·, by simp⟩)
 
-lemma QZ.addOrderOf_mk_inv : 0 < n → addOrderOf (mk n⁻¹) = n :=
+lemma QZ.addOrderOf_mk_inv : 0 < n → addOrderOf (qZ_mk n⁻¹) = n :=
   one_div (n : ℚ) ▸ addOrderOf_period_div
 
 /-- The group homomorphism from Q/Z, written multiplicatively, to C^× sending the class of x to
@@ -38,9 +38,9 @@ lemma QZ.eq_zero_of_forall_hom_eq_zero : (∀ u : A →+ QZ, u a = 0) → a = 0 
 /-- For n nonzero, the additive homomorphism Z/n → Q/Z sending the class of k to the class of
 k/n. -/
 noncomputable def QZ.ofZMod (n : ℕ) [NeZero n] := ZMod.lift n
-    ⟨zmultiplesHom _ (mk _), CharacterModule.int.divByNat_self n⟩
+    ⟨zmultiplesHom _ (qZ_mk _), CharacterModule.int.divByNat_self n⟩
 
-lemma QZ.ofZMod_apply b : ofZMod n b = mk (b.val / n) := congr(mk $(by aesop))
+lemma QZ.ofZMod_apply b : ofZMod n b = qZ_mk (b.val / n) := congr(qZ_mk $(by aesop))
 
 @[simp] lemma QZ.ofZMod_injective : Injective (ofZMod n) := by simp [ofZMod, lift_injective, pos,
   ← addOrderOf_dvd_iff_zsmul_eq_zero, addOrderOf_mk_inv, dvd_def]

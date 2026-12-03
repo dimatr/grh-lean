@@ -210,8 +210,8 @@ lemma exists_lift_of_kills_ker (ha : a ≠ 0) {x₁} (hq₁ : IsPullbackAlong _ 
     (⟨H (a • ι), @H (specOver _ k[ε]) 0⟩ : _ ∧ _), exists_isSqZeroExt_mod_eps (specOver k[ε] S).hom
   let u : .mk (b ≫ sqZeroReduction k k) ⟶ specOver _ S := homMk _ w
   choose d e using
-    fun s ↦ by simpa [specOver.map, u, ← RingHom.sub_mem_ker_iff, e, dvd_def, -map_sub,
-    sub_eq_iff_eq_add] using congr(Spec.preimage ($((mono_of_mono_left ι).1 (u ≫ specOver.map γ)
-    (u ≫ specOver.map (ofId ..) ≫ specOver.map o) (by simpa [-map_smul, *] using L _ h₀ ..))).1 s)
-  simpa [← specOver.map_comp_assoc, *] using congr(z ≫ specOver.map $(show γ.comp γ =
+    fun s ↦ by simpa [specOver.specOver_map, u, ← RingHom.sub_mem_ker_iff, e, dvd_def, -map_sub,
+    sub_eq_iff_eq_add] using congr(Spec.preimage ($((mono_of_mono_left ι).1 (u ≫ specOver.specOver_map γ)
+    (u ≫ specOver.specOver_map (ofId ..) ≫ specOver.specOver_map o) (by simpa [-map_smul, *] using L _ h₀ ..))).1 s)
+  simpa [← specOver.map_comp_assoc, *] using congr(z ≫ specOver.specOver_map $(show γ.comp γ =
     ((ofId ..).comp o).comp γ by ext s; simp [e s, e (d _), ← Algebra.smul_def, smul_smul]) ≫ ι)

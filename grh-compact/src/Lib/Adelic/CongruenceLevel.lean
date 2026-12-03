@@ -36,7 +36,7 @@ lemma GL_map_surjective (f : R →+* S) [IsLocalHom f] : Surjective f →
   ·.comp_left.comp_left ⟨by simp [↓isUnit_iff_isUnit_det, ↓← f.map_det]⟩)
 
 /-- The reduction homomorphism from GL_n(O_w) to GL_n of the residue field at w. -/
-def reduceGL := intGL.map (n := n) (O := v.integer) (S := ResField w) (residue (LocInt w))
+def reduceGL := intGL.intGL_map (n := n) (O := v.integer) (S := ResField w) (residue (LocInt w))
 
 lemma reduceGL_surjective : Surjective (reduceGL (n := n) (w := w)) :=
   (GL_map_surjective (residue (LocInt _)) residue_surjective).comp (⟨⟨_, ·, rfl⟩, rfl⟩)
@@ -53,9 +53,9 @@ lemma mem_span_iff_valuation_le {y} : y ∈ Ô E ∙ ↑a ↔ y ∈ Ô E ∧ ∀
 
 variable [IsCMField E] (n a) {f : Ô E →+* S}
 
-@[simp] lemma Kf.map_apply g i j : map n f g i j = f ⟨_, mem_Kf.1 g.2 i j⟩ := rfl
+@[simp] lemma Kf.map_apply g i j : kf_map n f g i j = f ⟨_, mem_Kf.1 g.2 i j⟩ := rfl
 
-lemma Kf.kf_map_eq_one {g} : map n f g = 1 ↔
+lemma Kf.kf_map_eq_one {g} : kf_map n f g = 1 ↔
     ∀ i j, f (⟨_, mem_Kf.1 g.2 i j⟩ - ⟨_, mem_Kf.1 (one_mem _) i j⟩) = 0 := intGL.map_eq_one
 
 /-- The principal level K(a): the subgroup of g in K₀ = `Kf` with all entries of g − 1 in
@@ -65,7 +65,7 @@ def principalLevel : Subgroup (Gf E n) := .copy ((congruenceGL (Ô E ∙ _) id).
 
 variable {n a k} (hk : k ∈ principalLevel n a) {k : Kf E n}
 
-lemma map_eq_one_of_principalLevel (e : f a = 0) : map n f ⟨_, hk.1⟩ = 1 := (kf_map_eq_one n).2
+lemma map_eq_one_of_principalLevel (e : f a = 0) : kf_map n f ⟨_, hk.1⟩ = 1 := (kf_map_eq_one n).2
   fun i j ↦ (RingHom.ker f).mem_of_dvd (by simpa [dvd_def, Subtype.ext_iff] using! hk.2 ..) e
 
 omit [IsCMField E] in
@@ -203,8 +203,8 @@ instance : Finite 𝓀[F] := have := @integer.isPrincipalIdealRing_of_compactSpa
 
 /-- The open subgroup of the g in GL_n(𝒪) satisfying P, where on GL_n(𝒪) the property P means
 that the reduction modulo 𝔭 lies in the subgroup H. -/
-def residuePreimage (H : Subgroup _) (e : ∀ k, intGL.map (residue 𝒪[F]) k ∈ H ↔ P k.1) :
-    OpenSubgroup (GL n F) := ⟨((H.comap (intGL.map (residue _))).map (Subgroup.subtype _)).copy {g ∈
+def residuePreimage (H : Subgroup _) (e : ∀ k, intGL.intGL_map (residue 𝒪[F]) k ∈ H ↔ P k.1) :
+    OpenSubgroup (GL n F) := ⟨((H.comap (intGL.intGL_map (residue _))).map (Subgroup.subtype _)).copy {g ∈
   intGL .. | P g} (by aesop), (congruenceGL (v.ltSubmodule 1) id).isOpen_mono (fun g ⟨a, _⟩ ↦ ⟨a, by
   rw [← e ⟨g, a⟩, intGL.map_eq_one.2]; simp; simpa⟩)
   (isOpen_congruenceGL (isOpen_integer F) (by simpa using! isOpen_ball F 1))⟩
@@ -397,6 +397,6 @@ lemma card_Ohat_quot_span : .card (_ ⧸ span {(a : Ô E)}) = (span {a}).absNorm
 lemma relIndex_principalLevel_le [IsCMField E] : (principalLevel n a).relIndex (Kf ..) ≤
   absNorm (span {a}) ^ Fintype.card
   n ^ 2 := have := finite_of_card_ne_zero ((card_Ohat_quot_span h).trans_ne (by simpa))
-  by grw [← card_Ohat_quot_span h, ← card_GL_le, ← (map n (mk _)).range.card_le_card_group,
+  by grw [← card_Ohat_quot_span h, ← card_GL_le, ← (kf_map n (mk _)).range.card_le_card_group,
        ← index_ker]
      exact index_antitone fun _ ↦ by simpa [↓eq_zero_iff_dvd] using! id

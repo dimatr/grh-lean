@@ -133,7 +133,7 @@ lemma IsTraceNondeg.hasSemiprimeSpan (h : IsTraceNondeg r) :
 /-- Clifford's theorem: over an algebraically closed field of characteristic zero, if r: G →
 GL_n(k) is semisimple (trace form non-degenerate on its span) and f: H → G has normal image,
 then r ∘ f is semisimple in the same sense. -/
-lemma IsTraceNondeg.comp (h : IsTraceNondeg r) (f : H →* G) (hf :
+lemma IsTraceNondeg.isTraceNondeg_comp (h : IsTraceNondeg r) (f : H →* G) (hf :
   f.range.Normal := by simp <;> infer_instance) :
   IsTraceNondeg (r.comp f) := let ⟨_, _, _, _, F, h⟩ := exists_wedderburn _ f h.hasSemiprimeSpan hf
   h.2.elim (of_span_piMat F)

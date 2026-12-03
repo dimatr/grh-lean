@@ -126,7 +126,7 @@ variable {E ι ι' X X' : Type} [Field E] [CMType E] [Fintype ι] [Fintype ι'] 
 omit [WeilData E] in
 lemma Space.mul_mem_ratMatrices {γ δ w} : γ ∈ V.Γ → δ ∈ V'.Γ → w ∈ ratMatrices E ι' ι →
   V'.ratCoordMatrix δ * (w * V.ratCoordMatrix γ) ∈ ratMatrices .. := by simp +contextual [Γ,
-  ratCoordMatrix, ratEmbed, ratMatrices, U.map, comm, ← Matrix.map_mul]
+  ratCoordMatrix, ratEmbed, ratMatrices, U.u_map, comm, ← Matrix.map_mul]
 
 /-- The rational points of U(V) whose matrix in rational coordinates lowers no d-grade, that is,
 has entry (i, j) zero whenever d(i) < d(j). -/

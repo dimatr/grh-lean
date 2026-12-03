@@ -64,7 +64,7 @@ namespace Parameters
 attribute [local simp] coe_frobeniusAlgHom ne placeOfInt_pow map_ofNat neg_one_pow_eq_ite
 
 variable {P : Parameters} {s} {p : ℕ} [hp : Fact p.Prime] {R} [CommRing R] [CharP R p] {v :
-  P.Φ s} {w w' : FinPlace (P.E s)} (h : ¬p ∣ P.N₁ s) (φ : 𝓞 (P.E s) →+* R) (n) {c e} (he : c =
+  P.parameters_Φ s} {w w' : FinPlace (P.E s)} (h : ¬p ∣ P.N₁ s) (φ : 𝓞 (P.E s) →+* R) (n) {c e} (he : c =
   RingEquiv.refl (𝓞 (P.E s))
   ∧ e = 1 ∨ c = starRingAut ∧ e = -1) (g : p ≡ 1 [MOD P.N₁ s * P.d]) (hw : ↑p ∈ w.1) (hc : ¬p ∣ P.N₁
   s * P.d) (hL : chiK P.d p = -1) {a : 𝓞 (P.E s)} (ha : ∃ c : ℕ, a * star a = p * c ∧ p.Coprime c)
@@ -75,7 +75,7 @@ noncomputable def galOfPlaceInt v := MulSemiringAction.toRingHom _ (𝓞 (P.E s)
 
 @[simp] lemma coe_galOfPlaceInt x : galOfPlaceInt v x = P.galOfPlace s v x := rfl
 
-noncomputable instance : SMul (P.Φ s) (FinPlace (P.E s)) := ⟨(.comap <| P.galOfPlace s ·)⟩
+noncomputable instance : SMul (P.parameters_Φ s) (FinPlace (P.E s)) := ⟨(.comap <| P.galOfPlace s ·)⟩
 
 /-- An integer x of E lies in the prime v • w if and only if σ_v x lies in w, where σ_v ∈
 Gal(E/K) is attached to the infinite place v. -/
@@ -152,7 +152,7 @@ lemma intValuation_p : w.intValuation p = .exp (-1) := by simp [*, natCast_notMe
 
 /-- If the finite places w and w' of E lie above the same prime p, then some element of Φ =
 Gal(E/K), named by an infinite place v, sends w to w' or to its complex conjugate. -/
-lemma exists_smul_eq_or_star (hw : ↑p ∈ w.1) (h : ↑p ∈ w'.1) : ∃ v : P.Φ s, v • w = w' ∨
+lemma exists_smul_eq_or_star (hw : ↑p ∈ w.1) (h : ↑p ∈ w'.1) : ∃ v : P.parameters_Φ s, v • w = w' ∨
   star (v • w) = w' := (IsInvariant.exists_smul_of_under_eq ℤ _ Gal(P.E s/ℚ) w'.1 w
   (by ext (_ | _) <;> simp [*, -Nat.cast_add, @FinPlace.natCast_mem_iff_dvd _ _ _ p])).rec fun g _ ↦
   ⟨_, by refine (Φ_eq_or ((Φ 1).comp g.toRingHom)).imp ?_ ?_ <;> intro e <;> ext <;> simp <;>
@@ -225,7 +225,7 @@ omit hw
 
 /-- Let p ≡ 1 mod N₁d be prime and a ∈ O_E with aā = pc, c a natural number prime to p. Then the
 infinite places of E are in bijection with the finite places containing both a and p. -/
-lemma nonempty_infinitePlace_equiv_finPlace : Nonempty (P.Φ s ≃ {w : FinPlace _ // a ∈ w.1 ∧
+lemma nonempty_infinitePlace_equiv_finPlace : Nonempty (P.parameters_Φ s ≃ {w : FinPlace _ // a ∈ w.1 ∧
   ↑p ∈ w.1}) := by refine (FinPlace.exists_natCast_mem _ p).rec fun w _ ↦
   ⟨.ofBijective (fun v ↦ ⟨ite (a ∈ (v • w).1) (v • w) (star (v • w)), ?_⟩)
   ⟨fun u v ↦ have : v • w = (u⁻¹ * v) • u • w := by ext; simp [galOfPlaceInt, smul_smul]

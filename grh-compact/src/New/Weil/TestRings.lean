@@ -51,7 +51,7 @@ abbrev mapOnTests := testIncl.whiskerLeft u
 
 /-- For u: X → Y and each degree i, the pull-back homomorphism H^i(Y, Λ) → H^i(X, Λ) on
 cohomology computed on test rings. -/
-noncomputable abbrev HV.map := H.map (locConstCoeff Λ) (freeAb.map (mapOnTests u))
+noncomputable abbrev HV.hV_map := H.map (locConstCoeff Λ) (freeAb.map (mapOnTests u))
 
 /-- The property of a map u: X → Y of functors on rings that pull-back H^i(Y, Λ) → H^i(X, Λ) is
 bijective for all i. -/

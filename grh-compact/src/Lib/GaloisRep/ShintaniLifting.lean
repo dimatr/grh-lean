@@ -66,7 +66,7 @@ lemma exists_isChar_descendsTo_labelChar [Finite L] (hP : Irreducible P) (hL : I
   have G := adjoin.finrank i ▸ D (irreducible i) (by simp) hx
   obtain ⟨_, r, hr⟩ := finite_iff_finite.1 (adjoin.finiteDimensional i), (G _).1 dvd_rfl
   set N := k'⟮x⟯
-  have ⟨g, a, ⟨c, d⟩, H⟩ := (hL.map k').induction_irreducible_mul K (p := fun n c ↦ c ∣ P.map _ →
+  have ⟨g, a, ⟨c, d⟩, H⟩ := (hL.isLabel_map k').induction_irreducible_mul K (p := fun n c ↦ c ∣ P.map _ →
     ∃ b, ∃ a : Fin b → ℕ,
     ((∀ z, aeval z c = 0 → ∃ j, ∃ v < finrank k' N, a j < P.natDegree ∧ z ^ .card k' ^ v = x ^ .card
     k ^ a j) ∧ b * finrank k' N = n) ∧ ∀ B, (-1) ^ n * rankInner n (labelChar T c) (mulMu B) =
@@ -178,7 +178,7 @@ lemma shintani_lift_labelChar (hp : (finrank k k').Prime) T [IsFaithfulMulChar K
   obtain ⟨h1 | h1, _, hL : IsLabel ..⟩ := em' (P.IsRoot 1), NeZero.of_pos hP.natDegree_pos,
     ⟨hm, hP.squarefree, rfl, h0⟩
   obtain ⟨hθ, u, M, ⟨B, b⟩, J, v, j, i⟩ := labelChar_eq_greenTau T hP hm ▸ greenTau_eq hP h0 hx,
-    rankInner_labelChar T hL _ hL, hL.map k', exists_lift_brauerLift k k' (thetaChar T ..),
+    rankInner_labelChar T hL _ hL, hL.isLabel_map k', exists_lift_brauerLift k k' (thetaChar T ..),
     exists_isChar_descendsTo_labelChar k' T hP hL hx (finrank_extension ..)
   obtain ⟨⟨β, b, d, _⟩, Φ, l, o, _⟩ := b _, hθ ▸ b.rankPart_mulMu_mul_constOne _
   obtain ⟨⟨N, t⟩, _⟩ := v.exists_classInner_eq b, j.card_mul_classInner hp v.isClassFunction

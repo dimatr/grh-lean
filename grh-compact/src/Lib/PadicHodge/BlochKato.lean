@@ -208,7 +208,7 @@ lemma crysCocycles.apply_eq_zero_of_cyclotomicGp {a : ℕ} (h : ∀ g x, ρ g x 
   -- a coordinate of `c` is `g y - y`; then `φ y - y` is invariant, so `y ∈ A_inf[1/p]`
   apply eval_apply_injective ℤ_[p]; ext l
   obtain ⟨y, e⟩ := by simpa [reindex_equiv (TensorProduct.rid ..).symm, tensorAction, crysCocycles,
-    ← (TensorProduct.rid ..).apply_eq_iff_eq] using map hc (σ := .trivial ℤ_[p] ..) l (by simp [h])
+    ← (TensorProduct.rid ..).apply_eq_iff_eq] using crysCocycles_map hc (σ := .trivial ℤ_[p] ..) l (by simp [h])
   obtain ⟨⟨_, n, w, _⟩, ⟨a⟩, z, _⟩ := exists_witt_ratio (a :=
     frobEnd y - y) (ne 1) (nhds_one_le_map_nearOne Γ (by simp [← e]; simp [frobEnd])),
     BdR.exists_sub_mem_of_smul_sub_mem Γ 1 (x := y) fun g ↦ ⟨l (c g), by simp [← e]⟩

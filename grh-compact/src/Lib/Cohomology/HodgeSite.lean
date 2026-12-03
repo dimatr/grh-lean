@@ -21,11 +21,11 @@ Ext^a(F,G), Φ(x) followed by the extension class at G equals (−1)^a times the
 class at F followed by Ψ(x). -/
 lemma TotalH.extClass_sign_comm {Ψ Ξ Φ : _ ⥤ AbFunctor C} [IsExactFunctor Φ] [IsExactFunctor Ψ]
   [Ξ.Additive] {i : Ψ ⟶ Ξ} {p : Ξ ⟶ Φ} {w : ∀ _, _}
-  (h : ∀ K, ShortExact ⟨i K, p K, w K⟩) {a} x : comp (map Φ (.of _ a x)) (h G).extClass.toTotalH =
-  (-1) ^ a • comp (h F).extClass.toTotalH (map Ψ x.toTotalH) := by
+  (h : ∀ K, ShortExact ⟨i K, p K, w K⟩) {a} x : comp (totalH_map Φ (.of _ a x)) (h G).extClass.toTotalH =
+  (-1) ^ a • comp (h F).extClass.toTotalH (totalH_map Ψ x.toTotalH) := by
   induction' x with _ f T t
   simp [comp_of, (h _).extClass_naturality (h _) ⟨_, _, _, i.2 f, p.2 f⟩]
-  convert comp_assoc_of_eq ‹_› (-map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, totalH_map_comp,
+  convert comp_assoc_of_eq ‹_› (-totalH_map Ψ t.extClass.toTotalH) using 1 <;> simp [← comp_of, totalH_map_comp,
     pow_add, comp_assoc]
   rcases (h · |>.2), (h · |>.3), t.2, t.3
   have N {S A B} (h : ShortExact S) α [@Mono (AbFunctor C) _ A B α] a {b} w := have := h.3
@@ -93,7 +93,7 @@ lemma Cocycle.cohomClass_naturality α β (h : ∀ c d f, α c ≫ D'.component 
   D.cohomClass_comp_eq_extClass D'.shortExact_extension _ _ (α · ≫ ofHom (.inr ..)) (by tauto)
   (by simp_all [AddCommGrpCat.ext_iff])
 
-lemma Cocycle.map_cohomClass_restrict {φ : C ⥤ C} : D.cohomClass.map (restrictAlong φ) = cohomClass
+lemma Cocycle.map_cohomClass_restrict {φ : C ⥤ C} : D.cohomClass.totalH_map (restrictAlong φ) = cohomClass
   ⟨(by exact D.component <| φ.map ·), by simp [cocycle_comp]⟩ := map_extClass D.shortExact_extension
 
 /-- For a ring map a: T → T' and an a-semilinear map m: M → M', the ring homomorphism ⋀_T M →
@@ -177,7 +177,7 @@ extension. -/
 abbrev HodgeTest.baseProj C : @sqZeroExt k _ C ⟶ C.baseAlg :=
   CommAlgCat.ofHom (TrivSqZeroExt.fstHom ..)
 
-lemma HodgeTest.hom_ext : ∀ {f g : P ⟶ Q}, f.1 = g.1 → (∀ i, f.2 (Pi.single i 1) =
+lemma HodgeTest.hodgeTest_hom_ext : ∀ {f g : P ⟶ Q}, f.1 = g.1 → (∀ i, f.2 (Pi.single i 1) =
   g.2 (Pi.single i 1)) → f = g := by rintro ⟨⟩ _ ⟨⟩ _; congrm ⟨_, $((basisFun ..).ext (by simpa))⟩
 
 /-- Hodge cohomology: for a functor N from k-algebras to abelian groups, Ext^q from (A, M) ↦ N(A
@@ -185,13 +185,13 @@ lemma HodgeTest.hom_ext : ∀ {f g : P ⟶ Q}, f.1 = g.1 → (∀ i, f.2 (Pi.sin
 abbrev HodgeH N q := H (@HodgeTest.sqZeroExt k _ ⋙ N) hodgeCoeff q
 
 /-- For α: N' → N, the k-linear pull-back from the degree-q Hodge cohomology of N to that of N'. -/
-noncomputable abbrev HodgeH.map : HodgeH N q →ₗ[k] HodgeH N' q :=
+noncomputable abbrev HodgeH.hodgeH_map : HodgeH N q →ₗ[k] HodgeH N' q :=
   H.mapₗ _ _ (Functor.whiskerLeft _ α) q
 
 /-- For t in k and a functor F on the tests (A, M), the endomorphism of F induced by the
 identity of A and multiplication by t on M. -/
 def HodgeTest.scaleModule {C} [Category C] (F : HodgeTest k ⥤ C) : F ⟶ F :=
-  Functor.whiskerRight (⟨fun _ ↦ ⟨𝟙 _, t • .id⟩, fun _ _ f ↦ hom_ext rfl fun _ ↦ by simpa using!
+  Functor.whiskerRight (⟨fun _ ↦ ⟨𝟙 _, t • .id⟩, fun _ _ f ↦ hodgeTest_hom_ext rfl fun _ ↦ by simpa using!
   (f.2.2 (t • 1) _).symm⟩ : 𝟭 (HodgeTest k) ⟶ 𝟭 (HodgeTest k)) F
 
 /-- For t ∈ k, the endomorphism s_t of the degree-q Hodge cohomology of N induced by (a, m) ↦
@@ -203,10 +203,10 @@ lemma HodgeTest.existsUnique_lift_away g (h : (Submonoid.powers g).IsLocalizatio
   IsUnit (φ.1 g)) :
   ∃! y : _ ⟶ Z, (withIndex ι).map f ≫ y = φ := have s i : f ∘ _ = Pi.single i 1 := by bound
   let := f.1.toAlgebra; have : Away g B := ⟨h⟩
-    Injective.existsUnique_of_mem_range (fun _ _ e ↦ hom_ext (CommAlgCat.Hom.ext
+    Injective.existsUnique_of_mem_range (fun _ _ e ↦ hodgeTest_hom_ext (CommAlgCat.Hom.ext
       (algHom_ext (.powers g) (by congrm $e.1.1))) (s · ▸ congr($e.2 _))) ⟨⟨CommAlgCat.ofHom
       (Away.liftAlgHom _ u), semilinearOfBasis ..⟩,
-      hom_ext (by ext; apply lift_eq) (s · ▸ semilinearOfBasis_single ..)⟩
+      hodgeTest_hom_ext (by ext; apply lift_eq) (s · ▸ semilinearOfBasis_single ..)⟩
 
 /-- For an E-algebra k, the comparison from Hodge coefficients over E to those over k, given by
 restriction of scalars on pairs and the identity of ⋀_A M. -/
@@ -216,11 +216,11 @@ def HodgeTest.baseComparison [CommRing E] [Algebra E k] : Comparison (@hodgeCoef
 /-- Base change: for an E-algebra k, the additive map from the Hodge cohomology over E of N to
 that over k of N restricted to k-algebras. -/
 noncomputable def HodgeH.hodgeH_baseChange [CommRing E] [Algebra E k] {N : AbFunctor (CommAlg E)} :
-  HodgeH N q →+ HodgeH (restrictAlg E k ⋙ N) q := HodgeTest.baseComparison.pull
+  HodgeH N q →+ HodgeH (restrictAlg E k ⋙ N) q := HodgeTest.baseComparison.comparison_pull
   (Functor.whiskerRight (𝟙 (HodgeTest.sqZeroExt ⋙ restrictAlg E k)) N) q
 
 @[simp] lemma HodgeH.baseChange_map [Algebra k' k] {N N' : AbFunctor (CommAlg k')} (α : N' ⟶ N) (x :
-  HodgeH N q) : hodgeH_baseChange (k := k) (map α x) = map (Functor.whiskerLeft _ α) x.hodgeH_baseChange :=
+  HodgeH N q) : hodgeH_baseChange (k := k) (hodgeH_map α x) = hodgeH_map (Functor.whiskerLeft _ α) x.hodgeH_baseChange :=
   (Comparison.map_pull_eq_pull_map (by aesop) ..).symm
 
 /-- For a chart a over a field E, with ring R and q étale coordinates, some E-algebra section u of
@@ -231,7 +231,7 @@ lemma EtaleChart.exists_univPoint [Field E] {X : CommAlg E ⥤ Type 1} (a : Etal
   ⋙ reprBy a.R) ⟨u⟩ ·) := have ⟨u, ⟨h, e⟩, _⟩ := etale_polyEval_iff.1 a.etale (HodgeTest.baseProj _)
                             fst_surjective_and_kerIdeal_sq (𝟙 _) (_, Pi.single · 1) (by tauto)
   ⟨u, (congr($h ·)), fun c ↦ bijective_iff_has_inverse.2 ⟨(⟨·.1 ≫ c.baseProj, semilinearOfBasis
-    ..⟩), fun f ↦ congrArg _ (HodgeTest.hom_ext (h =≫ _) (by simpa using! congr(f.1.2 $(e ·).2))),
+    ..⟩), fun f ↦ congrArg _ (HodgeTest.hodgeTest_hom_ext (h =≫ _) (by simpa using! congr(f.1.2 $(e ·).2))),
     fun _ ↦ congrArg ULift.up (lift_unique _ (π := c.baseProj) fst_surjective_and_kerIdeal_sq
     (h =≫ _ ≫ c.baseProj) (congr(HodgeTest.sqZeroExt.map _ $(e ·)).trans
     (TrivSqZeroExt.ext rfl (semilinearOfBasis_single ..))))⟩⟩

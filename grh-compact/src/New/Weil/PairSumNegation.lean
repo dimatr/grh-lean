@@ -113,8 +113,8 @@ variable {E : Type} [Field E] [CMType E] [WeilData E] {n n₁ n₂ : Type _} [Fi
 φx rational for V₁ to a rational vector of V. Then some c of modulus one has θ_V(c ω(g) f^φ)
 = σ(θ_{V₁}(f)) for all f. -/
 lemma Std.exists_theta_omega_map [RingHomInvPair σ σ] V g (hΓ : ∀ x, D.φ x ∈ Space.space_ratVectors V₁ →
-  g • x ∈ Space.space_ratVectors V) : ∃ c, ‖c‖ = 1 ∧ ∀ f, V₁.θ f = c * σ (V.θ (V.ω g (D.map f))) := by
-  obtain ⟨h, k⟩ := V.isThetaFunctional_rawTheta.comp _ (_ ∘SL _) (D.φ.symm.trans (.mk' (.smul g) _))
+  g • x ∈ Space.space_ratVectors V) : ∃ c, ‖c‖ = 1 ∧ ∀ f, V₁.θ f = c * σ (V.θ (V.ω g (D.std_map f))) := by
+  obtain ⟨h, k⟩ := V.isThetaFunctional_rawTheta.isThetaFunctional_comp _ (_ ∘SL _) (D.φ.symm.trans (.mk' (.smul g) _))
     (by aesop) (by simp_intro ..; erw [← Space.ω_ϱ, ← D.map_ϱ]; aesop)
     (D.map_vacElem ▸ (Space.dataInner_omega ..).trans
     V.dataInner_vacElem_vacElem), congr(√‖$(V₁.isThetaFunctional_rawTheta.2)‖)
@@ -208,7 +208,7 @@ omit [WeilData E] in
 /-- The negation map from data on Hom(S,T) to data on Hom(S⁻,T) carries ω_{a,b}(g,h) to ω_{a⁻¹υ^n,
 b⁻¹υ^(n')}(g.neg,h), with n, n' the ranks of S, T. -/
 lemma pairWeil_negSource h f : pairWeil S.neg T (a⁻¹ * upsilonU1 ^ card n) (b⁻¹ * upsilonU1 ^ card
-  n') (g.g_neg, h) (negSource.map f) = negSource.map (pairWeil S T a b (g, h) f) := by
+  n') (g.g_neg, h) (negSource.std_map f) = negSource.std_map (pairWeil S T a b (g, h) f) := by
   simp; rw [ω_map _ _ (weilMultiplier_neg ..), det_onHom]; match_scalars; simp [field]
   repeat simp [negSource, ← map_inv]
 
@@ -216,7 +216,7 @@ variable (S T)
 
 /-- There is a complex number c of modulus one such that, for every datum f on Hom(S,T), θ on
 Hom(S⁻,T) of c times the negation of f is the complex conjugate of θ(f). -/
-lemma exists_theta_negSource : ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ f, (S.neg.hom T).θ (c • negSource.map f) =
+lemma exists_theta_negSource : ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ f, (S.neg.hom T).θ (c • negSource.std_map f) =
     conj ((S.hom T).θ f) := .imp' _ (by aesop) (negSource.exists_theta_omega_map (S.hom T) _ 1 (by
   simp_intro .. [Space.neg]; rwa [← smul_mul, ← T.x.1.mul_smul]))
 
@@ -235,10 +235,10 @@ lemma theta_boxProd_source f f' : ((V₁.space_sum V₂).hom T).θ (boxProd homS
 /-- The Weil action of a pair respects a sum in the first space: on Hom(V₁ ⊕ V₂, T),
 ω_{bb',a}(diag(g₁,g₂), h)(f ⊠ f') = ω_{b,a}(g₁,h)f ⊠ ω_{b',a}(g₂,h)f' for data f on
 Hom(V₁,T) and f' on Hom(V₂,T). -/
-lemma pairWeil_boxProd_source h f f' : pairWeil (V₁.space_sum V₂) T (b * b') a (.sum (g₁, g₂),
+lemma pairWeil_boxProd_source h f f' : pairWeil (V₁.space_sum V₂) T (b * b') a (.g_sum (g₁, g₂),
   h) (boxProd homSigns_sum_source f f') = boxProd homSigns_sum_source (pairWeil V₁ T
   b a (g₁, h) f) (pairWeil V₂ T b' a (g₂, h) f') := by
-  simp [show (G.sum (g₁, g₂)).det = g₁.det * g₂.det by simp]; rw [omega_boxProd]; module; simp
+  simp [show (G.g_sum (g₁, g₂)).det = g₁.det * g₂.det by simp]; rw [omega_boxProd]; module; simp
 
 /-- If g is block diagonal with blocks g₁, g₂ along the splitting e of coordinates, then on
 Hom(T,V), ω_{a,bb'}(h,g)(f ⊠ f') = ω_{a,b}(h,g₁)f ⊠ ω_{a,b'}(h,g₂)f' for data f, f' on

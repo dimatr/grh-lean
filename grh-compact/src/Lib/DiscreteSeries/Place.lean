@@ -196,7 +196,7 @@ lemma IsDisintegration.isDisintegration_unique {l l'} (h : IsDisintegration μ T
         ← lintegral_indicator (measurable_subtype_coe m), indicator] using (fun m ↦ (h.2 (fun (x, y)
         ↦ f y * s.indicator 1 (skewUnit.1 * x)) m ▸ k.2 _ m :)) (by fun_prop))) c d) b).toReal)
 
-lemma IsDisintegration.map {l M} {J : Matrix κ κ A} {L : Matrix ι κ A} (h :
+lemma IsDisintegration.isDisintegration_map {l M} {J : Matrix κ κ A} {L : Matrix ι κ A} (h :
   IsDisintegration μ T l) (hJ : Mᴴ * J * M = T)
   (hL : L * M = 1) : IsDisintegration (μ.map (M *ᵥ ·)) J fun Γ ↦ (l Γ).map (M *ᵥ ·) := by
   have e := LeftInverse.isClosedEmbedding (mulVec_mulVec · L M |>.trans (by simp [*]))

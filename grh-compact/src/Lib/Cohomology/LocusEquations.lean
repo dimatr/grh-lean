@@ -28,13 +28,13 @@ lemma projSpace.exists_isUnit_of_span_eq_top [IsLocalRing A] (h : span (Set.rang
 
 /-- For v in A^{d+1} whose entries generate the unit ideal, the point [v_0 : … : v_d] of
 projective d-space. -/
-def projSpace.mk (v : Fin (d + 1) → A) (h : span (Set.range v) = ⊤) : projSpace k d A :=
+def projSpace.projSpace_mk (v : Fin (d + 1) → A) (h : span (Set.range v) = ⊤) : projSpace k d A :=
   .mk _ ⟨_, h⟩
 
-lemma projSpace.mk_eq_mk_iff_exists_unit {h'} : mk v h = mk w h' ↔ ∃ u : Aˣ, u • v = w :=
+lemma projSpace.mk_eq_mk_iff_exists_unit {h'} : projSpace_mk v h = projSpace_mk w h' ↔ ∃ u : Aˣ, u • v = w :=
   eq_comm.trans Quotient.eq
 
-lemma projSpace.mk_eq_mk_iff_cross_mul {h'} : mk v h = mk w h' ↔ ∀ a b, v a * w b = w a * v b :=
+lemma projSpace.mk_eq_mk_iff_cross_mul {h'} : projSpace_mk v h = projSpace_mk w h' ↔ ∀ a b, v a * w b = w a * v b :=
   mk_eq_mk_iff_exists_unit.trans ⟨by
   simp; grind, fun e ↦ have ⟨a, ha⟩ := mem_span_range_iff_exists_fun.1 (h.ge (x := 1) ⟨⟩)
   have E l := by simpa [← mul_assoc, ← Finset.sum_mul, ha] using congr(∑ i, a i * $(e i l))
@@ -43,9 +43,9 @@ lemma projSpace.mk_eq_mk_iff_cross_mul {h'} : mk v h = mk w h' ↔ ∀ a b, v a 
 /-- For a k-algebra A, an index i and v in A^d, the A-point of projective d-space with
 homogeneous coordinates v and 1 inserted at position i. -/
 abbrev projSpace.affinePoint i v :=
-  @mk k _ d A (i.insertNth 1 v) (span_eq_top_of_isUnit i (by simp))
+  @projSpace_mk k _ d A (i.insertNth 1 v) (span_eq_top_of_isUnit i (by simp))
 
-lemma projSpace.mk_mem_stdChart_iff i : mk v h ∈ Subfunctor.range
+lemma projSpace.mk_mem_stdChart_iff i : projSpace_mk v h ∈ Subfunctor.range
   (pointMap (affinePoint (A := of k (MvPolynomial _ k)) i X)) A ↔ IsUnit (v i) :=
   ⟨fun ⟨φ, e⟩ ↦ (mk_eq_mk_iff_exists_unit.1 e).rec (by aesop), fun ⟨u, e⟩ ↦ ⟨⟨ofHom (aeval
   (u⁻¹ • v ∘ i.succAbove))⟩, mk_eq_mk_iff_exists_unit.2 ⟨u, by simp [i.forall_iff_succAbove, ← e]⟩⟩⟩
@@ -53,7 +53,7 @@ lemma projSpace.mk_mem_stdChart_iff i : mk v h ∈ Subfunctor.range
 variable [CharZero k]
 
 lemma projSpace.exists_eq_single_of_mul_eq_zero [IsLocalRing A] {w : Fin 2 → A} H hw (h : ∀ i,
-  (w 1 - i * w 0) * v i = 0) : IsUnit (w 0 * ∑ i, v i) ∧ ∃ j, (mk v H, mk w hw) =
+  (w 1 - i * w 0) * v i = 0) : IsUnit (w 0 * ∑ i, v i) ∧ ∃ j, (projSpace_mk v H, projSpace_mk w hw) =
   (_ ⊗ projSpace k 1).map structureMap (affinePoint j 0, affinePoint 0 ![j]) := by
   have ⟨j, J⟩ := exists_isUnit_of_span_eq_top H
   have e := J.mul_left_eq_zero.1 (h j)
@@ -81,7 +81,7 @@ instance projSpace.hasAtlas : HasAtlas d (projSpace k d) :=
 /-- In characteristic 0, the map P^d × P^1 → P^{d+1} sending ([v],[w_0 : w_1]) to [w_0 ∑ v_i :
 (w_1 − i w_0)v_i, i = 0, …, d]. -/
 def projSpace.lineProductMap : projSpace k d ⊗ projSpace k 1 ⟶ projSpace k d.succ := by refine
-  ⟨fun A ↦ ↾fun x ↦ x.1.liftOn₂ x.2 (fun ⟨⟨v⟩, a⟩ ⟨⟨w⟩, b⟩ ↦ mk (cons (w 0 * ∑ i, v i) fun i ↦
+  ⟨fun A ↦ ↾fun x ↦ x.1.liftOn₂ x.2 (fun ⟨⟨v⟩, a⟩ ⟨⟨w⟩, b⟩ ↦ projSpace_mk (cons (w 0 * ∑ i, v i) fun i ↦
   (w 1 - i * w 0) * v i) ((span _).map_id.symm.trans ((map_eq_top_iff_fields _ (𝟙 A)).2 fun K ψ
   h ↦ let := h.toField; by simpa [-not_and, not_and', insert_subset_iff] using!
     (exists_eq_single_of_mul_eq_zero (unimodular.map ψ a) (unimodular.map ψ b) · |>.1))))

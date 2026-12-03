@@ -42,9 +42,9 @@ lemma flipCoords_apply x : (flipCoords (s := s) hc ht).φ x = matToVec ((flipIde
 /-- Let c ∈ Ô^× have c̄c = −1, V′ have signs opposite to V, and φ be the adjoint `flipCoords`.
 Then (ω(g,h)f)^φ = υ(det g)^{rk W} υ(det h)^{−rk V} ω(h,g)f^φ, for the Weil representations
 of Hom(V,W) and Hom(W,V′). -/
-lemma flipCoords_map_omega {V'} g h f : (flipCoords hc rfl).map ((V.hom W).ω (onHom (g, h)) f) =
+lemma flipCoords_map_omega {V'} g h f : (flipCoords hc rfl).std_map ((V.hom W).ω (onHom (g, h)) f) =
   pairChar (upsilonU1 ^ card n)
-  (upsilonU1 ^ card a) (h, g) • (W.hom V').ω (onHom (h, .g_neg g)) ((flipCoords hc rfl).map f) := by
+  (upsilonU1 ^ card a) (h, g) • (W.hom V').ω (onHom (h, .g_neg g)) ((flipCoords hc rfl).std_map f) := by
   apply ω_map <;> simp [↓onHom_mulVec, flipCoords_apply, mat_inv]
   convert weilMultiplier_neg _ (onHom (g, h))⁻¹.mat_neg; iterate 2 simp [← adelicAction_Δ,
     det_onHom]
@@ -67,7 +67,7 @@ modulus one has θ^{W,V'}_{b⁻¹υ^{rk W}, a'⁻¹υ^{rk V}}(f^φ)(h, lg) = z �
 for all a', f, g, h, φ being `flipCoords`. -/
 lemma exists_pairTheta_flip V' (l : G E t') (hl : V'.x.1 * l.mat = star (flipIdele c 1).1 • V.x) b :
   ∃ z, ‖z‖ = 1 ∧ ∀ a' f g h g', g'.mat = l.mat * g.mat → pairTheta W V' (b⁻¹ * upsilonU1 ^ card n)
-  (a'⁻¹ * upsilonU1 ^ card a) ((flipCoords hc ht).map f) (h, g') =
+  (a'⁻¹ * upsilonU1 ^ card a) ((flipCoords hc ht).std_map f) (h, g') =
   z * pairTheta V W a' b f (g, h) :=
   have ⟨z, k, H⟩ := (flipCoords hc ht).exists_theta_omega_map (V.hom W) (W.hom V') (onHom (1, l))
     fun _ ↦ W.mem_ratVectors_hom.2 ∘ .imp' (V.J⁻¹ * ·ᴴ * W.J)

@@ -171,7 +171,7 @@ lemma pullSections_coordSection i : pullSections φ hf e (_root_.coordSection h 
 
 /-- Lifts compose: if Φ: H⁰(L) → H⁰(L') is pull-back along f followed by an isomorphism f^*L ≅
 L', and Θ: H⁰(L') → H⁰(L'') likewise along g, then Θ∘Φ is such a map along f∘g: X'' → X. -/
-lemma IsSectionLift.comp {X'' μ L'' g Θ} : @IsSectionLift _ R'' _ _ _ X'' _ μ L'' _ g Θ →
+lemma IsSectionLift.isSectionLift_comp {X'' μ L'' g Θ} : @IsSectionLift _ R'' _ _ _ X'' _ μ L'' _ g Θ →
   IsSectionLift _ L f Φ → IsSectionLift _ L (g ≫ f) (Θ ∘ Φ) := by
   rintro ⟨v⟩ ⟨u⟩; simp at *
   refine (exists_section_mul (𝟙 _) (u := fun ((i, a), b) ↦ v (i, b) * (u (b, a)).pointFn_pull g) (.left ?a)
@@ -205,7 +205,7 @@ variable {R} [CommRing R] {A : Over (Spec ⟨R⟩)} {ι} {L :
   LineBundle A.1 ι} [AddObj A] {z Φ} {H : Type} [AddCommGroup H]
 
 lemma IsTranslationLift.isTranslationLift_mul {w Ψ} (h : IsTranslationLift L z Φ) (h' : IsTranslationLift L w Ψ) :
-  IsTranslationLift L (z + w) (Φ * Ψ) := by simpa [← comp_left, add_assoc] using! h.comp h'
+  IsTranslationLift L (z + w) (Φ * Ψ) := by simpa [← comp_left, add_assoc] using! h.isSectionLift_comp h'
 
 lemma IsTranslationLift.isTranslationLift_pow (h : IsTranslationLift L z Φ) k : IsTranslationLift L (k • z) (Φ ^ k) :=
   k.rec (by simp; apply isSectionLift_pullSections <;> simp) (succ_nsmul z · ▸ ·.isTranslationLift_mul h)
@@ -255,8 +255,8 @@ lemma IsThetaStructure.pull_eq_of_picClass_eq (ho : Odd (Nat.card H)) f [IsAddit
   (exists_isSectionLift f e).elim fun T hT ↦ by
   choose U hU eU using h.theta_law
   choose U' hU' _ using h'.theta_law
-  choose b _ using fun m s ↦ (hT.comp (hU' m s)).exists_eq_smul r.1 (by
-    simpa [← comp_left, *] using (hU ..).comp hT)
+  choose b _ using fun m s ↦ (hT.isSectionLift_comp (hU' m s)).exists_eq_smul r.1 (by
+    simpa [← comp_left, *] using (hU ..).isSectionLift_comp hT)
   have K s : U 1 (s + s) * U (-1) 0 * U 1 s = U 1 s * U (-1) 0 := LinearMap.ext_on_range r.2 (by
     simp [eU]; grind only [IsThetaStructure, map_add_eq_mul, add_neg_cancel])
   exact h.pull_eq_of_intertwines r h' (by simpa using eU 1) hT

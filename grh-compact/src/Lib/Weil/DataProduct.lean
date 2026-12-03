@@ -57,7 +57,7 @@ their block-diagonal matrix, reindexed into the unitary group of signs s. -/
 def G.blockEmb {E : Type*} [Field E] [NumberField E] [NumberField.IsCMField E] {n : Type*}
     [Fintype n] {s : n → ℤˣ} {n₂ : Type*} [Fintype n₂] {s₂ : n₂ → ℤˣ} {n₁ : Type*} [Fintype n₁]
     {s₁ : n₁ → ℤˣ} {e : _ ⊕ _ ≃ n} (hs : s ∘ e = s₁ ⊕ᵥ s₂) :
-    G E s₁ × G E s₂ →* G E s := (g_reindex e (hs ▸ by grind)).toMonoidHom.comp sum
+    G E s₁ × G E s₂ →* G E s := (g_reindex e (hs ▸ by grind)).toMonoidHom.comp g_sum
 
 @[simp] lemma blockEmb_mem_Gamma_iff hs {g} : blockEmb (e := e) hs g ∈ (stdSpace E n).Γ ↔
   g.1 ∈ (stdSpace E _).Γ ∧ g.2 ∈

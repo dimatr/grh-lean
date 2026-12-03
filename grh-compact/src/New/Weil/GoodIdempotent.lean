@@ -58,7 +58,7 @@ def Shape.besselIndexEquiv (𝔰 : Shape) :
   (.elim (.inr ⟨·, ?_⟩) (.elim (.elim .inl fun _ ↦ .inr ⟨𝔰.ϱ, ?_⟩) (.inr ⟨2 * 𝔰.ϱ - ·, ?_⟩)))
   ?_) <;> simp [↓Fintype.bijective_iff_injective_and_card, Function.Injective] <;> grind
 
-variable {P} (D : Data P) (ϑ : D.TameChar) (j : ℕ) {s} (V : Space D.E D.RowIndex s)
+variable {P} (D : Data P) (ϑ : D.TameChar) (j : ℕ) {s} (V : Space D.data_E D.RowIndex s)
 
 namespace Data
 
@@ -85,7 +85,7 @@ def levelPlaces := LevelPlaces.mk _ ϑ.Q D.chosen (↑) (by
 product of the places of the tame character ϑ. -/
 abbrev 𝔪 c (b := true) := (D.levelPlaces ϑ).levelModulus c b
 
-lemma nonempty_modulus_places {D ϑ c b} [NeZero c] : Nonempty (@𝔪 P D ϑ c b).places :=
+lemma nonempty_modulus_places {D ϑ c b} [NeZero c] : Nonempty (@𝔪 P D ϑ c b).modulus_places :=
     ⟨_, mul_le_left.trans
   ((pow_le_self NeZero.out).trans (prod_places_le_iff.2 ⟨⟨0, chosenEquiv _ 1⟩, rfl⟩))⟩
 
@@ -99,7 +99,7 @@ elsewhere; it generates the fractional ideal 𝔞 = 𝔞₀/π₀π₁. -/
 def ideleA := WeilData.α / star D.chosenIdele
 
 /-- The principal finite idele of E given by the nonzero element π. -/
-def piIdele := principalIdele (.mk0 D.data_π (by simp) : D.Eˣ)
+def piIdele := principalIdele (.mk0 D.data_π (by simp) : D.data_Eˣ)
 
 lemma piIdele_spec : IsSplitSquarefree D.piPlaces D.N D.piIdele := ⟨by simp [piIdele, ← map_mul,
   ← coe_star_ringOfIntegers, π_mul_star], (⟨by split <;> erw [v_algebraMap_eq_intValuation] <;>
@@ -117,8 +117,8 @@ def indexEquivY : ∀ j < D.m, D.X j ⊕ Fin (2 * D.data_ϱ + 1 - j) ≃ D.Y j
 /-- There is a space with the signs of Y_j that has J = 1 and x = 1 if j ≥ m, and for j < m has
 Gram matrix `gradedGram` and finite frame `gradedLatticeBasis`·k, with k integral and ≡ 1 at the
 chosen places above g. -/
-lemma exists_spaceY : ∃ V : Space D.E _ (D.signsY j), (D.m ≤ j → V.IsStd) ∧ ∀ h, V.J = gradedGram
-  (D.indexEquivY j h) ↑D.N ∧ ∃ k, (∀ x, intGL.map (reduceAt (D.chosen x)) k = 1) ∧ V.xFin.1 =
+lemma exists_spaceY : ∃ V : Space D.data_E _ (D.signsY j), (D.m ≤ j → V.IsStd) ∧ ∀ h, V.J = gradedGram
+  (D.indexEquivY j h) ↑D.N ∧ ∃ k, (∀ x, intGL.intGL_map (reduceAt (D.chosen x)) k = 1) ∧ V.xFin.1 =
   gradedLatticeBasis (D.indexEquivY j h) D.ideleA D.piIdele (D.latticeScale j) * k.1.1 := if a :
   j < D.m then have (w : D.Φ) := (exists_frame_gradedGram (D.indexEquivY j a) _ D.N_prime.pos
     (D.card_neg_gridSigns .. ▸ by grind)).choose_spec.1
@@ -138,7 +138,7 @@ instance isStd_spaceY : (D.spaceY D.m).IsStd := by grind [spaceY]
 
 /-- For index j, the rank r diagonal hermitian space W_j over E whose diagonal entries are the
 signs `Data.signsW` j. -/
-abbrev spaceW := signedSpace D.E (D.signsW j)
+abbrev spaceW := signedSpace D.data_E (D.signsW j)
 
 /-- The space of forms on V of parameter ς (`Data.paramW` = 2ς) fixed by the principal level at
 the chosen places above the primes g₀, g₁ (`Data.g`). -/
@@ -169,7 +169,7 @@ def data_auxPair := AuxPair.mk (D.levelPlaces ϑ) _ (D.spaceW j) (.inl (β := Fi
   (D.r - h) - 1).toNat) (D.liftChar ϑ j) _ _ D.hasWeight_liftChar (by simp_all [liftTamePart,
   levelPlaces, ϑ.5, range_chosen]) (by simp [D.t_odd.pos])
 
-variable {P : _} (D : Data P) (j : _) (v) {s : _} [hs : ∀ v, (toHCParam s (D.paramW v)).HasGap D.h]
+variable {P : _} (D : Data P) (j : _) (v) {s : _} [hs : ∀ v, (toHCParam s (D.paramW v)).HasGap D.data_h]
 
 instance : (D.spaceW D.m).IsStd := isStd_signedSpace (funext (by simp [signsW, ← r_add]))
 
@@ -178,21 +178,21 @@ h₂ if p + 1 < k + j, and ≤ −h₂ otherwise. -/
 lemma varsigma_add_w_gap τ p : ite (p < D.posRank j) (D.h₂ ≤
   D.rowParameter τ p + D.w j τ) (D.rowParameter τ p + D.w j τ ≤ -D.h₂) := by
     obtain _ := D.w_add_gap_le τ j,
-      (D.w_add_gap_le τ · j); grind [rowParameter, (D.nat_le_of_hasLogBound : D.h ≤ D.w j τ)]
+      (D.w_add_gap_le τ · j); grind [rowParameter, (D.nat_le_of_hasLogBound : D.data_h ≤ D.w j τ)]
 
 grind_pattern varsigma_add_w_gap => D.rowParameter τ p, D.w j τ
 
-instance hasGap_signsY_paramW : (@toHCParam D.RowIndex (D.signsY 0) (D.paramW v)).HasGap D.h :=
+instance hasGap_signsY_paramW : (@toHCParam D.RowIndex (D.signsY 0) (D.paramW v)).HasGap D.data_h :=
   D.hasGap_gridParam v false 0 0
 
-instance hasGap_paramW : (toHCParam (D.signsW j) (D.paramW v)).HasGap D.h := {D.hasGap_signsY_paramW
+instance hasGap_paramW : (toHCParam (D.signsW j) (D.paramW v)).HasGap D.data_h := {D.hasGap_signsY_paramW
   v with gap := mod_cast by have := D.varsigma_add_w_gap j v; grind [paramW, signsW]}
 
 /-- If the doubled parameter `Data.paramW` v has gap h for the signs s at every infinite place
 v, then the product function `typeKernel` on G_∞ for this parameter and s is a cusp kernel
 (`IsCuspKernel`) of order h₂. -/
 lemma isCuspKernel_paramW : IsCuspKernel D.h₂ (typeKernel D.paramW s) := isCuspKernel_typeKernel
-  (hs · |>.mono (by simpa [↓card_rowIndex, h, two_mul] using D.le_of_hasLogBound))
+  (hs · |>.hasGap_mono (by simpa [↓card_rowIndex, data_h, two_mul] using D.le_of_hasLogBound))
 
 instance {V} : Module.Finite ℂ (@D.principalForms _ s V) :=
   V.finite_levelSpace D.isCuspKernel_paramW ⟨_, isOpen_levelOf⟩

@@ -162,8 +162,8 @@ variable (n) (S : Set (FinPlace E))
 
 /-- For a ring homomorphism f from the integral finite adeles to S, the homomorphism K_0 →
 GL_n(S) applying f to each entry. -/
-def Kf.map {S} [CommRing S] (f : Ô E →+* S) : Kf E n →* GL n S :=
-  (intGL.map f).comp ((U 1).subtype.subgroupComap _)
+def Kf.kf_map {S} [CommRing S] (f : Ô E →+* S) : Kf E n →* GL n S :=
+  (intGL.intGL_map f).comp ((U 1).subtype.subgroupComap _)
 
 /-- The subgroup of G_f of elements supported on S ∪ S̄, that is, with component 1 at every
 place outside S ∪ S̄. -/
@@ -182,7 +182,7 @@ variable {n S} (w) (g k : G E s) {K : Subgroup (Gf E n)}
 
 /-- Reduction modulo w: the homomorphism from K_0 = G_f ∩ GL_n(Ô) to GL_n of the residue field
 at w. -/
-def Kf.kf_reduceAt := map n (_root_.reduceAt w)
+def Kf.kf_reduceAt := kf_map n (_root_.reduceAt w)
 
 lemma mem_localLevel {K g} : g ∈ localLevel n S K ↔ ∀ w ∈ S, g.atPlace w ∈ K w := .rfl
 
@@ -218,7 +218,7 @@ b. -/
 def G.toUnitary : G E s ≃* U (stdForm E s) where
   toFun g := ⟨mkAdelicGL (_, g.2), by apply matrix_ext_𝔸 <;> simp [stdForm,
           ↓Matrix.map_mul, -mul_one, -Matrix.mul_one]; exacts [(g.1 · |>.2), g.2.2]⟩
-  invFun g := by refine (fun w ↦ U.map (evalInf w) ?_ ?_ g, U.map (.snd ..) ?_ ?_ g) <;>
+  invFun g := by refine (fun w ↦ U.u_map (evalInf w) ?_ ?_ g, U.u_map (.snd ..) ?_ ?_ g) <;>
     simp [stdForm, signMatrix]
   map_mul' _ _ := Subtype.ext (.symm (map_mul ..).symm)
 
@@ -279,7 +279,7 @@ def toRatCoords := G.toUnitary.trans (U.u_conj _ V.gram_point)
 
 /-- For a space (J, x), the homomorphism γ ↦ x⁻¹ γ x from the rational unitary group U(J)(E) to
 G. -/
-def ratEmbed := V.toRatCoords.symm.toMonoidHom.comp (U.map _ (by simp) rfl)
+def ratEmbed := V.toRatCoords.symm.toMonoidHom.comp (U.u_map _ (by simp) rfl)
 
 /-- For a space (J, x), the homomorphism U(J)(E) → G_f sending γ to the finite part of x^{-1} γ
 x. -/

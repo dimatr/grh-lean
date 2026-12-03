@@ -26,7 +26,7 @@ abbrev PointFn X := ∀ A, (Spec.{0} A ⟶ X) → A
 
 @[simp] lemma landsIn_preimage {s} : @LandsIn _ Z s (t ⁻¹ᵁ U') ↔ LandsIn (s ≫ t) U' := .rfl
 
-lemma LandsIn.comp {U : X.Opens} : LandsIn t U → ∀ a, @LandsIn _ Z (a ≫ t) U := by tauto
+lemma LandsIn.landsIn_comp {U : X.Opens} : LandsIn t U → ∀ a, @LandsIn _ Z (a ≫ t) U := by tauto
 
 /-- The function f is regular on U: for points t: Spec A → X landing in U, its value commutes
 with all ring maps φ: A → B. -/

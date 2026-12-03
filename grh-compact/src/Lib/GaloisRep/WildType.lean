@@ -119,7 +119,7 @@ lemma heckeIsogeny_mem_GUPlus w U : heckeIsogeny w U ∈ GUPlus E n := have ⟨h
     erw [_root_.mul_inv_rev, Units.val_mul, ← smul_eq_mul_diagonal, ← transpose_smul,
       ← mul_smul_comm, ← star_smul]
     exact IsIntMatrix.isInt_transpose
-      (.mul (by simpa [ht] using! L (transposeGL (basicCosetRep U)) 1) (.isInt_conjTranspose (L _ _
+      (.isIntMatrix_mul (by simpa [ht] using! L (transposeGL (basicCosetRep U)) 1) (.isInt_conjTranspose (L _ _
       ((adeleMap_mem_Ohat _).2 (pow_mem (adeleNorm_mem_Ohat (by simp +contextual +decide [mem_Ô,
       ← and_forall_ne w.1])) _)) (by simpa [mul_comm (exp _), inv_def, hd, mul_pow,
       mul_assoc] using! (mul_le_one' (pow_le_one' (v_uniformizer_inv_mul_le_one_iff.2 (by
@@ -182,7 +182,7 @@ lemma Model.exists_commuting_tau_ops {E : Type} [Field E] [CMBase E]
       (hi i)).1 (by simpa [asAlgebraHom_tauHecke_comm s, ↓single_one_mem_levelSpace, by
                       simpa using b (.id _)] using (a (.id _)).symm), K⟩) ⟨ht, fun k _ L ↦ L.rec (by
     simp [End.one_eq_id]) fun s L ih b ↦ closure_induction (by simp) (fun _ _ _ _ ↦ (·.mp <| ·.mono
-    (by clear * -; simp_all))) fun | _, _, ⟨g, H, rfl⟩ => (ih _ (spanOn.mul (Submodule.subset_span
+    (by clear * -; simp_all))) fun | _, _, ⟨g, H, rfl⟩ => (ih _ (spanOn.spanOn_mul (Submodule.subset_span
     (by tauto)) (tauHecke s).2.1 (by bound))).mp ((T.eventually_translate (I s.1) H).mono
     fun i ⟨_, f, H⟩ h _ _ _ _ ↦ ?_)⟩) ⟨Prod.rec _, fun w j ↦ codRestrictOfInjective_comp _ _ (hi _)
     fun x ↦ hd _ _ (T.deck_comp_leg _ · |>.elim fun κ

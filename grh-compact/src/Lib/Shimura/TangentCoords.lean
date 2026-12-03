@@ -128,12 +128,12 @@ omit hy h in
 lemma existsUnique_tangentCoords_eq (h : IsSqZeroExt ψ) l (e : ∀ k, ψ (l k) = 0) : ∃! y : mk t ⟶ A,
   IsInfinitesimal ψ y ∧ tangentCoords z y = l :=
   (existsUnique_congr fun _ ↦ by exact OverMorphism.ext_iff.and sub_eq_iff_eq_add).2
-  (hz _ _ (i.comp _) (by simp) (by simp [PointFn.isRegularOn_ofSection _ ψ, *]))
+  (hz _ _ (i.landsIn_comp _) (by simp) (by simp [PointFn.isRegularOn_ofSection _ ψ, *]))
 
 include e in
 lemma tangentCoords_comp : tangentCoords z (a ≫ y) =
   χ ∘ tangentCoords z y := have _ := hz; by simp [← comp_zero a, -comp_zero, tangentCoords,
-  PointFn.isRegularOn_ofSection _ χ, h.landsIn_of_comp (congr(LandsIn $hy.1 V).ge (i.comp _)), *]
+  PointFn.isRegularOn_ofSection _ χ, h.landsIn_of_comp (congr(LandsIn $hy.1 V).ge (i.landsIn_comp _)), *]
 
 lemma map_tangentCoords_eq_zero k : ψ (tangentCoords z y k) = 0 :=
   congrFun ((hy ▸ hz.tangentCoords_comp i hy _ rfl) ▸ tangentCoords_zero) k
@@ -148,7 +148,7 @@ omit hy in
 lemma exists_isLieChart {g} (hd : SmoothOfRelativeDimension g A.hom) [IsLocalRing B] s : ∃ V z,
   ∃ m : O → Matrix (Fin g) _ B, ∀ {C t} {φ : B ⟶ C}, map φ ≫ s = t → IsLieChart A t V z (m · |>.map
   φ) := (exists_isEtaleChart ((0 : mk s ⟶ A).1 (closedPoint B)) hd).imp fun V ⟨z, i, hz⟩ ↦ by
-  have i {C φ} : LandsIn (0 : mk (@map B C φ ≫ s) ⟶ A).1 V := (landsIn_iff_mem.2 i).comp _
+  have i {C φ} : LandsIn (0 : mk (@map B C φ ≫ s) ⟶ A).1 V := (landsIn_iff_mem.2 i).landsIn_comp _
   choose Y hY e using fun c ↦ (hz.existsUnique_tangentCoords_eq (@i _ (ofHom (inlHom B
     (Fin g ⊕ Fin g → B)))) isSqZeroExt_fstHom (inr ∘ (Pi.single · 1) ∘ c) (by simp)).exists
   let b (c : O) := snd ∘ tangentCoords z (c • (Y .inl + Y .inr))
@@ -161,7 +161,7 @@ lemma exists_isLieChart {g} (hd : SmoothOfRelativeDimension g A.hom) [IsLocalRin
     have hl m : ψ (m ⬝ᵥ L) = 0 := by simp [L, hz.map_tangentCoords_eq_zero, *]
     algebraize [φ.1]
     let q :=
-      (map s).2 (specOver.map (liftEquivOfComm ⟨Fintype.linearCombination B L, by bound [u.1]⟩))
+      (map s).2 (specOver.specOver_map (liftEquivOfComm ⟨Fintype.linearCombination B L, by bound [u.1]⟩))
     have E c {y} hy (k : tangentCoords z y = L ∘ c) := (hz.existsUnique_tangentCoords_eq i u
       (tangentCoords z y) (hz.map_tangentCoords_eq_zero i hy)).unique ⟨(hY c).precomp
       q rfl (φ ≫ ψ) (by ext; exact (map_add ..).trans (add_eq_left.2 (hl _))),

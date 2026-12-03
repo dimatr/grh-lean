@@ -185,7 +185,7 @@ def heckeSum j := ∑ U with finrank (ResField v.1) (SubmoduleElem U) = j,
 function ∑ a_g 1_{gK} is left K-invariant. -/
 def heckeAlgebra := (spanOn k (GUPlus E n) ⊓ fixedToEigen (levelGU n 𝔑) (.id _)
   (levelGU n 𝔑)).toSubalgebra ⟨Submodule.subset_span ⟨1, by simp, rfl⟩, by simp [fixedToEigen]⟩
-  (by simp_all [fixedToEigen, -mem_levelSpace, spanOn.mul _ _ fun _ h _ ↦ mul_mem h])
+  (by simp_all [fixedToEigen, -mem_levelSpace, spanOn.spanOn_mul _ _ fun _ h _ ↦ mul_mem h])
 
 end
 

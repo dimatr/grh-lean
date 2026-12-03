@@ -35,7 +35,7 @@ lemma norm_poincare_period_sub_le {E n s} [Field E] [CMType E] [Fintype n] {V : 
   let ψ g (r : GInf E s) := φ (g * inl s _ ∘ r)
   let L := ∏ w, (2 * (‖(α w).1.1‖ * ‖(ω w).1.1‖) ^ 2) ^ A *
     (16 ^ A * volume.real {r : USign s | ‖r.1.1 - 1‖ ≤ 1})
-  let Z := V.space_sum (signedSpace (n := Unit) E 1); let i := sum.comp (.inl ..)
+  let Z := V.space_sum (signedSpace (n := Unit) E 1); let i := g_sum.comp (.inl ..)
     let v :=
       volume.real (SetLike.coe (principalLevel n a)); let X (γ : Z.Γ) h := (i x)⁻¹ * γ.1 * i h
       let K γ h := φ (X γ h).1 * indicator (principalLevel (n ⊕ Unit) a) 1 (X γ h).2
@@ -263,7 +263,7 @@ lemma Data.exists_isSteep {P} (D : Data P) z : ∃ e : D.InitIndex 0 ⊕ Fin (2 
   use finSumFinEquiv.trans ((finCongr (by grind [data_n])).trans ν.symm), fun τ ↦ ?_
   have p x : D.gridSigns z 0 0 0 x = entrySign 0 0 (ν x + 1 - D.data_k) ∧ D.gridParam z 0 0 0 τ x =
     2 * D.rowParameter τ (ν x) + z.toNat := by cases z <;> aesop
-  have : D.w D.h τ ≤ 2 * D.w 0 τ := by grind [(D.nat_le_of_hasLogBound : D.h ^ 2 ≤ D.w 0 τ)]
+  have : D.w D.data_h τ ≤ 2 * D.w 0 τ := by grind [(D.nat_le_of_hasLogBound : D.data_h ^ 2 ≤ D.w 0 τ)]
   have g
     y : let L := 2 * D.rowParameter τ (ν y) + z.toNat - 2 * (D.gridParam z 0 0 0 τ).lowestKType y
     let N := D.r + z.toNat; |L| ≤ N ∧

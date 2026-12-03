@@ -93,7 +93,7 @@ variable {E : Type} [Field E] [CMType E] {n} {n' n₁ n₂ : Type} [Fintype n]
 /-- Reduction modulo 𝔪, as a homomorphism from the stabiliser of Ô^n in the finite adelic
 unitary group to GL_n(O_E/𝔪). -/
 def Modulus.reductionK₀ {E : Type} [Field E] [NumberField E] [IsCMField E] {n : _} [Fintype n]
-    (𝔪 : Modulus E) := Kf.map n 𝔪.reduction
+    (𝔪 : Modulus E) := Kf.kf_map n 𝔪.reduction
 
 omit [WeilData E] in
 @[simp] lemma Modulus.factor_reductionK₀ {𝔪 𝔫 h} {k : Kf E n} :
@@ -112,7 +112,7 @@ abbrev modKernelI Ψ P g h := modKernel S (stdSpace E n') a b 𝔪 Ψ P g (1, h)
 
 /-- The datum Ψ ⊗ vac on Hom(S,T), as an element of 𝒲_f: Ψ, a function on matrices modulo 𝔪,
 named at the places dividing 𝔪 and applied to the vacuum. -/
-def vacuumDatum Ψ := (⟨(S.hom T).name 𝔪.places (𝔪.liftFn (Ψ ∘ vecToMat)) (vacElem _),
+def vacuumDatum Ψ := (⟨(S.hom T).name 𝔪.modulus_places (𝔪.liftFn (Ψ ∘ vecToMat)) (vacElem _),
   name_mem_finitePart ..⟩ : finitePart _)
 
 /-- For maps e, f of row and column indices, the ℂ-algebra map of polynomial rings sending the
@@ -139,8 +139,8 @@ lemma pairWeil_modDatum_Kf k k' Ψ v : pairWeil S T a b ((1, k.1), 1, k'.1) (mod
   (a.1 (detFin s' k'.1) * (b.1 (detFin s k.1))⁻¹).1 • modDatum S T 𝔪 (Ψ <|
   (𝔪.reductionK₀ k')⁻¹.1 * · * (𝔪.reductionK₀ k).1) v := by
   erw [pairWeil_integrated_fin, pairWeil_name_of_mem, pairWeil_eq_smul_of_projOn_eq ⊤] <;> simp
-  congr with x; simpa using! liftIntegralFn_mul (M := idem 𝔪.places • _) _ _
-    (Kf.map _ (.id _) k) (Kf.map _ (.id _) k'⁻¹)
+  congr with x; simpa using! liftIntegralFn_mul (M := idem 𝔪.modulus_places • _) _ _
+    (Kf.kf_map _ (.id _) k) (Kf.kf_map _ (.id _) k'⁻¹)
 
 lemma modKernel_mul_Kf_left k Ψ P g h : modKernel S T a b 𝔪 Ψ P (g * (1, k.1)) h =
   modKernel S T a b 𝔪 ((b.1 (detFin s k.1) : ℂ)⁻¹ • (Ψ <| · * (𝔪.reductionK₀ k).1)) P g h := by
@@ -155,7 +155,7 @@ product ΨΨ′ on the two row blocks and PP′, at (g, h ⊕ h′), is θ^{S,T}
 θ^{S,V}_{a,b′}[Ψ′,P′](g,h′). -/
 lemma modKernel_sum_right b' Ψ Ψ' P P' g h h' :
   modKernel S (T.space_sum V) a (b * b') 𝔪 (fun x ↦ Ψ x.toRows₁ * Ψ'
-  x.toRows₂) (renameRowsCols .inl id P * renameRowsCols .inr id P') g (.sum (h, h')) = modKernel S T
+  x.toRows₂) (renameRowsCols .inl id P * renameRowsCols .inr id P') g (.g_sum (h, h')) = modKernel S T
   a b 𝔪 Ψ P g h * modKernel S V a b' 𝔪 Ψ' P' g h' := by erw [← theta_boxProd_target signs_comp_refl,
   ← pairWeil_boxProd_target, boxProd_integrated, realBoxProd_polyVector, boxProd_name] <;> aesop
 
@@ -163,7 +163,7 @@ lemma modKernel_sum_right b' Ψ Ψ' P P' g h h' :
 product ΨΨ′ on the two column blocks and PP′, at (g ⊕ g′, h), is θ^{S,T}_{a,b}[Ψ,P](g,h) ·
 θ^{V,T}_{a′,b}[Ψ′,P′](g′,h). -/
 lemma modKernel_sum_left a' Ψ Ψ' P P' g g' h : modKernel (S.space_sum V) T (a * a') b 𝔪 (fun x ↦ Ψ
-  x.toCols₁ * Ψ' x.toCols₂) (renameRowsCols id .inl P * renameRowsCols id .inr P') (.sum (g, g')) h
+  x.toCols₁ * Ψ' x.toCols₂) (renameRowsCols id .inl P * renameRowsCols id .inr P') (.g_sum (g, g')) h
   = modKernel S T a b 𝔪 Ψ P g h * modKernel V T a' b 𝔪 Ψ' P' g' h := by erw [← theta_boxProd_source,
   ← pairWeil_boxProd_source, boxProd_integrated, realBoxProd_polyVector, boxProd_name] <;> aesop
 
@@ -195,7 +195,7 @@ lemma modDatum_factor {𝔪'} h Ψ v : modDatum S T 𝔪' (Ψ <| ·.map (factor 
     Set.union_sdiff_cancel]
   congr with; simp [mem_integralBox, idem_mul_mem_Ô]; split_ifs
   rcongr; simp [vecToMat]; apply reduction_congr; simp [idem_apply]
-  repeat grind [not_le_star, places]
+  repeat grind [not_le_star, modulus_places]
 
 /-- The theta kernel θ[Ψ, P](g, h) is unchanged when the coordinates of S and T are relabelled
 by sign-compatible bijections e, e′ and Ψ, P, g, h are relabelled accordingly. -/
@@ -255,7 +255,7 @@ lemma lineTerm_pairWeil_levi {u} (hu : u = 1 ∨ card r = card n) a β ξ g c h 
   cases hu <;> simp [*] <;> constructor <;> field_simp <;> ring
 
 attribute [local simp] kAdelic lAdelic iAdelic kCoord lCoord iCoord Space.map_J Splitting.symm
-  hom_point_inv_mul_kronecker Splitting.comp mixedTerm conjTranspose_nonsing_inv
+  hom_point_inv_mul_kronecker Splitting.splitting_comp mixedTerm conjTranspose_nonsing_inv
 
 attribute [local simp ←] map_inv
 
@@ -282,7 +282,7 @@ lemma tsum_lineTerm [hA : IsBaseAdapted A] [hX : IsBaseAdapted X] : ∀ β,
             β).hasSum_theta_mixedTerm _).tsum_eq.symm,
           let f x := Prod.map (.inl ∘ x) (.inr ⊕ᵥ .inl ∘ x) ⊕ᵥ .map .inr (.inl ∘ x) ⊕ᵥ
             .map (.inl ∘ cond β (.swap ∘ x) x) (.inl ∘ cond β x (.swap ∘ x))
-          ⟨D.comp (T β), blockGL (blockGL (kroneckerGL 1 (transposeGL (blockGL (star W.x, 1))),
+          ⟨D.splitting_comp (T β), blockGL (blockGL (kroneckerGL 1 (transposeGL (blockGL (star W.x, 1))),
             adaptedHomBasis _ V), 1), fun _ ↦ ?b, .of_eq_submatrix_mul (.isOrthoIntegral_mul (.of_stdForm (s' ·.2))
             (hX.1.kronecker hA.1)) (f .inl ⊕ᵥ f .inr ⊕ᵥ .map .inr .inr) (.of_stdForm
             (((s ⊕ᵥ 1) ·.2) ⊕ᵥ 1 ⊕ᵥ 1 ⊕ᵥ (1 ⊕ᵥ (t ·.1) ⊕ᵥ 1) ⊕ᵥ (s ·.2))) (.trans ?c ?e) ?f, ?c⟩⟩

@@ -28,7 +28,7 @@ def IsFilteredColimit {X : J ⥤ Ab} (c : Cocone X) :=
 /-- The contravariant functor sending Φ: T → (functors from C to abelian groups) to the
 contravariant functor t ↦ Ext^n(Φ(t),F) from T to abelian groups. -/
 abbrev cohFunctor F n := opHom T (AbFunctor C) ⋙ (whiskeringRight ..) ⟨_, (ofHom <| map F ·.unop n),
-  by aesop, fun _ _ ↦ ext (map_comp _ _)⟩
+  by aesop, fun _ _ ↦ ext (h_map_comp _ _)⟩
 
 /-- For a cone over a cofiltered system D_j and a level r, the condition `BijectiveUpTo` at
 level r for the canonical maps colim_j H^n(D_j,F) → H^n(vertex,F). -/
@@ -159,7 +159,7 @@ abbrev IsRelAffine : MorphismProperty PointFunctor := reprFunctor.relativelyRepr
 lemma IsRelAffine.isRelAffine_baseChange : IsRelAffine p → IsPullback v q p u → @IsRelAffine V W q :=
   flip IsRelAffine.of_isPullback
 
-lemma IsRelAffine.comp : @IsRelAffine W X v → IsRelAffine p → IsRelAffine (v ≫ p) :=
+lemma IsRelAffine.isRelAffine_comp : @IsRelAffine W X v → IsRelAffine p → IsRelAffine (v ≫ p) :=
   IsRelAffine.comp_mem v p
 
 lemma unitPoints_le_range_reprMap L [CommRing L] [Algebra R L] M [IsLocalization (R := R) M L] :

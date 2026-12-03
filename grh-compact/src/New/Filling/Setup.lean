@@ -113,7 +113,7 @@ def latStabilizer := (intGL _ (Ô E)).subgroupOf S.GFin
 /-- The homomorphism from the integral subgroup K to the finite group Gq reducing matrix entries
 modulo each chosen place above q₀ and q₁. -/
 protected def filling_reduction : S.latStabilizer →* S.GRes := .pi fun _ ↦
-  .pi (reduceAt · |> intGL.map |>.comp (S.GFin.subtype.subgroupComap _))
+  .pi (reduceAt · |> intGL.intGL_map |>.comp (S.GFin.subtype.subgroupComap _))
 
 /-- The principal congruence subgroup K(g): the kernel of the reduction from K to Gq, as a
 subgroup of the finite adelic unitary group. -/
@@ -198,17 +198,17 @@ def toLatBasis : S.G (𝔸f E) ≃* S.GFin :=
 
 /-- The homomorphism from the rational unitary group to the adelic unitary group induced
 entrywise by the diagonal map from E to its adeles. -/
-def ratToAdelic : S.G E →* S.G (𝔸 E) := U.map toAdele (h := map_splitGram_ratMiddle ..)
+def ratToAdelic : S.G E →* S.G (𝔸 E) := U.u_map toAdele (h := map_splitGram_ratMiddle ..)
 
 /-- The homomorphism from the adelic unitary group to the product of copies of G₁, taking each
 infinite component and conjugating by the diagonal rescaling matrix there. -/
 def adelicToInf : S.G (𝔸 E) →* type_of% y := .pi fun v ↦ .comp
-  (U.u_conj _ (S.gram_basisScaleGL v)).symm (U.map (evalInf v) (h := map_splitGram_ratMiddle ..))
+  (U.u_conj _ (S.gram_basisScaleGL v)).symm (U.u_map (evalInf v) (h := map_splitGram_ratMiddle ..))
 
 /-- The homomorphism from the adelic unitary group to the finite adelic unitary group in the
 lattice basis: take the finite part, then change basis. -/
 def adelicToFin : S.G (𝔸 E) →* S.GFin :=
-  .comp S.toLatBasis (U.map (.snd ..) (h := map_splitGram_ratMiddle ..))
+  .comp S.toLatBasis (U.u_map (.snd ..) (h := map_splitGram_ratMiddle ..))
 
 /-- The homomorphism sending a rational element of the unitary group to its tuple of rescaled
 images in G₁ at all infinite places. -/
@@ -318,7 +318,7 @@ class IsAdmissible where
     volÔ E ^ 𝔰.n * (S.unipCovolume * S.frameScaleProd / card S.BesselCoord) ^ 2
 
 lemma adelicToInf_apply : (S.adelicToInf γ v).1 i j = (γ.1 i j).1 v *
-  (S.basisScale v j / S.basisScale v i) := by simp! [adelicToInf, basisScaleGL, U.map, diagGL]
+  (S.basisScale v j / S.basisScale v i) := by simp! [adelicToInf, basisScaleGL, U.u_map, diagGL]
 
 @[simp] lemma ratToInf_apply : (S.ratToInf γ v).1 i j =
   Φ v (γ.1 i j) * (S.basisScale v j / S.basisScale v i) := adelicToInf_apply ..

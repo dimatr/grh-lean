@@ -72,7 +72,7 @@ lemma exists_branching_pairing [Nonempty n] {l l' s t r} {σ : _ ⊕ Unit ≃ n'
   boxes κ (card n') + (e τ).natAbs) ∧ ∀ M, boxes κ (card n') ≤ M → ∀ v' v, ‖v' ⬝ᵥ B.map (↑) *ᵥ v‖ ≤
   ((M ^ M) ^ 3 :) * √(weylNormSq v') * √(weylNormSq v)) ∧ ∀ g, ∃ c, ∀ (V : Space E n s) [V.IsStd]
   (η : AlgForm n _ e') (φ : AlgForm _ _ e) u K [IsLevel K], ∫ x, ofAlgForm (-l) s η x *
-  ofAlgForm l' t φ (G.g_reindex σ hσ (.sum (x, 1, u)) * (g, 1)) ∂V.quotMeasure = c / stdLevelIndex K *
+  ofAlgForm l' t φ (G.g_reindex σ hσ (.g_sum (x, 1, u)) * (g, 1)) ∂V.quotMeasure = c / stdLevelIndex K *
   classIntegral stdRatPoints K fun h ↦ η.1 h ⬝ᵥ B.map (↑) *ᵥ φ.1 (U.block σ (h, u)) := by
   obtain ⟨hn, ⟨⟩, κ₀, e₀, k⟩ := by simpa using card_congr σ.symm, (by simp_all [funext_iff,
     reindex_equiv σ] : (s, r, t) = 1),
@@ -92,12 +92,12 @@ lemma exists_branching_pairing [Nonempty n] {l l' s t r} {σ : _ ⊕ Unit ≃ n'
     (integral_algFormCoeff_blockEmb (stdSpace ..) (by simp) b3 (_ ∘ₗ conjWeylRep κ e g⁻¹) _).imp
     fun _ H V _ η φ _ _ _ ↦ by simpa [algFormCoeff, map_intCast_mul_mulVec,
     IsStd.eq_stdSpace] using! H φ _ _ _ _ (isAutomorphic_algFormCoeff η) (hv _ _)
-  grw [Int.natAbs_add_le, ← FitsRanks.refl.sum_diagramWeight_eq_boxes,
+  grw [Int.natAbs_add_le, ← FitsRanks.fitsRanks_refl.sum_diagramWeight_eq_boxes,
     ← single_le_sum _ (mem_univ (τ, ⟨0, by omega⟩))] <;> simp; simp [diagramWeight_apply]; bound
   grw [map_intCast_mul_mulVec, (hA _).choose_spec.2, gramForm_apply,
     le_sqrt_of_sq_le (posDef_cauchy_schwarz weylGram_posDef ..),
     ← weylNormSq, ← weylNormSq, (hA _).choose_spec.1, b2] <;> simp [field, sqrt_sq_eq_abs]
-  grw [← boxes, ← m, ← FitsRanks.refl.sum_diagramWeight_eq_boxes,
+  grw [← boxes, ← m, ← FitsRanks.fitsRanks_refl.sum_diagramWeight_eq_boxes,
     ← @FitsRanks.sum_diagramWeight_eq_boxes n, sum_le_sum]
   intro (w, q); grind -linarith [J w _ (Nat.sub_one_lt_of_lt _)]; grind
 
@@ -109,7 +109,7 @@ variable {P} {D : Data P} (ϑ : D.MFoldTwist) {z : Bool} {i j a b} (c :
 /-- The hermitian space at node (i, j) of grid z, offset o: for o = 0, Y_j at (0, j) in V and Y₀
 ⊕ ⟨1⟩ at (0, 0) in Z; for o > 0, at (0, 0) the opposite of that for o − 1; otherwise
 `signedSpace`. -/
-def gridSpace : ∀ o z i j, Space D.E _ (D.gridSigns z o i j)
+def gridSpace : ∀ o z i j, Space D.data_E _ (D.gridSigns z o i j)
   | 0, true, 0, 0 => ((D.spaceY 0).space_sum (signedSpace ..)).reindex (.refl _) D.gridSigns_zero.symm
   | 0, false, 0, j => D.spaceY j | _ + 1, _, 0, 0 => (gridSpace ..).neg | _, _, _, _ =>
     signedSpace ..
@@ -124,12 +124,12 @@ abbrev GridForm z a b := (gridSpace ..).space_Form (D.gridKernel z a b true)
 
 /-- The character μ⁰_{l+1} ϑ^{l+1} υ^⌊|n|/2⌋ if c is true, and the untwisted μ⁰_{l+1} υ^⌈|n|/2⌉
 if c is false. -/
-def gridChar := D.liftChar (bif c then ϑ.pow (l + 1) else .one) (l + 1) *
+def gridChar := D.liftChar (bif c then ϑ.pow (l + 1) else .tameChar_one) (l + 1) *
   WeilData.upsilonU1 ^ ((Fintype.card n + (!c).toNat) / 2)
 
 /-- The family ω_w^{l+1} ϑ_w^{l+1} of residue field characters if c is true, ω_w^{l+1}
 otherwise: the tame part of μ_{l+1}⁰ϑ^{l+1}, respectively μ_{l+1}⁰. -/
-abbrev gridTamePart := D.liftTamePart (bif c then ϑ.pow (l + 1) else .one) (l + 1)
+abbrev gridTamePart := D.liftTamePart (bif c then ϑ.pow (l + 1) else .tameChar_one) (l + 1)
 
 /-- The order of the general linear group over the residue ring of `Data.triangleModulus`, of the
 rank of the space at node (0, n) of grid z. -/
@@ -157,7 +157,7 @@ abbrev gridLevelForms i :=
   levelSpace ((gridSpace ..).formRep (D.gridKernel true 0 i true)) (principalLevel _ D.gridLevelGen)
 
 lemma isConjKernelPair_gridKernel (h : i ≤ D.m ∧ j ≤ D.m) : IsConjKernelPair (D.gridKernel z i j) :=
-  isConjKernelPair_kernelPair (d := false) (D.hasGap_gridParam · .. |>.mono
+  isConjKernelPair_kernelPair (d := false) (D.hasGap_gridParam · .. |>.hasGap_mono
   (by grw [gapThreshold, card_gridIndex_le _ h]; simpa using D.le_of_hasLogBound))
 
 instance gridChar_hasWeight : (gridChar ϑ c l n).HasWeight (D.gridWeight c l n)
@@ -214,7 +214,7 @@ def liftMove (y : Matrix (D.GridIndex z (a + 1) b) (D.GridIndex z a b) (gridModu
 
 /-- For k in K_0, the character `Data.gridChar` at det k is the character modulo 𝔪 with local
 components (ω_wϑ_w)^(l+1) if c, else ω_w^(l+1), at det(k mod 𝔪), whatever the index type n. -/
-lemma gridChar_det {n'} [Fintype n'] s (k : Kf D.E n') : (gridChar ϑ c l n).1 (G.det (s := s)
+lemma gridChar_det {n'} [Fintype n'] s (k : Kf D.data_E n') : (gridChar ϑ c l n).1 (G.det (s := s)
     (1, k.1)) = (gridModulus ϑ).charOfTamePart (gridTamePart ϑ c l) ((gridModulus ϑ).reductionK₀
   k).1.det := (gridChar_hasWeight ..).apply_det_eq_charOfTamePart (by
   cases c <;> simp +contextual [places_modulus_eq_union, liftTamePart, TameChar.pow, ϑ.1.1.5]
@@ -241,7 +241,7 @@ lemma valuation_shift_const_eq_ideleA_norm {k hk} w : Valued.v (((D.gradingY k h
   have := congr($(@id (D.ideleA.1 * _ = _) (divp_mul_cancel ..) ▸ WeilData.self_dual w) *
     $(w.intValuation_eq_exp_neg_multiplicity
     (ne_zero_of_differentIdeal_eq_span Parameters.different_eq_span_varpi)))
-  eq_of_inv_mul_eq_one (by simp [gradingY, ← (congr($D.piGBar_mul_star) : _ = (D.gProd : D.E)),
+  eq_of_inv_mul_eq_one (by simp [gradingY, ← (congr($D.piGBar_mul_star) : _ = (D.gProd : D.data_E)),
     v_chosenIdele, Parameters.different_eq_span_varpi, ← v_algebraMap_eq_intValuation,
     v_algebraMap_eq_valuation, WithZero.exp_neg, -WithZero.inv_exp] at *; grind)
 

@@ -28,7 +28,7 @@ lemma IsAppellHumbert.exists_apply_ne_zero {L : Submodule ℤ V} [IsFullRankLatt
 add_left_surjective z).comp ((MulAction.surjective₀ (by norm_cast : -(n + 1 : ℝ) ≠ 0)).comp
 (add_left_surjective (-z)))).injective_comp_right (eq_zero_of_entire_mul_eq_zero k.1 (by fun_prop)
     (funext fun a ↦ by simpa [thetaShift_apply] using
-    (h ((mul (thetaShift_mem (thetaSpace_pow k n.succ) (-z + a)) (thetaShift_mem k _)).imp_right (by
+    (h ((thetaSpace_mul (thetaShift_mem (thetaSpace_pow k n.succ) (-z + a)) (thetaShift_mem k _)).imp_right (by
     simp [exp_neg, field, succ_nsmul, mul_add, add_mul, exp_add, pow_succ]))).symm) hs))
 
 lemma PeriodPair.eq_of_eq_off_lattice t (h : ∀ z, z + t ∉ L.lattice → f z = g z) (k : Differentiable

@@ -371,10 +371,10 @@ lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 
   obtain ⟨u, ⟨a, b⟩, w⟩ := W (towerDeg D.s / #D.thick) ⟨by bound, D.le_of_hasLogBound⟩
   let D' := {D with logX₁ := u, scale := by grw [b, l] <;> grind}
   have := D'.hasLogLower_of_le H'
-  calc primeError P.d P.N₀ D.x = D'.m * D'.remainder / D'.m / D'.a / #D.thick + (primeError P.d P.N₀
+  calc primeError P.d P.N₀ D.x = D'.m * D'.remainder / D'.m / D'.data_a / #D.thick + (primeError P.d P.N₀
       D'.x₁ - towerDeg D.s / #D.thick * primeError P.d 1 D'.x₁) := by simp [remainder_eq, tops,
       card_placeClass_eq, field, HasLogBound.pos D', ne_of_gt]
-    _ ≤ D'.logB ^ 2 * D'.budget / D'.m / D'.a / #D.thick + exp
+    _ ≤ D'.logB ^ 2 * D'.budget / D'.m / D'.data_a / #D.thick + exp
       (-(1e6 * D.logX)) := by grw [star_inequality, w]
     -- the first term is `f log⁵ b / (m #thick) ≤ φ(N₀) log⁶ b / √x`, and `log b = x ^ ε`
     _ ≤ _ := D'.le_of_hasLogBound (by grind)

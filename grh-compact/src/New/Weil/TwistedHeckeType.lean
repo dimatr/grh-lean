@@ -140,7 +140,7 @@ lemma Data.GaugeLe.restrictToY_of_diag {d : Gf _ _} (hs : ∀ τ, .map (adeleExt
   erw [mulVec_mulVec, D.branching.2.1 _ _ fun τ ↦ (d.1.map (adeleExtension (weightEmbedding ιₚ
     τ))).det⁻¹, smul_mulVec, ← mulVec_mulVec, Units.smul_def, norm_smul, weylGauge_smul]
   use congr($(?_) * ‖_ *ᵥ $(funext (by simp [mulVec_eq_sum]))‖)
-  simpa [hs, apply_ite, @starRingEnd_apply D.E, branchExp] using congr(∏ τ :
+  simpa [hs, apply_ite, @starRingEnd_apply D.data_E, branchExp] using congr(∏ τ :
     D.Φ, $((isEquiv_placeOfEmb
     (weightEmbedding ιₚ τ)).eq_iff (s := ite _ D.N 1) |>.2 (by split <;> simp_all
     [inducedPlace, placeOfEmb_comp_star, ← v_algebraMap_eq_valuation, v_algebraMap_eq_intValuation,
@@ -159,11 +159,11 @@ lemma Data.weylNormSq_restrictToY_le (σ : ℂ →+* ℂ) φ h : weylNormSq (σ 
   have k (τ : D.Φ) := congr(‖weightEmbedding σ τ $D.π_mul_star‖.log)
   erw [weylNormSq_comp_smul]
   simp [← sq, Function.comp_def, σ.map_mulVec, -RingHom.coe_comp] at *
-  grw [D.branching.2.2.1 _ (sum_mono fun _ ↦ (sum_le_card_nsmul _ _ (D.data_n D.m * D.h) ?_).trans
+  grw [D.branching.2.2.1 _ (sum_mono fun _ ↦ (sum_le_card_nsmul _ _ (D.data_n D.m * D.data_h) ?_).trans
     (mul_le_mul_left (c := D.data_n D.m) ?_ _)), ← mul_assoc, ← Real.le_exp_of_log_le]
-  all_goals simp_all [Real.log_prod, Real.log_mul, @starRingEnd_apply D.E,
+  all_goals simp_all [Real.log_prod, Real.log_mul, @starRingEnd_apply D.data_E,
     sum_mul, mul_sum, mul_left_comm (2 : ℝ), card_congr D.lastIndexEquiv, prod_eq_zero_iff, -not_or]
-  exacts [D.le_of_hasLogBound, by intros; gcongr <;> grind [columnsY, κ, keptColumns,
+  exacts [D.le_of_hasLogBound, by intros; gcongr <;> grind [columnsY, data_κ, keptColumns,
     reducedHalfGap], by lia]
 
 /-- The set of complex conjugates of the primes `Data.inducedPlace` τ of E above p, as τ runs over
@@ -245,12 +245,12 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
   D.isSplitLevel_nonInducedPlaces) : ∃ e : ℕ, e ≤ 4 * D.m * D.f * D.b * Module.finrank ℂ D.Column ∧
   IndexDvd (integralFormsAt D.Column 1) ((integralFormsAt D.Column (D.diagPointN 0)).comap
   ((fourierOp (D.nonInducedRep 0) ^ (D.data_ϱ + 1)).restrictScalars _)) (D.N ^ e) := by
-  let t a := ∑ i : StdClasses (D.columnLevel 0) × WeylIndex (D.X 0) D.κ, ∑ τ, tableauWeight i.2 τ a
+  let t a := ∑ i : StdClasses (D.columnLevel 0) × WeylIndex (D.X 0) D.data_κ, ∑ τ, tableauWeight i.2 τ a
   let d S := (l.embedGL (diagN (D.InitIndex 0) S))⁻¹
   have h b : IndexDvd (integralFormsAt D.Column (D.diagPointN 0 * d b))
     (integralFormsAt D.Column (D.diagPointN 0)) (D.N ^ t (.inr ()))
   choose γ h h' using fun c ↦ exists_mul_mem_integralAbove D.N (c * (D.diagPointN 0 * d b)) (d b)
-  use ((IndexDvd.of_det_dvd (det_diagonal.trans (prod_pow_eq_pow_sum ..)).dvd le_rfl).map
+  use ((IndexDvd.of_det_dvd (det_diagonal.trans (prod_pow_eq_pow_sum ..)).dvd le_rfl).indexDvd_map
     ((Algebra.linearMap
     ..).compLeft _) le_sup_left le_rfl).indexDvd_comap ⟨⟨fun φ x ↦ φ.1 (stdEmbFin (γ x.1.out) * x.1.out)
     x.2, by tauto⟩, by tauto⟩ (fun _ H ↦ ⟨(⟨_, (weylGauge_le_one_iff _ (by simp_all [mul_assoc])).1
@@ -262,7 +262,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
     show ιₚ ∘ _ = schur _ (fun _ ↦ diagonal (1 ⊕ᵥ D.N)) *ᵥ (ιₚ <| y ⟨c, ·⟩) by
     ext; simpa [schur_diagonal, prod_pow_eq_pow_sum] using congr(ιₚ ($e (c, _))).symm]
   simp [weylRep, lastEntry, mul_assoc, d, adeleExtension_map_diagN, -coe_units_inv]
-  grw [norm_schur_mulVec_le .refl, pi_norm_le_iff_of_nonempty]; use (y ⟨c, ·⟩ |>.2)
+  grw [norm_schur_mulVec_le .fitsRanks_refl, pi_norm_le_iff_of_nonempty]; use (y ⟨c, ·⟩ |>.2)
   intro; split <;> simp [← map_inv, diagonal_apply, apply_ite (‖·‖ ≤ 1), norm_p_lt_one.le,
     NeZero.ne]
   use t (.inr ()) * (D.data_ϱ + 1 + 1), ?_
@@ -276,7 +276,7 @@ lemma Data.exists_indexDvd_fourierOp_pow {P} {D : Data P} [PadicPlace _] (l :=
     ← weylGauge_mul _ (mem_integralAbove_of_inclGL_eq (l.atPlaces_embedGL _).symm)]
   simpa [conjEmbedGL, ← mul_assoc] using! H.2 (_ / D.diagPointN 0)
   have s a b : t a = t b := by simpa [t, schur_diagonal, prod_pow_eq_pow_sum, swap_apply_eq_iff,
-    ← submatrix_mul, Fintype.sum_prod_type] using det_mul_comm (schur D.κ fun _ ↦ (diagonal (if · =
+    ← submatrix_mul, Fintype.sum_prod_type] using det_mul_comm (schur D.data_κ fun _ ↦ (diagonal (if · =
     a then (2 : ℤ) else 1)).submatrix id (swap a b)) (schur _ fun _ ↦ submatrix 1 (swap a b) id)
   have a : ∑ a, t a ≤ _ := sum_comm_cycle.ge.trans (by grw
     [(sum_tableauWeight · · |>.trans_le (sum_height_mul_kappa_le ..))])
@@ -355,7 +355,7 @@ lemma Data.name_lastColDatum_mem_raises x {j} (hj : j < D.m) :
   have := (congrArg _ (by simp [IsSplitLevel.isSplitLevel_name, lastColDatum,
     IsSplitLevel.isSplitLevel_liftFn_eq_residueDatum, ← _root_.liftFn_eq_residueDatum hS, *]; rfl)).subst
     ((isAdmissibleComb_name _ 𝔪 (q := 1) (B := 0) (hm (by simpa using IsSplitLevel.natCast_mem)) (by
-    grind [one_mem, zero_mem]) id rfl ⟨algebraMap (𝓞 D.E) _ (star (algebraMap _ _ a)), by
+    grind [one_mem, zero_mem]) id rfl ⟨algebraMap (𝓞 D.data_E) _ (star (algebraMap _ _ a)), by
     simpa [eq_zero_iff_mem] using hm (by
       simp; simp [nonInducedPlaces, inducedPlace]; intro; erw [phi_algebraMap]; grind [map_natCast])
     ⟩).isAdmissibleComb_smul_mem (by simp) fun _ e ↦
@@ -441,19 +441,19 @@ c ≤ (z + xs + y)·dim.
 
 A Frobenius-twisted Hecke operator has small elementary divisors. -/
 lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace p] {Λ l N W ℓ x y z
-  Q} [NeZero N] (L : D.IsMarked Λ) (a : l ∈ Λ) (hW : W = (l.valuation D.E).valuationSubring)
+  Q} [NeZero N] (L : D.IsMarked Λ) (a : l ∈ Λ) (hW : W = (l.valuation D.data_E).valuationSubring)
   (T : TwistingData N W embValRing) (hp : ¬IsUnit (T.p : embValRing)) (e : T.p = p) (t : _ ≃ Subtype
   Q) (hS : ∀ σ, Q σ ↔ σ ∈ D.tops ∧ (inducedPlace σ = l ∨ inducedPlace σ = star l)) (hc : ∀ s x,
-  T.ι s x = ite (T.isEven s) (Φ (t s).1) ((Φ (t s)).comp conj) x) (hA : markExponent l = D.a * #{s
-  | T.isEven s}) (big : HeckeSizes T.P T.o₀ N D.data_k D.a (D.ceilLogM p) ℓ x y z) s : HasType ↑T.p
+  T.ι s x = ite (T.isEven s) (Φ (t s).1) ((Φ (t s)).comp conj) x) (hA : markExponent l = D.data_a * #{s
+  | T.isEven s}) (big : HeckeSizes T.P T.o₀ N D.data_k D.data_a (D.ceilLogM p) ℓ x y z) s : HasType ↑T.p
   D.integralColumns s (L.markOperator ⟨l, a⟩) ((z + x * s + y) * Module.finrank ℂ D.Column) := by
   have q : D.X 0 ≃ Fin D.data_k := equivFinOfCardEq (by simp [↓card_X, data_n])
   let P := parahoric W (twoBlock D.data_k (D.ceilLogM p))
-  let ϖ : D.Eˣ := .mk0 p NeZero.out
+  let ϖ : D.data_Eˣ := .mk0 p NeZero.out
   let d := diagGL (if q · < D.ceilLogM p then ϖ else 1)
   let jw := (GeneralLinearGroup.map W.subtype).comp (reindexGL q.symm).toMonoidHom
-  let j v := GeneralLinearGroup.map (n := D.X 0) (algebraMap D.E (@LocField D.E _ _ v))
-  have hM {v x} : j v x ∈ Kw .. ↔ x ∈ intGL _ (v.valuation D.E).valuationSubring.1 := by
+  let j v := GeneralLinearGroup.map (n := D.X 0) (algebraMap D.data_E (@LocField D.data_E _ _ v))
+  have hM {v x} : j v x ∈ Kw .. ↔ x ∈ intGL _ (v.valuation D.data_E).valuationSubring.1 := by
     simp [mem_intGL, ← v_algebraMap_eq_valuation, -coe_units_inv]; rfl
   obtain ⟨rfl, _, ⟨ρ, hρ, hρ'⟩, hl, hv, hpl, hl', ⟨⟩⟩ := hW, T.finite_residueField,
     exists_reps_integralAbove (K := D.columnLevel 0) p, L.isMarked_star_ne a,
@@ -467,8 +467,8 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
         | use (β _ _).2.trans_lt (by trivial)
         | use (mul_le_one' (β _ _).2 (by trivial)).trans_lt (by trivial))
     erw [hM, mem_intGL, conj_inv, H, H β⁻¹]; simp
-  choose ψ hψ using fun {τ b} (h : ite (τ ∈ D.tops) D.a 0 = b) ↦ schur_one_row_eq_symPowMatrix (k :=
-    D.κ τ) (a := b) q.symm (by simp [↓card_X, data_n]; omega) (by grind only [card_X, κ, data_n])
+  choose ψ hψ using fun {τ b} (h : ite (τ ∈ D.tops) D.data_a 0 = b) ↦ schur_one_row_eq_symPowMatrix (k :=
+    D.data_κ τ) (a := b) q.symm (by simp [↓card_X, data_n]; omega) (by grind only [card_X, data_κ, data_n])
   have hj v γ : ((stdSpace ..).embFin γ).atPlace v =
     j v γ := congr(.map (_root_.evalAt v) $(stdSpace_embFin γ))
   have hw' {x} : _ ↔ x ∈ jw.range := hM.trans (reindex_equiv (reindexGL _)).2.1
@@ -493,7 +493,7 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
     inducedPlace] using τ.2, H, hKw, placeOfEmb_comp_star, star_involutive.eq_iff])).elim (⟨.map
     (.restrict ((Φ τ).comp conj) _ _ fun _ ↦ (isEquiv_placeOfEmb _).le_one_iff_le_one.2) ·, · ▸
     rfl⟩) else ⟨1, Matrix.ext (by simp [by simpa using hψ (ite_eq_right h) 0])⟩ : ∃ m : GL _ _,
-    schur (fun () ↦ D.κ τ) (fun _ ↦ (γ b).1.1.map (Φ τ ∘ conj)) = schur _ fun _ ↦ m.1.map c)
+    schur (fun () ↦ D.data_κ τ) (fun _ ↦ (γ b).1.1.map (Φ τ ∘ conj)) = schur _ fun _ ↦ m.1.map c)
   convert T.hasType_twisted_hecke hp big f o g⁻¹ ((weylRep _ 0).toHomUnits ∘ m) (.trans
     (.piEquivPiSubtypeProd Q _) (.prodCongr (t.piCongr fun s ↦ (ψ (ite_eq_left ((hS _).1 (t
     s).2).1)).symm.trans (.piUnique _)).symm (.refl _))) ?_ (fun F ↦ eq_of_eq_on_class_reps hρ ?_) _
@@ -518,12 +518,12 @@ lemma Columns.hasType_markOperator {P p} {D : Data P} [Fact p.Prime] [PadicPlace
   congr with b; erw [G (x, b)]
   simp [levelSpace_smoothFormRep_apply (f F).2, stdSpace_weightRep_apply, weylRep, lastEntry,
     mulVec, dotProduct, ← mul_assoc, hε]
-  congr! 2; rw [pow_mul', ← prod_const, prod_filter, ← prod_pow, schur_apply_eq_prod .refl,
-    schur_apply_eq_prod .refl, ← prod_subtype_mul_prod_subtype Q, ← t.prod_comp, ← mul_rotate',
+  congr! 2; rw [pow_mul', ← prod_const, prod_filter, ← prod_pow, schur_apply_eq_prod .fitsRanks_refl,
+    schur_apply_eq_prod .fitsRanks_refl, ← prod_subtype_mul_prod_subtype Q, ← t.prod_comp, ← mul_rotate',
     diagonal_pow_depth, map_prod]
   simp_rw [letterRep_apply, ← kroneckerPi_mul, ← map_mul, ← prod_mul_distrib, kroneckerPi, of_apply,
     map_prod]
-  refine congr((∏ τ, $((hm ..).trans (schur_map .refl ..)) _ _) * ∏ s, $((hψ ..).trans
+  refine congr((∏ τ, $((hm ..).trans (schur_map .fitsRanks_refl ..)) _ _) * ∏ s, $((hψ ..).trans
     (congrFun₂ ((congrArg _ ?_).trans (symPowMatrix_map c _)) ..))); clear * - hc hγ e
   have := NeZero.ne p
   cases _ : T.isEven s <;> ext <;> (try apply congr(p * Φ _ ($(@id ((γ _).1⁻¹.1 =

@@ -245,7 +245,7 @@ lemma eq_zero_of_le_tsum_zeroTerm {E n m p} [Field E] [CMType E] {s t} [WeilData
   have K {f} hf {ℓ : _ →L[ℂ] ℂ} (hℓ : ∀ h f, ℓ (splitWeil S T (1, h) f) = ℓ f) := by
     choose h _ H using hecke_transfer_of_equivariant (f :=
       f) (by simpa [D.card_eq]) ((hasWeight_upsilonU1_pow (card n / 2)).charUnramifiedAt rfl rfl)
-      (HasWeight.one.charUnramifiedAt rfl rfl) hw hf (.pi fun g ↦
+      (HasWeight.hasWeight_one.charUnramifiedAt rfl rfl) hw hf (.pi fun g ↦
       (ℓ ∘L splitWeil S T (g, 1)).1) (finRightRep ..) 1 fun x h ↦
       funext fun g ↦ .trans (by simp [splitWeil, rep_apply_apply]) (hℓ h _)
     simpa [(isSphericalWith_trivialHecke ..).2, ↓heckePolyOp_eq_sum hw h, frobValue,
@@ -379,9 +379,9 @@ lemma exists_summable_zeroTerm_bound (hm : 2 * card p < card m) :
     P.radicalElt 0 ((b L).map toAdele) * P.levi (dyadicDiag (t L ·), 1) * S.ratEmbed γ⁻¹ ∈ K.1
   have E₁ L : Q L (δ L) :=
     ⟨_, ⟨_, hc L, rfl⟩, _, ⟨_, hκ L, rfl⟩, by simp [← inl_apply, -coe_diagGL, ← Pi.mul_def]⟩
-  have k L : CompleteSplitting.lagrangian ((isometrySplitting (δ L)).comp P) = L :=
+  have k L : CompleteSplitting.lagrangian ((isometrySplitting (δ L)).splitting_comp P) = L :=
     eq_of_le fun _ ⟨x, h⟩ ↦ (L.2 _).2 (L.completeSplitting.2 ▸ forall_colSpan_dot_eq_zero_iff.2
-    (by simpa [← h, Splitting.comp, isometrySplitting, e₁] using congr($(hγ L) *ᵥ (y L)⁻¹.1 *ᵥ _)))
+    (by simpa [← h, Splitting.splitting_comp, isometrySplitting, e₁] using congr($(hγ L) *ᵥ (y L)⁻¹.1 *ᵥ _)))
   have hB x : (t ⁻¹' {x}).encard.toENNReal ≤ _ := (mul_le_mul_left (hB (x ·)) F).trans' (mod_cast
     hF ▸ encard_prod ▸ encard_le_encard_of_injOn (f := fun L ↦ (b L + (b L)ᴴ, epsilon (Q L) * (δ
     L)⁻¹)) (fun L l ↦ ⟨⟨by simp [add_comm], (_, _, _), ⟨dyadicDiag_inv_mem x, hc L, hκ L⟩, by

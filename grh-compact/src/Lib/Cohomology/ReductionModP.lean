@@ -59,14 +59,14 @@ instance : (tensorWith (S := S) T M).Additive := ⟨Hom.ext (map_add ..)⟩
 variable {M} in
 /-- For m in M and a functor Φ to S-modules, the natural map of abelian-group-valued coefficient
 functors Φ → M ⊗_S Φ sending x to m ⊗ x. -/
-def tensorWith.mk : moduleCoeff Φ ⟶ moduleCoeff (Φ ⋙ tensorWith T M) :=
+def tensorWith.tensorWith_mk : moduleCoeff Φ ⟶ moduleCoeff (Φ ⋙ tensorWith T M) :=
   whiskerRight {app A := AddCommGrpCat.ofHom (TensorProduct.mk S M (Φ A) m).toAddMonoidHom} _
 
 /-- The canonical T-linear map M ⊗_S H^n(N, Φ) → H^n(N, M ⊗_S Φ), sending m ⊗ z to the image of
 z under x ↦ m ⊗ x. -/
 def baseChangeMap n :
   M ⊗[S] H N (moduleCoeff Φ) n →ₗ[T] H N (moduleCoeff (Φ ⋙ tensorWith T M)) n := by
-  use (liftAddHom ((pushHom ..).comp (.mk' (tensorWith.mk T · Φ) ?_)) fun (s : S) m ↦
+  use (liftAddHom ((pushHom ..).comp (.mk' (tensorWith.tensorWith_mk T · Φ) ?_)) fun (s : S) m ↦
     (congr(push N $(?_) n ·).trans (push_comp ..))).toAddHom,
     fun t x ↦ by induction x <;> simp_all; exact .symm (push_comp ..).symm
   all_goals intros; ext; apply_rules [ULift.ext, add_tmul, smul_tmul]

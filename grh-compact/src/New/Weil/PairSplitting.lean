@@ -234,9 +234,9 @@ lemma zeroTerm_homSource_congr {D' : V.Splitting _ q} (hk : D'.kᴴ * V.J * D.k 
   D.i) :
   (D'.homSource T).zeroTerm = (D.homSource T).zeroTerm := by apply zeroTerm_congr <;> simp [*]
 
-lemma zeroTerm_homSource_comp f : ((D.comp D').homSource T).zeroTerm f = (D'.homSource T).zeroTerm
-  ((D.homSource T).zeroTerm f) := by have := (D.comp D').gram_kk; convert zeroTerm_comp ..; apply
-  zeroTerm_congr <;> simp_all [comp, ← ext_iff]
+lemma zeroTerm_homSource_comp f : ((D.splitting_comp D').homSource T).zeroTerm f = (D'.homSource T).zeroTerm
+  ((D.homSource T).zeroTerm f) := by have := (D.splitting_comp D').gram_kk; convert zeroTerm_comp ..; apply
+  zeroTerm_congr <;> simp_all [splitting_comp, ← ext_iff]
 
 section
 

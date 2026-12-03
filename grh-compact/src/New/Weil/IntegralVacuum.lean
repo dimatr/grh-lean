@@ -18,10 +18,10 @@ admissible combination
 of the ϱ_f(x)v, d̄x integral away from q, of denominator N(g)^n and size B. -/
 lemma isAdmissibleComb_name {E n : Type} [Field E] [CMType E] [WeilData E] [Fintype n] {s} (V :
   Space E n s) (𝔪 : Modulus E) {Ψ p B u v} {g : 𝓞 E} {q : ℕ} (hg : g * q ∈ 𝔪.ideal) (hΨ : ∀ x,
-  Ψ x ∈ integralAway q) (hB : p → ∀ σ : ℂ ≃+* ℂ, ∑ x, ‖σ (Ψ x)‖ ≤ B) (hv : V.projOn 𝔪.places u =
+  Ψ x ∈ integralAway q) (hB : p → ∀ σ : ℂ ≃+* ℂ, ∑ x, ‖σ (Ψ x)‖ ≤ B) (hv : V.projOn 𝔪.modulus_places u =
   v) (d : {d // 𝔪.reduction (d * q) = 0} := ⟨algebraMap _ _ g, by
   simpa using Quotient.eq_zero_iff_mem.2 hg⟩) : IsAdmissibleComb (V.finHeisOp · v) (translations n q
-  (star d.1.1)) q (absNorm (span {g}) ^ card n) p B (V.name 𝔪.places (𝔪.liftFn Ψ) u) := by
+  (star d.1.1)) q (absNorm (span {g}) ^ card n) p B (V.name 𝔪.modulus_places (𝔪.liftFn Ψ) u) := by
   rw [← (_ : ∑ a, Ψ a • ∑ b,
     (card (n → 𝔪.ResRing) : ℂ)⁻¹ • 𝔪.primAddChar (-a ⬝ᵥ b) • (𝔪.primAddChar <| · ⬝ᵥ b) = Ψ)]
   simp [-card_pi]

@@ -424,9 +424,9 @@ lemma pairMapH2_classOfInv {Γ' k' Ω' : Type} [Group Γ'] [TopologicalSpace Γ'
   obtain ⟨rfl, ⟨_, s⟩, _, t⟩ := hA, L.frobenius_spec.1, L'.frobenius_spec.1
   obtain ⟨χ, ⟨⟨c, rfl⟩⟩⟩ := existsUnique_unramified_char s r
   rw [mul_smul, map_nsmul, ← (isClassOfInv_classOfInv.2 _ c _ s _ 1 he.1).trans (one_zsmul _)]
-  convert! isClassOfInv_classOfInv.2 (qZChar_comap φ χ) (fun _ ↦ c _ ∘ .map H) _ t ⟨_, _⟩ e he.2
+  convert! isClassOfInv_classOfInv.2 (qZChar_comap φ χ) (fun _ ↦ c _ ∘ .isFrob_map H) _ t ⟨_, _⟩ e he.2
   exacts [congr(⟦⟨fun _ ↦ $(map_zsmul ..), _⟩⟧), (map_pow ..).symm.trans ((toHom χ).eq_iff.2 (c _
-    ((hf ▸ t.map H).inv_mul (s.isFrob_pow f)))), fun g ↦ ext (H .. ▸ congr(j $(w.2 _).1):)]
+    ((hf ▸ t.isFrob_map H).inv_mul (s.isFrob_pow f)))), fun g ↦ ext (H .. ▸ congr(j $(w.2 _).1):)]
 
 /-- Restriction multiplies the invariant by the degree: for k local and V open in Γ with fixed
 field k'', the Brauer class `classOfInv` of r ∈ ℚ/ℤ for k restricts to the class of

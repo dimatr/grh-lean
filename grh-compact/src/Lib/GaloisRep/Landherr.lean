@@ -137,5 +137,5 @@ lemma Space.exists_eq_move : ∃ (a : GL n E) (g : G E s) (h : a.1ᴴ * V.J * a 
   (a.map toAdele)⁻¹ * V.x * g.toUnitary ∧ ∀ γ, V.ratEmbed (U.u_conj a h γ) = g * W.ratEmbed γ * g⁻¹ :=
   (V.landherr W).imp fun a h ↦ ⟨G.toUnitary.symm ⟨_, gram_mul_of_gram_eq (gram_inv_of_gram_eq V.3)
   (gram_mul_of_gram_eq (x := a.map toAdele) (by simp [← h]) W.3)⟩,
-  h, by simp [ratEmbed, toRatCoords, U.map, MulEquiv.symm_apply_eq, mul_assoc]⟩
+  h, by simp [ratEmbed, toRatCoords, U.u_map, MulEquiv.symm_apply_eq, mul_assoc]⟩
 end

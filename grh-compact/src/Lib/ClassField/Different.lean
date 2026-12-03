@@ -80,7 +80,7 @@ def E := CyclotomicField (P.N₁ s) P.K deriving Field, Algebra P.K, NumberField
 
 /-- The infinite places of the field E = K(ζ) of exponent s; they carry the group structure of
 Gal(E/K) (`Parameters.galOfPlace`). -/
-protected abbrev Φ := InfinitePlace (P.E s)
+protected abbrev parameters_Φ := InfinitePlace (P.E s)
 
 /-- The real number Ω = exp(γ − Re L′/L(1, χ_K))·2π/rd_E, with γ Euler's constant and rd_E the
 root discriminant of E. -/
@@ -117,14 +117,14 @@ lemma algHom_eq_of_mk_eq {φ ψ : P.E s →ₐ[P.K] ℂ} (h : InfinitePlace.mk �
   (mk_eq_iff.1 h).elim (by grind [AlgHom]) (by simpa using congr($(·).comp (algebraMap P.K _)))
 
 /-- `Gal(E/K)` acts simply transitively on the infinite places. -/
-instance : CommGroup (P.Φ s) := (Equiv.ofBijective (fun g : Gal(P.E s/P.K) ↦
+instance : CommGroup (P.parameters_Φ s) := (Equiv.ofBijective (fun g : Gal(P.E s/P.K) ↦
   InfinitePlace.mk (lift.comp g.toAlgHom).1) ⟨fun _ _ h ↦ AlgEquiv.ext (lift.injective
   congr($(P.algHom_eq_of_mk_eq s h) ·)), fun _ ↦ (exists_smul_eq_of_comap_eq (w := .mk lift.1)
   (by subsingleton)).elim (⟨·⁻¹, ·⟩)⟩).symm.commGroup
 
 /-- The isomorphism v ↦ σ_v from the group of infinite places of E to Gal(E/K): the place named
 by a goes to the automorphism ζ ↦ ζ^a. -/
-def galOfPlace : P.Φ s ≃* Gal(P.E s/P.K) := Equiv.mulEquiv _
+def galOfPlace : P.parameters_Φ s ≃* Gal(P.E s/P.K) := Equiv.mulEquiv _
 
 /-- The group isomorphism from the group Φ of infinite places of E to (ℤ/N₁)^×: the
 identification Φ = Gal(E/K) (`Parameters.galOfPlace`) followed by the cyclotomic character. -/
@@ -221,7 +221,7 @@ lemma Parameters.pow_d_ne_neg_one n : (P.d : ZMod P.N₀) ^ n ≠ -1 := by
 
 /-- For an automorphism σ of ℂ fixing K pointwise, the permutation of the infinite places of E given
 by multiplication by the place of the embedding σ∘Φ₁. -/
-def Parameters.placePerm {P} s (σ : Gal(ℂ/K P)) := Equiv.mulLeft (.mk (.comp σ (Φ 1)) : P.Φ s)
+def Parameters.placePerm {P} s (σ : Gal(ℂ/K P)) := Equiv.mulLeft (.mk (.comp σ (Φ 1)) : P.parameters_Φ s)
 
 /-- Let σ be a ring automorphism of ℂ fixing K pointwise. For every infinite place v of E and x
 ∈ E, σ(Φ_v x) = Φ_{v'} x, where Φ_v is the chosen embedding at v and v' the image of v under
@@ -355,12 +355,12 @@ lemma different_eq_span_varpi : differentIdeal ℤ _ = span {P.ϖ s} := by
 
 /-- The product of the absolute values of ϖ_E over the infinite places of E equals rd_E raised
 to the number of infinite places, rd_E the root discriminant. -/
-lemma prod_varpi_eq_rootDiscr_pow : ∏ v : P.Φ s, v (P.ϖ s).val =
+lemma prod_varpi_eq_rootDiscr_pow : ∏ v : P.parameters_Φ s, v (P.ϖ s).val =
   rootDiscr (P.E s) ^ numInfPlaces (P.E s) := by
   rcases congr(√$(prod_eq_abs_norm (P.ϖ s).val)), congr(√$(@different_eq_span_varpi P s).absNorm)
   simp_all [← coe_norm_int, absNorm_differentIdeal (P.E s), abs_discr_eq_rootDiscr_pow,
     (rootDiscr_pos _).le]
 
-lemma infinitePlace_apply_varpi (v : P.Φ s) : v (P.ϖ s).val = v (P.relDifferentGen s) * √P.d :=
+lemma infinitePlace_apply_varpi (v : P.parameters_Φ s) : v (P.ϖ s).val = v (P.relDifferentGen s) * √P.d :=
   mk_Φ v ▸ by simp [ϖ, -sqrtNegDInE, -mk_Φ, by
   simpa using congr(√‖Φ v $(exists_unit_mul_relDifferentGen_real.choose_spec.1).val‖)]

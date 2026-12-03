@@ -523,8 +523,8 @@ lemma IsRelAffine.hasCohomDenseImage_of_lifts {X Y p Λ} (hp : @IsRelAffine X Y 
   ∀ {K} [Field K] [IsAlgClosed K] (O : ValuationSubring K), Surjective (p ⟨O⟩)) : HasCohomDenseImage
   Λ p := fun A y ↦ let U := (range p).preimage (pointMap y); (hp _).elim fun ⟨_⟩ ⟨_, _, g⟩ ↦
     ((Comparison.isBijective_congr (p' := fromPreimage (U.subfunctor_whisker _) _) rfl
-    (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A))
-    (.of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A · |>.restrictPreimage _))).1
+    (.isCohomEquiv_of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A))
+    (.isCohomEquiv_of_bijective (pointMap_id_bijective_of_fullyFaithful testIncl A · |>.restrictPreimage _))).1
     (Components.isCohomEquiv_of_connected (.of_atlas ((hp.isRelAffine_baseChange g).isRelAffine_baseChange
     (.of_horiz_isIso_mono ⟨(U.lift_ι (𝟙 _ ≫ _) fun | _, _, ⟨x, rfl⟩ => ⟨_, congr($g.w.1 _
     x)⟩).symm⟩)) (.of_top_le fun _ ⟨_, _, e⟩ _ ↦ ((isPullback_iff.1 g).2 _ _ _ e).imp (by aesop)))
@@ -533,7 +533,7 @@ lemma IsRelAffine.hasCohomDenseImage_of_lifts {X Y p Λ} (hp : @IsRelAffine X Y 
     .of_preimage_le (hasPartitions_locConstCoeff.isCohomDense_partition _ i) (by exact {app _ :=
     ↾(⟨⟨·.1⟩⟩)}) fun _ _ ↦ by apply Or.imp <;> use (span_singleton_le_iff_mem (ker _)).2) fun J T
     g ↦ (J.exists_le_maximal T).elim fun q ⟨M, l⟩ ↦ (A.2.exists_valuationSubring_atPrime q).2.2.elim
-    fun _ ⟨_, _, O, _, _⟩ ↦ .of_bijective fun _ ↦ bijective_iff_has_inverse.2 ⟨fun ⟨f, z⟩ ↦
+    fun _ ⟨_, _, O, _, _⟩ ↦ .isCohomEquiv_of_bijective fun _ ↦ bijective_iff_has_inverse.2 ⟨fun ⟨f, z⟩ ↦
     ⟨⟨_, (unitPoints_le_range_reprMap O q.primeCompl).trans (fun | _, _, ⟨_, rfl⟩ => U.2 _ (h ..)) _
     fun b i ↦ (exists_idempotent_dvd_of_notMem A.2.2 M i).elim fun _
     ⟨n, j, d⟩ ↦ isUnit_of_dvd_unit (map_dvd _ d) ((sub_mem_ker_iff _).1 ((g _ j).elim (by tauto)

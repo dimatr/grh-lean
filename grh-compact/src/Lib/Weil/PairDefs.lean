@@ -80,7 +80,7 @@ lemma exists_isThetaFunctional_signedSpace : ∃ θ, (signedSpace E s).IsThetaFu
 
 namespace Space
 
-lemma IsThetaFunctional.comp {V₁ : Space E _ s'} {θ σ} [RingHomIsometric σ] [RingHomInvPair σ σ]
+lemma IsThetaFunctional.isThetaFunctional_comp {V₁ : Space E _ s'} {θ σ} [RingHomIsometric σ] [RingHomInvPair σ σ]
   (h : V.IsThetaFunctional θ) (T : _ →SL[σ] _) (φ : _ ≃ₜ+ _) (hφ : ∀ x ∈ V₁.space_ratVectors,
   φ x ∈ V.space_ratVectors) (hρ : ∀ x v, T (heisOp x v) = heisOp (φ x) (T v)) (h1 :
   modelInner (T IsVacuum.isVacuum_vacElem) (T IsVacuum.isVacuum_vacElem) = 1) : V₁.IsThetaFunctional
@@ -125,7 +125,7 @@ invariant under their Heisenberg operators, with |rawTheta(ϱ(x)vac)|² of mean 
 quotient. -/
 lemma isThetaFunctional_rawTheta : V.IsThetaFunctional V.rawTheta :=
   dite_mem (s := {θ | V.IsThetaFunctional θ}).2 ⟨fun h ↦ exists_isThetaFunctional_signedSpace (E :=
-  E) (s := s).choose_spec.1.comp _ _ (.mk' (.smul h.choose) (by simp))
+  E) (s := s).choose_spec.1.isThetaFunctional_comp _ _ (.mk' (.smul h.choose) (by simp))
   h.choose_spec (weilRep_heisOp adelicAction _) (by simp [vacuumFn]), fun _ ↦ choose_spec _⟩
 
 instance : FunLike (𝒮 V) (n → 𝔸 E) ℂ :=

@@ -16,7 +16,7 @@ open CategoryTheory AlgebraicGeometry Limits PrimeSpectrum Spec pullback Over Ca
 variable {k} [CommRing k] {R : CommRingCat} [Algebra R k] {W}
 
 lemma isOpenSub_of_landsIn {Z} (t : ∀ {A}, @PointsIn k _ R _ W A → (Spec ⟨A⟩ ⟶ Z)) (ht : ∀ A B φ x,
-  @t B (.map φ x) = specMap φ.hom ≫ @t A x) {V} U (h : ∀ A x, x ∈ U A ↔ LandsIn (t x) V) : IsOpenSub
+  @t B (.pointsIn_map φ x) = specMap φ.hom ≫ @t A x) {V} U (h : ∀ A x, x ∈ U A ↔ LandsIn (t x) V) : IsOpenSub
   U := fun A x ↦ (t x ⁻¹ᵁ V).2.imp' _ fun I e B φ ↦ by erw [h, ht, ← zeroLocus_empty_iff_eq_top,
   zeroLocus_span, ← preimage_comap_zeroLocus, zeroLocus_span, e, compl_eq_bot, eq_top_iff]; rfl
 
@@ -33,7 +33,7 @@ lemma hasAtlas_algPoints d [IsProper W.hom] [h : SmoothOfRelativeDimension d (sn
     W.hom (specMap (algebraMap R k)))] : HasAtlas d (algPointsOf k R W) := by
   choose t u v using fun {A} (x : PointsIn W A) ↦ exists_lift _ _ _ (specOver k A).hom
     (x.1.w.trans (map_comp ..))
-  have m A B φ x : @t B (x.map φ) = specMap φ.hom ≫ @t A x := by aesop
+  have m A B φ x : @t B (x.pointsIn_map φ) = specMap φ.hom ≫ @t A x := by aesop
   choose V hV a h using fun z ↦ show ∃ V, z ∈ V ∧ ∃ a, ∀ A x, x ∈ EtaleChart.locus a A ↔
     LandsIn (t x) V by
     choose U hU V hV hz e H using h.1 z

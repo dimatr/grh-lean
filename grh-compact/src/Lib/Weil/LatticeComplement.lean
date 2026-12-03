@@ -84,8 +84,8 @@ lemma genIndex_det_conj_of_isIntMatrix [IsTopologicalRing A] [LocallyCompactSpac
     (hx : IsIntMatrix R n) (hy : IsIntMatrix R l) (i :
   l * n = 1) (h : n * l = 1) :
   genIndex H.det = genIndex (nᴴ * H * n).det := by grind [=_ det_comm' h i, det_mul,
-  genIndex_det_eq_one, ad.exists_topology, isPrimitiveMatrix_iff.1 ⟨hx.mul hx.isInt_conjTranspose,
-  _, hy.isInt_conjTranspose.mul hy, by grind [l.one_mul, conjTranspose_one]⟩]
+  genIndex_det_eq_one, ad.exists_topology, isPrimitiveMatrix_iff.1 ⟨hx.isIntMatrix_mul hx.isInt_conjTranspose,
+  _, hy.isInt_conjTranspose.isIntMatrix_mul hy, by grind [l.one_mul, conjTranspose_one]⟩]
 
 lemma exists_isPrimitiveMatrix_mul_fromBlocks (m : Matrix π (σ ⊕ τ) A) : HasLeftInv m → ∃ᵉ
   (a : GL σ A) (e : GL τ A) (z), IsPrimitiveMatrix R (m * fromBlocks a.1 z 0 e.1) :=
@@ -115,13 +115,13 @@ lemma Filling.jacobi_perp_discriminant [IsTopologicalRing A] [LocallyCompactSpac
     fun h ↦ ⟨_, by simpa [← Matrix.mul_assoc, *, -fromRows_mul] using! (congrArg toRows₁
     (N.nonsing_inv_mul_cancel_left (m := σ) (fromRows 1 0) (genIndex.apply_ne_zero_iff.1 h)))⟩),
     hn, hJ
-  obtain hP := h₀.isInt_conjTranspose.mul hu.isIntMatrix,
-    hu.isIntMatrix_inv.mul h₂.isInt_conjTranspose, submoduleIndex_colLattice_div.symm.trans
+  obtain hP := h₀.isInt_conjTranspose.isIntMatrix_mul hu.isIntMatrix,
+    hu.isIntMatrix_inv.isIntMatrix_mul h₂.isInt_conjTranspose, submoduleIndex_colLattice_div.symm.trans
     congr($(relIndex_eq_one.2 (h₁.le.trans' fun _ ↦ hF.mulVec)) / _), genIndex_pos a.det
   let P := (F * a.1)ᴴ * u.1; let Q := u.2 * rᴴ
   have k : fromRows P (l - l * Q * P) * fromCols Q n = 1 := by apply_fun (·ᴴ) at h₃; aesop
   have k₁ := (mul_eq_one_comm_of_card_eq _ _ _ (by simpa)).2 k
-  have := genIndex_det_conj_of_isIntMatrix (by aesop) (Sum.rec hP (hl.sub ((hl.mul ‹_›).mul hP))) k
+  have := genIndex_det_conj_of_isIntMatrix (by aesop) (Sum.rec hP (hl.sub ((hl.isIntMatrix_mul ‹_›).isIntMatrix_mul hP))) k
     k₁ (H := u.1 * (1 + fromCols (u.2 * Pᴴ - Q) (c⁻¹ • p) * fromRows P (pᴴ * u.1 * (1 - Q * P))))
   simp [← fromBlocks_one'] at k
   use fun v _ ↦ ⟨_, by simpa [← mulVec_mulVec, P, *] using congr((u.2 * $k₁ᴴ * u.1) *ᵥ v)⟩

@@ -114,7 +114,7 @@ lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords 
 include h'
 
 lemma hasThetaCoords_mul : HasThetaCoords L e (N.mul M) (B + B') (χ * χ') fun z p ↦ θ z p.1 * θ' z p.2 := ⟨h.1.isLinearSystem_mul
-  h'.1, h.2.isAppellHumbert_add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).isHomogCoords_mul (h'.4 _)⟩
+  h'.1, h.2.isAppellHumbert_add h'.2, fun _ ↦ thetaSpace.thetaSpace_mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).isHomogCoords_mul (h'.4 _)⟩
 
 /-- Let e be holomorphic, and let θ, θ' be theta coordinates along e of N, M, of types (B, χ),
 (B', χ') for L. A section w of N ⊗ M⁻¹, L-periodic along e, pulls back to Gθ'_a/θ_i where
@@ -219,13 +219,13 @@ lemma exists_sections_of_translation_stable [Finite κ] [IsPosRiemann B] {n : �
   (∀ j i z, θ z i ≠ 0 → (r j).1.1 i _ (atGeneric u.expMap z) = γ * f j z / θ z i) ∧ ∀ K [Field K] t,
   ¬∀ a ∈ B.dualLattice, ∀ j i, (r j).1.1 i ⟨K⟩ (t ≫ (translation (u.expMap a)).left) = 0 := by
   obtain ⟨⟨Q, E, G, K⟩, p, o⟩ := exists_theta_evaluation h, L.exists_landsIn (u.expMap 0).1
-  obtain ⟨⟨J, K⟩, y⟩ := K u rfl rfl, ((h.4 ..).1.1 (o.comp _)).ne_zero
+  obtain ⟨⟨J, K⟩, y⟩ := K u rfl rfl, ((h.4 ..).1.1 (o.landsIn_comp _)).ne_zero
   choose! l Φ hΦ s using H
   choose! c hc using (K _ _ <| hΦ · ·)
   peel h.2.exists_proportional_orbit_lattice (⟨_, hf ·⟩) (⟨_, h.3 ·⟩) i p c hn l (by simpa)
     (y congr($(·).1 _)) fun a n ↦ ((hΦ a n).isTranslationLift_mul (hΦ _ (neg_mem n))).elim fun _ ⟨b, e⟩ ↦
     ⟨(b.2 (p, p) _ _ (by simpa)).unit, by simpa [↓G, ↓hc, *, h.2.thetaShift_thetaShift,
-    ValuativeArc.genericPt_eq, field, coordSection, b.1.1 _ _, L.5, o.comp, atGeneric, -map_zero]
+    ValuativeArc.genericPt_eq, field, coordSection, b.1.1 _ _, L.5, o.landsIn_comp, atGeneric, -map_zero]
     using (e (coordSection h.1 p) p p _ _ · · ▸ (E (Φ a _) _).1 rfl p _ y :)⟩ with γ _ H
   replace H N := by
     simpa +contextual [E _ (γ • _), ← G, ← hc, J.eq_iff, -Subtype.exists,

@@ -60,16 +60,16 @@ lemma DepthVanishing.subsingleton_of_isWeaklyRegular l (hl : ofList l ≤ span (
   refine (by ext; simp [W, Subfunctor.subfunctor_whisker]; rfl : W.subfunctor_whisker ψ = someUnitLocus f) ▸ have :=
       (depth_vanishing (fun n M ↦ .of _ (H (ψ' ⋙ relFreeAb W) (moduleCoeff (asModules P ⋙ tensorWith
       _ M)) n)) (fun n M _ ↦ span_le.2 (fun | _, ⟨i, rfl⟩ => exists_exists_eq_and.1 (mem_ker_iff
-      (.powers _) (g := TensorProduct.mk _ (Away (f i)) _ 1).1 ((ind (FP.fP_isClosedClass.comap
-      (restrictAlong ψ')) (bij ⟨.of .., _⟩ · |> FP.fP_isClosedClass.of_bijective _ <|
+      (.powers _) (g := TensorProduct.mk _ (Away (f i)) _ 1).1 ((ind (FP.fP_isClosedClass.isClosedClass_comap
+      (restrictAlong ψ')) (bij ⟨.of .., _⟩ · |> FP.fP_isClosedClass.isClosedClass_of_bijective _ <|
       hasFlatBaseChange_reprFunctor _) _ c.baseAlg ..).1 (((relFreeAb.isCohomEquiv_iff_subsingleton
       (W.subfunctor_whisker _)).1 (IsCohomDense.isCohomEquiv (.isCohomDense_mono (U := (U _).subfunctor_whisker ψ') ?_ fun _ ↦ le_iSup
       (U ∘ f) i _)) n).1 ..))))) (fun _ M r h i _ _ ↦ eq_of_tensorPush_eq (exact_lsmul_mkQ_smul_top
       M r) Quot.exists_rep (·.2.rTensor_preserves_injective_linearMap _ h) i) hl hn (.of ..) h)
     ((H.pi_bijective ..).comp (ind (γ.isClosedClass η) (fun g ↦ ((γ.isBijective_congr (pointMap_comp
-      _ (whiskerRight η (U g).toFunctor)) (.of_bijective (pointMap_bijective_of_existsUnique
+      _ (whiskerRight η (U g).toFunctor)) (.isCohomEquiv_of_bijective (pointMap_bijective_of_existsUnique
       ((U g).subfunctor_whisker ψ) _ (HodgeTest.existsUnique_lift_away _ g isLocalization.1)))
-      (.of_bijective (bij ⟨.of .., .self⟩ g))).2 (γ.isBijective_of_repr (u :=
+      (.isCohomEquiv_of_bijective (bij ⟨.of .., .self⟩ g))).2 (γ.isBijective_of_repr (u :=
       pointMap ⟨𝟙 _⟩) ⟨𝟙 _⟩ (pointMap_id_bijective_of_fullyFaithful (𝟭 _) _) (.comp
       (AddEquiv.bijective _) (bijective_of_isIso (hodgeCoeff.map (_ ≫ _))))) :)) n)).1.subsingleton
   rintro B ⟨⟨y⟩⟩; cases show y = structureMap by ext
@@ -125,12 +125,12 @@ seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
 in Hdg^n(X × X) is a finite sum of cross products x × y of Hodge classes on X. -/
 lemma kunneth {k} [Field k] [CharZero k] {X d n} [hX : HasAtlas d X] (z : HodgeH _ n) :
     z ∈ AddSubmonoid.closure {z | ∃ a b e,
-  ∃ (x : HodgeH (freeAb.obj X) a) (y : HodgeH (freeAb.obj X) b), z = .map (freeAb.prod X X)
+  ∃ (x : HodgeH (freeAb.obj X) a) (y : HodgeH (freeAb.obj X) b), z = .hodgeH_map (freeAb.prod X X)
   (_root_.cup (@exteriorAlg k _).mulPairing x y e :)} := hX.exists_isCharting.elim fun V ⟨h, t⟩ ↦ by
   have hU := hasZariskiDescent_hodgeCoeff (h.whisker _)
   have u {P} (hP : IsClosedClass P) (h : ∀ c, P (freeAb _)) : P (freeAb (V.subfunctor_whisker _).toFunctor) :=
-    t _ (hP.comap (restrictAlong _)) fun b _ ↦
-    hP.of_bijective _ b.exists_univPoint.choose_spec.2 (h _)
+    t _ (hP.isClosedClass_comap (restrictAlong _)) fun b _ ↦
+    hP.isClosedClass_of_bijective _ b.exists_univPoint.choose_spec.2 (h _)
   refine (mem_map_iff_mem (((hU.preimage (fst ..)).inf (hU.preimage (snd ..))).isCohomEquiv n).1).1
     ((DirectSum.of_eq_same ..).subst ((((of_isIso (freeAb.map (NatIso.ofComponents fun _ ↦
     (Equiv.Set.prod ..).toIso).1 ≫ freeAb.prod (V.subfunctor_whisker _).toFunctor _)).bijective_totalH.comp
@@ -164,10 +164,10 @@ lemma kunneth {k} [Field k] [CharZero k] {X d n} [hX : HasAtlas d X] (z : HodgeH
     ε).repr.symm.toAddEquiv.trans (.trans (.symm .ulift) (sectionEquiv (@hodgeCoeff k _) c))
   refine' ((of_isIso (freeAb.map (isoOfAppBijective (pointMap z) fun B ↦ .of_existsUnique _
     fun ⟨⟨f⟩, ⟨g⟩⟩ ↦ (existsUnique_tensor_desc f.1 g.1).elim fun _ ⟨a, b⟩ _ ↦ by
-    refine' ⟨⟨_, semilinearOfBasis _ (Sum.rec _ _)⟩, congr((⟨$(HodgeTest.hom_ext a _)⟩,
-      ⟨$(HodgeTest.hom_ext b _)⟩)), _⟩ <;> try exact fun _ ↦
+    refine' ⟨⟨_, semilinearOfBasis _ (Sum.rec _ _)⟩, congr((⟨$(HodgeTest.hodgeTest_hom_ext a _)⟩,
+      ⟨$(HodgeTest.hodgeTest_hom_ext b _)⟩)), _⟩ <;> try exact fun _ ↦
       (congrArg _ (semilinearOfBasis_single ..)).trans (semilinearOfBasis_single ..)
-    rintro _ ⟨⟩; exact congr(⟨$(HodgeTest.hom_ext (by tauto)
+    rintro _ ⟨⟩; exact congr(⟨$(HodgeTest.hodgeTest_hom_ext (by tauto)
       (by rintro ⟨⟩ <;> exact .symm ((semilinearOfBasis_single ..).trans (congrArg _
       (semilinearOfBasis_single ..)))))⟩)).1 ≫ freeAb.prod ..)).bijective_totalH.of_comp_iff' _).1
     ((bijective_iff_of_comm_sq (curryAddEquiv.surjective.forall.2 (·.induction_linear
@@ -186,7 +186,7 @@ lemma kunneth {k} [Field k] [CharZero k] {X d n} [hX : HasAtlas d X] (z : HodgeH
   -- U × U: every class is a sum of products of classes that extend to X
   apply y.induction_on .. <;> simp_all [add_mem, lerayHirsch_single, comp_of, DirectSum.of_apply,
     dite_mem, (hU.isCohomEquiv _).2.forall]
-  exact fun | _, _, rfl => e ▸ ⟨_, subset_closure ⟨a, by tauto⟩, (H.map_comp ..).symm.trans
+  exact fun | _, _, rfl => e ▸ ⟨_, subset_closure ⟨a, by tauto⟩, (H.h_map_comp ..).symm.trans
     ((cup_map (h := freeAb.hom_ext) ..).trans (congrArg _ (comp_assoc_of_third_deg_zero ..)))⟩
 end
 
@@ -259,7 +259,7 @@ attribute [-simp] map_smul zsmul_eq_mul
 σ(f) modulo 𝔸^d∖0. -/
 abbrev IsInducedByCoords (v : Fin d → c.baseAlg) (f : Fin d → TrivSqZeroExt c.baseAlg _) (α :
   _root_.relFreeAb (someUnitLocus v) ⟶ _) := ∀ C σ,
-  α.app C (relFreeAb.mk _ σ) = relFreeAb.mk (unimodular.subfunctor_whisker _) ⟨sqZeroExt.map σ.1 ∘ f⟩
+  α.app C (relFreeAb.relFreeAb_mk _ σ) = relFreeAb.relFreeAb_mk (unimodular.subfunctor_whisker _) ⟨sqZeroExt.map σ.1 ∘ f⟩
 
 seal Finset.univ Finset.sum Finset.prod in
 seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
@@ -321,23 +321,23 @@ seal CategoryTheory.Abelian.Ext CategoryTheory.Abelian.Ext.instAddCommGroup
 /-- In characteristic 0: under 𝔸^d × 𝔸^1 → 𝔸^{d+1}, which
 respects the complements of the origin, the class [dT/T] of
 degree d + 1 pulls back to the external product of the classes [dT/T] of degrees d and 1. -/
-lemma symbolClass_succ [CharZero k] : ∃ h, HodgeH.map (relFreeAb.relFreeAb_prod ..)
+lemma symbolClass_succ [CharZero k] : ∃ h, HodgeH.hodgeH_map (relFreeAb.relFreeAb_prod ..)
   (_root_.cup exteriorAlg.mulPairing (@symbolClass k _ d) symbolClass (add_comm ..) :) =
-  HodgeH.map (relFreeAb.map (affineSpace.snoc ..) h) symbolClass := by
+  HodgeH.hodgeH_map (relFreeAb.relFreeAb_map (affineSpace.snoc ..) h) symbolClass := by
   refine (symbolClass_one k).elim fun ω ⟨hω, e₁⟩ ↦ e₁ ▸ ⟨?h, by
   let G := (@unimodular k _ 1).subfunctor_whisker sqZeroExt
   let f := sqZeroExt.whiskerLeft (affineSpace.snoc k d)
   let Q := jouanolouRel f ⊓ ⟨({(x, l) | x.2 ∈ G.obj · ∨ l.1 (last d) = 0}), fun φ x ↦ .imp (G.map φ
     ·) (by simpa using! congrArg φ.1 ·)⟩
-  have T {B : Ab} {c x} {a b : B} (e : x ∉ G.obj c → a = b) : a ⊗ₜ[ℤ] relFreeAb.mk G x =
-    b ⊗ₜ relFreeAb.mk _ x := by_cases (by simp [relFreeAb.mk_eq_zero ·]) (e · ▸ rfl)
+  have T {B : Ab} {c x} {a b : B} (e : x ∉ G.obj c → a = b) : a ⊗ₜ[ℤ] relFreeAb.relFreeAb_mk G x =
+    b ⊗ₜ relFreeAb.relFreeAb_mk _ x := by_cases (by simp [relFreeAb.mk_eq_zero ·]) (e · ▸ rfl)
   refine (map_cocycleClass (R' := Q) (U' := .subfunctor_whisker (_ ⊔ _) _) exists_jouanolouRel_of_unimodular
     (fun c x a ↦ a.elim (exists_jouanolouRel_of_unimodular _ _ · |>.elim fun l a ↦ ⟨⟨snoc _ 0⟩,
     (sum_univ_castSucc _).trans (by simpa [f]), by simp⟩) fun _ ↦ (exists_jouanolouRel_of_unimodular
     _ _ (?h _ a)).imp (by tauto)) (abTensor.flip.obj (_root_.relFreeAb G)) ((-1) ^ d • 𝟙 _)
     (fun m ↦ desc (fun c ⟨⟨⟨v, x⟩, l⟩, t⟩ ↦ (if a : x ∈ G.obj c then 0 else .of ⟨(v,
     (⟨init <| l · |>.1⟩)), fun i ↦ by simpa [f, show (l i).1 _ = 0 from (t i).2.resolve_left a,
-    jouanolouRel, dotProduct, sum_univ_castSucc] using! (t i).1⟩) ⊗ₜ relFreeAb.mk G x) fun _ _ φ _ ↦
+    jouanolouRel, dotProduct, sum_univ_castSucc] using! (t i).1⟩) ⊗ₜ relFreeAb.relFreeAb_mk G x) fun _ _ φ _ ↦
     T (by have := G.map φ; split_ifs <;> tauto)) (by intros; exact T (by simp [·]; congrm ⟦.of ⟨⟨_,
     $(funext nofun)⟩, _⟩⟧)) (fun _ _ _ ↦ hom_ext fun _ _ ↦ T (by simp [·]; rfl))
     (detCocycle _ volumeForm)).elim fun y H ↦ (congrArg _ (DirectSum.of_injective
@@ -479,7 +479,7 @@ equivalence for Hodge coefficients from (h_{(R,R^e)}, locus where some f_i is a 
 (Spec R, locus where f generates the unit ideal). -/
 lemma EtaleChart.isCohomEquiv_univPoint : ∃ μ : a.R ⟶ HodgeTest.sqZeroExt ⟨_, Fin e⟩,
   LeftInverse fst μ ∧ ∀ {d f S}, S = (@unimodular k _ d).preimage (pointMap ⟨f⟩) →
-  ∃ h, IsCohomEquiv hodgeCoeff (map (U' := someUnitLocus (c := ⟨_, _⟩) f) (𝟙 _) h ≫ map (U :=
+  ∃ h, IsCohomEquiv hodgeCoeff (relFreeAb_map (U' := someUnitLocus (c := ⟨_, _⟩) f) (𝟙 _) h ≫ relFreeAb_map (U :=
   S.subfunctor_whisker _) (pointMap ⟨μ⟩) le_rfl) := a.exists_univPoint.imp fun _ ⟨s, j⟩ ↦
   (forall_and.1 j).elim fun j _ ↦ ⟨s, @fun _ f _ e ↦ funext (s ∘' f) ▸ e ▸ ⟨fun _ _ ⟨i, h⟩ ↦
   projSpace.span_eq_top_of_isUnit i (isUnit_iff_isUnit_fst.2 h), Iff.mpr (IsCohomEquiv.comp_iff
@@ -487,16 +487,16 @@ lemma EtaleChart.isCohomEquiv_univPoint : ∃ μ : a.R ⟶ HodgeTest.sqZeroExt �
   (relFreeAb.excision _ .of_top_le (m := mono_of_app_injective j) rfl)⟩⟩
 
 lemma EtaleChart.symbolClass_eq_of_cutsOutLocus {f g : Fin d → a.R} {P x} (D : CutsOutLocus _ P x f)
-  (F : CutsOutLocus X' P x g) : symbolClass.map (relFreeAb.map _ D.preimage_fieldLocus_not.le) =
-  symbolClass.map (relFreeAb.map _ F.preimage_fieldLocus_not.le) := by
+  (F : CutsOutLocus X' P x g) : symbolClass.hodgeH_map (relFreeAb.relFreeAb_map _ D.preimage_fieldLocus_not.le) =
+  symbolClass.hodgeH_map (relFreeAb.relFreeAb_map _ F.preimage_fieldLocus_not.le) := by
   have hg : _ = span (.range g) := eq_of_forall_ge_iff
     (·.mk_ker ▸ (D _ (CommAlgCat.ofHom (Quotient.mkₐ ..))).trans (F ..).symm)
   choose M hM using fun _ ↦ mem_span_range_iff_exists_fun.1 (hg ▸ mem_span_range_self)
   obtain ⟨⟨μ : _ →ₐ[k] TrivSqZeroExt a.R (_ → a.R)⟩, e : LeftInverse _ μ,
     V⟩ := a.isCohomEquiv_univPoint
-  apply ((V D.preimage_fieldLocus_not).2 _).1; erw [← H.map_comp,
+  apply ((V D.preimage_fieldLocus_not).2 _).1; erw [← H.h_map_comp,
     symbolClass_transformation (f := μ ∘ f) (g := μ ∘ g) _ _ _ M M _ (funext
-    _).symm, one_smul, H.map_comp] <;>
+    _).symm, one_smul, H.h_map_comp] <;>
     first | tauto | (simp [comp_def, e _] <;> assumption) | rw [hg]
   simp [← hM, snd_sum, e _, Ideal.sum_mem, mul_mem_right, mem_span_range_self]
 
@@ -505,24 +505,24 @@ every field-valued point outside the image lie in an open subfunctor contained i
 induces bijections Hdg^n(X, U) → Hdg^n(X', u⁻¹U) for all n. -/
 lemma hodge_excision {u : X' ⟶ X} [Mono u] (ho : IsOpenSub (.range u)) (H : ∀ K, IsField K.1 →
   ∀ x ∉ Subfunctor.range u K, ∃ O, IsOpenSub O ∧ x ∈ O K ∧ O ≤ U) {U'} (e : U' = U.preimage u) :
-  IsCohomEquiv hodgeCoeff (HodgeTest.sqZeroExt.whiskerLeft (map _ e.le)) := excision (U := U.subfunctor_whisker
+  IsCohomEquiv hodgeCoeff (HodgeTest.sqZeroExt.whiskerLeft (relFreeAb_map _ e.le)) := excision (U := U.subfunctor_whisker
   _) ((restrictAlong _).map u) (hasZariskiDescent_hodgeCoeff (isLocallyEverything_of_open_cover
   (byCases (by tauto) <| .imp (by tauto) ∘ H · · ·))) congr(.subfunctor_whisker $e _)
 
 @[local simp ←] lemma HodgeH.hodgeH_map_comp {N N' M} (α : M ⟶ N') β (x : @HodgeH k _ N d) :
-    x.map (α ≫ β) = (x.map β).map α := .symm (H.map_comp ..).symm
+    x.hodgeH_map (α ≫ β) = (x.hodgeH_map β).hodgeH_map α := .symm (H.h_map_comp ..).symm
 
-@[simp] lemma HodgeH.map_zero {N} : ξ.map (N' := N) 0 = 0 := ((H.mapHom ..).flip ξ).map_zero
+@[simp] lemma HodgeH.map_zero {N} : ξ.hodgeH_map (N' := N) 0 = 0 := ((H.mapHom ..).flip ξ).map_zero
 
 /-- g ∈ R^d cuts out P at y ∈ X(R), y maps the complement V of that locus into U, and y^*ξ =
 m·[dg/g] in Hdg^d(Spec R, V). -/
-def IsLocalSymbol ξ y P g (m : k) := ∃ᵉ (D : CutsOutLocus X P y g) (h), HodgeH.map (map (pointMap
-  (A := R) y) (U := U) h) ξ = m • .map (map _ D.preimage_fieldLocus_not.le) (@symbolClass k _ d)
+def IsLocalSymbol ξ y P g (m : k) := ∃ᵉ (D : CutsOutLocus X P y g) (h), HodgeH.hodgeH_map (relFreeAb_map (pointMap
+  (A := R) y) (U := U) h) ξ = m • .hodgeH_map (relFreeAb_map _ D.preimage_fieldLocus_not.le) (@symbolClass k _ d)
 
-lemma IsLocalSymbol.map {y P} (h : IsLocalSymbol ξ y P g m) φ :
+lemma IsLocalSymbol.isLocalSymbol_map {y P} (h : IsLocalSymbol ξ y P g m) φ :
     IsLocalSymbol ξ (@X.map R R' φ y) P (φ ∘ g) m := ⟨(by simpa [span_le] using h.1 · <| φ ≫ ·), by
   rw! (transparency := .all) [← pointMap_comp _ (pointMap y)]
-  exact ⟨_, by simpa using! congr($(h.2.2).map (relFreeAb.map _ le_rfl))⟩⟩
+  exact ⟨_, by simpa using! congr($(h.2.2).hodgeH_map (relFreeAb.relFreeAb_map _ le_rfl))⟩⟩
 
 /-- Every z ∈ s lies in some chart on which d functions g generate the ideal of z and ξ ∈
 Hdg^d(X, U) restricts to n(z)·[dg/g]. -/
@@ -532,7 +532,7 @@ def IsPointSum (s : Set _) (n : _ → k) (ξ : HodgeH (relFreeAb U) d) := ∀ z 
 /-- The class of a k-point z: the image in Hdg^d(X) of a chosen class in Hdg^d(X, X∖z) with
 local multiplicity 1 at z (`IsPointSum`), arbitrary if none exists. -/
 noncomputable def pointClass d (z : X _) :=
-  HodgeH.map (q := d) (relFreeAb_π (offPoints {z})) (epsilon (IsPointSum {z} 1))
+  HodgeH.hodgeH_map (q := d) (relFreeAb_π (offPoints {z})) (epsilon (IsPointSum {z} 1))
 
 lemma exists_isOpenSub_le_offPoints [IsSepFunctor X] (h : z ∈ U _) ⦃K⦄ (hK : IsField K.1) ⦃x⦄ (n :
   x ∉ U K) :
@@ -547,11 +547,11 @@ lemma EtaleChart.exists_isLocalSymbol [IsSepFunctor X] {g} (h : CutsOutLocus X (
   (exists_isOpenSub_le_offPoints w) rfl e).2 _).imp fun _ l ↦ (⟨·, by rintro _ ⟨⟩; tauto⟩) ⟨h, _, l⟩
 
 lemma IsPointSum.map_eq_smul_pointClass [IsSepFunctor X] {n ξ} (h : IsPointSum {z} n ξ) :
-  .map (relFreeAb_π (offPoints {z})) ξ = n z • pointClass d z := by
+  .hodgeH_map (relFreeAb_π (offPoints {z})) ξ = n z • pointClass d z := by
   have ⟨a, g, hz, h⟩ := h z rfl
   have ⟨b, g₀, e, h'⟩ := epsilon_spec ⟨_, (a.exists_isLocalSymbol h.1 hz).choose_spec.2⟩ _ rfl
   have ⟨c, E⟩ := a.exists_locus_eq_inf b; have ⟨⟨_, e₁⟩, _, e₂⟩ := E ▸ c.point_mem_locus
-  obtain ⟨⟨D, _, h⟩, F, _, u⟩ := e₁ ▸ h.map _, e₂ ▸ h'.map _
+  obtain ⟨⟨D, _, h⟩, F, _, u⟩ := e₁ ▸ h.isLocalSymbol_map _, e₂ ▸ h'.isLocalSymbol_map _
   rw [c.symbolClass_eq_of_cutsOutLocus D F, ← u.trans (one_smul ..), ← map_smul] at h
   simp [(hodge_excision c.isOpenSub (exists_isOpenSub_le_offPoints (by aesop)) rfl _).1 h,
     pointClass]
@@ -559,22 +559,22 @@ lemma IsPointSum.map_eq_smul_pointClass [IsSepFunctor X] {n ξ} (h : IsPointSum 
 /-- Let X be separated, s a finite set of k-points, U = X∖s. If ξ ∈ Hdg^d(X, U) has local
 multiplicity n(z) ∈ k at each z ∈ s (`IsPointSum`), its image in Hdg^d(X) is Σ_{z∈s} n(z)·cl(z). -/
 lemma IsPointSum.map_eq_sum_pointClass [IsSepFunctor X] {s : Finset _} {n} (h :
-  IsPointSum s n ξ) (e : U = offPoints s) : .map (relFreeAb_π _) ξ = ∑ z ∈ s, n z • pointClass d z := by
+  IsPointSum s n ξ) (e : U = offPoints s) : .hodgeH_map (relFreeAb_π _) ξ = ∑ z ∈ s, n z • pointClass d z := by
   induction' s using Finset.induction with z s hz ih generalizing U
   simp [(freeAb.hom_ext fun _ _ ↦ mk_eq_zero (e ▸ nofun) : relFreeAb_π U = 0)]
   cases show U = offPoints {z} ⊓ offPoints s by aesop (add simp [offPoints, fieldLocus])
-  obtain ⟨x, y : HodgeH .., E : y.map (relFreeAb.map _ (by simp)) = _⟩ :=
+  obtain ⟨x, y : HodgeH .., E : y.hodgeH_map (relFreeAb.relFreeAb_map _ (by simp)) = _⟩ :=
     ((hodge_excision (u := (offPoints s).ι) (by simp) (exists_isOpenSub_le_offPoints (z :=
-    z) (by simpa)) (by ext _ ⟨⟩; apply_rules [and_iff_left]) d).2 (ξ.map (map _
+    z) (by simpa)) (by ext _ ⟨⟩; apply_rules [and_iff_left]) d).2 (ξ.hodgeH_map (relFreeAb_map _
     le_rfl))).imp fun x E ↦ ((LongExactSeq.contravariant
-    ((shortExact_triple ..).2.map_of_exact (restrictAlong _)) _).exact_f_g d (ξ - .map (map
-    (𝟙 _) (by simp)) x)).1 ((HodgeH.map _).sub_mem_ker_iff.2 (by simpa using! E.symm))
-  have O {t A B l l' x y} t' (e : ξ = .map (map (𝟙 X) (U := A) l) x + .map (map (𝟙 X) (U := B)
+    ((shortExact_triple ..).2.map_of_exact (restrictAlong _)) _).exact_f_g d (ξ - .hodgeH_map (relFreeAb_map
+    (𝟙 _) (by simp)) x)).1 ((HodgeH.hodgeH_map _).sub_mem_ker_iff.2 (by simpa using! E.symm))
+  have O {t A B l l' x y} t' (e : ξ = .hodgeH_map (relFreeAb_map (𝟙 X) (U := A) l) x + .hodgeH_map (relFreeAb_map (𝟙 X) (U := B)
       l') y) : B = offPoints t' → t = ↑(insert z s) \ t' → IsPointSum t n x := by
     rintro rfl rfl w o; peel 4 h w o.1
     exact ⟨_, by simpa [e, -ComesFromPoints, (relFreeAb_hom_ext fun _ _ ↦ mk_eq_zero fun K _ l ↦
       (mem_offPoints_iff l).1 (X.map_comp_apply .. ▸ by_contra (exists_isOpenSub_le_offPoints (z :=
-      w) (by aesop) l · |>.elim (by tauto))) : map _ this.1 ≫ map _ l' = 0)] using this.2⟩
+      w) (by aesop) l · |>.elim (by tauto))) : relFreeAb_map _ this.1 ≫ relFreeAb_map _ l' = 0)] using this.2⟩
   cases add_eq_of_eq_sub' E
   simp [hz, ih (O _ (add_comm ..) rfl _), (O s rfl _ _).map_eq_smul_pointClass, π_map]
 end

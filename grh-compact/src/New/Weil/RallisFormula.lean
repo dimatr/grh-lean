@@ -291,7 +291,7 @@ lemma realConv_eq_zero_of_lift_eq_zero γ (hk : Integrable (realInner v <|
   let ⟨A, b⟩ := isAutomorphic_realConv _ m hy.1.2 hy.1.3.choose_spec hk
   A.eq_zero_of_petersson_self (b.memLp_top.mono_exponent le_top)
     (by simp [petersson_realConv_right m, ← conj_petersson (F' := realConv _ y),
-    fun x ↦ m.comp (· * x), integral_eq_zero_of_lift_eq_zero hF v hJ hy hM h0 γ
+    fun x ↦ m.isBoundedMeasurable_comp (· * x), integral_eq_zero_of_lift_eq_zero hF v hJ hy hM h0 γ
     ⟨hy.1.comp_mul_right _, hy.2.isRapid_comp_mul_right⟩, *])
 
 /-- Rallis inner product formula, rk T > 2 rk S, v an edge from type e: there is A ≠ 0 such

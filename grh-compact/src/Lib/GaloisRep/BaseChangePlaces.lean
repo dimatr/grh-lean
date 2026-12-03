@@ -95,7 +95,7 @@ lemma bijective_pow_gal [IsGalois E E'] [h : Fact (Module.finrank E E').Prime] {
 /-- The homomorphism from the finite adelic unitary group over E to the one over E' induced by
 the inclusion of finite adeles. -/
 noncomputable def baseChangeGf [NumberField.IsCMField E] :
-    Gf E n →* Gf E' n := U.map _ (adeleMap_star (algebraMap ..))
+    Gf E n →* Gf E' n := U.u_map _ (adeleMap_star (algebraMap ..))
 
 /-- The action of σ in Gal(E'/E) on the finite adelic unitary group over E', entry by entry. -/
 noncomputable abbrev galoisGf : Gf E' n →* Gf E' n := U.mapEnd (adeleMap_star σ)
@@ -136,7 +136,7 @@ lemma locMap_mem_Kw {f} (h : u.comap f = w) {g} : .map (locMap f h) g ∈ intGL 
     ↔ g ∈ intGL n v.integer := by simp [mem_intGL, ← map_inv, v.mem_integer_iff]
 
 lemma baseChangeGf_mem_Kf : baseChangeGf g ∈ Kf E' n ↔
-  g ∈ Kf .. := by simp [mem_Kf, baseChangeGf, U.map]
+  g ∈ Kf .. := by simp [mem_Kf, baseChangeGf, U.u_map]
 
 lemma baseChangeGf_mem_supportedOn : g ∈ supportedOn n S → baseChangeGf g ∈ supportedOn n
   (placesAbove E' S) := by simp_all [atPlace_baseChangeGf, placesAbove]

@@ -47,7 +47,7 @@ omit [Finite k] in
   grind [i.natDegree_pos, n.of_mul_monic_left, n.natDegree_mul,
     IsAlgClosed.exists_aeval_eq_zero K P i.degree_pos.ne']
 
-lemma IsLabel.map (hc : IsLabel r c) : IsLabel r (c.map (algebraMap k K)) := by
+lemma IsLabel.isLabel_map (hc : IsLabel r c) : IsLabel r (c.map (algebraMap k K)) := by
     simp_all [IsLabel, (PerfectField.separable_iff_squarefree.2 _).map.squarefree]
 
 attribute [local simp] rankInner finMean NeZero.ne simClassOf_out_eq_one_iff prod_range_succ

@@ -55,12 +55,12 @@ lemma eventually_span_coordSection [Field F] {A : Over (Spec ⟨F⟩)} [IsIntegr
   algebraize [(Spec.preimage (ξ ≫ A'.hom)).1]
   let v : PointFn _ →ₐ[k] _ := by use! (· _ ξ) <;> tauto
   have Y j : v ((N.pull p).transition i j) = _ := E.w ▸ (hN.1.1 ..).1 _ _ I
-  obtain ⟨hN, hi : LandsIn ξ ((N.pull p).opens i)⟩ := hN.of_isPullback Q, (E.w ▸ I.comp _ :)
+  obtain ⟨hN, hi : LandsIn ξ ((N.pull p).opens i)⟩ := hN.of_isPullback Q, (E.w ▸ I.landsIn_comp _ :)
   refine (eventually_mem_formSpan_of_mul_pow (v ∘ _) (transition_self _ _ _ _ hi)).mono fun m H h ↦
     top_unique fun ⟨t, ⟨u, w⟩, _⟩ _ ↦ (apply_mem_span_image_iff_mem_span (f :=
     v.toLinearMap ∘ₗ .domRestrict (.proj fun _ ↦ i) _) (.of_ker _ fun ⟨s, ⟨a, d⟩, _⟩ e ↦
     H0_ext fun {l} ↦ (·.ext_of_dominant (E.isoPullback.1 ≫ fst ..) · .one (by simp +contextual [hi,
-    map_surjective.forall, a _ _, d l fun _ ↦ i, landsIn_iInf, hi.comp, lineBundle_pow,
+    map_surjective.forall, a _ _, d l fun _ ↦ i, landsIn_iInf, hi.landsIn_comp, lineBundle_pow,
     (id e : s .. = 0)])))).1 (span_mono (by simp [subset_def, mem_pow_iff_prod,
     @Classical.skolem (Fin m), ← funext_iff, ← map_prod]; tauto) ((span_pow ..).le
     (H (t ..) fun j ↦ if z : IsUnit (N.transition i j _ ζ) then ?_ else ⟨1, by aesop⟩)))
@@ -269,7 +269,7 @@ lemma exists_flat_closure {J W ι I κ S r i σ} [Finite J] [Finite ι] [IsReduc
     ProjSpace.exists_isHomogCoords (η (j w.1)) (ν (j w.1) w.2).isUnit
   choose Z ε x₀ _ E b d using exists_reduced_closure p
   simp [← E, ← IsHomogCoords.pull_iff, -Prod.forall] at o g
-  generalize ε ≫ _ = z, pull _ ε = N, (isProjEmbedding_projSpace).comp ε = M at *
+  generalize ε ≫ _ = z, pull _ ε = N, (isProjEmbedding_projSpace).isProjEmbedding_comp ε = M at *
   choose T u Q F V using fun {R b c} ↦
     (M.of_isPullback (.of_hasPullback z b)).exists_affine_chart (R := R) c
   let O {R} b := (AffineOpenCover.ofIsOpenCover _ (cover _) (@T R b)).openCover
@@ -287,7 +287,7 @@ lemma exists_flat_closure {J W ι I κ S r i σ} [Finite J] [Finite ι] [IsReduc
     choose _ q using (P · |>.exists_landsIn c)
     have v F ψ := funext₂ fun a j ↦ @((B a).1 _ j).1 _ F ψ _ (q a)
     have K m := map_eq_and_flat_of_isCutOut _ (ker (@u _ c m)) (stalk_eq_zero_of_dense D) H Y
-      (v .. ▸ (a ▸ h₀) _ (q · |>.comp _) m) (fun n ↦ v .. ▸ (n.2.2 ▸ h _) _ (q · |>.comp _) m)
+      (v .. ▸ (a ▸ h₀) _ (q · |>.landsIn_comp _) m) (fun n ↦ v .. ▸ (n.2.2 ▸ h _) _ (q · |>.landsIn_comp _) m)
       fun f ↦ .trans ⟨by tauto, fun h ↦ (ofSection_map_fromSpec T _ (𝟙 _)).symm.trans
       (((isSeparatingFamily_stalk d ((Set.finite_range (η ∘ j)).subset (by simp_all)) _).pointFn_ext
       (isRegularOn_ofSection _) (isRegularOn_ofSection 0) h _ _ (landsIn_fromSpec T _)).trans
@@ -524,8 +524,8 @@ lemma Uniformisation.appell_humbert {A} [AddObj A] {ι V} [Finite ι] [FinComple
   have hf j {z} := ((O z).1 (hN.1.1 ..).1 (K _)).2.congr (Z.mono fun _ ↦ ((T _).2 j ·.isUnit))
   choose C h using (n _ _ _ <| @h0 · ·)
   replace h {a b} : AnalyticAt ℂ (fun (x, y) ↦ C (e x) (e y) * Φ (a - b) (x - y) *
-      Φ (a + b) (x + y) / (Φ a x * Φ b y) ^ 2 / C 0 0) (a, b) := .div_const ((((O _).1.comp
-    analyticAt_fst).hasGermAt_lift hN ((O _).1.comp analyticAt_snd) (o.1 _) h0).elim (·.mono (fun z
+      Φ (a + b) (x + y) / (Φ a x * Φ b y) ^ 2 / C 0 0) (a, b) := .div_const ((((O _).1.holomorphicAt_comp
+    analyticAt_fst).hasGermAt_lift hN ((O _).1.holomorphicAt_comp analyticAt_snd) (o.1 _) h0).elim (·.mono (fun z
     hz ↦ by simp +zetaDelta [o.2 _ _ _ _ hz h0, eq_inv_of_mul_eq_one_left ((N.transition_trans _ _ _
     _ _ _ (K _) _).trans (N.transition_self ..)), by simpa [X] using hz, *]) |> ·.congr))
   let d : V →L[ℂ] V := (⅟2 : ℂ) • 1

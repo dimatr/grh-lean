@@ -28,7 +28,7 @@ def topPoints : Subfunctor X :=
 /-- The morphism ℤ[pt]/ℤ[O] → (ℤ[X]/ℤ[sp])∘g induced by the section q, where sp ⊂ X and O ⊂ pt
 are the loci where I and its pull-back along q are the unit ideal. -/
 def atSection : relFreeAb (I.idealFamily_whisker (sectionLift g q)).topLocus ⟶ g ⋙ relFreeAb I.topPoints :=
-  relFreeAb.map (U := I.topPoints.subfunctor_whisker g) (sectionMap q) le_rfl
+  relFreeAb.relFreeAb_map (U := I.topPoints.subfunctor_whisker g) (sectionMap q) le_rfl
 
 /-- The isomorphism of total Ext groups into Θ given by pull-back along `IdealFamily.constToZeros`
 (constants mod ℓ to functions on the zeros of I), restricted along the section q. -/
@@ -66,20 +66,20 @@ lemma exists_move_kernel (K : TorsionCoeff g) (hQ : ∀ c m, m.IsMaximal → ∃
       b)))) ▸ (n (L _)).2 a))
       y.2) <;> peel exists_notMem_eq_top _ ‹_› <;> use Subtype.prop _, by tauto
   refine ((relFreeAb.isCohomEquiv_of_le inf_le_left (K.zariski_descent E)).bijective_totalH.2
-    ((K.mulClass ξ.toTotalH (pullbackAlong (relFreeAb.map (𝟙 _) inf_le_left) δ)).pullbackAlong
-    (relFreeAb.map {app _ := ↾Function.diag} (by rintro _ _ ⟨_, ⟨⟩⟩ <;> tauto) ≫ relFreeAb.relFreeAb_prod
+    ((K.mulClass ξ.toTotalH (pullbackAlong (relFreeAb.relFreeAb_map (𝟙 _) inf_le_left) δ)).pullbackAlong
+    (relFreeAb.relFreeAb_map {app _ := ↾Function.diag} (by rintro _ _ ⟨_, ⟨⟩⟩ <;> tauto) ≫ relFreeAb.relFreeAb_prod
     ..))).imp fun y hy C' _ φ Θ T w k ↦ (relFreeAb.isCohomEquiv_of_le (U' := (L _).topLocus.subfunctor_whisker
     φ ⊓ .subfunctor_whisker (_ ⊔ _) φ) inf_le_left (Θ.zariski_descent (E.whisker φ))).bijective_totalH.1 ?_
-  obtain ⟨hy, e⟩ := congr(T.mapThenComp _ $hy), congr(($e).map (restrictAlong φ))
+  obtain ⟨hy, e⟩ := congr(T.mapThenComp _ $hy), congr(($e).totalH_map (restrictAlong φ))
   simp only [map_homClass_comp, map_of, mapThenComp_comp map_homClass, ↓map_restrictAlong_etaClass,
     K.mulClass_naturality, foldr_succ] at *
   erw [hy, h₁ _ _ Θ _ _ k, homClass_comp_homClass_comp,
-    Θ.mulClass_congr_of_eq_on_zeros (J.idealFamily_whisker φ) _ (a' := φ.whiskerLeft (relFreeAb.map (𝟙 _)
+    Θ.mulClass_congr_of_eq_on_zeros (J.idealFamily_whisker φ) _ (a' := φ.whiskerLeft (relFreeAb.relFreeAb_map (𝟙 _)
     inf_le_right ≫ I.atSection _)), ← Θ.mulClass_eq_comp_etaAt _ (relFreeAb.relFreeAb_π _),
     homClass_comp_homClass_comp, homClass_comp_homClass_comp, homClass_comp_homClass_comp]
   exacts [congr(pullbackAlong $(relFreeAb.relFreeAb_hom_ext fun _ _ ↦ .refl (_ ⊗ₜ _)) _), e, fun c k ↦
     AddCommGrpCat.ext (relFreeAb.mem_of_mk_mem (A := φ _) (AddMonoidHom.eqLocus ..) fun _ ↦
-    congrArg (relFreeAb.mk _) (z _ k))]
+    congrArg (relFreeAb.relFreeAb_mk _) (z _ k))]
 end IdealFamily
 end
 
@@ -104,14 +104,14 @@ variable {C C' D} [Category C] [Category C'] [Category D] {ℓ A} [CommRing A] [
   {g : C ⥤ TestOver A} {M : TorsionCoeff g} {S F : AbFunctor C} (φ : C' ⥤ C) (ψ : D ⥤ C') (x :
   TotalH S F)
 
-lemma map_restrictAlong_restrictAlong : map (restrictAlong ψ) (map (restrictAlong φ) x) =
-  map (restrictAlong (ψ ⋙ φ)) x := TotalH.map_map ..
+lemma map_restrictAlong_restrictAlong : totalH_map (restrictAlong ψ) (totalH_map (restrictAlong φ) x) =
+  totalH_map (restrictAlong (ψ ⋙ φ)) x := TotalH.map_map ..
 
 variable (h : M.HasLineFormula) {φ} {M' : TorsionCoeff (φ ⋙ g)} (β : φ ⋙ M.F ⟶ M'.F)
 
 lemma lineBasis_naturality T i (x : TotalH S _) : mapThenComp _ (M'.lineBasis i).toTotalH
   (mapThenComp (restrictAlong φ) T x) = mapThenComp (restrictAlong (precomp φ
-  _)) (.map (restrictAlong (elementsProj _)) T) (mapThenComp _ (M.lineBasis i).toTotalH x) := by
+  _)) (.totalH_map (restrictAlong (elementsProj _)) T) (mapThenComp _ (M.lineBasis i).toTotalH x) := by
   cases i <;> erw [map_comp_assoc, map_comp_assoc, map_restrictAlong_restrictAlong,
     map_restrictAlong_restrictAlong]
   erw [M.torsionCoeff_onElements.etaAt_naturality (precomp ..) M'.torsionCoeff_onElements, TorsionCoeff.lineBasis]; rfl
@@ -139,7 +139,7 @@ lemma integrate_naturality (k : M'.HasLineFormula) {T} {f f' : _ →+ _} (e : �
   f (h.integrate x) = k.integrate (f' x) := (h S).2.forall.2 (e · ▸ by simp [integrate])
 
 lemma integrate_mul_cupClass y ξ :
-  h.integrate (S := S) (comp (.map _ y) (.of _ 2 M.cupClass + .map (restrictAlong _) ξ)) = y := by
+  h.integrate (S := S) (comp (.totalH_map _ y) (.of _ 2 M.cupClass + .totalH_map (restrictAlong _) ξ)) = y := by
   erw [map_add, ← totalH_map_comp, ← lerayHirsch_single M.lineBasis false,
     ← (lerayHirsch_single M.lineBasis true _).trans comp_id]
   simp [integrate]
@@ -267,7 +267,7 @@ lemma isGood_of_integrate_params (β : ι → _) (k : D.IsGood N) (σ : _ → _)
     _ (lerayHirsch_mapRange_comp _ rfl)]
   simp only [map_comp_assoc, map_restrictAlong_restrictAlong, map_homClass,
     TorsionCoeff.map_etaAt_onElements, foldr_succ, foldr_eq_finRange_foldr] at *
-  conv_rhs => erw [← map_add, ← map_add, ← List.foldr_hom (TotalH.map _) (g₂ := fun _ ↦ comp.flip _)
+  conv_rhs => erw [← map_add, ← map_add, ← List.foldr_hom (TotalH.totalH_map _) (g₂ := fun _ ↦ comp.flip _)
     fun _ _ ↦ by erw [totalH_map_comp, TorsionCoeff.map_etaAt_onElements]; rfl, map_homClass_comp]
   exact congrArg _ (h t.consTautPoint ((elementsProj _).sectionsPrecomp r) _)
 

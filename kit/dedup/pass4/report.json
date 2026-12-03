@@ -1,0 +1,213 @@
+{
+ "dup_rate_before": 1.4522023466051164,
+ "dup_rate_after": 0.17311021350259664,
+ "renames": {
+  "GlModule.E": "GlModule.glModule_E",
+  "Space.Form": "Space.space_Form",
+  "Shape.Form.G": "Shape.Form.form_G",
+  "Filling.G": "Filling.filling_G",
+  "Data.G": "Data.data_G",
+  "HodgeTatePair.GenericRing": "HodgeTatePair.hodgeTatePair_GenericRing",
+  "LineBundle.H0": "LineBundle.lineBundle_H0",
+  "DiscreteModule.H2": "DiscreteModule.discreteModule_H2",
+  "HasLevel": "spaceDefs_HasLevel",
+  "Heisenberg.IsVacuum.Model": "Heisenberg.IsVacuum.isVacuum_Model",
+  "Data.N₁": "Data.data_N₁",
+  "Amax.X": "Amax.amax_X",
+  "AuxPair.a": "AuxPair.auxPair_a",
+  "Data.auxPair": "Data.data_auxPair",
+  "AuxPair.b": "AuxPair.auxPair_b",
+  "Data.GridDatum.bind": "Data.GridDatum.gridDatum_bind",
+  "LValueData.chosenLevel": "LValueData.lValueData_chosenLevel",
+  "FinPlace.comap": "FinPlace.finPlace_comap",
+  "Space.Splitting.comp": "Space.Splitting.splitting_comp",
+  "LandsIn.comp": "LandsIn.landsIn_comp",
+  "IsUnimodCoords.comp": "IsUnimodCoords.isUnimodCoords_comp",
+  "ellAdicPull.comp": "ellAdicPull.ellAdicPull_comp",
+  "HolomorphicAt.comp": "HolomorphicAt.holomorphicAt_comp",
+  "IsBoundedMeasurable.comp": "IsBoundedMeasurable.isBoundedMeasurable_comp",
+  "IsChar.comp": "IsChar.isChar_comp",
+  "IsSectionLift.comp": "IsSectionLift.isSectionLift_comp",
+  "IsPotCrys.comp": "IsPotCrys.isPotCrys_comp",
+  "IsTraceNondeg.comp": "IsTraceNondeg.isTraceNondeg_comp",
+  "IsRelAffine.comp": "IsRelAffine.isRelAffine_comp",
+  "IsSchwartzBruhat.comp": "IsSchwartzBruhat.isSchwartzBruhat_comp",
+  "LineBundle.IsProjEmbedding.comp": "LineBundle.IsProjEmbedding.isProjEmbedding_comp",
+  "Space.IsThetaFunctional.comp": "Space.IsThetaFunctional.isThetaFunctional_comp",
+  "component": "gaussSums_component",
+  "IsDerivedComplete.congr": "IsDerivedComplete.isDerivedComplete_congr",
+  "TimesBNat.fst": "TimesBNat.timesBNat_fst",
+  "Filling.h": "Filling.filling_h",
+  "freeAb.hom_ext": "freeAb.freeAb_hom_ext",
+  "IsComparableRing.id": "IsComparableRing.isComparableRing_id",
+  "AutChar.HasWeight.inv": "AutChar.HasWeight.hasWeight_inv",
+  "IsBorelMatrix.inv": "IsBorelMatrix.isBorelMatrix_inv",
+  "IsSplitLevel.isSchwartzBruhat_liftFn": "IsSplitLevel.isSplitLevel_isSchwartzBruhat_liftFn",
+  "Data.k": "Data.data_k",
+  "LValueData.liftKernel": "LValueData.lValueData_liftKernel",
+  "TotalH.map": "TotalH.totalH_map",
+  "U.map": "U.u_map",
+  "relFreeAb.map": "relFreeAb.relFreeAb_map",
+  "HodgeH.map": "HodgeH.hodgeH_map",
+  "specOver.map": "specOver.specOver_map",
+  "intGL.map": "intGL.intGL_map",
+  "Std.map": "Std.std_map",
+  "HV.map": "HV.hV_map",
+  "Kf.map": "Kf.kf_map",
+  "TwistingData.map": "TwistingData.twistingData_map",
+  "DiscreteModule.trivialisedCocycles.map": "DiscreteModule.trivialisedCocycles.trivialisedCocycles_map",
+  "PointsIn.map": "PointsIn.pointsIn_map",
+  "CutsOutLocus.IsHomogSolution.map": "CutsOutLocus.IsHomogSolution.isHomogSolution_map",
+  "IsAdmissibleComb.map": "IsAdmissibleComb.isAdmissibleComb_map",
+  "IndexDvd.map": "IndexDvd.indexDvd_map",
+  "IsFrob.map": "IsFrob.isFrob_map",
+  "IsLocalSymbol.map": "IsLocalSymbol.isLocalSymbol_map",
+  "PairH.map": "PairH.pairH_map",
+  "fixedPeriods.map": "fixedPeriods.fixedPeriods_map",
+  "TensorChain.map": "TensorChain.tensorChain_map",
+  "IsLabel.map": "IsLabel.isLabel_map",
+  "LineBundle.IsHomogCoords.map": "LineBundle.IsHomogCoords.isHomogCoords_map",
+  "Place.IsDisintegration.map": "Place.IsDisintegration.isDisintegration_map",
+  "decompGroup.map": "decompGroup.decompGroup_map",
+  "IsCentralProj.map": "IsCentralProj.isCentralProj_map",
+  "crysCocycles.map": "crysCocycles.crysCocycles_map",
+  "Lift.DiagTensor.mk": "Lift.DiagTensor.diagTensor_mk",
+  "relFreeAb.mk": "relFreeAb.relFreeAb_mk",
+  "HeightLe.mono": "HeightLe.heightLe_mono",
+  "Cancels.mono": "Cancels.cancels_mono",
+  "HasLargeSplit.mono": "HasLargeSplit.hasLargeSplit_mono",
+  "IsAdmissible.mono": "IsAdmissible.isAdmissible_mono",
+  "IsIntMatrix.mul": "IsIntMatrix.isIntMatrix_mul",
+  "Filling.termsOver.mul": "Filling.termsOver.termsOver_mul",
+  "IsBorelMatrix.mul": "IsBorelMatrix.isBorelMatrix_mul",
+  "thetaSpace.mul": "thetaSpace.thetaSpace_mul",
+  "spanOn.mul": "spanOn.spanOn_mul",
+  "IsSignedFrame.mul": "IsSignedFrame.isSignedFrame_mul",
+  "thickeningOver.mulMu": "thickeningOver.thickeningOver_mulMu",
+  "IsHermitianAction.multiplier": "IsHermitianAction.isHermitianAction_multiplier",
+  "CMLattice.multiplier": "CMLattice.cMLattice_multiplier",
+  "Data.n": "Data.data_n",
+  "HCParam.HasGap.neg": "HCParam.HasGap.hasGap_neg",
+  "G.neg": "G.g_neg",
+  "IsAppellHumbert.neg": "IsAppellHumbert.isAppellHumbert_neg",
+  "IsIntMatrix.neg": "IsIntMatrix.isIntMatrix_neg",
+  "IsPosRiemann.nsmul": "IsPosRiemann.isPosRiemann_nsmul",
+  "IsCohomEquiv.of_bijective": "IsCohomEquiv.isCohomEquiv_of_bijective",
+  "IsAcyclicOver.of_bijective": "IsAcyclicOver.isAcyclicOver_of_bijective",
+  "HeightLe.of_le": "HeightLe.heightLe_of_le",
+  "IndexDvd.of_le": "IndexDvd.indexDvd_of_le",
+  "Data.TameChar.one": "Data.TameChar.tameChar_one",
+  "IsIntMatrix.one": "IsIntMatrix.isIntMatrix_one",
+  "AutChar.HasWeight.one": "AutChar.HasWeight.hasWeight_one",
+  "HasGaussianIntegral.pi": "HasGaussianIntegral.hasGaussianIntegral_pi",
+  "Parameters.placeOfInt": "Parameters.parameters_placeOfInt",
+  "LevelPlaces.places": "LevelPlaces.levelPlaces_places",
+  "IsChartCovered.prod": "IsChartCovered.isChartCovered_prod",
+  "thickeningOver.proj": "thickeningOver.thickeningOver_proj",
+  "ThetaFamily.proj": "ThetaFamily.thetaFamily_proj",
+  "TwistingData.q": "TwistingData.twistingData_q",
+  "CutsOutLocus.IsHomogSolution.refl": "CutsOutLocus.IsHomogSolution.isHomogSolution_refl",
+  "LineBundle.IsIsomorphic.refl": "LineBundle.IsIsomorphic.isIsomorphic_refl",
+  "relFreeAb.restrict": "relFreeAb.relFreeAb_restrict",
+  "EtaleChart.restrict": "EtaleChart.etaleChart_restrict",
+  "DiscreteModule.restrictAlong": "DiscreteModule.discreteModule_restrictAlong",
+  "DiscreteModule.IsShortExact.restrictAlong": "DiscreteModule.IsShortExact.isShortExact_restrictAlong",
+  "GlModule.restrictTo": "GlModule.glModule_restrictTo",
+  "LongExactSeq.rotate": "LongExactSeq.longExactSeq_rotate",
+  "IsAppellHumbert.shift": "IsAppellHumbert.isAppellHumbert_shift",
+  "Space.sum": "Space.space_sum",
+  "G.sum": "G.g_sum",
+  "U.sum": "U.u_sum",
+  "DiscreteModule.sum": "DiscreteModule.discreteModule_sum",
+  "HasPrimeDensity.sum": "HasPrimeDensity.hasPrimeDensity_sum",
+  "PolyRep.HasLeadingTerm.sum": "PolyRep.HasLeadingTerm.hasLeadingTerm_sum",
+  "FockDualPair.swap": "FockDualPair.fockDualPair_swap",
+  "IsJointHarmonic.swap": "IsJointHarmonic.isJointHarmonic_swap",
+  "Lift.InClass.tensor": "Lift.InClass.inClass_tensor",
+  "IsValuationPair.top": "IsValuationPair.top_2",
+  "Comparison.trans": "Comparison.comparison_trans",
+  "TaylorWilesPlaces.w": "TaylorWilesPlaces.taylorWilesPlaces_w",
+  "Lift.KummerChart.JumpLattice.wittMap": "Lift.KummerChart.JumpLattice.jumpLattice_wittMap",
+  "Lift.Pairing.wittPairing": "Lift.Pairing.pairing_wittPairing",
+  "Shape.z": "Shape.shape_z",
+  "Parameters.Φ": "Parameters.parameters_Φ",
+  "AuxPair.κ": "AuxPair.auxPair_κ",
+  "SplitTameChar.χ": "SplitTameChar.splitTameChar_χ",
+  "Data.χ": "Data.data_χ",
+  "Data.ϱ": "Data.data_ϱ"
+ },
+ "skipped": [
+  [
+   "Parameters.E",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "LongExactSeq.Hom",
+   "has declarations in its namespace (field notation)"
+  ],
+  [
+   "Lift.KummerChart.JumpLattice.Hom",
+   "has declarations in its namespace (field notation)"
+  ],
+  [
+   "Filling.IsAdmissible",
+   "range text 'N_le' (expected …IsAdmissible.N_le) at New.Filling.BoxPartition:478"
+  ],
+  [
+   "Filling.IsBessel",
+   "range text '1' (expected …IsBessel.deg_eq) at New.Weil.DegreeBounds:72"
+  ],
+  [
+   "IsIsogeny",
+   "range text '2' (expected …IsIsogeny.toIsFinite) at Lib.Shimura.DrinfeldLifting:162"
+  ],
+  [
+   "Filling.IsNear",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Heisenberg.IsVacuum.ext",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Gf.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "Hall.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "Space.ext",
+   "@[ext] generates names from it"
+  ],
+  [
+   "IsSplitLevel.liftFn",
+   "@[simps] generates names from it"
+  ],
+  [
+   "specOver.map_comp",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "QZ.mk",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "tensorWith.mk",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Comparison.pull",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "AuxPair.θ",
+   "undone after a build failure in an earlier pass"
+  ],
+  [
+   "Lift.Chart.φ",
+   "range text '«φ»' (expected …φ) at Lib.PadicHodge.ChartScalars:66"
+  ]
+ ]
+}

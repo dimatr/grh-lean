@@ -159,10 +159,10 @@ lemma subsingleton_coker_gluing {F} (h : ∀ c, IsCohomEquiv F (gluing (tensorLe
     c ·) ⊗ tiltPointsSum B := ⟨fun _ ↦ ↾fun
   x ↦ (⟨_, ⟨preimage _ (tensorInl ≫ x.2.2.1)⟩⟩, ⟨_, ⟨tensorInr ≫ x.2.2.1⟩⟩),
     by intros; ext; simp; erw [← Category.assoc, preimage_comp, preimage_map]; rfl⟩
-  have b B := (sigma_bijective ..).comp (((IsCohomEquiv.of_bijective (p := u B) fun _ ↦
+  have b B := (sigma_bijective ..).comp (((IsCohomEquiv.isCohomEquiv_of_bijective (p := u B) fun _ ↦
     Equiv.bijective ⟨_, fun (⟨_, ⟨f⟩⟩, ⟨_, ⟨t⟩⟩) ↦ ⟨_, _, ⟨ofHom (Algebra.TensorProduct.productMap
       (tilt.map f).hom t.hom)⟩⟩, fun _ ↦ by simp; congr; aesop,
       fun ⟨⟨_, ⟨_⟩⟩, _, ⟨_⟩⟩ ↦ by simp [← ofHom_comp]⟩).comp_iff.2 (.of_isIso (freeAb.prod ..))) n)
-  (bijective_iff_of_comm_sq (fun _ ↦ by ext; simp [← H.map_comp]; congr 2; exact freeAb.hom_ext (by
+  (bijective_iff_of_comm_sq (fun _ ↦ by ext; simp [← H.h_map_comp]; congr 2; exact freeAb.hom_ext (by
     rintro _ ⟨⟨⟨⟩⟩⟩ <;> show _ = _ ⊗ₜ _ <;> simp [u, sigma.sigma_ι, tmul_sub,
     ← Category.assoc, ← ofHom_comp, (· ◁ ·)] <;> rfl)) (b _) (b _)).2 (.piMap fun _ ↦ h ..)) S))

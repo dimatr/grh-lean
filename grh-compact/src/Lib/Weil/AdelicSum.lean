@@ -114,15 +114,15 @@ instance isSchwartzBruhat_boxIndicator : IsSchwartzBruhat S (boxIndicator n S) :
 
 namespace IsSchwartzBruhat
 
-lemma comp {m} [Fintype m] {A : Matrix n m _} B (k : ∀ y, B *ᵥ A *ᵥ y = y) y :
+lemma isSchwartzBruhat_comp {m} [Fintype m] {A : Matrix n m _} B (k : ∀ y, B *ᵥ A *ᵥ y = y) y :
     IsSchwartzBruhat S (Ψ <| A *ᵥ · + y) := by use ?_, hΨ.2.comp_continuous (by fun_prop) <;> grind
   [mulVec_smul, → IsCompact.image, show Continuous fun z ↦ B *ᵥ (z - idem S • y) by fun_prop]
 
 instance comp_add y :
-  IsSchwartzBruhat S (Ψ <| · + y) := by simpa using comp (A := diagonal 1) 1 (by simp) y
+  IsSchwartzBruhat S (Ψ <| · + y) := by simpa using isSchwartzBruhat_comp (A := diagonal 1) 1 (by simp) y
 
 instance comp_mulVec (g : GL n _) :
-  IsSchwartzBruhat S (Ψ <| g.1 *ᵥ ·) := by simpa using comp g.2 (by simp) 0
+  IsSchwartzBruhat S (Ψ <| g.1 *ᵥ ·) := by simpa using isSchwartzBruhat_comp g.2 (by simp) 0
 
 /-- Let Ψ be Schwartz–Bruhat above S and t a finite idele, with Ψ(x+y) = Ψ(x) when Ψ(x) ≠ 0 and
 t⁻¹y is integral on S. Then Ψ is a finite sum of Ψ(q) times the coset functions `cosetIndicator`

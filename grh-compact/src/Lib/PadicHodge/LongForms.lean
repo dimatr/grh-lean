@@ -35,8 +35,8 @@ open AutChar DoubleCoset Finset Fintype IsUltrametricDist LValueData Matrix Leve
   QuotientGroup Real Submodule Data.Pair
 
 variable {P} {D : Data P} {l : ℕ} [Fact l.Prime] {E κ n : Type} [Fintype n] {X :
-  LValueData D.E n} {m}
-  {q : D.Pair} {ϑ} {F : Gf D.E (Fin m) → X.auxPair.FormV} (H : q.IsFlat (Fin m)) {p q₂ q₃ : D.Pair}
+  LValueData D.data_E n} {m}
+  {q : D.Pair} {ϑ} {F : Gf D.data_E (Fin m) → X.auxPair.FormV} (H : q.IsFlat (Fin m)) {p q₂ q₃ : D.Pair}
 
 open IsMulCommutative in
 /-- Let K ⊂ U(1)(𝔸_f) contain the principal level at places w_i ∈ S, with trivial stabilisers, and n
@@ -103,7 +103,7 @@ characters matching. Some integral test form at l pairs with the theta kernel to
 times three norms `Data.Pair.intAlgPart` times the rank-12 kernel of monomial α. -/
 lemma exists_test_form_inner_kernelForm (H : q.IsFlat (Fin (2 * p.z - 20))) (H₂ : q₂.IsFlat (Fin 4))
   (H₃ : q₃.IsFlat (Fin 4)) {j α b} [PadicPlace l] (hE : p.IsRankOne j) (ϑ : D.Twist) (hl :
-  l.Coprime ϑ.levelNorm) x₀ : let X := lValueData hE.1 ϑ; let u := @.one P D; (∀ τ, ∑ i, α (τ, i,
+  l.Coprime ϑ.levelNorm) x₀ : let X := lValueData hE.1 ϑ; let u := @.tameChar_one P D; (∀ τ, ∑ i, α (τ, i,
       ()) = X.jetDeg τ) → b * ((lValueData H₂.2 ϑ).auxPair.auxPair_b * (lValueData H₃.2 u).auxPair.auxPair_b) *
       (lValueData H.2 u).auxPair.auxPair_b = X.auxPair.auxPair_b → ∃ Ξ, (∀ g, inner ℂ Ξ (X.kernelForm g) *
       (stdClassSum X.lValueData_chosenLevel 1 ^ 3 * P.vacuumScale D.s ^ (2 * p.z - 20 + 8)) = (∏ τ, (X.jetDeg
@@ -180,7 +180,7 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
       norm_cast; grind
   choose _ c₃ H₃ using Z
   obtain ⟨⟨γ, g, G⟩, V, e⟩ := o.2 j, IsAlgClosed.exists_pow_nat_eq (∏ χ, Pair.intAlgPart (H₃ χ).2
-    .one * (Pair.intAlgPart (H₁ χ).2 .one * (t * q₂.intAlgPart H₂.2 .one))) f.card_pos
+    .tameChar_one * (Pair.intAlgPart (H₁ χ).2 .tameChar_one * (t * q₂.intAlgPart H₂.2 .tameChar_one))) f.card_pos
   let N := Nat.card (StdClasses (n := Unit) D.chosenLevel)
   have K (l : PrimePadicIso) [PadicPlace l.1] : let ϑ := (θ l).powTwist j; ∃ Ξ,
       AuxPair.IsTestForm _ l.1 Ξ ∧ ‖ιₚ V‖ *
@@ -200,12 +200,12 @@ lemma heightLe_inv_ratio {θ} (o : D.IsFitFamily θ) (j : D.LiftIndex) (p : D.Pa
     grw [exp_add, exp_nsmul, ← show ‖ι.2 (N * _)‖ ≤
       _ from ((G ι).2 p hE).rank_one_bound _ A (b 1) (b _)]
     simp [rpow_def_of_pos, ι.1.2.pos, exp_neg, ratio_ne_zero_and_real, field, -map_natCast, N,
-      ← span_singleton_smul_eq (left_ne_zero_of_smul (trivialLift_ne_zero H .one)).isUnit
+      ← span_singleton_smul_eq (left_ne_zero_of_smul (trivialLift_ne_zero H .tameChar_one)).isUnit
       (LValueData.trivialLift _), starProjection_singleton, ↓← Pair.pair_trivialLift.eq_1] at this ⊢
     grw [this]; ring_nf; rfl, Filter.eventually_atTop.2 ⟨⌈D.x₁⌉₊, fun U hU ↦ by
     simp [dirCost, forcedPart, sum_mul, mul_sum, (filter ..).sum_comm, mul_assoc,
-      D.primeSum_eq_sum_localAsk hU, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.a)]
-    grw [g, (D.le_of_hasLogBound : D.x ^ 999 ≤ D.B₀)]; linarith; simp⟩⟩).mono (add_sub_cancel ..).le
+      D.primeSum_eq_sum_localAsk hU, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.data_a)]
+    grw [g, (D.le_of_hasLogBound : D.x ^ 999 ≤ D.B₀)]; linarith; simp⟩⟩).heightLe_mono (add_sub_cancel ..).le
     fun ι ↦ ?_
   have := @ratio_ne_zero_and_real
   have := @NeZero.ne ℕ
@@ -360,7 +360,7 @@ lemma heightLe_liftVolume_ratio {θ} (O : D.IsFitFamily θ) (j : D.LiftIndex) :
   HeightLe (D.rowDim * (D.data_k * (D.logB * D.B₀ - D.dirCost))) fun ι ↦
   D.liftVolume 1 j / D.liftVolume (θ ι) j := (O.denominator_le j).elim fun β ⟨g, g'⟩ ↦ by
   rw [D.finrank_rows_eq_finrank_goodForms j, liftVolume, show TameChar.pow _ j =
-    .one by rw [TameChar.pow]; congr <;> apply one_pow]
+    .tameChar_one by rw [TameChar.pow]; congr <;> apply one_pow]
   obtain ⟨γ, A, gl, H, ad, sur, tst, int, S⟩ := exists_comparison_forms j
   have d ϑ := finrank_range_of_inj (f := D.goodLift ϑ j) (by simp [auxLift_injective])
   replace tst ϑ y :=
@@ -448,7 +448,7 @@ lemma exists_baseLevel {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data P} {r n
       g))) fun i ↦ HasParahoricType.hasProductLabel ((forms ..).subtype.domRestrict _) (by simp)
       (a.trans_ne (h₀ ∘ congrArg _) <| piTensorElem_apply_eq_zero i ·)
       (D.hasParahoricType_chosenGLRep (A (.inl i) · ▸ rfl)) (.of_lt_imp_ne (by simp))
-      (by simpa using h.isLabel_twistedLabel i)).twist_avatar (.inv (μ := O.a)) _ _ (by
+      (by simpa using h.isLabel_twistedLabel i)).twist_avatar (.hasWeight_inv (μ := O.a)) _ _ (by
       clear * -; grind only [O.rank_lt]) h (by simp)), normalisedRep_quadratic_on_inertia h hQ he hR
       fun i ↦ ⟨?_, fun k _ a _ ↦ congr($(A _ _ ▸ levelSpace_levelOf_apply u.2 _ ⟨_,
       (Subgroup.mulSingle_mem_pi ..).2 fun _ ↦ (mem_rangeParabolic_iff _).2 fun _ _ _ ↦
@@ -501,7 +501,7 @@ lemma exists_eventually_no_eigenvalue_one {T : AbsGal D → Matrix n n (PadicAlg
   simpa [e, mul_assoc, ← sub_one_mul, NNReal.eq_iff, hy (j - i) (by grind), ← pow_sub_mul_pow
     y a.le] using valuation.map_one_sub_of_lt (H i)
 
-variable [PadicIso ℓ] [Fintype r] [Nonempty n] {O : AuxPair D.E r n} {x : Isotypic (stdSpace _
+variable [PadicIso ℓ] [Fintype r] [Nonempty n] {O : AuxPair D.data_E r n} {x : Isotypic (stdSpace _
   n) (O.κ, O.detExp)} {f} (hf : f ∈ x.1) (h₀ : f ≠ 0) (h : ∀ g,
   (normalisedRep O x.galRep g).1.charpoly.IsRoot 1)
 include hf h₀ h
@@ -762,7 +762,7 @@ This file: A twist-free row gives traces of lifts; every good eigensystem has a 
 
 
 open Matrix Polynomial Fintype Filter Data AutChar Classical LinearMap Space Subtype Finset
-variable {P} {D : Data P} {r n} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {ℓ} [ThePrime ℓ]
+variable {P} {D : Data P} {r n} [Fintype r] [Fintype n] {O : AuxPair D.data_E r n} {ℓ} [ThePrime ℓ]
   (ι : PadicIso ℓ)
 
 /-- Given an auxiliary pair O, with character μ, labels c apt for the trivial twist, and a
@@ -775,7 +775,7 @@ lemma exists_row_for_all_twists {c} (hO : IsApt O c 1) b J R (h :
   b ·.w 1) (nhds (R g).1.trace)) (hJ : IsRowType D (card r) O.rankDiff fun σ ↦
   (J σ).map (· - ((card r - O.rankDiff) / 2 - cmSign σ * O.weight (.mk σ)))) : ∃ T, HasRow O b T :=
   have ⟨N', a, ha⟩ : 2 ∣ card n ∧ 2 ∣ (card r - O.rankDiff : ℤ) := by grind [IsApt]
-  ⟨_, ⟨_, (h.twist_avatar O.hasWeight.inv 0 a (by grind [IsApt]) hO (hO.tame_part_eq.rec
+  ⟨_, ⟨_, (h.twist_avatar O.hasWeight.hasWeight_inv 0 a (by grind [IsApt]) hO (hO.tame_part_eq.rec
     (by aesop))).isRow hO (by simpa [HasWeight.toAlgebraic, IsHeckeOfType.isHeckeOfType_toAlgebraic, cmSign,
     apply_ite, ha, sub_eq_add_neg] using hJ)⟩, @fun ϑ V _ _ S h₃ hy f U σ ↦ by
   simp [trace_eq_neg_charpoly_nextCoeff (S _).1, nextCoeff, O.rank_lt.ne_zero, TameChar.invAvatar]
@@ -783,8 +783,8 @@ lemma exists_row_for_all_twists {c} (hO : IsApt O c 1) b J R (h :
     (.neg (.mul _ (U.tendsto_charpoly_coeff ..)))) (.add (.mul _ (.mul _ (s σ))) _)
   any_goals apply tendsto_mostFrobeniiAt (g := σ) _
   filter_upwards [eventually_mostFrobenii (f.2.and (eventually_notMem_star_notMem ℓ
-    (.image V.placeAt ⊤))), (ϑ.hasWeight.inv.toAlgebraic 0 0).eventually_avatar_frob,
-    (O.hasWeight.inv.toAlgebraic 0 a).eventually_avatar_frob] with x ⟨u, o, _, hl⟩ d d'
+    (.image V.placeAt ⊤))), (ϑ.hasWeight.hasWeight_inv.toAlgebraic 0 0).eventually_avatar_frob,
+    (O.hasWeight.hasWeight_inv.toAlgebraic 0 a).eventually_avatar_frob] with x ⟨u, o, _, hl⟩ d d'
   choose _ z s E v using u x.prime_q
   have k T :=
     (smul_left_inj f.1).1 ((isSphericalWith_of_heckeSplit z v).2 T ▸ (hy _ ‹_› (by aesop)).2 T)
@@ -803,7 +803,7 @@ some T is a row for the untwisted j-th auxiliary pair and p, serving all twists 
 
 Galois representations of theta lifts: irreducible block plus string. -/
 lemma exists_hasRow_auxPair {p} (H : D.goodForms (D.spaceW D.m) ⊓ D.eigenPart _ p ≠ ⊥) (j :
-  D.LiftIndex) : ∃ T, HasRow (D.data_auxPair .one j) (p ⟨·, ·⟩) T := by
+  D.LiftIndex) : ∃ T, HasRow (D.data_auxPair .tameChar_one j) (p ⟨·, ·⟩) T := by
   obtain ⟨⟨z, ⟨hz, hp⟩, z0⟩, d, κ, hκ⟩ := (Submodule.ne_bot_iff _).1 H,
     exists_isHCParam_of_hasGap D.hasGap_signsY_paramW
   let L := (AlgForm ..).subtype ∘ₗ ((D.spaceW D.m).toAlgForm hκ).1
@@ -1176,7 +1176,7 @@ lemma exists_mFoldTwist_selmerLengthLe {P} (D : Data P) ℓ [ThePrime ℓ] (ι :
   exacts [mem_obeying.1 h _ (.inl (by simpa [unionWithConj] using! H)), mem_obeying.1 h _ (.inr ⟨_,
     ⟨v, rfl⟩, mapRel _ f, fun z a ↦ funext fun i ↦ (forall_dual_apply_eq_zero_iff O _).1 fun l ↦ by
     simpa [← smul_toAlgebra, mapRel, linearCombination, ↓sum_mapRange_index, sum] using congrFun
-      (hf _ (crysCocycles.map a ((l.restrictScalars _).compLeft _) fun g ↦ by simp [funext_iff,
+      (hf _ (crysCocycles.crysCocycles_map a ((l.restrictScalars _).compLeft _) fun g ↦ by simp [funext_iff,
       twistRep, mulVec, dotProduct, ← smul_toAlgebra, by simpa [← k] using
       (s₂.eq_one_of_mem_decompGroup v.2 v.1.isPlaceOver_placeOver g.2)])) i,
     mapDomain_mapRange _ _ _ _ (map_add _)⟩), by simpa [mapRel]]
@@ -1205,7 +1205,7 @@ A twist with few congruences for each prime. -/
 lemma exists_isFitFamily {P} (D : Data P) : ∃ θ, D.IsFitFamily θ := by
   choose R' F' using fun {ℓ} {_ : ThePrime ℓ} {ι : PadicIso ℓ} (p : {p : D.Pair × D.LiftIndex //
     p.1.IsRankOne p.2}) ↦ exists_row_for_all_twists ι (isApt_rank_one 1 p.2) 1 (fun _ ↦ {0}) 1 (by
-    have := (@isFiniteTypeAt_char ℓ _ _ D.E _ _ · 1 Unit _ _ continuous_one (by simp))
+    have := (@isFiniteTypeAt_char ℓ _ _ D.data_E _ _ · 1 Unit _ _ continuous_one (by simp))
     simp_rw [← C_1]
     use! continuous_one <;> simp_all [IsTraceNondeg, Matrix.trace, ← Matrix.ext_iff, IsLabelledAt,
       ↓aroots_X_sub_C, isGoodAt_iff]) (by simp) (by use ?_, ?_, ⟨p.1.2, ?_⟩ <;> simp [← cons_zero,
@@ -1268,12 +1268,12 @@ lemma Data.heightLe_volume_ratio_sq {θ} (o : D.IsFitFamily θ) : HeightLe (2 * 
   -- each of the `m` lifts has height `D k (log b B₀ - 𝖴)`; `m k B₀ = budget` and `m k 𝖴 = h_main`
   have lifts : HeightLe (D.rowDim * (D.logB * D.budget - D.mainHeight))
       (∏ j ∈ Icc 1 D.m, fun ι ↦ D.liftVolume 1 j / D.liftVolume (θ ι) j) := (HeightLe.heightLe_prod
-    fun j h ↦ by exact heightLe_liftVolume_ratio o ⟨j, mem_Icc.1 h⟩).mono
+    fun j h ↦ by exact heightLe_liftVolume_ratio o ⟨j, mem_Icc.1 h⟩).heightLe_mono
     (by simp [mainHeight]; field_simp [(HasLogBound.pos D).ne']; rfl) fun _ ↦ le_rfl
   -- the constants have height `2 m² t x ^ 999`
   have consts : HeightLe (2 * (D.logB * D.budget)) fun ι ↦ (‖c (θ ι) / c 1‖ ^ 2 :)⁻¹ :=
-    (const θ o).mono (by simpa using D.le_of_hasLogBound) fun _ ↦ le_rfl
-  exact ((lifts.heightLe_pow 2).heightLe_mul (consts.heightLe_pow D.rowDim)).mono (by grind) fun ι ↦
+    (const θ o).heightLe_mono (by simpa using D.le_of_hasLogBound) fun _ ↦ le_rfl
+  exact ((lifts.heightLe_pow 2).heightLe_mul (consts.heightLe_pow D.rowDim)).heightLe_mono (by grind) fun ι ↦
     (congrArg (‖ι.2 ·‖) (by simp [vol, mul_pow, div_pow, ← pow_mul]; ring)).le
 
 include i hn I hV
@@ -1295,7 +1295,7 @@ lemma Data.heightLe_volume_rows {θ} (o : D.IsFitFamily θ) :
     fun ι j ↦ (I _ ⟨j⟩ _ (o.1 ι)).imp' ((algebraMap ..).mapMatrix · |>.fromBlocks 0 0 ((γ (θ ι) /
     γ 1 : ℂ) • 1)) fun _ ↦ .imp (by grw [·]; simp [← RingHom.map_det, -RingHom.mapMatrix_apply])
     (by simpa [Matrix.one_apply] using! And.intro · fun a ↦ ez a ▸
-    goodProjTranslate_mem_integralForms ⟨j⟩ ((hψ a).1 _ _ ⟨j⟩ (o.1 ι)) 1)).mono (by
+    goodProjTranslate_mem_integralForms ⟨j⟩ ((hψ a).1 _ _ ⟨j⟩ (o.1 ι)) 1)).heightLe_mono (by
     rw [add_right_comm V, add_assoc]; simp [c, field] at *
     grw [(D.le_of_hasLogBound : _ + _ ≤ 4⁻¹ * D.b ^ 3)]; nlinarith [D.logB.exp_pos]) fun _ ↦ le_rfl
   simpa using (norm_inner_le_one _ _ ⟨j⟩
@@ -1311,7 +1311,7 @@ lemma Data.integral_forms_long : D.rowDim * (D.mainHeight - 3 * (D.logB * D.budg
   obtain ⟨⟨θ, o⟩, _, -, Z⟩ := exists_isFitFamily D, D.volume_iota_eq_prod_liftVolume
   -- `(𝔷 θ / 𝔷 1)² (𝔷 1² / 𝔷 θ²) = 1`, heights add, and the height of `1` is `≥ 0`
   have formula : 0 ≤ 2 * (V + _ + _) + _ := ((((heightLe_volume_rows i hn I hV o).heightLe_pow 2).heightLe_mul
-    (heightLe_volume_ratio_sq o)).mono le_rfl (by simp [field]; simp [(Z _).1])).nonneg
+    (heightLe_volume_ratio_sq o)).heightLe_mono le_rfl (by simp [field]; simp [(Z _).1])).nonneg
   linarith [(by gcongr; exact D.le_of_hasLogBound : D.rowDim * D.b ≤
     D.rowDim * (D.logB * D.budget))]
 

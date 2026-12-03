@@ -15,7 +15,7 @@ open Function Space EuclideanSpace Matrix.Norms.L2Operator
 h) is at least the minimum of those of V at g and W at h. -/
 lemma inf_le_firstMinimum_sum {E n n'} [Field E] [CMType E] [Fintype n] [Fintype n'] {s s' g h} {V :
   Space E n s} {W : Space E n' s'} : (V.move g).firstMinimum ⊓ (W.move h).firstMinimum ≤
-  ((V.space_sum W).move (.sum (g, h))).firstMinimum := by
+  ((V.space_sum W).move (.g_sum (g, h))).firstMinimum := by
   simp [↓le_firstMinimum_iff, ne_iff]
   use fun y a ↦ .imp ?_ ?_ <;> intro <;> grw [firstMinimum_le _ (ne_iff.2 ‹_›)] <;> simp_all
     [norm_eq, archCoords, baseLattice, ↓move_vecAtPoint, vecAtPoint, space_sum, comp_def, ← map_inv,
@@ -203,7 +203,7 @@ lemma integral_mul_realConv {Z} [MeasurableSpace Z] {ν : Measure Z} [SFinite ν
 
 lemma realConv_realConv {p} (hp : Integrable p) a : realConv α (realConv p F <| · * (a, 1)) =
   realConv (fun y ↦ ∫ x, α x * p ((x * a)⁻¹ * y)) F := by ext; simpa using
-  (_root_.integral_conv (· * a) o hp (b.comp (_ * ·, _))).2
+  (_root_.integral_conv (· * a) o hp (b.isBoundedMeasurable_comp (_ * ·, _))).2
 
 lemma Space.petersson_realConv_right {F'} (c : IsBoundedMeasurable F') :
   V.petersson F' (realConv α F) = ∫ x, α x * V.petersson F' (F <| · * (x, 1)) :=

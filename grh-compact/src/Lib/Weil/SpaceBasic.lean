@@ -29,7 +29,7 @@ lemma U.mem_range_sum {R} [CommRing R] [StarRing R] {J J' J''} (h : @fromBlocks 
 
 /-- The block diagonal map from the product of the adelic unitary groups of signs s and t to
 that of the concatenated signs is a closed embedding. -/
-@[fun_prop] lemma G.isClosedEmbedding_sum : IsClosedEmbedding (sum : _ → G E (s ⊕ᵥ t)) := by
+@[fun_prop] lemma G.isClosedEmbedding_sum : IsClosedEmbedding (g_sum : _ → G E (s ⊕ᵥ t)) := by
   simp [← isClosedEmbedding_mat.of_comp_iff]
   apply ((by tauto : (fromBlocks · 0 0 ·).uncurry.RightInverse fun M ↦ (M.onFun .inl, M.onFun .inr)
     ).isClosedEmbedding ..).comp (isClosedEmbedding_mat.prodMap isClosedEmbedding_mat) <;> fun_prop
@@ -67,13 +67,13 @@ lemma stdForm_vecAtPoint y z : star (V.vecAtPoint y) ⬝ᵥ stdForm E s *ᵥ V.v
 lemma vecAtPoint_injective : (⇑V.vecAtPoint).Injective :=
   (MulAction.injective V.x⁻¹).comp (@toAdele E ..).injective.comp_left
 
-lemma sum_ratEmbed γ : (V.space_sum W).ratEmbed (U.u_sum rfl γ) = G.sum (V.ratEmbed γ.1, W.ratEmbed γ.2) :=
+lemma sum_ratEmbed γ : (V.space_sum W).ratEmbed (U.u_sum rfl γ) = G.g_sum (V.ratEmbed γ.1, W.ratEmbed γ.2) :=
   G.ext_mat (by erw [mat_ratEmbed]; simp)
 
 lemma sum_vecAtPoint y z : (V.space_sum W).vecAtPoint (y ⊕ᵥ z) =
   V.vecAtPoint y ⊕ᵥ W.vecAtPoint z := by simp
 
-lemma sum_mem_Γ {g} : G.sum g ∈ (V.space_sum W).Γ ↔ g.1 ∈ V.Γ ∧ g.2 ∈ W.Γ := by simp
+lemma sum_mem_Γ {g} : G.g_sum g ∈ (V.space_sum W).Γ ↔ g.1 ∈ V.Γ ∧ g.2 ∈ W.Γ := by simp
 
 lemma signedSpace_eq_reindex [StablyUnram E] {e h} (hV : V.x = (signedSpace E s).x) :
   signedSpace _ t = V.reindex e h := h ▸ by ext : 2; simp_all [signedSpace, reindex]

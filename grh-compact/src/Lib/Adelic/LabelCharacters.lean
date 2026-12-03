@@ -52,7 +52,7 @@ lemma induceClassFn_mem_virtualChars {Z} [CommSemiring Z] [Algebra Z ℂ] (o :
   Surjective (π.comp ρ)) (v : h ∈ virtualChars Z E') : induceClassFn π ρ h ∈ virtualChars Z E :=
   (irreducible_criteria_of_isClassFunction _ fun s y ↦ (o (π y)).elim fun x _ ↦ congrArg (_ * ·)
   (finMean_equiv (MulAut.conj x) (by simp_all [conjCount_conj, isClassFunction_of_mem_virtualChars
-  v]))).2.1 fun χ c ↦ ((c.comp ρ).exists_classInner_eq v).imp fun _ ↦
+  v]))).2.1 fun χ c ↦ ((c.isChar_comp ρ).exists_classInner_eq v).imp fun _ ↦
   .trans (by simpa [apply_ite conj, o.of_comp (f := π), sum_comm, field, card_filter, conjCount,
   mul_div, induceClassFn, c.isClassFunction, ↓o, ite_and, -sum_boole, finMean, Fintype.card_subtype,
   mul_left_comm, index_ker] using congr($π.ker.index_mul_card * classInner _ h))
@@ -101,13 +101,13 @@ lemma IsIrrChar.extend_semidirect (hY : IsIrrChar Y) (hs : ∀ σ g, Y (α σ g)
   inl) = 1 + Nat.card Γ * m) : IsIrrChar fun x : G ⋊[α] Γ ↦ ite (x.2 = 1) (Y x.1) (Φ x) := by
   have ⟨A, n, B⟩ := hY
   apply (irreducible_criteria_of_isClassFunction ℤ _).1 (fun x ↦ ite (x.2 = 1) (Y x.1) 0) _ _ _
-    (A.rec (by aesop)) fun χ a z r ↦ ((a.comp inl).exists_classInner_eq A.mem_virtualChars).elim
+    (A.rec (by aesop)) fun χ a z r ↦ ((a.isChar_comp inl).exists_classInner_eq A.mem_virtualChars).elim
     fun N b ↦ (a.exists_classInner_eq v).imp' (· - N * m) fun M d ↦ ?_
   iterate 4 simp +contextual [A.isClassFunction, isClassFunction_of_mem_virtualChars v,
     field] at *; grind
   have e g : χ (inl g) = χ 1 / Y 1 * Y g := by
     obtain ⟨r, q⟩ := r (inl g), finMean_equiv (.mulRight g) (congrFun rfl) ▸ congr(conj $(B _
-      (a.comp inl).isClassFunction g⁻¹))
+      (a.isChar_comp inl).isClassFunction g⁻¹))
     simp [← finMean_conj, ← A.apply_inv, field] at r z q
     grind [B Y A.isClassFunction, finMean_eq, sum_eq_zero]
   simp [*, mul_assoc, field] at *; grind

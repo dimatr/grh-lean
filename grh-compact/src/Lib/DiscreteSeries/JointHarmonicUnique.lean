@@ -22,12 +22,12 @@ variable {R C ι} [Fintype R] [Fintype C] {ε ε'} {T : @FockDualPair R C ε ε'
 
 /-- If l, l' match for the data (σ, ε, ε', γ, γ'), then l', l match for the swapped data (−σ, ε', ε,
 γ', γ). -/
-lemma IsMatch.isMatch_swap : IsMatch T l l' → IsMatch T.swap l' l := by
+lemma IsMatch.isMatch_swap : IsMatch T l l' → IsMatch T.fockDualPair_swap l' l := by
   grind [IsMatch, pairSign, Units.val_neg, units_natAbs, Units.val_mul]
 
 /-- A joint harmonic P for (σ, ε, ε', γ, γ', l, l') is, with rows and columns exchanged, a joint
 harmonic for (−σ, ε', ε, γ', γ, l', l). -/
-lemma IsJointHarmonic.swap (h : IsJointHarmonic T l l' P) : IsJointHarmonic T.swap l' l P :=
+lemma IsJointHarmonic.isJointHarmonic_swap (h : IsJointHarmonic T l l' P) : IsJointHarmonic T.fockDualPair_swap l' l P :=
   ⟨h.1.isMatch_swap, by grind [FockDualPair.IsJointHighest, T.swap_swap, h.2]⟩
 
 namespace Fischer
@@ -133,7 +133,7 @@ omit [Fintype ι] in
 Σ_{X_bc of sign s} X_ac∂_bc. Then D_abP = 0 if ε_a = ε_b, s·l_b < s·l_a. If E_aaP = Λ_aP, k
 = s·`FockDualPair.relWeight`(a) ≥ 0, then D_aaP = kP and ∂_acP = 0 for X_ac of sign −s. -/
 lemma polarisation_eq_of_isCompactPrimitive {P} (hl : l.Injective) (h :
-  T.oscRows.IsCompactPrimitive l P) (hP : T.swap.IsRowHarmonic P) a (s : ℤˣ) :
+  T.oscRows.IsCompactPrimitive l P) (hP : T.fockDualPair_swap.IsRowHarmonic P) a (s : ℤˣ) :
   (∀ b, ε a = ε b → s * l b < s * l a → T.polarisation P a b s = 0) ∧
   (T.oscRows.glModule_E a a P = (l.lowestKType a : ℂ) • P → let k := s * T.relWeight l a
   0 ≤ k → T.polarisation P a a s = (k : ℂ) • P ∧ ∀ c, T.varSign (a, c) = -s →
@@ -172,7 +172,7 @@ omit [Fintype ι] in
 
 include hm
 
-lemma IsMatch.hasLargeGap {A} (h : A ≤ card ι := by simp) : l.HasLargeGap A := hm.1.mono (by
+lemma IsMatch.hasLargeGap {A} (h : A ≤ card ι := by simp) : l.HasLargeGap A := hm.1.hasGap_mono (by
   grw [gapThreshold, h, ← Fintype.card_congr T.varEquiv]; norm_cast; simp; cases card C <;> lia)
 
 section
@@ -181,7 +181,7 @@ omit [Fintype ι]
 
 lemma IsMatch.sum_cols_le_sum_rows (F : R → ℤ) (G : C → ℤ) (e : (∀ r c, T.IsMatchedPair l l' r c →
   G c ≤ F r) ∧ (∀ r, |T.centredParam l r| < card R - card C → 0 ≤ F r) ∧
-  ∀ c, |T.swap.centredParam l' c| < card C - card R → G c ≤ 0) : ∑ c, G c ≤ ∑ r, F r := by
+  ∀ c, |T.fockDualPair_swap.centredParam l' c| < card C - card R → G c ≤ 0) : ∑ c, G c ≤ ∑ r, F r := by
   trans ∑ r, ∑ c, ite (T.IsMatchedPair l l' r c) (F r) 0; rw [sum_comm]
   all_goals gcongr; obtain ⟨⟨⟩⟩ := (by first | apply hm.3 ‹_› | apply hm.4 ‹_›) <;>
     (try rw [sum_eq_single ‹_›]) <;> grind [IsMatch, HasGap, sum_eq_zero]
@@ -189,16 +189,16 @@ lemma IsMatch.sum_cols_le_sum_rows (F : R → ℤ) (G : C → ℤ) (e : (∀ r c
 /-- Let λ, λ' match, for groups of ranks n, n'. If ξ_r = −ξ'_c, where ξ_r = λ_r − γ + n'/2 and
 ξ'_c = λ'_c − γ' + n/2, then Λ_r − v_r = −(Λ'_c − v'_c), with v, v' the weights of the vacuum 1. -/
 lemma IsMatch.lowestKType_sub_vacuumWeight_eq_neg {r c} (e : T.IsMatchedPair l l' r c) :
-  T.relWeight l r = -T.swap.relWeight l'
+  T.relWeight l r = -T.fockDualPair_swap.relWeight l'
   c := by have k s := (by simpa [← mul_sum, -pairSign] using hm.sum_cols_le_sum_rows (fun j ↦
-  s * (T.swap.varSign (c, j) - ε r * ε j * (l j - l r).sign)) (fun d ↦ s * (ε' c * ε' d * (l' d - l'
+  s * (T.fockDualPair_swap.varSign (c, j) - ε r * ε j * (l j - l r).sign)) (fun d ↦ s * (ε' c * ε' d * (l' d - l'
   c).sign - T.varSign (r, d))) (by refine ⟨?_, ?_, ?_⟩ <;> grind [pairSign, val_mul,
   Units.val_neg])); grind [k 1, k (-1), IsMatch, hm.2.two_mul_lowestKType_sub_vacuumWeight (T :=
-    T.swap)]
+    T.fockDualPair_swap)]
 
 lemma IsMatch.sign_mul_lowestKType_sub_nonneg r (s : ℤˣ) (e :
   card C - card R < ↑s * T.centredParam l r) : 0 ≤ s * T.relWeight l r := by
-  have ⟨i, p, g⟩ := hm.1.mono (h' := card R) (mod_cast by cases card R <;> lia); norm_cast at g
+  have ⟨i, p, g⟩ := hm.1.hasGap_mono (h' := card R) (mod_cast by cases card R <;> lia); norm_cast at g
   let v j := (s * T.centredParam l j + card R - card C) / 2
   let S := Icc 0 (v r)
   have : #{j | v j ∈ S} ≤ #S := by apply card_le_card_of_injOn v <;> intro <;> grind

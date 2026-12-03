@@ -150,15 +150,15 @@ lemma mem_intGL {g} : g ∈ intGL n O ↔ (∀ i j, g i j ∈ O) ∧ ∀ i j, g�
 
 /-- For a ring homomorphism f: O → S, the homomorphism GL_n(O) → GL_n(S) applying f to each
 entry. -/
-def intGL.map (f : O →+* S) : intGL n O →* GL n S := (GeneralLinearGroup.map f).comp (.toHomUnits
+def intGL.intGL_map (f : O →+* S) : intGL n O →* GL n S := (GeneralLinearGroup.map f).comp (.toHomUnits
   (by use! fun k ↦ of (⟨_, (mem_intGL.1 k.2).1 · ·⟩) <;> aesop (add simp mul_apply)))
 
 variable {f : O →+* S} {k : intGL n O}
 
-@[simp] lemma intGL.intGL_map_apply i j : map f k i j = f ⟨_, (mem_intGL.1 k.2).1 i j⟩ := rfl
+@[simp] lemma intGL.intGL_map_apply i j : intGL_map f k i j = f ⟨_, (mem_intGL.1 k.2).1 i j⟩ := rfl
 
-lemma intGL.map_eq_one : map f k = 1 ↔ ∀ i j, f (⟨_, (mem_intGL.1 k.2).1 i j⟩ - ⟨_, (mem_intGL.1
-  (one_mem _)).1 i j⟩) = 0 := by simp [GeneralLinearGroup.ext_iff, ← (map f).map_one, -map_one]
+lemma intGL.map_eq_one : intGL_map f k = 1 ↔ ∀ i j, f (⟨_, (mem_intGL.1 k.2).1 i j⟩ - ⟨_, (mem_intGL.1
+  (one_mem _)).1 i j⟩) = 0 := by simp [GeneralLinearGroup.ext_iff, ← (intGL_map f).map_one, -map_one]
 
 @[simp] lemma mem_span_singleton_iff_exists_mul {a x} : x ∈ O ∙ a ↔ ∃ y ∈ O, x = a * y := by
   simp [Submodule.mem_span_singleton, O.smul_def, mul_comm, eq_comm]
@@ -221,14 +221,14 @@ lemma form_mulVec_mulVec x y : star (g *ᵥ x) ⬝ᵥ J *ᵥ g *ᵥ y = star x �
 
 /-- For a ring homomorphism f commuting with the involutions and carrying J to J', the
 homomorphism U(J) → U(J') applying f to each entry. -/
-def map {J J'} (h : Matrix.map J f = J' := by simp) : U (n := n) J →* U J' := .codRestrict
+def u_map {J J'} (h : Matrix.map J f = J' := by simp) : U (n := n) J →* U J' := .codRestrict
   ((GeneralLinearGroup.map f).comp (U J).subtype) _ fun g ↦
   h ▸ by erw [mem_U, ← map_conjTranspose_mul_mul f hf, g.2]
 
 variable {f}
 
 lemma mem_range_map (inj : Injective f) (hJ : IsUnit J) {J'} (h : J.map f = J') {g M}
-  (e : M.map f = ↑g) : ∃ k, k.1.1 = M ∧ map f hf h k = g := ⟨of hJ _
+  (e : M.map f = ↑g) : ∃ k, k.1.1 = M ∧ u_map f hf h k = g := ⟨of hJ _
   (map_injective inj (by grind [map_conjTranspose_mul_mul, mem_U])), rfl, Subtype.ext (ext e)⟩
 
 /-- For x in GL_n(R) with xᴴJx = J', the isomorphism U(J') ≅ U(J), g ↦ x g x⁻¹. -/
@@ -243,7 +243,7 @@ def u_det (hJ : IsUnit J.det) : U J →* unitary R := .mk' (fun g ↦ ⟨_, by
   simpa [unitary, mul_comm, mul_assoc, hJ.mul_eq_left] using congr($(g.2).det)⟩) (by simp)
 
 lemma continuous_map [TopologicalSpace R] [TopologicalSpace S] (hf : Continuous f := by fun_prop)
-    {h J' h'} : Continuous (map f h h' : U J → U J') := .subtype_mk (by simp; fun_prop) _
+    {h J' h'} : Continuous (u_map f h h' : U J → U J') := .subtype_mk (by simp; fun_prop) _
 
 end U
 
@@ -360,7 +360,7 @@ def IsProfiniteRing R [CommRing R] := ∀ x : ℕ → R, ∃! L, ∀ M ≠ 0, �
 
 /-- The endomorphism of the unitary group {g : gᴴg = 1} over R given by applying entrywise a
 ring endomorphism σ commuting with the involution. -/
-abbrev U.mapEnd {σ} hσ := (map σ hσ : Monoid.End (U (1 : Matrix n n R)))
+abbrev U.mapEnd {σ} hσ := (u_map σ hσ : Monoid.End (U (1 : Matrix n n R)))
 
 lemma twistedNorm_conj (τ : G →* G) p {y} (h : τ^[p] y = y) δ : twistedNorm τ p (y⁻¹ * δ * τ y) =
   y⁻¹ * twistedNorm τ p δ *

@@ -211,7 +211,7 @@ lemma ReadsAt.sourceTerm_localDatum {E} [Field E] [CMType E] [WeilData E] {n a b
   ext; simp [frameAt_homSource, stdForm, entrywise, vecToMat, sum_prod_type, diagonal,
     apply_ite]; ac_rfl
   simp [e, stdDatum, blocks_spec, ↓mul_fromCols, forall_and, prod_ite_zero, fun z ↦
-    (⟨(·.mul A.spec.1), (by simpa [-mul_fromCols, A.spec] using IsIntMatrix.mul · A.spec.2.1)⟩ :
+    (⟨(·.isIntMatrix_mul A.spec.1), (by simpa [-mul_fromCols, A.spec] using IsIntMatrix.isIntMatrix_mul · A.spec.2.1)⟩ :
     IsIntMatrix O z ↔ ∀ i : a, _)]
   split_ifs <;> tauto
 

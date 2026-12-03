@@ -34,7 +34,7 @@ lemma exists_integrable_kernel_bound {y y'} (r : y ∈ U₁.rapidFunctions) (r' 
   y' ∈ U₂.rapidFunctions) {b₁ b₂ : AutChar E} {K : fockSpace s → _ → _ → ℂ} (h : ∃ B N C, ∀ v g z,
   weightedNorm N v ≠ ⊤ → ‖K v g z‖ * A.height z ^ 0 ≤ C * (weightedNorm N v).toReal * (U₁.space_sum
   U₂).height g ^ B) (hK : ∀ v, Continuous ↿(K v) := by fun_prop) : ∃ N C, ∀ v, weightedNorm N
-  v ≠ ⊤ → let F q := y q.1.1 * y' q.1.2 * (b₁.1 q.1.1.det * b₂.1 q.1.2.det)⁻¹.1 * K v (.sum q.1) q.2
+  v ≠ ⊤ → let F q := y q.1.1 * y' q.1.2 * (b₁.1 q.1.1.det * b₂.1 q.1.2.det)⁻¹.1 * K v (.g_sum q.1) q.2
   Integrable F ((U₁.quotMeasure.prod U₂.quotMeasure).prod A.quotMeasure) ∧ ∀ q, ‖F q‖ ≤
     C * (weightedNorm N v).toReal := by
   obtain ⟨⟨⟨⟩, r⟩, ⟨⟨⟩, r'⟩, B, N, C, h⟩ := r, r', by simpa using h
@@ -66,7 +66,7 @@ lemma one_square {k₁ k₂ d k Φ₁ Φ₂ k' Φ₁' Φ₂' I} {a b ν 𝔪 χ 
                          U₁ A (a i) Φ₁ (Pi.single x.toCols₁ 1) _ (k !d)
   let v i y := modLift A' U₂ (a i) Φ₂' (Pi.single y.toRows₂ 1) _ (k₂ !d) ∘ₗ
     modDescent _ _ (b i) Φ₁' (Pi.single y.toRows₁ 1) (k₁ !d) (k' !d)
-  ∃ C κ, ∀ i, ∃ c ≠ 0, ‖c‖ ^ 2 = C * lValueProd (𝔪 i).places (ν i) e ∧
+  ∃ C κ, ∀ i, ∃ c ≠ 0, ‖c‖ ^ 2 = C * lValueProd (𝔪 i).modulus_places (ν i) e ∧
     ∀ f (l : _ →ₗ[ℂ] ℂ), SquareLaw (χ i) σ (κ / c) (l <| u i · f) (l <| v i · f) := by
   intro u v; obtain ⟨C, _, h₀, H⟩ :=
     exchange_theorem (U₁.space_sum U₂) A A' σ hs he hn hμ (weightedNorm_polyVector_ne_top · _)

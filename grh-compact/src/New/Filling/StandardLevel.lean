@@ -100,7 +100,7 @@ lemma IntegralPlace.exists_isLatticeLevel {N} [IsHermUnit (latMiddleGram 𝔰 N)
   let E := inclMatrix A (![inl 𝔰.k₀, inr ()] ⊕ᵥ (inl <| f ·)) * @fromBlocks _ (SplitIndex m ι) _
     (SplitIndex m ι) A !![-1, -N * P.τ; 0, 1] 0 0 (fromBlocks 1 (fromCols 0 (P.τ • 1))
     (fromRows 0 (c • 1)) (fromBlocks 1 0 0 ((-star P.τ * c) • 1)))
-  have hE : IsIntMatrix R E := .mul (by simp) (by simp [*])
+  have hE : IsIntMatrix R E := .isIntMatrix_mul (by simp) (by simp [*])
   let F : HyperbolicBasis ι (latMiddleGram 𝔰 N) m := ⟨E, by
     rw [gram_mul, gram_inclMatrix]
     simp [entrywise, latMiddleGram, diagonal, (f _).2.symm, Subtype.val_inj]
@@ -165,7 +165,7 @@ R, and Λ = 2/md(α). -/
   let Y := V.1.submatrix id (σ ∘ inr)
   have w t (a : t ∈ intVectors R _) : Y *ᵥ t ∈ W := by
     have z a j := z a (σ (inr j)) (by simp)
-    have r := hx.1.isIntMatrix_inv.mul (N :=
+    have r := hx.1.isIntMatrix_inv.isIntMatrix_mul (N :=
       F.orthonormalPart * Y) (by simp [mul_apply, G.1 _, Y, hV.isIntMatrix _])
     have : (u⁻¹.1.1 - 1) * N * Y = 0 := Matrix.ext (Sum.rec (z <| inr <| inr ·) fun i j ↦ by
       rw [Matrix.mul_assoc, mul_apply]
@@ -173,7 +173,7 @@ R, and Λ = 2/md(α). -/
         fun a ↦ show (N * Y) (eStar a) j = 0 from z (inr (inl a)) j])
     simp [N] at this
     simpa [*, W, ← smul_neg, (Matrix.ext (z <| inl ·) : v * Y = 0), -fromRows_mulVec] using!
-      And.intro (r.mulVec a) (((inv_mem hk).2.mul r).isIntMatrix_neg.mulVec a)
+      And.intro (r.mulVec a) (((inv_mem hk).2.isIntMatrix_mul r).isIntMatrix_neg.mulVec a)
   refine ⟨P.contentIndex 0 ∘ Yᴴ.mulVec, by fun_prop, fun u ↦ ⟨le_iInf (exists_content · |>.elim
     fun t ⟨r, a, b, f⟩ ↦ .trans_eq (ENNReal.inv_le_inv.2 (md_le_volume (u := star t) fun x k ↦
     ⟨_, w (x • star r) (by simp [k, a _]), by simp [← b, ← star_dotProduct_star, dotProduct_mulVec,

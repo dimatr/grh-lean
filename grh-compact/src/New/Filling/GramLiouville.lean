@@ -73,7 +73,7 @@ lemma sublatticeDisc_mul_index_sq_le (c : s = finrank E V) (e : colSpan x ≤
     A by simpa [finAdeleMat_conjTranspose] using congr($fᴴ * $f), genIndex_det_conj, f] at *
   simp [← Matrix.mul_assoc]; intro i k
   obtain ⟨p, A, rfl⟩ := by simpa [genIndex.apply_eq_zero_iff, ← A.isUnit_iff_isUnit_det] using h
-  rw [← submoduleIndex_colLattice_intVectors (by simpa [← Matrix.mul_assoc, o] using j.mul i)] at *
+  rw [← submoduleIndex_colLattice_intVectors (by simpa [← Matrix.mul_assoc, o] using j.isIntMatrix_mul i)] at *
   obtain ⟨⟨z, w⟩⟩ := ne_zero_and_le_of_dvd (h <| by simp [·]) (submoduleIndex_dvd_of_le _ (K' :=
     colLattice ..) (colLattice_le k) le_sup_left), genIndex_pos p.unit
   use by grw [mul_pow, w, Real.sq_sqrt]; bound, by simpa, z.pos

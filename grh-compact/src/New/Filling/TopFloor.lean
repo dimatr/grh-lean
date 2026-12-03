@@ -227,7 +227,7 @@ lemma exists_unit_mem_floorValues a {z} y (e : ⟪Z.besselVector x, Z.besselVect
     obtain c | c | c := x <;> simp [FI.level, i] at l n <;> first | omega | rw [z, mul_zero]; omega
   let c := Units.mkOfMulEqOne _ _ ((r _ z).symm.trans (congr($b.inv_mul i i).trans (by simp)))
   use c⁻¹, (unitriGroup_mulVec_dual (mem_unitriGroup_of_mem_besselU hu) a.2 z).subst
-    (by simpa using! (hx.1.isIntMatrix.mul (N := x⁻¹.1.1 * b.1) (I <| .inl ·) i i)), ⟨_,
+    (by simpa using! (hx.1.isIntMatrix.isIntMatrix_mul (N := x⁻¹.1.1 * b.1) (I <| .inl ·) i i)), ⟨_,
     ⟨by simpa [h.box_eq, X, sub_mul, -mul_assoc] using! (I · i), z⟩, rfl⟩, md_inv c ▸
     volume_setOf_mul_mem c ▸ measure_mono fun _ ⟨w, ⟨j, n⟩, e⟩ ↦ e ▸ (r w n).subst (motive := (·
     ∈ R)) (by simpa [← inv_eq_left_inv ((L.mul_assoc ..).trans k)] using (l.mulVec (v := X *ᵥ
@@ -240,7 +240,7 @@ lemma exists_close_of_inner_ne_zero (e : ⟪Z.besselVector x, Z.besselVector y�
   (F.g⁻¹.1 • ((v * y).1.1 - (u * x).1.1)) :=
   h.box_eq.2.1 ▸ (exists_of_inner_besselVector_ne_zero Z e).imp fun u ⟨a, v, b, k, l⟩ ↦ ⟨a, v, b,
   k, by simpa using mul_mem k (unitaryLevel_le_unitaryLevel_one l), fun i j ↦ mem_ofSize_mono (by
-    simpa [mul_sub] using Γ.hasVecSize_ball (h.box_eq.2.2.2.1.ge (k.1.isIntMatrix.mul l.2 · j)) i)⟩
+    simpa [mul_sub] using Γ.hasVecSize_ball (h.box_eq.2.2.2.1.ge (k.1.isIntMatrix.isIntMatrix_mul l.2 · j)) i)⟩
 
 /-- If `Level.formMajorant` j p q of W_Z is not identically 0, j ≤ ϱ, then in some gauge of depth α:
 `Size.IsHead` holds for p, q; 1/g (if j ≠ 0) and 1/p_i − 1/q_i (i < j) have size 1; Λ^E ≤

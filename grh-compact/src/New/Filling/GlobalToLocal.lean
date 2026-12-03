@@ -68,7 +68,7 @@ lemma sum_frequencies_le [WeilData E] [T.StarStable]
   obtain ⟨D, _, -⟩ := sublatticeDisc_mul_index_sq_le (one_mul 1) _ !![,,] f le_rfl a (K := ⊤) (D :=
     ((∏ v, (1 + ‖Φ v y‖ ^ 2)) * genIndex a.1.det) ^ 2)
     (by erw [det_unique, genIndex_algebraMap]; simp [abs_norm_eq_prod_norm_sq,
-    conj_mul', mul_pow, ← prod_pow]; norm_cast; simp) (by positivity) (.mul .one p) (by simp)
+    conj_mul', mul_pow, ← prod_pow]; norm_cast; simp) (by positivity) (.isIntMatrix_mul .isIntMatrix_one p) (by simp)
   simp [submoduleIndex, -det_unique] at D; grw [ite_eq_left (by tauto), le_of_sq_le_sq D,
     ← ENNReal.ofReal_mul, sqrt_genIndex_le_prod_norm T w,
     ← pow_le_pow_right₀ (mod_cast u) (by simp : 3 ≤ 6), ← (?_ : genIndex a.1.det ≤ denomIndex
@@ -257,7 +257,7 @@ variable {𝔰 : Shape} (S : Filling E 𝔰) (T : Finset (FinPlace E)) [T.StarSt
 /-- The homomorphism from the finite adelic unitary group (lattice basis) to the unitary group
 over the product of the completions at T, taking components at T. -/
 noncomputable def toPlaces :=
-  U.map (evalPlaces T) (star_evalPlaces T · |>.symm) (S.map_splitGram_latMiddle _)
+  U.u_map (evalPlaces T) (star_evalPlaces T · |>.symm) (S.map_splitGram_latMiddle _)
 
 /-- F is a standard level on ∏_{w∈T} E_w (3ϱ+6 further hyperbolic pairs, orthonormal part of
 size |κ| − 6ϱ − 13) with modulus g, and P has the character `Filling.charOnPlaces`. -/
@@ -302,13 +302,13 @@ lemma exists_toPlaces_eq y : ∃ x, S.toPlaces T x = y ∧ S.IsIntegralOff T x �
       f, ← ext_iff, mul_apply, adeleOfLocal_evalPlaces_mul, adeleOfLocal_star,
       mul_comm (star _), -Fintype.sum_sum_type] using! congr(Matrix.map $(mem_U.1 y.2) (adeleOfLocal
       T))⟩, by ext : 3; show evalPlaces T (_ + adeleOfLocal T _) = _; simp, mem_intGL.2
-    (by constructor <;> exact IsIntMatrix.one.add fun _ _ ↦ adeleOfLocal_mem_integralOff T _), by
+    (by constructor <;> exact IsIntMatrix.isIntMatrix_one.add fun _ _ ↦ adeleOfLocal_mem_integralOff T _), by
        constructor <;> simpa [mem_besselU, mem_floorGroup, f] using!
          (congrArg (adeleOfLocal T) <| · · · ·)⟩
 
 lemma mem_unitaryLevel_iff {u} (h : ↑u⁻¹ ∈ integralOff T) : x ∈ unitaryLevel (Ô E) u _ ↔
   S.IsIntegralOff T x ∧ S.toPlaces T x ∈ unitaryLevel O (u.map (evalPlaces T)) _ := by
-  have i (k : x.1 ∈ _) := (k.isIntMatrix.sub .one).isIntMatrix_smul h
+  have i (k : x.1 ∈ _) := (k.isIntMatrix.sub .isIntMatrix_one).isIntMatrix_smul h
   simp [unitaryLevel, mem_intGL, IsIntMatrix, mem_Ô_iff T, Units.smul_def, forall_and] at i ⊢; tauto
 
 lemma mem_latStabilizer_iff : x ∈ S.latStabilizer ↔ S.IsIntegralOff T x ∧ S.toPlaces T x ∈
@@ -457,7 +457,7 @@ lemma IsFillingLevel.isFillingLevel_reduction_eq_iff : S.filling_reduction k = S
 
 lemma IsFillingLevel.psi_simpleRootSum_eq_unipotentChar (h : S.IsIntegralOff T x) :
   P.ψ (F.g⁻¹ * simpleRootSum (S.toPlaces T x)) = S.unipotentChar x := .trans (by simp
-  [hF.g_eq, hF.psi_eq, simpleRootSum, toPlaces, U.map])
+  [hF.g_eq, hF.psi_eq, simpleRootSum, toPlaces, U.u_map])
   (S.charOnPlaces_evalPlaces T (mul_mem hT.1 (sum_mem fun _ _ ↦ h.isIntMatrix _ _)) :)
 
 lemma IsFillingLevel.md_g : P.md F.g = (S.g ^ numInfPlaces E : ℝ≥0∞)⁻¹ ^ 2 := by
@@ -554,7 +554,7 @@ lemma IsFillingLevel.correlation_smul_eq_cosetAmplitude [S.IsAdmissible] [Side] 
   let g x := (((S.toPlaces T (S.termPosition c c x.1) * ·) ⁻¹' F.congGroup) ×ˢ univ).indicator
     fun w ↦ h x (S.ratToInf x.1 * w.2)
   rw [Level.correlation, show weylElem 𝔰.ϱ q * _ = S.toPlaces T (S.termPosition c c'
-    γ) by simp [γ, termPosition_floorGroup_spec u c]; ext : 3; simp [toPlaces, U.map, weylElem,
+    γ) by simp [γ, termPosition_floorGroup_spec u c]; ext : 3; simp [toPlaces, U.u_map, weylElem,
     weylOn, apply_ite (evalPlaces T), -star_algebraMap_finAdele, -Units.val_inv_eq_inv_val]; rfl,
     PiLp.smul_apply, smul_assoc, cosetAmplitude, ← tsum_const_smul'',
     tsum_congr (g := (∫ w, g · w ∂F.groupMeasure.prod volume)) fun x ↦ by

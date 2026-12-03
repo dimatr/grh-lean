@@ -166,7 +166,7 @@ lemma AuxPair.conjKernel_equivariant γ k v g x : O.conjKernel g (stdEmbFin γ *
 /-- For a form Ξ on V, the lift θΞ to W is dim V_λ' · [K₀ : level] times the complex conjugate
 of the descent of conj(F_Ξ) with datum P_{v⁺} ⊗ Υ, where F_Ξ and v⁺ are taken for the
 parameter `AuxPair.paramV`. -/
-lemma AuxPair.theta_eq_smul_star_lift_swap Ξ : O.θ Ξ = (card (WeylIndex n O.κ) * stdLevelIndex
+lemma AuxPair.theta_eq_smul_star_lift_swap Ξ : O.auxPair_θ Ξ = (card (WeylIndex n O.κ) * stdLevelIndex
   O.levelGroup : ℂ) • star (Space.lift O.pairThetaKernel.swap
   (O.fockDatum (highestVector _ O.paramV)) (star (ofAlgForm O.paramV 1 Ξ.1))) := by
   ext y; simp [Space.lift, ← integral_conj, -Fintype.card_pi]
@@ -176,4 +176,4 @@ lemma AuxPair.theta_eq_smul_star_lift_swap Ξ : O.θ Ξ = (card (WeylIndex n O.�
     (exists_level_pairWeil _ _ O.auxDatum.2).choose_spec.choose_spec _ (one_mem _) · ·]) y).isAutomorphic_conj)
     (O.conjKernel y) (by simpa [← pairTheta_mul]
     using! congr(star <| pairTheta _ _ O.a O.auxPair_b $(O.pairWeil_fockDatum · 1 _) ⟨_, 1, ·⟩)),
-    classIntegral_eq_classSum (by simpa using! H)]; simp [field, θ, -Fintype.card_pi]
+    classIntegral_eq_classSum (by simpa using! H)]; simp [field, auxPair_θ, -Fintype.card_pi]

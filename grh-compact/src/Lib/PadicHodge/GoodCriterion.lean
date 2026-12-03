@@ -92,7 +92,7 @@ lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : 
   obtain ⟨⟨δ, D, S⟩, ⟨c⟩⟩ := Lift.uniform_period_bound Δ _, p ▸ nonempty_adicBasis _ p
   choose Y V using fun θ N ↦ span_le (p := (periodTensorMap _ _ id).range.comap (.restrictScalars _
     _ ∘ₗ periodTensorMap _ _ id)).2 (fun y a ↦ ⟨_,
-    .symm ((linearFrob_apply (U θ (H θ)).1.isCrystalline_isPotCrys (w.isWeilPair_pow N) (fixedPeriods.map (by simp)
+    .symm ((linearFrob_apply (U θ (H θ)).1.isCrystalline_isPotCrys (w.isWeilPair_pow N) (fixedPeriods.fixedPeriods_map (by simp)
     ((nearOne _).univ_mem' a))).trans (tensorAction_periodTensorMap (fun _ ↦ id_apply _) ..))⟩)
     (nsmul_mem ((S (finBasis ..) (U θ (H θ))).1 1) ((ℓ ^ (k * d)) ^ (n - N)))
   choose G hG using (Y · · |>.exists_finset)

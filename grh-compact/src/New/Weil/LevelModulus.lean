@@ -21,7 +21,7 @@ variable {E n : Type} [Field E] [NumberField E] [IsCMField E] [Fintype n] {𝔪 
 
 /-- Every g in GL_n(O_E/𝔪) is the reduction modulo 𝔪 of an element of K₀ supported on the places
 dividing 𝔪 and their conjugates. -/
-lemma exists_reductionK₀_eq (g : GL n 𝔪.ResRing) : ∃ k, ↑k ∈ Gf.supportedOn n 𝔪.places ∧
+lemma exists_reductionK₀_eq (g : GL n 𝔪.ResRing) : ∃ k, ↑k ∈ Gf.supportedOn n 𝔪.modulus_places ∧
   𝔪.reductionK₀ k = g := by
   choose M hM using (𝔪.reduction_surjective <| g · ·)
   use ⟨_, (atSplits_mem_Kf (by grind [disjoint_places_star]) _).2 fun w ↦ ⟨(isUnit_of_mapMatrix
@@ -68,7 +68,7 @@ lemma Modulus.mem_principalLevel_iff (e : 𝔪.ideal = span {a}) k : k.1 ∈ pri
 /-- The multiplicative character x ↦ ∏_{w∣𝔪} ψ_w(x mod w) of O_E/𝔪, for characters ψ_w of the
 residue fields. -/
 @[simps -isSimp] noncomputable def Modulus.charOfTamePart 𝔪 (ψ : ∀ w : FinPlace E, MulChar (ResField
-  w) ℂ) := MulChar.mk ⟨⟨fun x ↦ ∏ᶠ w : places 𝔪, ψ _ (modulusResidue _ w.2 x), by simp⟩, by simp⟩
+  w) ℂ) := MulChar.mk ⟨⟨fun x ↦ ∏ᶠ w : modulus_places 𝔪, ψ _ (modulusResidue _ w.2 x), by simp⟩, by simp⟩
   (Quot.ind fun _ ↦ (fun ⟨M, _, c⟩ ↦ by simpa [prod_eq_zero_iff, apply_eq_zero_iff] using
   ⟨⟨_, .under .., NeZero.out⟩, le_comap_of_map_le (by simp), algebraMap_ResField_eq_zero.2 c⟩) ∘
   exists_max_ideal_of_mem_nonunits)
@@ -77,17 +77,17 @@ residue fields. -/
 and χ = ∏ψ_w on O_E/𝔪. -/
 def IsTameFor {E : Type} [Field E] [CMType E]
     (𝔪 : Modulus E) (ν : AutChar E) e (χ : MulChar 𝔪.ResRing ℂ) :=
-  Nonempty 𝔪.places ∧ ∃ ψ, ν.HasWeight e ψ ∧ (∀ w, ψ w ≠ 1 ↔ w ∈ 𝔪.places) ∧ χ = 𝔪.charOfTamePart ψ
+  Nonempty 𝔪.modulus_places ∧ ∃ ψ, ν.HasWeight e ψ ∧ (∀ w, ψ w ≠ 1 ↔ w ∈ 𝔪.modulus_places) ∧ χ = 𝔪.charOfTamePart ψ
 
 lemma AutChar.HasWeight.apply_det_eq_charOfTamePart {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν : AutChar E} {e :
-  InfinitePlace E → ℤ} {s : n → _} {ψ} (a : HasWeight ν e ψ) (b : ∀ w ∉ 𝔪.places, ψ w = 1) k :
+  InfinitePlace E → ℤ} {s : n → _} {ψ} (a : HasWeight ν e ψ) (b : ∀ w ∉ 𝔪.modulus_places, ψ w = 1) k :
   ν.1 (detFin s k.1) = 𝔪.charOfTamePart ψ (𝔪.reductionK₀ k).1.det := by
     simp [a.apply_det_eq_prod Subtype.val_injective (by simpa), charOfTamePart, det_apply]
 
 lemma IsTameFor.isTameFor_inv {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν e χ} (h : IsTameFor 𝔪 ν e χ) : IsTameFor 𝔪 ν⁻¹ (-e)
-  χ⁻¹ := by aesop (add simp [IsTameFor, charOfTamePart_apply], safe HasWeight.inv)
+  χ⁻¹ := by aesop (add simp [IsTameFor, charOfTamePart_apply], safe HasWeight.hasWeight_inv)
 
 lemma IsTameFor.isTameFor_mul {E : Type} [Field E] [CMType E] {𝔪 : Modulus E}
     {ν e χ} (h : IsTameFor 𝔪 ν e χ) {μ d} (a : μ.HasWeight d 1) :
@@ -142,7 +142,7 @@ noncomputable def LevelPlaces.levelModulus (S : LevelPlaces E) c (b : _ := true)
   ⟨⟩, ⟨⟩⟩ <;> simp_all [IsPrime.mul_le, pow_le_iff, _root_.prod_places_le_iff, ne_top] <;> grind)
 
 lemma places_levelModulus [IsCMField E] {S : LevelPlaces E} {c : ℕ} [NeZero c] :
-  (S.levelModulus c).places = range (S.chosenPlace ⊕ᵥ S.twistPlace) :=
+  (S.levelModulus c).modulus_places = range (S.chosenPlace ⊕ᵥ S.twistPlace) :=
   Set.ext (·.2.mul_le.trans (by simp [pow_le_iff NeZero.out, _root_.prod_places_le_iff]))
 
 /-- For a place i among the chosen and twist places, the reduction homomorphism from the residue
@@ -155,6 +155,6 @@ matrices over O_E/𝔪 are equal if and only if their reductions at every w_i ar
 lemma Modulus.matrix_ext_modulusResidue {ι} [Fintype ι] {u : ι → FinPlace E} [IsCMField E] {𝔪 :
   Modulus E} (hu : u.Injective) {a b} {x y : Matrix a b _} (e : 𝔪.ideal = ∏ i, (u i).1 := by
   simp [LevelPlaces.levelModulus]) : x = y ↔ ∀ i, let r := modulusResidue 𝔪 (w := u i) (by simp_all
-    [Modulus.places, _root_.prod_places_le_iff]); x.map r = y.map r := by
+    [Modulus.modulus_places, _root_.prod_places_le_iff]); x.map r = y.map r := by
   simp [← ext_iff, @forall_comm ι]; congr!; obtain ⟨⟨⟩, ⟨⟩⟩ := x .., y ..
   erw [Ideal.Quotient.eq]; simp [*, mem_prod_finPlace_iff, ← algebraMap_ResField_eq_zero]; rfl

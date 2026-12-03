@@ -85,14 +85,14 @@ noncomputable abbrev flipSum (V : Space E ι ε) (V'' : Space E _ ε'') := (flip
 /-- The bounded bilinear map combining data on Hom(V,V') and Hom(V',V'') into one datum on
 Hom(V', V⁻ ⊕ V''), the first being carried to Hom(V', V⁻) by a scaled adjoint. -/
 noncomputable def arrowProduct := (V'.hom (flipSum V V'')).boxProd homSigns_sum_target (V₂ := V'.hom
-  V'') ∘L (flipCoords star_normNegOne_mul_self rfl).map (V₁ := V.hom V') (V := V'.hom (flipSpace V))
+  V'') ∘L (flipCoords star_normNegOne_mul_self rfl).std_map (V₁ := V.hom V') (V := V'.hom (flipSpace V))
 
 /-- The Weil operator of (g₂, g₁ ⊕ g₃) on Hom(V', V⁻ ⊕ V''), times a_V(det g₂) a_{V'}(det g₁)⁻¹
 b_{V'}(det g₃) b_{V''}(det g₂)⁻¹ υ(det g₁)^{rk V'} υ(det g₂)^{−rk V}, where a_V = aυ^⌊rk
 V/2⌋. -/
 noncomputable def tripleWeil := (pairChar (rankTwist a ι) (rankTwist a ι') (.fst g, g.2.1) *
   pairChar (rankTwist b ι') (rankTwist b ι'') g.2 * pairChar (upsilonU1 ^ card ι') (upsilonU1 ^ card
-  ι) (g.2.1, g.1)) • (V'.hom (flipSum V V'')).ω (.onHom (g.2.1, .sum (g.1.g_neg, g.2.2)))
+  ι) (g.2.1, g.1)) • (V'.hom (flipSum V V'')).ω (.onHom (g.2.1, .g_sum (g.1.g_neg, g.2.2)))
 
 /-- The linear map induced by `arrowProduct` from the tensor product of the finite parts 𝒲_f of
 Hom(V,V') and Hom(V',V'') to the data on Hom(V', V⁻ ⊕ V''). -/
@@ -154,5 +154,5 @@ lemma arrowTensor_map_liftWeilFin p q r : arrowTensor
 
 lemma theta_tripleWeil_rat_mul f : let F x := (V'.hom (flipSum V V'')).θ (tripleWeil a b x f); ∀ γ ∈
     V.Γ, ∀ δ ∈ V'.Γ, ∀ g g' k, F (γ * g, δ * g', k) = F (g, g', k) := fun γ h@⟨_, e⟩ δ k@⟨_, d⟩ g g'
-  l ↦ by simpa [pairWeil, ← e, ← d, ← G.sum.map_mul] using (pairThetaKer _ _ 1 1).4 (γ' := .sum
-  (γ.g_neg, 1)) k (by simpa [↓sum_mem_Γ, mem_Gamma_iff_ratCoordMatrix] using h) g' (.sum (g.g_neg, l)) f
+  l ↦ by simpa [pairWeil, ← e, ← d, ← G.g_sum.map_mul] using (pairThetaKer _ _ 1 1).4 (γ' := .g_sum
+  (γ.g_neg, 1)) k (by simpa [↓sum_mem_Γ, mem_Gamma_iff_ratCoordMatrix] using h) g' (.g_sum (g.g_neg, l)) f

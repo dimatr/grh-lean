@@ -119,12 +119,12 @@ lemma residueDatum_congr (h : ∀ i p, Valued.v ((y - x) p (w i)) < 1) : residue
 @[simp] lemma reductionK₀_map_modulusResidue 𝔪 {w} h (k : Kf E n) : (reductionK₀ 𝔪 k).1.map
   (modulusResidue _ h) = (Kf.kf_reduceAt w k).1 := by ext; apply_rules [modulusResidue_reduction]
 
-lemma liftFn_eq_residueDatum (hS : places 𝔪 = Set.range w) f :
+lemma liftFn_eq_residueDatum (hS : modulus_places 𝔪 = Set.range w) f :
   𝔪.liftFn ((f fun i ↦ .map · (modulusResidue _ (hS.ge ⟨i, rfl⟩))) ∘ @vecToMat n n' _) =
   residueDatum w f := by ext; simp_all [residueDatum, Modulus.liftFn, idem_mul_mem_Ô,
   @forall_comm ι, Matrix.map, vecToMat, reduceAt, ← residueOrZero_coe, RingHom.codRestrict]; congr
 
-lemma exists_modulus_places_eq (hw : ∀ i j, star (w i) ≠ w j) : ∃ 𝔪, places 𝔪 = Set.range w ∧
+lemma exists_modulus_places_eq (hw : ∀ i j, star (w i) ≠ w j) : ∃ 𝔪, modulus_places 𝔪 = Set.range w ∧
   univ.inf (w · |>.1) ≤ 𝔪.ideal := have h (u : FinPlace E) := u.2.inf_le'.trans
                                      (u.2.prod_le.symm.trans (prod_places_le_iff (u := w)))
   ⟨⟨_, mt (isPrime_bot.inf_le'.1 ·.le) (by simp [(w _).3]), by grind⟩, Set.ext h, le_rfl⟩
@@ -145,7 +145,7 @@ lemma isSchwartzBruhat_residueDatum (hw : ∀ i j, star (w i) ≠ w j) :
 (`Space.name`), at the places dividing 𝔪, of the lift of Ψ from matrices modulo 𝔪,
 applied to the vacuum. -/
 @[simp↓] lemma modDatum_vacVector Ψ : modDatum V V' 𝔪 Ψ vacVector =
-  name _ 𝔪.places (𝔪.liftFn (Ψ ∘ vecToMat)) (vacElem _) := by simp [modDatum, integrated_name]
+  name _ 𝔪.modulus_places (𝔪.liftFn (Ψ ∘ vecToMat)) (vacElem _) := by simp [modDatum, integrated_name]
 
 /-- Let 𝔪 = (ḡ) and let x be a finite adelic vector of Hom(V,V') with gx integral. Then ϱ(αx) of
 the vacuum is ∑_y χ(z_y)·`modDatum` of the indicator of y, over matrices y modulo 𝔪, for
@@ -169,7 +169,7 @@ variable {E n n' : Type}
 
 lemma mul_modKernel_mem_rapidOfLevel [Field E] [CMType E] [Fintype n] [Fintype n'] [WeilData E]
   {s s'} {S : Space E n s} {T : Space E n' s'} {a b 𝔪 N F} (h𝔪 : 𝔪.ideal = .span {N}) {e ψ} [hb :
-  AutChar.HasWeight b e ψ] (hF : F ∈ rapidOfLevel S N) Ψ Q h (hψ : ∀ w ∉ 𝔪.places,
+  AutChar.HasWeight b e ψ] (hF : F ∈ rapidOfLevel S N) Ψ Q h (hψ : ∀ w ∉ 𝔪.modulus_places,
   ψ w = 1 := by simp) : F * (modKernel S T a b 𝔪 Ψ Q · h) ∈ rapidOfLevel S N := by
   obtain ⟨⟨⟨⟩, q⟩, l⟩ := hF
   refine ⟨⟨⟨by fun_prop [modKernel], by grind [modKernel, pairTheta,
@@ -181,7 +181,7 @@ lemma mul_modKernel_mem_rapidOfLevel [Field E] [CMType E] [Fintype n] [Fintype n
 /-- The integer γ + n·[s_c = −1] − s_c ∑_{o(c)<j<n} k(s_c, j): the weight at the basis vector c
 of a staircase with k(η, j) minors of size j and sign η. -/
 def staircaseWeight n [Fintype n] {r} (s o : r → _) (k : _ → ℕ → ℕ) γ c :=
-  (std (R := n) 1 s 0 γ).swap.vacuumWeight (s c) - s c * ∑ j ∈ Ioo (o c) (Fintype.card n), k (s c) j
+  (std (R := n) 1 s 0 γ).fockDualPair_swap.vacuumWeight (s c) - s c * ∑ j ∈ Ioo (o c) (Fintype.card n), k (s c) j
 
 attribute [local simp] Equiv.symm_apply_eq Fin.exists_iff sum_ite Injective ite_and pairSign
 

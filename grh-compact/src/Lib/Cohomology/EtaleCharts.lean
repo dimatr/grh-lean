@@ -14,9 +14,9 @@ variable {C} [Category C] {V X : C ⥤ Type 1} (U : Subfunctor V) {A B : Subfunc
 
 /-- For subfunctors U and W' ⊂ W of V, the map ℤ[W']/ℤ[U ∩ W'] → ℤ[W]/ℤ[U ∩ W]. -/
 abbrev relFreeAb.relFreeAb_restrict : relFreeAb (U.preimage A.ι) ⟶ relFreeAb (U.preimage B.ι) :=
-  map (homOfLe h) (id le_rfl)
+  relFreeAb_map (homOfLe h) (id le_rfl)
 
-attribute [local simp ←] H.map_comp
+attribute [local simp ←] H.h_map_comp
 attribute [local simp] contravariant exists_fin_succ
 
 /-- Gluing: let finitely many W_i ⊂ V lie in an intersection-closed class whose members A have
@@ -25,7 +25,7 @@ agreeing on overlaps come from H^d(V,U). -/
 lemma relFreeAb.exists_glued_class {r F d} S (hS : InfClosed S) (h : ∀ A ∈ S, ∀ n < d,
   Subsingleton (H (relFreeAb (U.preimage A.ι)) F n)) (W : Fin r → _) (hW : ∀ i, W i ∈ S) (hd :
   IsCohomDense F (iSup W ⊔ U)) (x : ∀ _, _) (hx : ∀ i j, .map F (relFreeAb_restrict U inf_le_left) d (x i) =
-  H.map F (relFreeAb_restrict U inf_le_right) d (x j)) : ∃ y, ∀ i, .map F (map (W i).ι le_rfl) d y = x i :=
+  H.map F (relFreeAb_restrict U inf_le_right) d (x j)) : ∃ y, ∀ i, .map F (relFreeAb_map (W i).ι le_rfl) d y = x i :=
   have t {A B D : Subfunctor V} (e : A ⊓ B = D) : ∃ w,
     ShortComplex.ShortExact ⟨relFreeAb_restrict U _, _, w⟩ := (by
    delta toFunctor homOfLe; aesop : range (homOfLe (e ▸ inf_le_right)) =
@@ -38,7 +38,7 @@ lemma relFreeAb.exists_glued_class {r F d} S (hS : InfClosed S) (h : ∀ A ∈ S
       ih _ (by tauto) _ (hx ·.succ ·.succ)
     have m := by simpa [-contravariant] using (pull_hom_contravariant (t (inf_of_le_left
       (iSup_comp_le W succ))).2 (t (iSup_min ..)).2 (.id F) ⟨relFreeAb_restrict U (iSup_mono (by simp)),
-      relFreeAb_restrict U (le_iSup W 0), map (homOfLe (le_iSup ..)) le_rfl, relFreeAb_hom_ext, relFreeAb_hom_ext⟩)
+      relFreeAb_restrict U (le_iSup W 0), relFreeAb_map (homOfLe (le_iSup ..)) le_rfl, relFreeAb_hom_ext, relFreeAb_hom_ext⟩)
     exact have := excision _ (.of_top_le fun _ x _ ↦
         (by simpa using x.2 :).imp (⟨⟨_, ·⟩, rfl⟩) (by aesop)) rfl
       ⟨fun n hn z hz ↦ m.rotate.eq_zero_of_delta_eq_zero (fun _ ↦ ⟨0, sub_eq_zero.1 (by
@@ -53,7 +53,7 @@ sending [(x,y)] to [x] ⊗ [y]. -/
 def relFreeAb.relFreeAb_prod W : relFreeAb (U.preimage (fst _ X) ⊔ preimage W (snd ..)) ⟶ abTensor
   (relFreeAb U) (relFreeAb W) := abCoker.abCoker_desc
   (freeAb.prod .. ≫ abTensor.map (relFreeAb_π U) _ ≫ (abTensor _).map (relFreeAb_π W)) (freeAb.hom_ext fun _ x ↦
-  show mk .. ⊗ₜ mk .. = 0 by cases x.2 <;> [rw [mk_eq_zero]; nth_rw 2 [mk_eq_zero]] <;> aesop)
+  show relFreeAb_mk .. ⊗ₜ relFreeAb_mk .. = 0 by cases x.2 <;> [rw [mk_eq_zero]; nth_rw 2 [mk_eq_zero]] <;> aesop)
 end
 
 -- part: Lib.General.Geometry.EtaleCharts

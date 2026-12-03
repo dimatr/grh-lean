@@ -55,7 +55,7 @@ lemma witt_Ô (hX : IsPrimitiveMatrix (Ô E) X) (hY : IsPrimitiveMatrix (Ô E) Y
   have ⟨c, a, e⟩ := A (Y * L + Mᴴ * Xᴴ * (1 - X * L)) (Lᴴ * Yᴴ) (X * M)
   refine (exists_fixed_orthonormal_frame isProfiniteRing_intAdeles isTameAtLevel_one rfl
     exists_isUnit_sub_star_Ohat.choose_spec ?_ (star a * a).isUnit (by
-    simp [star]) rfl).elim fun T ⟨_, _, _, t⟩ ↦ ⟨U.map _ ?_ ?_ (U.of isUnit_one (a.1 * T) (by simpa
+    simp [star]) rfl).elim fun T ⟨_, _, _, t⟩ ↦ ⟨U.u_map _ ?_ ?_ (U.of isUnit_one (a.1 * T) (by simpa
     [star] using t)), ⟨_, rfl⟩, Matrix.map_mul.symm.trans ?_⟩ <;> simp [*, star, -Matrix.mul_sub]
 
 lemma witt_Ohat_of_orthonormal (h : Xᴴ * (1 : Matrix n n (𝔸f E)) * X = 1) (h' : Yᴴ * (1 :
@@ -148,11 +148,11 @@ variable {m n : Type*} [Fintype m] [Fintype n] {s : n → _} {t : m → ℤˣ} (
 
 /-- The block diagonal embedding of the product of the adelic unitary groups for signs s and t
 into the one for the concatenated signs. -/
-def G.sum : G E s × G E t →* G E (s ⊕ᵥ t) :=
+def G.g_sum : G E s × G E t →* G E (s ⊕ᵥ t) :=
   .prod (.mk' (fun g w ↦ U.u_sum (signMatrix_sum ..) (g.1.1 w, g.2.1 w))
   (by simp [← map_mul, -signMatrix])) ((U.u_sum (by simp)).comp (.prodMap (.snd ..) (.snd ..)))
 
-@[simp] lemma G.mat_sum g : (sum g : G E (s ⊕ᵥ t)).mat = g.1.mat.fromBlocks 0 0 g.2.mat := by bound
+@[simp] lemma G.mat_sum g : (g_sum g : G E (s ⊕ᵥ t)).mat = g.1.mat.fromBlocks 0 0 g.2.mat := by bound
 
 /-- The isomorphism between the adelic unitary groups for signs s and −s that is the identity on
 matrices, since U(J) = U(−J) at each infinite place. -/

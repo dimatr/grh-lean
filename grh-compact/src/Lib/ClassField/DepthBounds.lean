@@ -13,7 +13,7 @@ open Finset _root_.Nat Fin Finsupp IsUltrametricDist MvPowerSeries
 variable {p : ℕ} [Fact p.Prime] {I X R : Type} [CommRing R] {H H' : MvPowerSeries X
   ℂ_[p]} {D D' : X →₀ ℕ} {N k k' r r'} {a : ℂ_[p]} (c : X → _) (g : PowerSeries ℂ_[p]) (w : X → ℕ)
 
-lemma HasLargeSplit.mono : HasLargeSplit N k D r → r' ≤ r →
+lemma HasLargeSplit.hasLargeSplit_mono : HasLargeSplit N k D r → r' ≤ r →
   HasLargeSplit N k D r' := by grind [HasLargeSplit]
 
 lemma HasLargeSplit.hasLargeSplit_mul : HasLargeSplit N k D r → HasLargeSplit N k' D' r' →
@@ -28,7 +28,7 @@ def IsCarriedBy N k H := ∀ α, HasLargeSplit N k α ‖@coeff X ℂ_[p] _ α H
 lemma IsCarriedBy.isCarriedBy_mul (h : IsCarriedBy N k H) (h' : IsCarriedBy N k' H') :
   IsCarriedBy N (k + k') (H * H') := fun α ↦ by
   have ⟨(a, b), _⟩ := H.coeff_mul α H' ▸ exists_norm_finsetSum_le_of_nonempty ⟨(0, α), by simp⟩ _
-  convert ((h a).hasLargeSplit_mul (h' b)).mono <;> aesop
+  convert ((h a).hasLargeSplit_mul (h' b)).hasLargeSplit_mono <;> aesop
 
 /-- Let f_i be finitely many series over ℂ_p in finitely many variables, without
 constant term, s a series, α an exponent.

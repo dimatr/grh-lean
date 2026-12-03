@@ -66,14 +66,14 @@ lemma IsIntMatrix.isIntMatrix_smul {a} : a ∈ R → IsIntMatrix R M → IsIntMa
 
 lemma IsIntMatrix.isInt_transpose : IsIntMatrix R M → IsIntMatrix R Mᵀ := by aesop
 
-lemma IsIntMatrix.one : @IsIntMatrix A _ R n n 1 := by aesop
+lemma IsIntMatrix.isIntMatrix_one : @IsIntMatrix A _ R n n 1 := by aesop
 
 lemma Filling.mem_span_unit_iff {x} : x ∈ R ∙ g.1 ↔ g⁻¹ * x ∈ R := by aesop
 
 lemma IsIntMatrix.mulVec [Fintype n] {v} : IsIntMatrix R M → v ∈ intVectors R n →
   M *ᵥ v ∈ intVectors R m := by aesop
 
-lemma IsIntMatrix.mul [Fintype n] {N} : IsIntMatrix R M → @IsIntMatrix A _ R n l N →
+lemma IsIntMatrix.isIntMatrix_mul [Fintype n] {N} : IsIntMatrix R M → @IsIntMatrix A _ R n l N →
   IsIntMatrix R (M * N) := by aesop
 
 /-- The subring R is stable under the involution of A. -/

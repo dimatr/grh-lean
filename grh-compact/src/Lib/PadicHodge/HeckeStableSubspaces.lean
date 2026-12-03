@@ -15,7 +15,7 @@ definite unitary groups (known result; see Lib.GaloisRep.Main.AvatarCompatibilit
 open Finset Fint Fintype Matrix NumberField Polynomial Submodule LevelPlaces.LevelForm
 
 variable {P} (D' : Data P) (ϑ' : D'.Twist) {D : Data P} (ϑ : D.Twist) {p : D.Pair} {j} (H :
-  p.IsRankOne j) {r n} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {Z : Submodule ℂ O.FormV}
+  p.IsRankOne j) {r n} [Fintype r] [Fintype n] {O : AuxPair D.data_E r n} {Z : Submodule ℂ O.FormV}
 
 /-- For 1 ≤ j ≤ m every good family of labels is apt (`IsApt`) for the j-th auxiliary pair of a
 twist. -/
@@ -45,7 +45,7 @@ lemma trivialLift_mem_range_tupleProj_rank_one :
   have K s Ξ := (Y.inner_trivialLift 1 (Y.auxPair.formAction s Ξ)).trans (.trans (by
     simp [← AuxPair.theta_mul_eq_theta_formAction _ _ (reduceFamily_liftResidue s)]; rfl)
     (Y.inner_trivialLift ..).symm)
-  have (w : FinPlace D.E)
+  have (w : FinPlace D.data_E)
     (g : GL Unit (ResField w)) := congr($(labelChar_X_sub_C (faithfulChar (ResField w)) 1).evalGL
     g).trans ((ite_eq_left (by simp)).trans ((evalGL_detChar ..).trans
       (MulChar.one_apply_coe g.det)))
@@ -56,7 +56,7 @@ lemma trivialLift_mem_range_tupleProj_rank_one :
 /-- If f is an eigenform in rank n for the system Q and r is attached to Q, then r is conjugate
 self-dual on traces: tr r(cgc) = cyc(g)^{1−n} tr r(g⁻¹) for all g, with c complex
 conjugation and cyc the cyclotomic character. -/
-lemma isConjSelfDual_of_attached [ThePrime j] [PadicIso j] {M} {f : Gf D.E n → M → ℂ} {Q} {r :
+lemma isConjSelfDual_of_attached [ThePrime j] [PadicIso j] {M} {f : Gf D.data_E n → M → ℂ} {Q} {r :
   GalRep j _ n} (he : IsEigenform f Q) (hr : Attached Q r) : IsConjSelfDual (Fintype.card n) r :=
   ⟨hr.1, hr.2.1, fun g ↦ by
   cases' e : Fintype.card n with k; simp_all [card_eq_zero_iff]
@@ -80,7 +80,7 @@ attribute [local simp] Units.ext_iff Units.smul_def cycInv in
 /-- Let R satisfy `IsConjSelfDual` for j and `IsFiniteTypeAt` at the conjugate of A. Then it
 satisfies `IsFiniteTypeAt` at A, the jumps of weight κ and rank j pass to A, and a polynomial
 killing inertial s at the conjugate kills (s⁻¹)^c at A. -/
-lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : GalRep ℓ D.E r} {A :
+lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : GalRep ℓ D.data_E r} {A :
   ClosurePlace} (hd : IsConjSelfDual j R) (hf : IsFiniteTypeAt R (conjPlace A)) : IsFiniteTypeAt R A
   ∧ (∀ κ, HasJumpsAt R (conjPlace A) (jumps κ j) → HasJumpsAt R A (jumps κ j)) ∧ ∀ s ∈ inertiaGroup
   _ (conjPlace A), ∀ Q, PolyKillsAt R (conjPlace A) s Q → PolyKillsAt R A (conjGal s⁻¹) Q := by
@@ -89,11 +89,11 @@ lemma local_clauses_of_conjPlace {ℓ : ℕ} [ThePrime ℓ] [PadicIso ℓ] {R : 
     (apply_mem_span_image_of_mem_span (transposeLinearEquiv ..).1 hx))
     (by simpa [← trace_transpose_mul x] using h ·⁻¹))) _ :
     IsTraceNondeg r').exists_conj_of_trace_eq _ (.id ..)
-    (hd.2.comp conjGal ⟨fun _ _ _ ↦ ⟨_, conjGal_conjGal _⟩⟩).hasSemiprimeSpan (by simp [hd.3])
+    (hd.2.isTraceNondeg_comp conjGal ⟨fun _ _ _ ↦ ⟨_, conjGal_conjGal _⟩⟩).hasSemiprimeSpan (by simp [hd.3])
   choose a b d using local_clauses_of_retract cmConj starRingAut.toRingHom (by simp)
     (by simp [conjGal]) (Homeomorph.mk
     ⟨_, _, conjGal_conjGal, conjGal_conjGal⟩).isOpenEmbedding Filter.univ_mem (fun g _ ↦ h g) P.4
-  choose z q t using fun [H : PadicPlaceEmbedding D.E (conjPlace A) ℓ] ↦
+  choose z q t using fun [H : PadicPlaceEmbedding D.data_E (conjPlace A) ℓ] ↦
     (fun e ↦ And.intro (jump_eq_of_pairing (σ := decompRep r' _) hf.2 (dotProductEquiv ..) (-j.pred)
     e (γ := ·) (u := ·)) (hf.2.of_pairing le_rfl _ _ e)) (by simp [r', H.cyclotomicGp_eq_cycChar,
     mulVec_transpose, ← dotProduct_mulVec, @Algebra.smul_def ℤ_[ℓ]])

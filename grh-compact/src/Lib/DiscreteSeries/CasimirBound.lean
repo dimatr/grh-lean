@@ -130,7 +130,7 @@ entry of Λ = λ+ρ−2ρ_c satisfies |Λ_a| ≤ L + n. -/
 lemma abs_lowestKType_le {L : ℕ} (hL : ∀ a, |l a| ≤ L) a : |l.lowestKType a| ≤
   ↑(L + card n) := by grind
 
-lemma HCParam.HasGap.mono : h' ≤ h → l.HasGap h' := by grind
+lemma HCParam.HasGap.hasGap_mono : h' ≤ h → l.HasGap h' := by grind
 
 /-- If l is a parameter of gap h for the signs ε, then the same vector is a parameter of gap h
 for the compact form. -/

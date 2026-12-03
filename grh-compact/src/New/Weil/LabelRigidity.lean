@@ -24,7 +24,7 @@ lemma stdLevelIndex_lastResLevel_eq : ∃ C, ∃ k : ℤ, ∀ ϑ :
   D.MFoldTwist, let w := triangleOrder false ϑ; stdLevelIndex (levelOf _ (D.lastResLevel ϑ)) = C *
     card (D.𝔪 ϑ 0).ResRing ^ k * (D.data_auxPair ϑ 1).gramFactor ^ D.m * w D.m / (w 0 * w 1 ^ D.m) := by
   choose k K using card_parabolic_blockNumber D.RowIndex (Fin _)
-  use D.triangleOrder false 1 0 * (D.triangleOrder false 1 1 / (D.data_auxPair .one 1).gramFactor) ^ D.m,
+  use D.triangleOrder false 1 0 * (D.triangleOrder false 1 1 / (D.data_auxPair .tameChar_one 1).gramFactor) ^ D.m,
     (k 1 - D.t * card D.RowIndex) * D.m - k D.m, fun ϑ ↦ ?_
   let := Prop.linearOrder
   have f n w : _ = Nat.card (GL (D.GridIndex false 0 n) _) :=
@@ -37,7 +37,7 @@ lemma stdLevelIndex_lastResLevel_eq : ∃ C, ∃ k : ℤ, ∀ ϑ :
     relIndex_levelOf, Nat.card_pi, index_pi_univ, div_pow,
     prod_eq_zero_iff, zpow_sub₀, zpow_add₀, zpow_mul, prod_pow,
     -Nat.card_eq_fintype_card, Bool.cond_false, -Bool.cond_eq_ite,
-    @univ_eq_empty (D.levelPlaces .one).TwistIndex _ ⟨nofun⟩]
+    @univ_eq_empty (D.levelPlaces .tameChar_one).TwistIndex _ ⟨nofun⟩]
   field_simp [prod_eq_zero_iff, NeZero.ne]; ring!
 
 /-- For forms x, y of level g on U(Y₀), ⟨ι_ϑx, ι_ϑy⟩ = [K₀ : J_m]·d·⟨ux, uy⟩, where J_m = the level
@@ -69,7 +69,7 @@ This file: Given an injective lift to forms on a definite group, a Hecke eigensy
 primitive label at a chosen place over g. -/
 
 open Matrix Polynomial Finset minpoly
-variable {P n} (D : Data P) {s : D.RowIndex → ℤˣ} (V : Space D.E _ s) [Fintype n]
+variable {P n} (D : Data P) {s : D.RowIndex → ℤˣ} (V : Space D.data_E _ s) [Fintype n]
 
 lemma Data.isEigenform_of_hasHeckePolyAt {M} {f : Gf _ n → M → ℂ} (h0 : f ≠ 0) {Q} (h : ∀ w
     (h : D.IsSplitOffLevel w), HasHeckePolyAt f w h.1 (Q w)) : IsEigenform f Q :=
@@ -134,7 +134,7 @@ set_option backward.isDefEq.respectTransparency false
 π(k)u = kf for k in GL_n(E_w), F(g) = `AuxPair.chosenGLRep`(g at w)u. Then `HasParahoricType` holds:
 integral k preserving the ι-span mod w, with ι-block x, give kf = ψ_w(det x)⁻¹F(x). -/
 lemma Data.hasParahoricType_chosenGLRep {P} (D : Data P) {n} [Fintype n] {r} [Fintype r] {O :
-  AuxPair D.E r n} {S : Submodule ℂ (_ → WeylIndex n O.κ → ℂ)} {π : Representation ℂ _ S} {u i v f}
+  AuxPair D.data_E r n} {S : Submodule ℂ (_ → WeylIndex n O.κ → ℂ)} {π : Representation ℂ _ S} {u i v f}
   (e : ∀ k, (π (atSplit v k) u.1).1 = rightRegular ℂ _ _ (atSplit v k) f) :
   HasParahoricType f v O.incl (if · ∈ Set.range O.incl then 0 else 1) (O.ψ _)⁻¹ (s := 1) 1 fun g ↦
   (O.chosenGLRep π (Pi.mulSingle i g) u).1.1 := by
@@ -147,13 +147,13 @@ lemma Data.hasParahoricType_chosenGLRep {P} (D : Data P) {n} [Fintype n] {r} [Fi
 
 /-- For every eigensystem p and every chosen place x over g, at most one primitive label occurs
 at x in the p-part of the forms on V (`Data.occurringLabels`). -/
-abbrev Data.HasRigidLabels {P} (D : Data P) {s} (V : Space D.E D.RowIndex s) := ∀ p x,
+abbrev Data.HasRigidLabels {P} (D : Data P) {s} (V : Space D.data_E D.RowIndex s) := ∀ p x,
   (D.occurringLabels V p x).Subsingleton
 
 /-- For 1 ≤ j ≤ m, the space W_j satisfies `Data.HasRigidLabels`: at each chosen place over g, at
 most one primitive label of degree r occurs in each p-part of the forms on W_j. -/
 lemma Data.hasRigidLabels_spaceW {P} (D : Data P) (j : D.LiftIndex) : D.HasRigidLabels (D.spaceW
-  j) := fun p x ↦ D.occurringLabels_subsingleton _ (D.auxLift_injective .one) (fun _ h _ a ↦
+  j) := fun p x ↦ D.occurringLabels_subsingleton _ (D.auxLift_injective .tameChar_one) (fun _ h _ a ↦
   D.lifts_auxLift _ h _ a.1 (by simp_all [data_auxPair, levelPlaces, IsSplitOffLevel]; tauto)) x 1 _
   (fun _ ↦ by simpa [auxLift_principalRep] using! D.hasParahoricType_chosenGLRep fun _ ↦ rfl)
   (fun _ ↦ by lia) (by simpa using! D.omega_zpow_mul_pow_eq_one _ rfl) (by simp)

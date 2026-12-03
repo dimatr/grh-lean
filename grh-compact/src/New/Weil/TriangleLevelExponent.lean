@@ -40,7 +40,7 @@ variable {E r n} [Field E] [CMType E] [Fintype n] [Fintype r] [WeilData E] (O : 
 then z is the algebraic form of the lift of y to I_n with datum `AuxPair.fockDatum` at
 `highestVector`. -/
 lemma AuxPair.adjoint_theta_eq_formLift [Nonempty r] {l} (h : O.FitsParams l) {y :
-  O.W.space_Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.θ Ξ)) : z.1 =
+  O.W.space_Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.auxPair_θ Ξ)) : z.1 =
   (stdSpace ..).toAlgForm O.isHCParam_paramV (formLift O.pairThetaKernel (typeKernel l _) _
   (O.fockDatum (highestVector _ O.paramV)) y) := (h.isEdge.isArrow O.a O.auxPair_b O.auxDatum.2).elim fun A
   B ↦ congrArg _ (ext_inner_right ℂ fun Ξ ↦ by erw [a, LevelForm.levelForm_inner_eq_petersson (stdSpace ..)
@@ -88,14 +88,14 @@ noncomputable def AuxPair.gramFactor : ℂ := stdLevelIndex O.levelGroup * Nat.c
 /-- The term ρ(γ)⟨y', R(γ)y⟩ (`cosetTerm`, rank n' = r + t, character μ_j⁰ϑυ^{⌊n'/2⌋}, γ modulo
 elements integral off 𝔪𝔪̄) divided by #(O_E/𝔪)^{n'r}, for 𝔪 = MQ. -/
 noncomputable abbrev Data.rallisTerm j (V : Space _ _ s) (y' y : D.principalForms V) γ :=
-  cosetTerm (card (D.Y 1)) (D.data_auxPair ϑ j).auxPair_b (D.𝔪 ϑ 1).places.conjClosureᶜ y'.1 y γ / card
+  cosetTerm (card (D.Y 1)) (D.data_auxPair ϑ j).auxPair_b (D.𝔪 ϑ 1).modulus_places.conjClosureᶜ y'.1 y γ / card
   (D.Y 1 × D.RowIndex → (D.𝔪 ϑ 1).ResRing)
 
 /-- For each eigensystem p there is a family F such that, for every form y on Y₀ of eigensystem
 p and every split w with w, w̄ not among the chosen places over g, the lift ιy for the
 trivial twist has eigensystem F_w at w. -/
 lemma Data.exists_isSphericalWith_iota p : ∃ F : _ → _, ∀ y ∈ D.eigenPart _ p,
-  ∀ w (h : D.IsSplitOffLevel w), IsSphericalWith (rightRegular ..) h.1 (F w) (D.ι .one y).1 := by
+  ∀ w (h : D.IsSplitOffLevel w), IsSphericalWith (rightRegular ..) h.1 (F w) (D.ι .tameChar_one y).1 := by
   simp [ι, isSphericalWith_toAlgForm_iff, -Subtype.forall]
   rw [← val_last D.m]
   induction' last _ using
@@ -109,7 +109,7 @@ lemma Data.exists_isSphericalWith_iota p : ∃ F : _ → _, ∀ y ∈ D.eigenPar
 /-- Adjointness for 1 ≤ j ≤ m: the class sum inner product of θ_j^* y with a form Ξ on V_j
 equals the Petersson product on W_j of y with the theta lift θΞ for the pair (W_j, V_j). -/
 lemma Data.inner_auxLift y Ξ : inner ℂ (D.auxLift ϑ j y) Ξ = (D.spaceW j).petersson y ((D.data_auxPair ϑ
-  j).θ Ξ) := (exists_theta_to_principalForms ..).choose_spec j.2 Ξ ▸ LinearMap.adjoint_inner_left ..
+  j).auxPair_θ Ξ) := (exists_theta_to_principalForms ..).choose_spec j.2 Ξ ▸ LinearMap.adjoint_inner_left ..
 
 /-- For 1 ≤ j ≤ m there is A ≠ 0 such that, for every tame ϑ, θ_j^* is injective on forms of
 principal level g on W_j, and ⟨θ_j^* y', θ_j^* y⟩ = A·δ·∑_γ R_j(y', y, γ) for such forms,
@@ -120,8 +120,8 @@ lemma Data.auxLift_injective_and_hasSum_inner : ∃ A ≠ 0, ∀ ϑ, Injective (
   HasSum (A * (D.data_auxPair ϑ j).gramFactor * D.rallisTerm ϑ j _ x y ·)
   (inner ℂ (D.auxLift ϑ j x) (D.auxLift ϑ j y)) := by
   obtain ⟨C, hC, H⟩ := rallis_inner_product_euler (S :=
-    D.spaceW j) (D.fitsParams_auxPair .one j).isEdge (by grind [card_rowIndex, card_V])
-  use C * card (WeylIndex (D.Y 1) (D.data_auxPair .one j).κ), mul_ne_zero hC NeZero.out, fun ϑ ↦ ?_
+    D.spaceW j) (D.fitsParams_auxPair .tameChar_one j).isEdge (by grind [card_rowIndex, card_V])
+  use C * card (WeylIndex (D.Y 1) (D.data_auxPair .tameChar_one j).κ), mul_ne_zero hC NeZero.out, fun ϑ ↦ ?_
   let O := D.data_auxPair ϑ j
   obtain ⟨A, f, c⟩ := ((D.fitsParams_auxPair ..).isEdge.isArrow O.a O.auxPair_b O.auxDatum.2).1,
     O.levelIndicator_support_and_normSq
@@ -215,7 +215,7 @@ lemma LValueData.inner_trivialLift_self_eq_L {k} (hM : 2 * k = card n) (hk : 1 <
     places_levelModulus (S := X.1) (c := 1) ▸ isSharp_modDatum (stdSpace
     ..) O.auxPair_b (by simp) _ f (by simp_all [unramified, O]) (by simp [↓c, NeZero.ne])
   have p := by simpa [heckeCoeff, Set.indicator, cpow_neg, ← HeckeChar.atUnif.eq_1] using
-    (hasProd_eulerProd (X.hasWeight.inv.isHeckeOfType.norm_heckeCoeff_le (S := D)) B).div₀
+    (hasProd_eulerProd (X.hasWeight.hasWeight_inv.isHeckeOfType.norm_heckeCoeff_le (S := D)) B).div₀
                  (hasProd_eulerProd A B) (by simp [eulerProd_eq_exp, *])
   obtain ⟨⟨i, P⟩, F⟩ := inner_product_formula (hM ▸ by simpa) O.a O.auxPair_b (U.clean (O.harmonicPoly
     (highestVector _ O.paramV))) o o, (fockPairing_toPoly_toPoly (conj ∘ highestVector O.κ _)
@@ -294,20 +294,20 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   obtain ⟨⟨c₀, _, K₀⟩, ⟨c₁, _, K₁⟩, ⟨c₂, _, K₂⟩, c, _, E⟩ := exists_modKernel_integral_bound
     (Fin D.m) D.CarrierIndex D 0, exists_modKernel_integral_bound (Fin j) (BigIndex j) D 0,
     exists_modKernel_integral_bound (LPlusIndex j) (BigIndex j) D n,
-    exists_modKernel_neg_left (stdSpace D.E (Fin j)) (stdSpace _ (BigIndex j))
+    exists_modKernel_neg_left (stdSpace D.data_E (Fin j)) (stdSpace _ (BigIndex j))
   use D.chosenGroupOrder * D.chosenGroupOrder * c₂ * H * c₀ * conj c₁ *
     c, by simp [ne]; grind [norm_zero]
   intro ⟨u, i⟩ ϑ h Y
   obtain ⟨⟨hL, hY⟩, e⟩ := (Space.exists_short_basis_stdSpace P.cycloConductor_mem_different
     i.1.out).choose_spec, let b := (@hasWeight_liftChar _ D ϑ j).mul_upsilonU1_pow (bigCharExp
-      j); PProd.mk b (b.inv.mul_upsilonU1_pow (.card (BigIndex j)))
-  specialize K₀ (unitModulus _) ϑ.levelNorm 1 (twistedChi_hasWeight ϑ j) .one ⟨⟩ (by simp) 1
+      j); PProd.mk b (b.hasWeight_inv.mul_upsilonU1_pow (.card (BigIndex j)))
+  specialize K₀ (unitModulus _) ϑ.levelNorm 1 (twistedChi_hasWeight ϑ j) .hasWeight_one ⟨⟩ (by simp) 1
   specialize K₁ _ ϑ.levelNorm (conj ∘ Pi.single (inclMatrix _ (inl ∘ inr ∘ inl)) 1 <|
-    (D.𝔪 ϑ 2).modulus_normNegOne • ·) .one e.2 norm_mul_gProd_pow_mem_modulus (by simp [apply_ite]) 1 1
+    (D.𝔪 ϑ 2).modulus_normNegOne • ·) .hasWeight_one e.2 norm_mul_gProd_pow_mem_modulus (by simp [apply_ite]) 1 1
   specialize K₂ _ _ (lPlusDatum ϑ j u) e.1 e.1 norm_mul_gProd_pow_mem_modulus fun _ ↦
     ite_mem.2 ⟨fun _ ↦ sum_mem fun _ _ _ _ _ ι ↦ ((ι.compAddChar _).norm_apply _).le, by simp⟩
   rw [(?_ : Y = (D.chosenGroupOrder * (D.chosenGroupOrder * 1) : ℂ) • stdClassSum
-    (Kf D.E D.CarrierIndex) fun w ↦ stdClassSum (Kf D.E (Fin D.m)) fun v ↦ star
+    (Kf D.data_E D.CarrierIndex) fun w ↦ stdClassSum (Kf D.data_E (Fin D.m)) fun v ↦ star
     ((_ * conj _ : ℂ) • c₂ • modKernelBilin _ _ _ _ _ (1, _) (1, h) _ ∘ (H • linePolyCoords j i)))]
   use fun p _ _ hp ↦ ?_, fun _ φ ↦ let σ := starRingAut.trans φ; by
     grw (transparency := default) [weylNormSq_comp_smul, (sqrt_le_iff.1 (sqrt_weylNormSq_classSum_le
@@ -335,10 +335,10 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   iterate 2 apply weylGauge_classSum_le_one _ (card_classAut_dvd_chosenGroupOrder (by simpa using
     D.nat_le_of_hasLogBound) le_rfl); intro
   rename_i w _; let ι := ιₚ.comp conj
-  choose γ hγ _ using fun {n} [Fintype n] ↦ (exists_mul_mem_integralAbove p · 1 (stdSpace D.E n))
+  choose γ hγ _ using fun {n} [Fintype n] ↦ (exists_mul_mem_integralAbove p · 1 (stdSpace D.data_E n))
   erw [one_smul, star_smul, weylGauge_smul]; use mul_le_one₀ (by
-    simpa [modKernel_embFin_mul (twistedChi_hasWeight ..) .one, by simpa using
-      (modKernel_embFin_mul (L := Fin j) .one e.2 · · 1 1 (γ h)
+    simpa [modKernel_embFin_mul (twistedChi_hasWeight ..) .hasWeight_one, by simpa using
+      (modKernel_embFin_mul (L := Fin j) .hasWeight_one e.2 · · 1 1 (γ h)
       1)] using! norm_mul_le_of_le (@(K₀ _ _ (by simp)).1 p _ ⟨ι⟩ hp (hγ _) (hγ _)
     (by simp)) ((K₁ _ (by simp)).1 _ hp (by simp) (hγ h) (by simp))) (norm_nonneg _) ?_
   erw [← (?_ : (stdSpace ..).weightRep _ 0 _⁻¹ _ = star _), ← weylGauge_embFin,
@@ -347,10 +347,10 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
     (sum_mem_integralAbove 1 1 (by simp) (sum_mem_integralAbove _ _ (hγ i.1.out) (hγ w))) (hγ h)
     ((hQ ..).2 _ fun τ x y ↦ let σ := ι.comp (Φ τ); by simpa [← Matrix.map_mul,
       shortRows, ← transpose_mul, mul_assoc, Function.comp_def] using! ((adeleExtension_mem_intGL σ
-      (hγ i.1.out)).isIntMatrix.mul (N :=
+      (hγ i.1.out)).isIntMatrix.isIntMatrix_mul (N :=
       .map _ (adeleExtension σ)) (norm_adeleExtension_le_one _ <| hL · ·) y x))
   apply star_injective ((map_weightRep conj ..).trans _); ext
-  simp [weylRep, mulVec_eq_sum, RingHom.comp, @starRingEnd_apply D.E, ← modKernelBilin_apply,
+  simp [weylRep, mulVec_eq_sum, RingHom.comp, @starRingEnd_apply D.data_E, ← modKernelBilin_apply,
     -zsmul_eq_mul, mul_left_comm _ c₂, ← mul_sum, ← smul_sum, -coe_units_inv]
   simp_rw [← smul_eq_mul (schur ..), ← map_smul, ← map_sum]
   congr 2; apply (modKernel_embFin_mul e.1 e.1 ..).trans
@@ -400,7 +400,7 @@ then
 |ι F(1)| ≤ 1 for every prime l and every isomorphism ι from ℂ to the algebraic closure of
 ℚ_l. -/
 lemma Data.TameChar.IsIntegralMeasure.norm_apply_one_le {F l} [Fact l.Prime]
-  (ι : ℂ ≃+* PadicAlgCl l) : (@one P D).IsIntegralMeasure F → ‖ι (F one)‖ ≤ 1 := fun ⟨_, _, _, _, a,
+  (ι : ℂ ≃+* PadicAlgCl l) : (@tameChar_one P D).IsIntegralMeasure F → ‖ι (F tameChar_one)‖ ≤ 1 := fun ⟨_, _, _, _, a,
   b⟩ ↦ by simpa [b, twist_one_spec, ← map_sum] using!
     ((@embValRing l _ ⟨complexToCp ι⟩).sum_mem fun _ _ ↦
   a _ l (by simp [levelNorm, twist_one_spec]) (complexToCp ι))
@@ -480,19 +480,19 @@ lemma intAlgPart_eq_mul_L : ∃ A ≠ 0, ∀ ϑ, intAlgPart H ϑ =
   refine ⟨_, ?_,
     fun ϑ ↦ by simp_all [pair_trivialLift, norm_smul, div_eq_iff, mul_pow, range_chosen, levelPlaces,
     ← ϑ.Q.prod_coe_sort, ← mul_assoc, -Fintype.card_pi]; dsimp +instances [levelPlaces, AuxPair.κ]⟩
-  simpa [ne_of_gt, -Fintype.card_pi, H] using (h .one).1
+  simpa [ne_of_gt, -Fintype.card_pi, H] using (h .tameChar_one).1
 
 /-- For a pair p, a tame character ϑ of modulus Q and a sign s = ±1, the ratio `Data.Pair.ratio` of
 twisted to untwisted L-values at ϑ^s and Q is non-zero and real. -/
 lemma ratio_ne_zero_and_real : let r := p.ratio ϑ s; r ≠ 0 ∧ star r =
     r := by simp (disch := simp [funext_iff] <;> grind [p.8 1, Pair]) [ratio,
-  ((ϑ.4.zpow s).inv.hasWeight_mul p.hasWeight.inv).L_ne_zero, p.hasWeight.inv.L_ne_zero]
+  ((ϑ.4.zpow s).hasWeight_inv.hasWeight_mul p.hasWeight.hasWeight_inv).L_ne_zero, p.hasWeight.hasWeight_inv.L_ne_zero]
 
 /-- The ratio ρ(ϑ) of the twisted to the untwisted L-value of the pair p = (ν, z) equals
 `Data.Pair.intAlgPart` at ϑ divided by its value at the trivial twist. -/
-lemma ratio_eq_intAlgPart_div : p.ratio ϑ = intAlgPart H ϑ / intAlgPart H .one :=
+lemma ratio_eq_intAlgPart_div : p.ratio ϑ = intAlgPart H ϑ / intAlgPart H .tameChar_one :=
   (intAlgPart_eq_mul_L H).elim fun _ ⟨_, h⟩ ↦ by
-    simpa [*, ratio] using congr((‖$(h ϑ) / $(h .one)‖ : ℂ)).symm
+    simpa [*, ratio] using congr((‖$(h ϑ) / $(h .tameChar_one)‖ : ℂ)).symm
 
 /-- For a pair p, an index set n fitting p and a tame character ϑ, the normalised value
 `Data.Pair.intAlgPart` at ϑ is a non-zero complex number. -/
@@ -512,7 +512,7 @@ each non-zero y'(ι) is y(ι) times an integer power of the norm of the modulus 
 height at most c'. -/
 lemma IsFitFamily.heightLe_of_eq_zpow_mul {c c' y y' θ} (o : D.IsFitFamily θ) (h :
   HeightLe c y) (hc : c ≤ c') (hy : ∀ ι, y' ι ≠ 0 → ∃ k : ℤ, y' ι = (θ ι).levelNorm ^ k * y ι) :
-  HeightLe c' y' := h.mono hc fun ι ↦
+  HeightLe c' y' := h.heightLe_mono hc fun ι ↦
   (not_or_of_imp (hy ι)).elim (by aesop) (by simp_all [(o.1 ι).norm_natCast_eq_one, -Nat.cast_prod])
 
 variable (p)

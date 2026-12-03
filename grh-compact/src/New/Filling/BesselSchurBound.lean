@@ -79,10 +79,10 @@ lemma convolve_right : IsBoundedMeasurable (convolve F x) :=
 omit [(@volume G _).IsMulRightInvariant] [LocallyCompactSpace G] [PolishSpace G]
   [(@volume G _).IsHaarMeasure] [CompleteSpace E] in
 lemma integrable_smul y : Integrable fun a ↦ x a • F (y * a) :=
-  hx.smul_of_top_left (hF.comp _).memLp_top
+  hx.smul_of_top_left (hF.isBoundedMeasurable_comp _).memLp_top
 
 lemma convolve_assoc (j : Integrable z) : convolve (convolve F x) z = convolve F (convolve x
-  z) := by ext; simpa using (_root_.integral_conv _ j.comp_inv hx.comp_inv (hF.comp _)).2
+  z) := by ext; simpa using (_root_.integral_conv _ j.comp_inv hx.comp_inv (hF.isBoundedMeasurable_comp _)).2
 
 include hν hc hL h2 K hd fx hb ex
 

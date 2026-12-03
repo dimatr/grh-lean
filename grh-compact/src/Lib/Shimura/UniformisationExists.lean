@@ -200,10 +200,10 @@ lemma LineBundle.IsProjEmbedding.nonempty_uniformisation [IsAbelianScheme A] (hN
   have ⟨e, _, L, a, D, i, hu⟩ := (Filter.eventually_and.1 hs).elim (exists_lie_exponential h0) H
     (continuousAt_complexPoint_iff.2 (.imp_right (·.continuousAt) ∘ @hol · · ·))
     (hc (by simp [h0 ▸ hs.self_of_nhds]) (by exact .hasGermAt_comp_hom (by apply_rules [HasGermAt.hasGermAt_lift,
-    (Eq.subst _ hol).comp, analyticAt_fst, analyticAt_snd]) _)).1
-  have K z := (neg_add_cancel z ▸ (((Eq.subst (by aesop) hol).comp a).hasGermAt_exists_isHomogCoords
+    (Eq.subst _ hol).holomorphicAt_comp, analyticAt_fst, analyticAt_snd]) _)).1
+  have K z := (neg_add_cancel z ▸ (((Eq.subst (by aesop) hol).holomorphicAt_comp a).hasGermAt_exists_isHomogCoords
     hN.1).elim fun _ ⟨a, c⟩ ↦ .of_isHomogCoords hN a (c.mp (L.mono (by lia))) :
-    HolomorphicAt (e · |>.1) (-z + z)).comp (by fun_prop)
+    HolomorphicAt (e · |>.1) (-z + z)).holomorphicAt_comp (by fun_prop)
   use e, e.ker.toIntSubmodule, fun y ↦ (exists_point_over _ ((IsAbelianScheme.nsmul_surjective _
     i.1).1 _)).elim fun x h ↦ (OverMorphism.ext h : homMk x (y.w ▸ h ▸ by simp) ≫ _ = y) ▸ by
     simpa using e.range.nsmul_index_mem _, by tauto, fun z ↦ ⟨by simpa [← comp_left] using ((K

@@ -157,7 +157,7 @@ lemma HasIntegralLifts.exists_orthogonal_split {s} {y : Matrix _ (Fin s) E} {f} 
   HasIntegralLifts c γ (finAdeleMat m * z + finAdeleMat y * v.1) ∧ S.linkDiscSq m a * S.linkDiscSq y
   v = S.linkDiscSq (fromCols m y) f := fun ⟨_, _, t, u, p, q, k⟩ ↦ by
   choose a v z h using exists_isPrimitiveMatrix_mul_fromBlocks _ ⟨_, f.3⟩
-  have T {ι} g : HasIntegralLifts (τ := ι) c γ _ := ⟨_, _, t, _, p, ((Matrix.mul_assoc _ u _ ▸ q.mul
+  have T {ι} g : HasIntegralLifts (τ := ι) c γ _ := ⟨_, _, t, _, p, ((Matrix.mul_assoc _ u _ ▸ q.isIntMatrix_mul
     h.1) · <| g ·), congr(submatrix $(Matrix.mul_assoc ..) _ g).symm⟩
   simp [↓k] at T
   use a, v, z, T .inl, T .inr, (isPrimitiveMatrix_iff.1 h).elim fun V ⟨i,
@@ -214,7 +214,7 @@ lemma minorNorm_sq_le_linkDiscSq_mul {r i w} (y : Matrix _ (Fin r) E) v (hp : i 
     Unique.forall_iff] using congrFun₂ (gram_linkForm_eq_zero_of_le_link ε₁ ε₁) (.inl ()) (.inr ())
   have p : ρ.Injective := fun _ _ _ ↦ by_contra (hρ <| det_zero_of_row_eq · (by aesop))
   let g h := Equiv.ofBijective ρ (p.bijective_of_nat_card_le h)
-  apply S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.mul at I; simp_rw
+  apply S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix.isIntMatrix_mul at I; simp_rw
     [← framePair_last_eq_zFormPair_mul, Matrix.mul_assoc, o, ← ε₂ hy] at e q
   have' L := liouville_gram linkMetric_posDef (ε.submatrix id ρ) y 1 v (ε₂ hy ▸ hρ) _ _
   erw [submatrix_mul_equiv (εᴴ * S.linkMetric) ε ρ (.refl _)] at L
@@ -232,7 +232,7 @@ lemma minorNorm_sq_le_linkDiscSq_mul {r i w} (y : Matrix _ (Fin r) E) v (hp : i 
   use (le_genIndex_det_of_fixesNormAtLeast hs I rfl q
     (g (by simp_all [← b ▸ card_eq_finrank_colSpan a]; omega)) · hq)
   exact_mod_cast one_le_genIndex (IsIntMatrix.det_mem fun _ _ ↦
-    (isIntMatrix_framePair K.isIntMatrix).isInt_conjTranspose.mul I _ _)
+    (isIntMatrix_framePair K.isIntMatrix).isInt_conjTranspose.isIntMatrix_mul I _ _)
 
 /-- Let γ have level j over an agreeing s with `Filling.FixesNormAtLeast` s x. Then link γ ∩ link γ'
 has codimension i in link γ, |κ| ≤ dim T° + i + (j−ϱ)₊ (T° = `commonLink` γ γ'),
@@ -308,9 +308,9 @@ lemma pairInvariant_mul_le (h' : γ' ∈ S.termsOver c s c') (hd : S.HasLevel j 
     (by simpa [gram_linkForm_eq_zero_of_le_link e₆, gram_linkForm_eq_zero_of_le_link (γ := γ'),
     ← finAdeleMat_conjTranspose, ← Matrix.map_mul, *, ← (finAdeleMat _).mul_assoc, -Nat.cast_mul]
     using (congr($kᴴ * finAdeleMat ((S.g⁻¹ : E) • S.linkForm) * $k').subst (by
-    convert ((i.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix).mul
-      ((S.principalLevel_eq_unitaryLevel.le (mul_inv_cancel s ▸ termsOver.mul h
-      (.termsOver_inv h'))).2.mul l)).isIntMatrix_neg
+    convert ((i.isInt_conjTranspose.isIntMatrix_mul S.isUnimodular_latMiddle.isUnimodular_splitGram.isUnimodular_isIntMatrix).isIntMatrix_mul
+      ((S.principalLevel_eq_unitaryLevel.le (mul_inv_cancel s ▸ termsOver.termsOver_mul h
+      (.termsOver_inv h'))).2.isIntMatrix_mul l)).isIntMatrix_neg
     simpa [Matrix.map_sub, Units.smul_def, smul_sub, coe_termPosition, classCoord, gIdele,
       finAdeleMat_conjTranspose, -map_mul, map_splitGram_ratMiddle, ← classCoord_conj_splitGram c,
       fromBlocks_smul] using congr(wᴴ * finAdeleMat ($(gram_linkMatrix_mul a b ..)) * u))))]
@@ -349,10 +349,10 @@ lemma tsum_inv_index_pow_le_of_congr [StablyUnram E]
   choose V o u _ q r using fun a ↦ isValuationPair_Ohat.hermite .inr ((Y a * m)ᵀ.fromRows 0)
   have p a j : u a j ∈ colLattice _ (Y a * m) := ⟨_, ((o a).isIntMatrix_inv (.inr j) <| .inl ·), by
     simp [← r, funext_iff, mul_apply, mulVec_eq_sum]⟩
-  have i a h j := colLattice_le (L := intVectors ..) ((hY a h).mul hm.1).isInt_transpose (p a j)
+  have i a h j := colLattice_le (L := intVectors ..) ((hY a h).isIntMatrix_mul hm.1).isInt_transpose (p a j)
   obtain ⟨U, hU, rfl⟩ := (isValuationPair_Ohat.exists_firstCols_iff e).2 hm
   grw [tsum_le_of_colouring (fun _ ↦ _ ⊕ᵥ _) (submoduleIndex_smul_ne_zero hc) (fun a h ↦
-    Sum.rec (i a h) (((hY a h).mul hU.isIntMatrix).isInt_transpose <| e <| .inr ·)) (fun a ↦
+    Sum.rec (i a h) (((hY a h).isIntMatrix_mul hU.isIntMatrix).isInt_transpose <| e <| .inr ·)) (fun a ↦
     .ofReal (n a ^ l)⁻¹) x fun D s _ _ f ↦ ?_]
   simp [submoduleIndex_smul_intVectors hc]
   have z := (ne_zero_and_le_of_dvd (submoduleIndex_smul_ne_zero hc)
@@ -385,7 +385,7 @@ lemma col_eq_zero_of_norm_lt_one {n} {l : Matrix 𝔰.κ n E} (h : IsIntMatrix (
   (S.classCoordX₀ c * finAdeleMat l)) {i} a (H : ∀ v, ∑ a, ‖Φ v (l a i)‖ ^ 2 < 1) :
   l a i = 0 := congr($(S.eq_zero_of_ratMiddle_form_eq_zero (lᵀ i ⊕ᵥ 0) rfl
   (eq_zero_of_norm_Φ (by simpa [↓gram_mul, ↓gram_classCoordX₀, ← algebraMap_mem_Ô] using
-  (h.isInt_conjTranspose.mul S.isUnimodular_latMiddle.isUnimodular_isIntMatrix).mul h i i)
+  (h.isInt_conjTranspose.isIntMatrix_mul S.isUnimodular_latMiddle.isUnimodular_isIntMatrix).isIntMatrix_mul h i i)
   (by simp; grw [norm_sum_le]; simpa [← sq]))) (.inl a))
 
 lemma IsLabelledTerm.eq_of_frameImage_eq [S.IsAdmissible]
@@ -393,8 +393,8 @@ lemma IsLabelledTerm.eq_of_frameImage_eq [S.IsAdmissible]
   u' ∈ S.classUnip₀ c) : S.IsLabelledTerm j c t p → S.IsLabelledTerm j c t p' →
   frameImage (u * p.2).1.1 = frameImage (u' * p'.2).1.1 → p = p' := by
   rintro ⟨o, s, h, rfl⟩ ⟨o', r, g, e⟩ f
-  obtain ⟨⟨k, rfl, a⟩, k', rfl, a'⟩ := one_mul s ▸ termsOver.mul hu.1.2 h,
-    one_mul r ▸ termsOver.mul hu'.1.2 g
+  obtain ⟨⟨k, rfl, a⟩, k', rfl, a'⟩ := one_mul s ▸ termsOver.termsOver_mul hu.1.2 h,
+    one_mul r ▸ termsOver.termsOver_mul hu'.1.2 g
   refine (termsOver.eq_and_mem_classUnip₀ ⟨k, rfl, a⟩ ⟨_, Equiv.injective _
     (Prod.ext (QuotientGroup.eq.2 ?_) e), a'⟩ f).rec fun e x ↦ Prod.ext e (by rw [← o.1.2,
     (DoubleCoset.eq (b := p'.2)).2 ⟨_, mul_mem (inv_mem hu') hu, _, x, by group⟩, e, o'.1.2])
@@ -426,7 +426,7 @@ lemma HasLevel.exists_frameImage_toRows₂_eq_add [StablyUnram E]
       fun M ↦ (S.classCoordX₀ c * M, S.classCoordX₀ c * ((finAdeleMat x -
       S.gIdele • M * finAdeleMat ξ) * finAdeleMat t))) (by fun_prop)) ⟨a.1 * Q * Λᴴᵀ, by
       simpa [by simpa using congr(a.1 * $w * a.1⁻¹ * finAdeleMat (x * t))] using!
-        And.intro (ia.mul (iq.mul (.isInt_conjTranspose (.isInt_transpose iΛ)))) (ia.mul (iq.mul
+        And.intro (ia.isIntMatrix_mul (iq.isIntMatrix_mul (.isInt_conjTranspose (.isInt_transpose iΛ)))) (ia.isIntMatrix_mul (iq.isIntMatrix_mul
         (N := (S.classCoordX₀ c * finAdeleMat x - S.gIdele • Λᴴᵀ * finAdeleMat ξ) * finAdeleMat t)
       (by simpa [x, *, mul_sub, ← Algebra.commutes] using! star_mem_Ô <| f · ·)))⟩
     let L := (x - S.g • μ * ξ) * t

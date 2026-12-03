@@ -85,10 +85,10 @@ lemma det_eq_prod_diag_of_blockTriangular : b.BlockTriangular o → b.det = ∏ 
 
 include hb
 
-lemma IsBorelMatrix.mul : IsBorelMatrix o b' →
+lemma IsBorelMatrix.isBorelMatrix_mul : IsBorelMatrix o b' →
   IsBorelMatrix o (b * b') := by simp_all [IsBorelMatrix, hb.1.mul]
 
-lemma IsBorelMatrix.inv : IsBorelMatrix o b⁻¹ := have := b.invertibleOfIsUnitDet hb.2.isUnit
+lemma IsBorelMatrix.isBorelMatrix_inv : IsBorelMatrix o b⁻¹ := have := b.invertibleOfIsUnitDet hb.2.isUnit
                       by simp_all [IsBorelMatrix, blockTriangular_inv_of_blockTriangular]
 
 include ho
@@ -100,7 +100,7 @@ lemma IsBorelMatrix.mul_apply_diag (hc : IsBorelMatrix o b') i : (b * b') i i = 
   Fintype.sum_eq_single i (by grind [IsBorelMatrix, BlockTriangular])
 
 lemma IsBorelMatrix.inv_apply_diag i : b⁻¹ i i =
-  (b i i)⁻¹ := eq_inv_of_mul_eq_one_left (by simp [← hb.inv.mul_apply_diag, *, hb.2])
+  (b i i)⁻¹ := eq_inv_of_mul_eq_one_left (by simp [← hb.isBorelMatrix_inv.mul_apply_diag, *, hb.2])
 
 end
 

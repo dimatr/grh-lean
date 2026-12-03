@@ -54,7 +54,7 @@ lemma IsPlaceOver.conjPlace_star (h : IsPlaceOver A v) : IsPlaceOver (conjPlace 
   fun _ ↦ val_comap_lt_one.trans (by simp [← h _])
 
 lemma IsFrob.conjPlace_conjGal {q} : IsFrob A q g → IsFrob (conjPlace A) q (conjGal g) :=
-  map cmConj_conjGal_smul
+  isFrob_map cmConj_conjGal_smul
 
 /-- Let E be a CM field, g in Gal(Ω/E) and c the chosen complex conjugation. Then g^c = cgc lies
 in the inertia group of the conjugate place of A if and only if g lies in the inertia group

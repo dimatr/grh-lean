@@ -27,7 +27,7 @@ structure Fits (l kw : _ → _) (Y : Grading V S.N _ _) (η : Gf E 𝔰.κ) wher
   isBessel v : IsBessel (S.besselSys v) (l v) (kw v)
   index_eq : Y.indexEquiv = 𝔰.besselIndexEquiv
   isIdempotentKernel : IsIdempotentKernel (typeKernel l ε)
-  point_eq : ∃ k, (∀ i (w : S.chosenPlaces i), intGL.map (reduceAt w) k = 1) ∧
+  point_eq : ∃ k, (∀ i (w : S.chosenPlaces i), intGL.intGL_map (reduceAt w) k = 1) ∧
     ∃ u : (𝔸f E)ˣ, V.xFin = u • (toBesselH _ ↑S.N η).1 * S.latBasis * k.1
   central a : Commute η a
 
@@ -68,7 +68,7 @@ def realHomeo := Homeomorph.piCongrRight fun v ↦ frameEquiv.symm.toHomeomorph.
 lemma realHomeo_mul g' : X.realHomeo (g * g').1 =
   S.adelicToInf (X.adelicEquiv g) * X.realHomeo g'.1 := by
   ext : 2; show _ * (_ * _) = _ * (_ * (_ * _))
-  simp [adelicToInf, adelicEquiv, U.map, U.u_conj, Space.toRatCoords]; rfl
+  simp [adelicToInf, adelicEquiv, U.u_map, U.u_conj, Space.toRatCoords]; rfl
 
 /-- The isomorphism g ↦ η⁻¹(x_f g x_f⁻¹)η from the standard finite adelic unitary group onto
 that of S, written in the lattice basis; x_f is the finite point of V. -/
@@ -86,7 +86,7 @@ lemma reduction_finiteEquiv_iff k s : (∃ h, S.filling_reduction ⟨X.finiteEqu
     l * k * l⁻¹ := by simp [finiteEquiv, inclHFin, Filling.toLatBasis, U.u_conj, e, Units.ext_iff]
   simp_rw [funext_iff, Sigma.forall]; congr! 1; exact (e ▸ le_normalizer l.2 _).symm
   congr! 1; congr!
-  exact congr(intGL.map _ $((Subtype.ext e : _ = l * ⟨_, _⟩ * _))).trans (by simp [a]; rfl)
+  exact congr(intGL.intGL_map _ $((Subtype.ext e : _ = l * ⟨_, _⟩ * _))).trans (by simp [a]; rfl)
 
 lemma mem_stdPrincipalLevel_iff {k} : k ∈ S.stdPrincipalLevel ↔ X.finiteEquiv k ∈
   S.filling_principalLevel := mem_levelOf.trans (by simp [filling_principalLevel, reduction_finiteEquiv_iff])

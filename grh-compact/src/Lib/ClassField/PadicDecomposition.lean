@@ -128,7 +128,7 @@ lemma exists_inducesPlace [NumberField K] {ι A} (h : (intQpBar p).comap ι = A)
   have ⟨⟨f, c⟩, hf⟩ := exists_galois_restrict Γ U.1 ι
   let e := (f.ofInjective fun g h e ↦ Subtype.coe_injective (eq_of_smul_eq_smul
     ((denseRange_emb_padicAlgCl ι).eq (hf g · ▸ e ▸ hf ..)))).trans (.subgroupCongr
-    (le_antisymm (fun _ ⟨o, k⟩ ↦ k ▸ decompGroup.map hf <| isLocalGalois_padic.4 o.1) fun σ s ↦
+    (le_antisymm (fun _ ⟨o, k⟩ ↦ k ▸ decompGroup.decompGroup_map hf <| isLocalGalois_padic.4 o.1) fun σ s ↦
     fixingSubgroup_fixedFieldOf _ (h := (isCompact_range c).isClosed).le fun ⟨x, m⟩ ↦ ι.injective
     (dist_le_zero.1 (_root_.dist_self (ι x) ▸ le_on_closure (by simp [dist_eq_norm,
     ← valuation_intQpBar_le_iff, ← map_sub, ← Valuation.comap_apply, ← isEquiv_comap _,

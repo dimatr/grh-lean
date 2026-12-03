@@ -144,7 +144,7 @@ lemma exists_isAdmissibleEval_std : ∃ k : Gf E (_ × X'), ∃ γ, ∃ b : _ �
   simp only [← Prod.one_mk_mul_one_mk, map_mul]
   refine ⟨finMultiplier (h k) * C, fun Q _ o x hx ↦ ((isAdmissibleComb_weil_vacElem Z (A :=
     (weightedTranslations Q (selfOrConj β ·.1)).carrier) (one_mul _) (fun y hy i w e ↦ ?_) ?_
-    (by simp)).map (arrowTensor.leftInverse ∘ₗ (Z.ω (h γ)).1)).of_eq_isOfFinOrder_smul fun p hp
+    (by simp)).isAdmissibleComb_map (arrowTensor.leftInverse ∘ₗ (Z.ω (h γ)).1)).of_eq_isOfFinOrder_smul fun p hp
     ↦ ⟨semichar (fun (a, b) ↦ p (.inl b, a)) ^ 2, (isOfFinOrder_ψf _).pow, ⟨_, _⟩,
     ⟨star_mem_weightedTranslations c.2 hp fun q ↦ (.inl q.2, q.1), fun q ↦ hp (.inr q.1, q.2)⟩, ?_⟩⟩
   · simpa [kv, k, mul_assoc] using
@@ -194,7 +194,7 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
       mem_intGL.1 h]); simp [xV, fromBlocks_mulVec, ↓← mulVec_smul, -coe_units_inv]; apply hM _ _
       ⟨by simp [s, val_flipIdele, ← hδ, mul_assoc], s.inv_mul⟩ _ _ (hf _) _ rfl
   choose C₃ ζ hζ R using zeroTermFin_finHeisOp_vacElem D.splitting k (fromRows 0 (c ⊗ₖ 1)) (by
-    simp [Splitting.iAdelic, Splitting.kAdelic, Space.ratMap, ArrowPair.splitting, Splitting.comp,
+    simp [Splitting.iAdelic, Splitting.kAdelic, Space.ratMap, ArrowPair.splitting, Splitting.splitting_comp,
       Splitting.homTarget, hom, GradeZeroPart.gradeZeroPart_splitting, ArrowPair.homZeroPart, GradeZeroPart.gradeZeroPart_hom,
       ← coe_snd, ← coe_comp, *, B, S, J, inclMatrix, xFin, f, toAdele, ← map_inv, add_kronecker,
       ← submatrix_map, Matrix.mul_assoc, Matrix.mul_add, map_kronecker, ↓transpose_mul]) hB
@@ -209,7 +209,7 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
   refine ⟨C₃ * C, fun n r hS y hy ↦ ?_⟩
   simp [ArrowPair.finEval, finHeisOp_finHeisOp, R, -omega_finHeisOp, τ, mul_smul]
   refine .smul_of_eq_zero_or_isOfFinOrder (.smul_of_eq_zero_or_isOfFinOrder
-    ((H n r hS _ (mulVec_mem_weightedTranslations hB hy fun i j u h ↦ ?_)).map (C₃ • .id))
+    ((H n r hS _ (mulVec_mem_weightedTranslations hB hy fun i j u h ↦ ?_)).isAdmissibleComb_map (C₃ • .id))
     (hζ _)) (.inr (isOfFinOrder_ψf (E := E) _))
   refine mul_eq_zero_of_left ((map_sum (evalAt _) ..).trans (sum_eq_zero fun l _ ↦ (hA l j.1).elim
     (fun e ↦ mul_eq_zero_of_right _ ((map_sum (evalAt _) ..).trans (sum_eq_zero ?_))) fun e ↦ ?_)) _
@@ -245,7 +245,7 @@ lemma isAdmissibleEval_pairEvalY i (hi : i ≤ D.data_ϱ) :
   let δ := star D.chosenIdele⁻¹.1 * D.chosenIdele
   unfold pairEvalY; split_ifs <;> (try lia) <;> apply isAdmissibleEval_finEval (1 ⊕ᵥ (1 ⊕ᵥ fun _ ↦
     ite (i < D.data_ϱ) 1 δ)) (L (D.data_ϱ - i).succ) δ (by simp +contextual [δ, chosenIdele, generator_spec,
-    places, v_inv, not_isChosen_of_N_mem, ← v_chosenIdele, ← IsChosen.eq_1]) <;> (first
+    modulus_places, v_inv, not_isChosen_of_N_mem, ← v_chosenIdele, ← IsChosen.eq_1]) <;> (first
     | rintro s t e x c ⟨o, h, k, a, b⟩ _ rfl (j | j) | simp +contextual [D.isSplitLevel_piPlaces,
       selfOrConj, mem_Ô, piIdele_spec, mem_Ô.1 (generator_spec _).1, chosenIdele, ← v_chosenIdele,
       δ, ↓coe_divStar, ideleA, *, v_inv, division_def] <;> grind [Units.mul_inv, star_one,
@@ -255,7 +255,7 @@ lemma isAdmissibleEval_pairEvalY i (hi : i ≤ D.data_ϱ) :
     .inl) (add_mem a (mul_mem Weil.normNegOne.1.2 b)); revert j] <;> (try simp [univ_eq_empty, xFin,
     reindex_equiv (D.lastGrading D.m_eq_two_mul_varrho_add_two).indexEquiv,
     (D.m_eq_two_mul_varrho_add_two ▸ D.isStd_spaceY).point_eq_one]) <;> grind
-    [star_normNegOne_mul_self, show D.piIdele⁻¹.1 = (_⁻¹ : D.E) by rfl]
+    [star_normNegOne_mul_self, show D.piIdele⁻¹.1 = (_⁻¹ : D.data_E) by rfl]
 
 /-- There is a constant C such that, for every tame ϑ (q = ∏_Q Nw) and y integral away from q,
 ⊗_{i≤ϱ} `Data.evaluatedDatum` ϑ y i is an admissible combination of the C·`Data.reducedVacuum` t, t
@@ -266,9 +266,9 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
   (D.cutBound ^ (2 * D.m)) (ϑ.Q = ∅) 1 (TensorChain.pure (evaluatedDatum ϑ y) _) := by
   choose! C hC using D.isAdmissibleEval_pairEvalY
   use (range D.data_ϱ.succ).prod ?Grading.c, fun ϑ y hy ↦ ?_; swap
-  have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.E))).carrier
+  have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.data_E))).carrier
     ϑ.levelNorm _ (ϑ.Q = ∅) 1 (translatedUpsilon ϑ y k).1 :=
-    .isAdmissibleComb_smul (.bind (.map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
+    .isAdmissibleComb_smul (.bind (.isAdmissibleComb_map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
     erw [Nat.cast_prod, ← prod_coe_sort]
     exact mul_mem_mul (span_piGBar D ▸ by simp) (prod_mem_prod fun _ _ ↦ absNorm_mem _)) (by
     simp [ite_mem]) (by erw [Pi.single_comp_equiv (.curry ..)]; simp [apply_ite])
@@ -285,12 +285,12 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
     (fun l _ hl ↦ by simp [D.hasWeight_liftChar.hasWeight_rankTwist.norm_padic_det,
     localLevel_le_integralAbove_of_coprime hl (hy _)]) ?_
   refine .bind (.isAdmissibleComb_pure (D.cutBound ^ 4) 1 _ fun i hi ↦ (((a.map_bilinear arrowProduct.toLinearMap₁₂
-    a).of_eq_isOfFinOrder_smul fun y hy ↦ ?_).map (D.pairEvalY i)).bind _ _ (hC i (by omega) _ _
+    a).of_eq_isOfFinOrder_smul fun y hy ↦ ?_).isAdmissibleComb_map (D.pairEvalY i)).bind _ _ (hC i (by omega) _ _
     ϑ.7.coprime_mul_left) ?_) 1 1 (fun t h ↦ (congrArg _ (pure_smul _ _ _ fun i _ ↦ ?_)).mpr
     (.single t h)) (by rw [m_eq_two_mul_varrho_add_two]; ring_nf; rfl)
   exact ⟨_, invMonoidHom.isOfFinOrder (isOfFinOrder_ψf _).pow, fun r ↦
     r.1.elim (fun i ↦ -Weil.normNegOne.1.1 * star (y.1 (r.2, i))) (y.2 ⟨·, r.2⟩), Prod.rec (Sum.rec
-    (fun i l ↦ star_star (_ : 𝔸f D.E) ▸ star_mem_weightedTranslations (neg_mem Weil.normNegOne.1.2)
+    (fun i l ↦ star_star (_ : 𝔸f D.data_E) ▸ star_mem_weightedTranslations (neg_mem Weil.normNegOne.1.2)
     hy.1 id (l, i)) fun _ _ ↦ hy.2 _), by simp [eq_inv_smul_iff₀, ← arrowProduct_vacElem,
     finHeisOp_arrowProduct, mul_left_comm Weil.normNegOne.1.1, ← mul_assoc]; rfl⟩
   simp [↓absNorm_piGBar, ↓card_Ohat_quot_span D.piGBar_ne_zero, Nat.card_fun, ← pow_mul,
@@ -341,7 +341,7 @@ K_j with last component 1. Then for some good datum Ψ the chain of paired lifts
 lemma exists_isGoodDatum_of_invariant {w} (hw :
   IsAdmissibleComb D.reducedVacuum (D.admissibleTranslations ϑ.levelNorm) ϑ.levelNorm 1 (ϑ.Q = ∅)
   (↑(D.cutBound ^ (2 * D.m)) * D.cutBound ^ (2 * D.data_ϱ + 2)) w) (hi : ∀ b : ∀ k, D.columnLevel k,
-  b (2 * D.data_ϱ + 2) = 1 → TensorChain.map (twoKernelAction (D.liftKernel ϑ) (b ·)) _ w = w) : ∃ Ψ,
+  b (2 * D.data_ϱ + 2) = 1 → TensorChain.tensorChain_map (twoKernelAction (D.liftKernel ϑ) (b ·)) _ w = w) : ∃ Ψ,
   IsGoodDatum ϑ Ψ ∧ ∀ φ, TensorChain.tensorChain_lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ _
   w = chainComb ϑ Ψ D.translateDatum _ φ := let T := TensorChain.tensorChain_lift (TensorChain.liftInPairs (M :=
     (TensorChain _ ·)) fun _ ↦ TensorProduct.mk ..) _ _
@@ -352,7 +352,7 @@ lemma exists_isGoodDatum_of_invariant {w} (hw :
     using (congr(β (T $(hi b (h _ .refl))))), fun φ ↦ by
   simpa [s] using! congrArg (TensorChain.tensorChain_lift (TensorChain.liftInPairs (D.liftKernel ϑ · |>.kernel_lift)) φ
     _) (hw.elim fun r e ↦ by simp +contextual [e, reducedVacuum, D.projOnFinPart_pairTranslates ϑ,
-    e.1.1, ← pairTranslates.eq_1] : w = TensorChain.map (fun i ↦ translateSum .. ∘ₗ
+    e.1.1, ← pairTranslates.eq_1] : w = TensorChain.tensorChain_map (fun i ↦ translateSum .. ∘ₗ
     TensorProduct.map (projOnFinPart ..) (projOnFinPart ..)) _ w)⟩, by simp [s, chain]⟩
 end Data
 end
@@ -369,7 +369,7 @@ variable {P} (D : Data P) {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε
   [Frame 𝔰 ε] (h : S.Fits V l kw Y η)
 
 /-- The filling data of D fit the space Y₀ with its lattice, in the sense of `Filling.Fits`. -/
-lemma Data.filling_fits : D.filling.Fits _ D.paramW D.κ (D.gradingY 0) (scalarFin _
+lemma Data.filling_fits : D.filling.Fits _ D.paramW D.data_κ (D.gradingY 0) (scalarFin _
   (D.latticeScale 0))⁻¹ := ⟨(D.exists_besselSystem · |>.choose_spec), rfl, D.isCuspKernel_paramW.1,
   ((D.exists_spaceY 0).choose_spec.2 D.nat_le_of_hasLogBound).2.imp fun _ ⟨b, e⟩ ↦ ⟨(b ⟨·, ·⟩),
   Unitary.toUnits (D.latticeScale 0),

@@ -117,13 +117,13 @@ lemma IsPotCrys.relIndex_dvd_of_orthogonal [IsTopologicalGroup Γ]
       index_dvd_of_le inf_le_left, ← relIndex_mul_index inf_le_right, inf_relIndex_right] <;> rfl
   · rintro _ ⟨⟨w, hw⟩, rfl⟩ _ ⟨c, rfl⟩
     choose l n y o using
-      (t'.comp _).exists_coboundary_eq_smul (fun u o ↦ by nlinarith [ha _ ((jump_twist_cyclotomicGp
+      (t'.isPotCrys_comp _).exists_coboundary_eq_smul (fun u o ↦ by nlinarith [ha _ ((jump_twist_cyclotomicGp
       N (by simp [M', J, toGp, ← Units.smul_def])).trans_ne o), @card_pos (Perm V) _ _]) c.2
     choose i v z using associated_pow_irreducible n irreducible_p
     choose E X using show ∃ E : _ →+ _, ∀ a, E (l * a) = u a by
       simpa using! QZ.exists_extend (l • .id _) u (by simp [le, n])
     have Z y : ℓ ^ (i + m) • E y = 0 := by simp [← E.map_nsmul, pow_add, ← z, mul_assoc, X, u]
-    refine (ker_mkQ _).ge ⟨_, continuous_comp hU (t.comp _) (E.comp (b y)) (by tauto) hw,
+    refine (ker_mkQ _).ge ⟨_, continuous_comp hU (t.isPotCrys_comp _) (E.comp (b y)) (by tauto) hw,
       fun g v ↦ ?_⟩
     refine .trans ?_ congr($(map_cyclotomicGp_smul _ Z (b y (w v)) (toGp g.1)) - _ + _)
     simpa [apply_mul hw, sub_add, ← I, *] using! congr(E (b ($o.symm g) (M.ρ g _)))
@@ -132,7 +132,7 @@ lemma IsPotCrys.relIndex_dvd_of_orthogonal [IsTopologicalGroup Γ]
     isUniformiser_ell.card_quot isLocalGalois_padic 1, residueCard_padic]; rfl) ⟨‹_›, by
     rw [pow_mul, ← c]; simp, (by simpa using! w ·), fun _ ↦ by simp⟩ (p _ ·.2) · · · |>.trans_eq ?_)
   erw [← index_ker, ker_reducedCocycle, ← index_ker, ker_reducedCocycle, mul_comm,
-    index_mul_index_dual (L := ⟨_, _⟩) (L' := ⟨_, _⟩) (t.comp U.subtype) (t'.comp _) _ (B ·), c]
+    index_mul_index_dual (L := ⟨_, _⟩) (L' := ⟨_, _⟩) (t.isPotCrys_comp U.subtype) (t'.isPotCrys_comp _) _ (B ·), c]
 end
 
 -- part: New.Selmer.ThickSpacing
@@ -144,7 +144,7 @@ thick embeddings have the same sign if ℓ divides `Data.cycloConductor`. -/
 
 
 open Fact Int ZMod IsCyclotomicExtension Parameters IsAlgClosed
-variable {P} {D : Data P} {ℓ} [hp : Fact ℓ.Prime] {e : D.E →+* PadicAlgCl ℓ} {g g' g₁ : Gp ℓ}
+variable {P} {D : Data P} {ℓ} [hp : Fact ℓ.Prime] {e : D.data_E →+* PadicAlgCl ℓ} {g g' g₁ : Gp ℓ}
 
 lemma fixes_emb_of_fixes_rootsOfUnity (H : ∀ ζ, ζ ^ D.cycloConductor = 1 → g ζ = ζ) x : g (e x) =
   e x := have := (@toCycloField P D.s).toAlgebra
@@ -152,7 +152,7 @@ lemma fixes_emb_of_fixes_rootsOfUnity (H : ∀ ζ, ζ ^ D.cycloConductor = 1 →
   zeta_spec D.cycloConductor ℚ (cycloField D.cycloConductor)).powerBasis _).algHom_ext
   (f := .comp (g.restrictScalars ℚ) ψ) (by simp [H, ← map_pow, zeta_pow])) _)
 
-lemma cmSign_spec (σ : D.E →+* _) : σ (P.sqrtNegDInE D.s) = cmSign σ * QuadField.sqrtNegD P.d ∧
+lemma cmSign_spec (σ : D.data_E →+* _) : σ (P.sqrtNegDInE D.s) = cmSign σ * QuadField.sqrtNegD P.d ∧
   Φ (.mk σ) (P.ζ _) = σ (P.ζ _) ^ (cmSign σ).1 := by cases Φ_eq_or σ with exact ‹_› ▸ (by
        simp [cmSign, ← RCLike.star_def, ← map_star_complex])
 

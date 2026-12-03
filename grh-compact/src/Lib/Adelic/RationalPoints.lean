@@ -200,7 +200,7 @@ lemma ratEmbed_injective : Function.Injective V.ratEmbed :=
 
 /-- The rational points Γ of the unitary group form a discrete subgroup. -/
 instance discreteTopology_Gamma : DiscreteTopology V.Γ := .of_continuous_injective (f := fun g ↦
-  (⟨V.toRatCoords g, g.2.rec (⟨·, by simp [← ·, ratEmbed, U.map]⟩)⟩ : ratMatrices E n n))
+  (⟨V.toRatCoords g, g.2.rec (⟨·, by simp [← ·, ratEmbed, U.u_map]⟩)⟩ : ratMatrices E n n))
   (by simp [toRatCoords, G.toUnitary, mkAdelicGL]; fun_prop) (by simp [Function.Injective,
   Units.val_inj])
 

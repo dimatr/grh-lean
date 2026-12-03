@@ -52,17 +52,17 @@ lemma eq_of_mem_integralU1 {f g : _ → ℂ} (hS : ∀ w ∉ S, ψ w = 1) (k : �
   ψ w (reduceAt w ⟨u.1.2, a⟩)) u (a : u ∈ integralU1 S) : f u =
   g u := by simp_all [a.1, finprod_tame_eq_prod_reduceU1 _ hS, reduceU1, a.2]
 
-instance HasWeight.one : HasWeight (E := E) 1 0 1 := ⟨by simp, by simp [MulChar.one_apply]⟩
+instance HasWeight.hasWeight_one : HasWeight (E := E) 1 0 1 := ⟨by simp, by simp [MulChar.one_apply]⟩
 
 lemma HasWeight.hasWeight_mul : μ.HasWeight e ψ → ν.HasWeight e' ψ' → (μ * ν).HasWeight (e + e') (ψ * ψ') :=
   fun ⟨a, _⟩ ⟨b, _⟩ ↦ ⟨(a.union b).subset (by grind [Pi.mul_def]), by simp_all
   [↓finprod_tame_eq_prod_reduceU1 (S := (a.union b).toFinset), zpow_add₀, ← norm_pos_iff, field]⟩
 
-instance HasWeight.inv [h : μ.HasWeight e ψ] : μ⁻¹.HasWeight (-e) ψ⁻¹ := ⟨by simp [h.1], by
+instance HasWeight.hasWeight_inv [h : μ.HasWeight e ψ] : μ⁻¹.HasWeight (-e) ψ⁻¹ := ⟨by simp [h.1], by
   simp +contextual [apply_eq, MulChar.inv_apply_eq_inv', finprod_inv_distrib, field]⟩
 
 lemma HasWeight.zpow (h : μ.HasWeight e ψ) (n : ℤ) : (μ ^ n).HasWeight (n • e) (ψ ^ n) := by
-  induction n <;> simp_all [zpow_add, add_mul, sub_eq_add_neg, one, hasWeight_mul]
+  induction n <;> simp_all [zpow_add, add_mul, sub_eq_add_neg, hasWeight_one, hasWeight_mul]
 
 /-- Let ψ be trivial off a finite set. A homomorphism χ : U(1)(𝔸) → ℂ, trivial on rational
 points and equal to ∏_v u_v^{e(v)} · ∏_w ψ_w(u mod w) on integral u, is a continuous unitary
@@ -93,7 +93,7 @@ lemma exists_hasWeight_of_prod_eq_one (hS : ∀ w ∉ S, ψ w = 1) (h : ∀ (u :
 /-- For a finite set S of finite places, the group of pairs (μ, ψ): μ a character of U(1)(𝔸) of
 weight 0 with tame part ψ, and ψ trivial outside S. -/
 noncomputable def tameChars (S : Finset (FinPlace E)) := ofDiv {μ : _ × _ | HasWeight μ.1 0 μ.2 ∧
-  ∀ w ∉ S, μ.2 w = 1} ⟨1, .one, by simp⟩ fun _ a _ b ↦ ⟨a.1.hasWeight_mul b.1.inv, by simp_all⟩
+  ∀ w ∉ S, μ.2 w = 1} ⟨1, .hasWeight_one, by simp⟩ fun _ a _ b ↦ ⟨a.1.hasWeight_mul b.1.hasWeight_inv, by simp_all⟩
 
 /-- Every complex character of the class group of U(1) of tame level S, pulled back to U(1)(𝔸), is a
 character of weight 0 with tame part trivial outside S. -/

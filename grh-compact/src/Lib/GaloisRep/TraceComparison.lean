@@ -210,7 +210,7 @@ include ho
 lemma IsBorelMatrix.unitary_eq_of_mul_eq {g g' : USign ε} (hb : IsBorelMatrix o b) (hc :
   IsBorelMatrix o c) : g * b = g' * c ∧ (∀ i, 0 < c i i / b i i) → g = g' := by
   obtain ⟨t, rfl⟩ := mul_left_surjective g' g; simp [mul_assoc]; rintro rfl p
-  cases (by simpa [hb.2] using hc.mul hb.inv :).exists_eq_diagonal_exp ho; ext : 2
+  cases (by simpa [hb.2] using hc.isBorelMatrix_mul hb.isBorelMatrix_inv :).exists_eq_diagonal_exp ho; ext : 2
   simpa [funext_iff, hb.diag_ne_zero, *] using (eq_coe_norm_of_nonneg <| p · |>.le)
 
 /-- For o injective, b invertible and upper triangular for o with positive diagonal, J = diag ε,
@@ -225,7 +225,7 @@ lemma abs_det_lowerLiePart (h : IsBorelMatrix o b) (p : ∀ i, 0 < b i i) ε' :
   rw [← det_toMatrix (stdBasis ..)]; show ‖(?T : Matrix (n × n) _ ℝ).det‖ = _
   have z i j (y : Matrix n n ℂ) (H : ∀ k l, o i - o j < o k - o l → y k l = 0) : (b * y * b⁻¹) i j =
       b i i * y i j / b j j := by simp [entrywise, sum_mul, ← sum_product']; rw [sum_eq_single
-    (j, i)] <;> grind [h.inv, h.inv_apply_diag, IsBorelMatrix, BlockTriangular]
+    (j, i)] <;> grind [h.isBorelMatrix_inv, h.inv_apply_diag, IsBorelMatrix, BlockTriangular]
   have E p q (H : q ≤ p) : ?T p q = ite (p = q) (ite (o p.1 < o p.2) (x p.2 p.1) (x p.1 p.2)) 0 :=
     by simp [toMatrix_apply, stdBasis, lowerLiePart, skewCoords, signMatrix]; split_ifs <;>
     (try lia) <;> (repeat rw [z]) <;> simp [skewOfReal, ← e, ite_apply] <;> grind [ofReal_zero,
@@ -244,7 +244,7 @@ lemma isOpen_openOrbit_and_lintegral_le ε' : IsOpen {g : USign ε' | ↑g ∈ o
   have ⟨ψ, ⟨d, z⟩, H⟩ := exists_borel_chart 1 o (lowerLiePart ε 1 o) hasStrictFDerivAt_exp_zero
     (by simp [lowerLiePart, signMatrix]; grind)
   choose! Φ B P Q e i using (fun _ ⟨g, b, h, e⟩ ↦ let t := diagTorus ε fun i ↦ ⟨‖b i i‖ / b i i, by
-    simp [Submonoid.unitSphere, h.diag_ne_zero ho]⟩; ⟨g * t⁻¹, t * b, .mul ⟨by simp [t, diagTorus],
+    simp [Submonoid.unitSphere, h.diag_ne_zero ho]⟩; ⟨g * t⁻¹, t * b, .isBorelMatrix_mul ⟨by simp [t, diagTorus],
     by simp⟩ h, by simp [t, diagTorus, h.diag_ne_zero ho], by simp [e, mul_assoc,
               h.2]⟩ : ∀ y ∈ openOrbit ε o, ∃ g : USign ε, ∃ b, IsBorelMatrix o b ∧
     (∀ i, 0 < b i i) ∧ g * b = y ∧ y * b⁻¹ = g)
@@ -254,24 +254,24 @@ lemma isOpen_openOrbit_and_lintegral_le ε' : IsOpen {g : USign ε' | ↑g ∈ o
         (IsAccretive.setOf_mem_nhds (by simp [z, PosDef.one.isAccretive]))))).mono fun x ⟨⟨p, _, q⟩,
         k⟩ ↦ have r : x = (Φ y * expU ⟨_, lowerLiePart_mem_unitaryLie ..⟩).1.1 * _ :=
           (by simpa [mul_assoc, A, u.2] using congr(Φ y * $q * B y))
-        (fun m ↦ And.intro m congr($((P x m).unitary_eq_of_mul_eq ho ε (p.mul u) ⟨(e x m).trans r,
+        (fun m ↦ And.intro m congr($((P x m).unitary_eq_of_mul_eq ho ε (p.isBorelMatrix_mul u) ⟨(e x m).trans r,
           fun i ↦ by simpa [↓p.mul_apply_diag ho u, Q, h, m, lowerLiePart, lt_def, ← two_mul,
           signMatrix, mul_right_comm, ← Int.cast_mul] using
-          k.diag_pos⟩).1.1)) ⟨_, _, p.mul u, r⟩)).imp_right (((a ▸ HasFDerivAt.comp 1 (by
+          k.diag_pos⟩).1.1)) ⟨_, _, p.isBorelMatrix_mul u, r⟩)).imp_right (((a ▸ HasFDerivAt.comp 1 (by
       simpa [z] using hasFDerivAt_exp_zero) ((lowerLiePart ..).hasFDerivAt.comp _ d)).comp _
         A.hasFDerivAt).const_mul _).congr_of_eventuallyEq
   refine (fun O ↦ ⟨O, fun F hB ↦ have S := measurable_cayleyChart O.measurableSet; ?_⟩)
     (.preimage_of_continuous (isOpen_iff_mem_nhds.2 (E · · |>.1)))
   have ⟨t, h⟩ := (Haar.lintegral_chart_rotate_le (.refl ..) (.id _) (Φ :=
     (Φ <| cayleyChart (signMatrix ε') ·)) (S.inter (by measurability)) (fun _ ⟨p, u⟩ _ ⟨q, v⟩ _ ↦
-    cayleyChart_injOn u v ((P _ p).inv.unitary_eq_of_mul_eq ho ε' (P _
-    q).inv (by simp_all [IsBorelMatrix.inv_apply_diag ho]))) fun y ⟨p,
+    cayleyChart_injOn u v ((P _ p).isBorelMatrix_inv.unitary_eq_of_mul_eq ho ε' (P _
+    q).isBorelMatrix_inv (by simp_all [IsBorelMatrix.inv_apply_diag ho]))) fun y ⟨p,
     q⟩ ↦ have ⟨c, j⟩ := abs_det_logDerivU_cayleyChart q; .imp_right (.trans · ((abs_mul ..).trans
       (congrArg₂ _ (abs_det_lowerLiePart ho ε (P _ p) (Q _ p) ε') j))) ?_).exists
   grw [lintegral_eq_cayleyChart, ← lintegral_mul_left_eq_self _ (circleScalar t)⁻¹, ← h,
     ← setLIntegral_indicator S]
   gcongr; exact Set.le_indicator_apply (fun p ↦ by simp_all [(openOrbit ε' o).indicator_of_mem ⟨_,
-    _, (P _ p).inv, (i _ p).symm⟩, mul_left_comm, e _ p ▸ hB .., mul_assoc, ← mul_div]) (by aesop)
+    _, (P _ p).isBorelMatrix_inv, (i _ p).symm⟩, mul_left_comm, e _ p ▸ hB .., mul_assoc, ← mul_div]) (by aesop)
   have D := (E _ p).2.comp y c.hasFDerivAt
   use ⟨_, D⟩; erw [← map_mul, logDerivU, D.fderiv]; congr 2 with
   simp [conjTranspose_logDerivU c, ← congr($(i _ p)⁻¹), (P _ p).2, inv_mat]
@@ -289,7 +289,7 @@ lemma integral_haar_eq_integral_openOrbit {F : _ → ℂ} (hB : ∀ (y : GL n �
   have E f h := (((isOpen_openOrbit_and_lintegral_le ho ..).2 f h).antisymm (L f h)).trans
     (lintegral_indicator S _)
   simp [fun g : USign ε ↦ (exists_orthonormal_mul o ⟨_, g.1.4⟩).elim (b := ↑g ∈ openOrbit 1 o)
-    (⟨⟨g * ·, by simp_all [U]⟩, _, .inv ⟨·.1, by simp⟩, by simp⟩)] at E
+    (⟨⟨g * ·, by simp_all [U]⟩, _, .isBorelMatrix_inv ⟨·.1, by simp⟩, by simp⟩)] at E
   refine (fun i ↦ ⟨i, (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun φ ↦ ?_⟩)
     ⟨c.comp_aestronglyMeasurable (by fun_prop), by simpa [E (‖F ·‖) (by aesop), ← ofReal_norm,
     HasFiniteIntegral] using K.restrict.2⟩; simp [← φ.integral_comp_comm, φ.integrable_comp,
@@ -926,7 +926,7 @@ theorem exists_trace_eq [Nonempty n] [StablyUnram E]
     ?_).unique (hO.mul_left _) ▸ hasSum_sum fun σ _ ↦ ((f σ).image _).hasSum_iff.2 (P _)) fun a ↦
     ((congrArg _ (funext fun σ ↦ ?_)).trans (by simpa [← pow_mul, Fintype.prod_sum, sum_mul,
     HCParam.compactForm, hE, mul_assoc, toHCParam] using congr((∏ w,
-    $((Orbital.harish_chandra_degree_and_orbital ((g w).mono j)).2 _ (z a w).2)) * ∫ v, (β a
+    $((Orbital.harish_chandra_degree_and_orbital ((g w).hasGap_mono j)).2 _ (z a w).2)) * ∫ v, (β a
     v).toReal • ((h • K.carrier).indicator 1 (v⁻¹ * embFin _ ⟨_, q a⟩ * v))))).symm)).tsum_eq.symm)
   choose k hk using (V.exists_kernel_form he ·⁻¹ K)
   have H x v : ⟪k x, v⟫_ℂ = _ := .trans (by

@@ -96,7 +96,7 @@ uσ(u)⁻¹ over the finite adeles equals gσ(g)⁻¹ with g rational. -/
 lemma U.hasse_principle_coboundary [IsCMField E']
     {E : Type} [Field E] [CMType E] [Algebra E E'] [IsGalois E E']
     {σ : Gal(E'/E)} (hσ : σ ≠ 1) [Fact (finrank E E').Prime] [StablyUnram E] {s} (u : Gf _ n) (hs :
-  (map (algebraMap E' _)) s = u * (galoisGf σ u)⁻¹) (hN : twistedNorm (mapEnd (map_star_CM σ))
+  (u_map (algebraMap E' _)) s = u * (galoisGf σ u)⁻¹) (hN : twistedNorm (mapEnd (map_star_CM σ))
   (finrank E E') s = 1) : ∃ g, mapEnd (map_star_CM σ) g = s⁻¹ * g := by
   let a := algebraMap E' (𝔸f E')
   choose g _ hg _ using (isTameAtLevel_gal σ).hilbert90_gl (by tauto) s.1 (Y :=
@@ -115,7 +115,7 @@ lemma U.hasse_principle_coboundary [IsCMField E']
     (y := g.map a) (by simpa [entrywise, a] using congr($hJ.symm.1.map a))))))⟩ (stdSpace E n)
   use ⟨g * l.map (algebraMap ..),
     gram_mul_of_gram_eq congr($hJ.symm) (by simp [← map_conjTranspose_mul_mul, map_star_CM,
-    hl])⟩, eq_inv_mul_of_mul_eq (by ext; simp_all [map, ← mul_assoc, comp_def])
+    hl])⟩, eq_inv_mul_of_mul_eq (by ext; simp_all [u_map, ← mul_assoc, comp_def])
 
 omit hσ
 variable {R S n : Type _} [CommRing R] [StarRing R] [Fintype n] {γ γ' a c : U (1 : Matrix n n R)}
@@ -130,8 +130,8 @@ lemma U.isRootQuotient_conj (h : γ * c = c * γ') : IsRootQuotient γ' z a → 
   ↑(c * a * c⁻¹) := by simp [← c.1.mul_inv_eq_iff_eq_mul.2 (aeval_semiconj congr($h.1.1).symm _),
   ← inv_val_eq_conjTranspose]; grind
 
-lemma U.isRootQuotient_map {f : R →+* S} hf (h : IsRootQuotient γ z a) : IsRootQuotient ((map f hf)
-  γ) (z.map f) ((map f hf) a : U 1) := by simpa [conjTranspose_map _ hf] using! congr(($h).map f)
+lemma U.isRootQuotient_map {f : R →+* S} hf (h : IsRootQuotient γ z a) : IsRootQuotient ((u_map f hf)
+  γ) (z.map f) ((u_map f hf) a : U 1) := by simpa [conjTranspose_map _ hf] using! congr(($h).map f)
 
 lemma U.existsUnique_isRootQuotient (h : IsUnit (aeval γ.1.1 z)) : ∃! a : U 1,
   IsRootQuotient γ z a.1.1 :=

@@ -50,10 +50,10 @@ Known result: Cup product with a degree-two class and closed supports, for mod-�
 Ext. -/
 lemma exists_tensor_class [HasFlatValues N] [HasFlatValues K] ξ : ∃ h : ∀ D [Category D] φ S,
   H _ (abTensor.flip (φ ⋙ K) S) 2, ∀ D [Category D] φ S,
-  (∀ S' y, TotalH.comp (TotalH.map (abTensor.flip (φ ⋙ N)) y) (h D φ S').toTotalH = .comp (h D φ
-  S).toTotalH (TotalH.map _ y)) ∧ (∀ [HasFlatValues S], (h D φ S).toTotalH =
-  TotalH.map (abTensor S) (.map (restrictAlong φ) (.of _ 2 ξ))) ∧ ∀ E [Category E] (ψ : E ⥤ D),
-  TotalH.map (restrictAlong ψ) (h D φ S).toTotalH = (h E (ψ ⋙ φ) (ψ ⋙ S)).toTotalH := by
+  (∀ S' y, TotalH.comp (TotalH.totalH_map (abTensor.flip (φ ⋙ N)) y) (h D φ S').toTotalH = .comp (h D φ
+  S).toTotalH (TotalH.totalH_map _ y)) ∧ (∀ [HasFlatValues S], (h D φ S).toTotalH =
+  TotalH.totalH_map (abTensor S) (.totalH_map (restrictAlong φ) (.of _ 2 ξ))) ∧ ∀ E [Category E] (ψ : E ⥤ D),
+  TotalH.totalH_map (restrictAlong ψ) (h D φ S).toTotalH = (h E (ψ ⋙ φ) (ψ ⋙ S)).toTotalH := by
   choose _ _ g h s using @exists_acyclic_cover C
   have f M : HasFlatValues (kerComplex (g M)).1 := have := @HasFlatValues.flat
     ⟨fun _ ↦ inferInstanceAs (Module.Flat _ (AddMonoidHom.toIntLinearMap _).ker)⟩
@@ -83,7 +83,7 @@ supported families in total Ext(S, G) to total Ext(ΦS, F) is bijective. -/
 abbrev IsLerayHirschBasis S := Bijective (lerayHirsch θ S)
 
 lemma lerayHirsch_single i x : lerayHirsch θ S (.single i x) =
-  .comp (.map Φ x) (θ i).toTotalH := by simp [lerayHirsch]
+  .comp (.totalH_map Φ x) (θ i).toTotalH := by simp [lerayHirsch]
 
 lemma lerayHirsch_naturality {A' C'} [Category A'] [Category C'] {Φ'} [@IsExactFunctor A' C' _ _ Φ']
   {G' T F' θ'} (r : TotalH S G →+ TotalH T G') {r' : _ →+ TotalH _ F'} (h : ∀ i x,
@@ -91,7 +91,7 @@ lemma lerayHirsch_naturality {A' C'} [Category A'] [Category C'] {Φ'} [@IsExact
   lerayHirsch θ' T (w.mapRange r r.map_zero) = r' (lerayHirsch θ S w) := by
   simp_all [lerayHirsch, sum_mapRange_index, map_finsuppSum]
 
-lemma lerayHirsch_mapRange_comp {ξ ζ} (k : TotalH.map Φ ξ = ζ) w :
+lemma lerayHirsch_mapRange_comp {ξ ζ} (k : TotalH.totalH_map Φ ξ = ζ) w :
   lerayHirsch θ S' (w.mapRange _ (TotalH.comp ξ).map_zero) =
   .comp ζ (lerayHirsch θ S w) := lerayHirsch_naturality _ _ (by simp [map_comp_assoc, k]) w
 
@@ -208,7 +208,7 @@ lemma surjective_and_dies_of_quotient_sieve {A} {R :
   ⟨fun k n ↦ .of_comp_left (by cases n; exacts [addEquiv₀.forall_congr_left.2 ((B.2.comp k).forall.2
     (⟨mk₀ <| (homReprEquiv ..).symm ·, by
     simp [H.map]; congr; use freeAb.hom_ext fun _ _ ↦ congr($(by simp [v,
-      uliftCoyonedaEquiv]) + 0)⟩)), surjective_to_subsingleton _]) (IsCohomEquiv.of_bijective (p :=
+      uliftCoyonedaEquiv]) + 0)⟩)), surjective_to_subsingleton _]) (IsCohomEquiv.isCohomEquiv_of_bijective (p :=
     v) (fun _ ↦ .of_existsUnique _ ((Equiv.ulift.existsUnique_congr (by aesop)).2 <| r _ ·.2)) n).1,
     fun _ k ↦ B.1 (freeAb.hom_ext (by rw [homOfValue_app]; simpa using k _ _ <| v · · |>.2))⟩
 
@@ -251,7 +251,7 @@ lemma hasUnivPoints_elements : HasUnivPoints (.restrict (elementsProj X) G) taut
     by simpa using! bijective_id⟩)
 
 lemma isBijective_relFreeAb_taut U : IsBijective (.restrict (elementsProj X) G) (N :=
-  _root_.relFreeAb U) (relFreeAb.map (U := U.subfunctor_whisker _) tautSection le_rfl) :=
+  _root_.relFreeAb U) (relFreeAb.relFreeAb_map (U := U.subfunctor_whisker _) tautSection le_rfl) :=
   ((pull_hom_contravariant (relFreeAb.shortExact U).2 (relFreeAb.shortExact _).2 _ ⟨_, _, _,
   freeAb.hom_ext, rfl⟩).five_lemma (hasUnivPoints_elements.isBijective_subfunctor _)).1
   hasUnivPoints_elements.isBijective
@@ -259,7 +259,7 @@ lemma isBijective_relFreeAb_taut U : IsBijective (.restrict (elementsProj X) G) 
 lemma bijective_total_iff_isBijective {α : N' ⟶ c.φ ⋙ N} :
   (Bijective fun x ↦ pullbackAlong α (.mapThenComp (restrictAlong _) (.homClass c.coeffHom) x)) ↔
   c.IsBijective α := congr(Bijective $(show AddMonoidHom.comp .. = _ by
-    ext; simp [mapThenComp, pull]; erw [map_of, of_comp_homClass, homClass_comp_of])).to_iff.trans
+    ext; simp [mapThenComp, comparison_pull]; erw [map_of, of_comp_homClass, homClass_comp_of])).to_iff.trans
   (.trans (.and (DirectSum.map_injective _) (DirectSum.map_surjective _)) forall_and.symm)
 
 alias ⟨_, Comparison.IsBijective.bijective_totalH⟩ := bijective_total_iff_isBijective
@@ -267,7 +267,7 @@ alias ⟨_, Comparison.IsBijective.bijective_totalH⟩ := bijective_total_iff_is
 /-- The additive isomorphism from total Ext(N ⊗ ℤ[X], F) to total Ext(N, F) on the category of
 elements of X: restrict, then precompose with n ↦ n ⊗ [tautological point]. -/
 def sliceEquiv : TotalH (abTensor N (freeAb X)) F ≃+ TotalH (elementsProj X ⋙ N)
-  (elementsProj X ⋙ F) := .ofBijective ((TotalH.comp _).comp (map (restrictAlong _)))
+  (elementsProj X ⋙ F) := .ofBijective ((TotalH.comp _).comp (totalH_map (restrictAlong _)))
   (by simpa [mapThenComp] using! IsBijective.bijective_totalH ((comparison_devissage (.restrict ..)
   (abTensor.flip (freeAb X)) ((restrictAlong _).whiskerLeft
   (tensorPoint (freeAbMap tautSection)))).bijective_of_sigma_repr (fun _ _ ↦ (IsCohomEquiv.of_isIso
@@ -475,7 +475,7 @@ def IdealFamily.constToZeros : abCoker (ℓ • 𝟙 (_root_.relFreeAb I.topLocu
 omit [NeZero ℓ] in
 lemma IdealFamily.isCohomEquiv_constToZeros (e : Θ.F = locConstAlong g) (hF :
   HasZariskiDescent (ringOf (φ ⋙ g)) F') : IsCohomEquiv F' (φ.whiskerLeft I.constToZeros) :=
-  have a c (n : ℤ) : I.constToZeros c ⟦n • relFreeAb.mk I.topLocus ⟨⟩⟧ = ⟦⟨.const _ n⟩⟧ :=
+  have a c (n : ℤ) : I.constToZeros c ⟦n • relFreeAb.relFreeAb_mk I.topLocus ⟨⟩⟧ = ⟦⟨.const _ n⟩⟧ :=
     congr(⟦$(by erw [map_zsmul, freeAb.desc_of, ← zsmul_one]; rfl)⟧)
   LocalIso.localIso_isCohomEquiv ⟨fun c ↦ Quot.ind ((Surjective.forall (relFreeAb.mem_of_mk_mem (.zmultiples
     _) (by simp))).2 fun n k ↦ (hF ((e ▸ Θ.isLocallyEverything_ker_toZerosCoeff I :).whisker

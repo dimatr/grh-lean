@@ -63,7 +63,7 @@ lemma _root_.Membership.mem.termPosition_mem_besselU c : γ ∈ besselU → S.te
   besselU := (besselS_le_normalizer_besselU (mem_unitriGroup_of_mem_floorGroup
   (inv_mem (inclHFin_mem_besselH _))) _).1 ∘ ratToFin_mem_besselU.2
 
-lemma termsOver.mul : γ ∈ S.termsOver c s c' → δ ∈ S.termsOver c' t c'' →
+lemma termsOver.termsOver_mul : γ ∈ S.termsOver c s c' → δ ∈ S.termsOver c' t c'' →
   γ * δ ∈ S.termsOver c (s * t) c'' | ⟨k, _⟩ => .imp' (k * ·) (by aesop)
 
 lemma termsOver.termsOver_inv : γ ∈ S.termsOver c s c' → γ⁻¹ ∈ S.termsOver c' s⁻¹ c := .imp' (·⁻¹) (by aesop)
@@ -71,7 +71,7 @@ lemma termsOver.termsOver_inv : γ ∈ S.termsOver c s c' → γ⁻¹ ∈ S.term
 @[local simp] lemma simpleRootSum_adelicToFin : simpleRootSum (S.adelicToFin u) =
   (simpleRootSum u).2 := by
   simp [-sum_add_distrib, simpleRootSum, snd_sum, adelicToFin, besselLatticeBasis, mul_apply,
-    U.map]; congr with a
+    U.u_map]; congr with a
   refine a.succ.lastCases ?_ ?_ <;> simp
 
 @[simp] lemma simpleRootSum_ratToAdelic : simpleRootSum (S.ratToAdelic u) = simpleRootSum u :=
@@ -127,7 +127,7 @@ def reduceAboveG (x : (Σ i, S.chosenPlaces i) × _) :=
 
 /-- For k in K with reduction s at a chosen place w: the entrywise conjugate of k reduces modulo
 w to J⁻¹s⁻ᵀJ (case b true); for b false both sides are s. -/
-lemma intGL_map_reduceAboveG (k : S.latStabilizer) i w b : intGL.map (S.reduceAboveG (⟨i, w⟩, b))
+lemma intGL_map_reduceAboveG (k : S.latStabilizer) i w b : intGL.intGL_map (S.reduceAboveG (⟨i, w⟩, b))
   ⟨k, k.2⟩ = S.idOrInvAdjoint b (S.filling_reduction k i w) := b.rec rfl (k.rec fun k ⟨g, e⟩ ↦ by
   obtain ⟨g, -, ⟨⟩⟩ :=
     U.mem_range_map (by simp) (Ô E).subtype_injective isUnit (S.map_splitGram_latMiddle _) congr($e)

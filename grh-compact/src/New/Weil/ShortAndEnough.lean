@@ -28,7 +28,7 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     D.hasLogUpper_of_le hx, D.hasLogUpper_of_le (orderOf_le_card_univ
     (x := c)), (by grind [o₀, orderOf_map_dvd, orderOf_pow_of_dvd, Nat.mul_div_cancel'] : orderOf
     (D.placeOfInt (-p)) = d * orderOf c), (Valuation.mem_maximalIdeal_iff ..).2 (by simpa using!
-    norm_p_lt_one), l.valuationSubringAtPrime_eq_valuationSubring (K := D.E), hd.pos.trans_le hx
+    norm_p_lt_one), l.valuationSubringAtPrime_eq_valuationSubring (K := D.data_E), hd.pos.trans_le hx
   let t (s : ZMod (orderOf c)) := c ^ s.val * τ; have ht s : t (s + 1) =
     D.placeOfInt (-p ^ d) * t s := by simp [t, ← hd.neg_pow, ← placeOfInt_pow, c, _root_.pow_succ',
     val_add, val_one_eq_one_mod, mul_assoc]
@@ -39,7 +39,7 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     grind [o₀, tops, =_ orderOf_dvd_iff_pow_eq_one, dvd_def]
   have := CharP.quotient _ p hu; let v s := inducedPlace (t s) == l; have w s :=
     ((hS _).1 ⟨s, rfl⟩).2
-  let g s : l.valuationSubringAtPrime D.E →+* embValRing := .restrict (ite (v s) (Φ (t s)) (comp (Φ
+  let g s : l.valuationSubringAtPrime D.data_E →+* embValRing := .restrict (ite (v s) (Φ (t s)) (comp (Φ
     (t s)) (starRingEnd _))) _ _ fun x h ↦ (isEquiv_placeOfEmb (ιₚ.comp _)).le_one_iff_le_one.2
     <| by cases w s <;> simp_all [v, ← comp_assoc, placeOfEmb_comp_star, inducedPlace]
   let ψ s := comp (Ideal.Quotient.mk (.span {↑p})) (g s)
@@ -47,15 +47,15 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     ⟨p, d, g, v, ⟨z, by simpa [hz, pow_le_one_iff] using (p : embValRing).2⟩, h₀.1, by
     grind [le_pow], Subtype.ext hz.symm, fun s x ↦ Ideal.mk_span_eq_iff_dvd_sub.1
     (RingHom.congr_fun (ringHom_ext l.1.primeCompl (ext (star_involutive.surjective.forall.2 fun a ↦
-    .trans (congrArg (Quot.mk _) (Subtype.ext (show (_ : D.E →+* ℂ) (star a) = (_ : D.E →+* ℂ)
-    (galOfPlaceInt _ a) by cases w s <;> simp [v, *, ← phi_mul, @starRingEnd_apply D.E, mul_comm (t
+    .trans (congrArg (Quot.mk _) (Subtype.ext (show (_ : D.data_E →+* ℂ) (star a) = (_ : D.data_E →+* ℂ)
+    (galOfPlaceInt _ a) by cases w s <;> simp [v, *, ← phi_mul, @starRingEnd_apply D.data_E, mul_comm (t
     s), inducedPlace_neg_pow_mul_of_odd]))) ((frob_ext (by grind [chiK_eq_one_of_dvd, Fact])
     (comp (ψ s) (algebraMap ..)) d (.inr ⟨rfl, rfl⟩)).2 ⟨rfl, by simp [*]⟩ a))) : ψ _ =
     comp (iterateFrobenius ..) (ψ _)) x), by grind [star_star, inducedPlace_neg_pow_mul_of_odd],
     (card_congr (equivQuotMaximalIdeal ..).1).symm.trans ((q_eq_inert hm
     hL).trans (by rw [lcm_eq_left (D.m_even.two_dvd.trans hs), hN, pow_mul]))⟩
   have A : markExponent l =
-    D.a * #{s | T.isEven s} := by rw [markExponent, ← card_image_of_injective _ hi]; congr; grind
+    D.data_a * #{s | T.isEven s} := by rw [markExponent, ← card_image_of_injective _ hi]; congr; grind
   have e := card_add_card_compl {s | T.isEven s}
   rw [@card_equiv _ _ _ᶜ {s | T.isEven s} (.addRight 1) (by simp [T.isEven_succ]), ZMod.card] at e
   apply Columns.hasType_markOperator hΛ hl hW T hu rfl (.ofInjective t hi) hS (by tauto) A (⟨r0,
@@ -210,7 +210,7 @@ lemma Data.IsGoodDatum.mem_raises {x} (h : x ∈ Ψ.support) j {g} (hc : ∀ l, 
   clear hf H; gcongr _ ^ (∑ τ, ?_ - _)
   by_cases inducedPlace τ ∈ Λ <;> by_cases star (inducedPlace τ) ∈ Λ <;> simp_all [hΛ.1,
     add_assoc]; norm_cast
-  rw [show ite .. = ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, data_n]; grind]
+  rw [show ite .. = ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) (D.data_κ τ h) 0 by simp [data_κ, data_n]; grind]
   simp_rw [mul_sum, ← card_X, sum_range, ← sum_add_distrib]; gcongr
   split <;> simp [*, card_filter_add_card_filter_not]
   exact (sum_le_sum fun _ _ ↦ card_le_card_of_injOn _ (mem_filter_univ · |>.1)
@@ -273,11 +273,11 @@ omit H hQ
 everywhere, then ‖σB_μφ‖² ≤ exp(B + h₀ + 2∑_p gain(p) log p + fa(log b)³) everywhere, p < x₁
 non-split, h₀ = `Data.heightPerRow`. -/
 lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} (hB : ∀ g,
-  weylNormSq (σ ∘ φ.1.1 g) ≤ exp B) h : weylNormSq (σ ∘ (D.Bμ .one Ψ φ).1 h) ≤
+  weylNormSq (σ ∘ φ.1.1 g) ≤ exp B) h : weylNormSq (σ ∘ (D.Bμ .tameChar_one Ψ φ).1 h) ≤
   exp (B + D.heightPerRow + 2 * ∑ p ∈ D.nonsplitPrimes, D.gain p * log p + D.budget) :=
   (D.weylNormSq_restrictToY_le σ ..).trans ((exists_chain_eq_sum H.joint_invariant (fun _ _
   y ↦ √(weylNormSq (σ ∘ y))) (by bound) (fun _ _ _ _ _ _ ↦ (P.norm_jet_le_of_isAdmissibleComb
-  (.single _ ⟨⟩) ..).2 D.a.succPNat (isLiftWeight_kappa ..)) (by bound) _).elim fun f e ↦ by
+  (.single _ ⟨⟩) ..).2 D.data_a.succPNat (isLiftWeight_kappa ..)) (by bound) _).elim fun f e ↦ by
   erw [← sq_sqrt (weylNormSq_nonneg (σ ∘ _)), ← e.2]
   grw [← le_branchExp, sqrt_weylNormSq_sum_le, sqrt_weylNormSq_sum_le]; simp
   grw [e.1 _ _ ‹_›, ← sum_mul, Fin.sum_const, nsmul_eq_mul, (id (H.size_le rfl σ) : Ψ.1.sum _ ≤ _),
@@ -290,13 +290,13 @@ lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} 
     mt fun h ↦ by simp [gain, forcedPart, localAsk, h],
     ← tsub_le_iff_left, sum_le_sum fun (j : Fin D.m) _ ↦ have := D.hasLogUpper_of_le j.2.le; by
     grewrite [jetSize_le_add _ (D.diagramWeight_le_by_index j.2 ..),
-      D.diagramWeight_le_by_index j.2, show ite .. + _ ≤ 2 * D.a by grind [κ,
-      (D.nat_le_of_hasLogBound : D.b₁ + D.b₂ + D.h₂ + D.h₂ ^ 2 ≤ D.a)], (?_ : _ - _ ≤ ↑D.m)]
+      D.diagramWeight_le_by_index j.2, show ite .. + _ ≤ 2 * D.data_a by grind [data_κ,
+      (D.nat_le_of_hasLogBound : D.b₁ + D.b₂ + D.h₂ + D.h₂ ^ 2 ≤ D.data_a)], (?_ : _ - _ ≤ ↑D.m)]
     simp [← mul_sum, ↓apply_ite D.jetSize, jetSize, sum_ite, filter_ne', ← Nat.Ico_zero_eq_range]
     grw [(?_ : _ * _ + _ ≤ D.b), (?_ : D.data_k + _ ≤ √D.b)]
     repeat use D.le_of_hasLogBound]
-  simp [heightPerRow, dirCost, jetSize, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.a), gain,
-    forcedPart, κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
+  simp [heightPerRow, dirCost, jetSize, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.data_a), gain,
+    forcedPart, data_κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
     D.primeSum_eq_sum_localAsk .refl, -tsub_le_iff_right]; ring; use D.le_of_hasLogBound)
 
 seal Space.weightRep Space.embFin
@@ -572,12 +572,12 @@ noncomputable def Data.mainHeight := D.m * D.data_k * D.dirCost
 /-- The number a(log a − 1 − ℓ − w̄), ℓ = `chowlaSelbergConst` d, w̄ the mean of log w(τ) over the
 infinite places τ and w = `Data.nominalWeight`. -/
 noncomputable def Data.mainAsk :=
-  D.a * (log D.a - 1 - chowlaSelbergConst P.d - (∑ τ, (D.nominalWeight τ).log) / D.f)
+  D.data_a * (log D.data_a - 1 - chowlaSelbergConst P.d - (∑ τ, (D.nominalWeight τ).log) / D.f)
 
 /-- The remainder rem: the sum over the tops τ of the differences Ask(a, τ) − `Data.mainAsk`, with
 Ask =
 `Data.primeSum`. -/
-noncomputable def Data.remainder := ∑ τ ∈ D.tops, (D.primeSum D.a τ - D.mainAsk)
+noncomputable def Data.remainder := ∑ τ ∈ D.tops, (D.primeSum D.data_a τ - D.mainAsk)
 
 /-- The height per row h₀ = `Data.heightPerRow` is at most h_main − m·rem + fa log³ b, with
 h_main = `Data.mainHeight` and rem = `Data.remainder`.
@@ -586,25 +586,25 @@ Choice of the level prime. -/
 lemma Data.heightPerRow_le : D.heightPerRow ≤ D.mainHeight - D.m * D.remainder + D.budget := by
   set w := (∑ τ, (D.nominalWeight τ).log) / D.f
   set G := (D.gProd * D.rootDisc / (2 * π)).log with hG
-  have stirling : log D.a.factorial ≤ D.a * log D.a - D.a + (1 + log D.a / 2) := by
-    have S := log_stirlingSeq'_antitone D.a.pred.zero_le
+  have stirling : log D.data_a.factorial ≤ D.data_a * log D.data_a - D.data_a + (1 + log D.data_a / 2) := by
+    have S := log_stirlingSeq'_antitone D.data_a.pred.zero_le
     simp [log_stirlingSeq_formula, log_div, log_mul, log_sqrt, (HasLogBound.pos D).ne',
-      (D.nat_le_of_hasLogBound : 1 ≤ D.a)] at S
+      (D.nat_le_of_hasLogBound : 1 ≤ D.data_a)] at S
     bound
-  have excess : D.jetSize D.a - D.mainAsk ≤ D.a * (w + G) + (1 + log D.a / 2) := by
+  have excess : D.jetSize D.data_a - D.mainAsk ≤ D.data_a * (w + G) + (1 + log D.data_a / 2) := by
     simp [jetSize, mainAsk, hG, bigOmega, log_div, log_mul, (HasLogBound.pos D).ne']
     bound
   -- the left side is `logLevelTarget`
   have level : D.m * (w + G) - (G + 15 / 2 * D.logB) ≤
     log D.N := by grind [D.log_N_mem_window.1, logLevelTarget]
   calc D.heightPerRow = D.mainHeight - D.m * D.remainder + #_ *
-      (D.m * (D.jetSize D.a - D.mainAsk) - D.a * log D.N) := by
+      (D.m * (D.jetSize D.data_a - D.mainAsk) - D.data_a * log D.N) := by
         simp [heightPerRow, mainHeight, remainder]
         ring
-    _ ≤ D.mainHeight - D.m * D.remainder + #D.tops * (D.m * (_ + (1 + log D.a / 2)) -
-        D.a * (_ - (G + _))) := by bound
+    _ ≤ D.mainHeight - D.m * D.remainder + #D.tops * (D.m * (_ + (1 + log D.data_a / 2)) -
+        D.data_a * (_ - (G + _))) := by bound
     -- `m a (w + G)` cancels
-    _ = _ + #D.tops * (D.m * (1 + log D.a / 2) + D.a * (G + 15 / 2 * D.logB)) := by ring
+    _ = _ + #D.tops * (D.m * (1 + log D.data_a / 2) + D.data_a * (G + 15 / 2 * D.logB)) := by ring
     _ ≤ _ := add_le_add_right D.le_of_hasLogBound _
 
 /-- Crude bound: |h_main| + m·|rem| ≤ b² x⁹⁹, with h_main = `Data.mainHeight` and rem =
@@ -613,7 +613,7 @@ lemma Data.abs_mainHeight_add_remainder_le : |D.mainHeight| + D.m * |D.remainder
   D.b ^ 2 * D.x ^ 99 := by
   have := D.hasLogUpper_of_abs_le (by grind [c, sum_nonneg] : |chowlaSelbergConst P.d| ≤ P.c)
   -- `|λ(ν)| ≤ 2ν` bounds the asks
-  have {σ y l} [h : D.HasLogUpper (D.a * (2 * y)) l] : D.HasLogUpper (D.primeSum y σ) l :=
+  have {σ y l} [h : D.HasLogUpper (D.data_a * (2 * y)) l] : D.HasLogUpper (D.primeSum y σ) l :=
     ⟨h.1.trans' (by grw [primeSum, abs_sum_le_sum_abs, sum_le_card_nsmul _ _ |2 *
     y|] <;> simp [posPart, abs_of_nonneg]; grw [(lambdaClass_nonneg_and_abs_le ..).2,
     ← nominalWeight_nonneg, le_abs_self y]; simp_all [field])⟩
@@ -621,7 +621,7 @@ lemma Data.abs_mainHeight_add_remainder_le : |D.mainHeight| + D.m * |D.remainder
 
 /-- The remainder in terms of prime sums: rem = a·(#thick·(R_{N₀}(x) − R_{N₀}(x₁)) +
 #tops·R₁(x₁)), where R_M = `primeError` and #thick, #tops count the thick places and the tops. -/
-lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
+lemma Data.remainder_eq : D.remainder = D.data_a * (#D.thick *
   (primeError P.d P.N₀ D.x - primeError P.d P.N₀ D.x₁) + #D.tops * primeError P.d 1 D.x₁) := by
   -- as `τ` runs over the tops, `-ν τ` meets every thick place if `ν ≡ 1 mod N₀`, and none otherwise
   have A (ν : ℕ) b : #{τ ∈ D.tops | D.placeOfInt (-ν) * τ ∈ D.thick} * (lambdaClass P.d 1 ν * b) =
@@ -632,16 +632,16 @@ lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
   -- the prime sums are remainders plus main terms (`primeError_eq_sum`; the constant for modulus
   -- `1` is `-1 - chowlaSelbergConst` by `re_logDerivMean_one`, the one for `N₀` drops out of the
   -- difference)
-  have asks : ∑ τ ∈ D.tops, D.primeSum D.a τ = D.a * (#D.thick * (primeError P.d P.N₀ D.x -
+  have asks : ∑ τ ∈ D.tops, D.primeSum D.data_a τ = D.data_a * (#D.thick * (primeError P.d P.N₀ D.x -
     primeError P.d P.N₀ D.x₁) + #D.tops * primeError P.d 1 D.x₁ + (#D.thick *
     ((D.logX - D.logX₁) / P.N₀.totient) + #D.tops * (D.logX₁ - 1 - chowlaSelbergConst P.d))) := by
     simp [A, @sum_ite D.Φ, filter_not, cast_card_sdiff, sub_mul, re_logDerivMean_one, ← mul_sum,
-      primeSum, nominalWeight, D.tops.sum_comm, primeError_eq_sum D.a D.logX₁.exp_pos
-      D.le_of_hasLogBound, primeError_eq_sum D.a D.logX.exp_pos D.le_of_hasLogBound, div_ite,
+      primeSum, nominalWeight, D.tops.sum_comm, primeError_eq_sum D.data_a D.logX₁.exp_pos
+      D.le_of_hasLogBound, primeError_eq_sum D.data_a D.logX.exp_pos D.le_of_hasLogBound, div_ite,
       sub_ite, apply_ite posPart, ← sum_div]
     field [(HasLogBound.pos D).ne']
   -- `mainAsk` is the mean of the same main terms, as `f = #tops φ(N₀)`
-  have main : #D.tops * D.mainAsk = D.a * (#D.thick * ((D.logX - D.logX₁) / P.N₀.totient) +
+  have main : #D.tops * D.mainAsk = D.data_a * (#D.thick * ((D.logX - D.logX₁) / P.N₀.totient) +
       #D.tops * (D.logX₁ - 1 - chowlaSelbergConst P.d)) := by
     simp [mainAsk, nominalWeight, apply_ite, log_div, (HasLogBound.pos D).ne', sum_ite, filter_not,
       cast_card_sdiff, card_infinitePlace_E, show #D.tops = _ by apply card_placeClass_eq]

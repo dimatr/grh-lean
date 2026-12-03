@@ -80,7 +80,7 @@ lemma isCocompact_ratBessel : (Y.ratBessel.subgroupOf Y.besselGroup).Cocpt := by
     simp +contextual [↓← congrFun₂ e, ite_eq_left_iff.2, sub_mul, mul_apply, *, -e] at a ⊢
     grind [sum_eq_single i] : n * _ ∈ _)
   have m := Y.ratBessel.mul_mem ⟨⟨β, rfl⟩, by clear * - c; simp_all [mem_besselGroup_iff, ratEmbed,
-    U.map, ratCoordMatrix]⟩ s
+    U.u_map, ratCoordMatrix]⟩ s
   exact ⟨⟨_, m.2⟩, m, _, b, _, ⟨_, hd (p g), rfl⟩, by simp [*]⟩
 
 attribute [local grind] gradeOf_stringReversal gradeOf_inl Finset.sum_eq_zero

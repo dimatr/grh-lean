@@ -79,10 +79,10 @@ lemma bind {e C} d' B' (H : ∀ x ∈ A, IsAdmissibleComb v' A' n d' p B' (v x))
   gcongr
   grw [← (hr _ (hc.1 _ ‹_›)).3 ⟨⟩, mul_sum, ← Finset.sum_filter_ne_zero, sum]; gcongr; aesop_cat
 
-lemma map (L : Z →ₗ[ℂ] Z') : IsAdmissibleComb (L ∘ v) A n d p B (L z) := h.imp (by simp_all [sum])
+lemma isAdmissibleComb_map (L : Z →ₗ[ℂ] Z') : IsAdmissibleComb (L ∘ v) A n d p B (L z) := h.imp (by simp_all [sum])
 
 lemma isAdmissibleComb_smul {c} (hc : c ∈ integralAway n) (hc' : p → ∀ σ : ℂ ≃+* ℂ, ‖σ c‖ ≤ 1) :
-  IsAdmissibleComb v A n d p B (c • z) := (h.map (c • 1)).bind 1 1
+  IsAdmissibleComb v A n d p B (c • z) := (h.isAdmissibleComb_map (c • 1)).bind 1 1
   (fun _ ↦ ⟨.single · c, by simp_all [apply_ite]⟩)
 
 lemma smul_of_eq_zero_or_isOfFinOrder {ζ : ℂ} (o : ζ = 0 ∨ IsOfFinOrder ζ) : IsAdmissibleComb v A n
@@ -96,7 +96,7 @@ lemma of_eq_isOfFinOrder_smul : (∀ x ∈ A, ∃ ζ : ℂ, IsOfFinOrder ζ ∧ 
 lemma map_bilinear {W} [AddCommGroup W] [Module ℂ W] (b : Z →ₗ[ℂ] Z' →ₗ[ℂ] W) (g :
   IsAdmissibleComb v' A' n d' p B'
   z') : IsAdmissibleComb (fun x ↦ b (v x.1) (v' x.2)) (A ×ˢ A') n (d * d') p (B * |B'|) (b z z') :=
-  (h.map (b.flip _)).bind d' B' fun _ a ↦ (g.map _).bind 1 1 fun _ ↦ (single (_, _) ⟨a, ·⟩)
+  (h.isAdmissibleComb_map (b.flip _)).bind d' B' fun _ a ↦ (g.isAdmissibleComb_map _).bind 1 1 fun _ ↦ (single (_, _) ⟨a, ·⟩)
 
 /-- Let z be a combination (`IsAdmissibleComb`) of the v x, x ∈ A, with coefficients integral
 away from n up to the denominator d; l a prime not dividing n, ι : ℂ → ℂ_l. Then dz lies in
