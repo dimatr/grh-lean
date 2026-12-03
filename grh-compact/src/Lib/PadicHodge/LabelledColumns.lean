@@ -31,7 +31,7 @@ lemma norm_pow_sub_pow_eq_one {x : PadicAlgCl ℓ} (h : IsOfFinOrder x) a b (H :
     (H u)).trans ((Valuation.integer.integers _).le_of_dvd
     (sub_dvd_pow_sub_pow (z ^ a) (z ^ b) _)))) <;> rw [← pow_mul, ← e, pow_right_comm] <;> simp
 
-variable [PadicIso ℓ] {O : AuxPair D.data_E r n} {ϑ c} (m) [Fintype m]
+variable [PadicIso ℓ] {O : AuxPair D.E r n} {ϑ c} (m) [Fintype m]
 
 /-- For apt c and A above g_l, some γ (the tame generator at chosen places) works: each inertial
 s has r + t numbers y, with y^(g_l^{r!} − 1) = 1, y^(g_l^d − 1) = 1 for some 1 ≤ d ≤ D.r, y
@@ -157,7 +157,7 @@ lemma normalisedRep_quadratic_on_inertia [Nonempty n] (hc : IsApt O c ϑ) (hQ :
 end
 
 variable {ℓ} [ThePrime ℓ] [PadicIso ℓ] {P} {D : Data P} {r n m : Type} [Fintype r] [Fintype n]
-  [Fintype m] {O : AuxPair D.data_E r n} {ϑ} {c : ∀ _, _} {R : GalRep ℓ D.data_E m} {k S} {A : ClosurePlace}
+  [Fintype m] {O : AuxPair D.E r n} {ϑ} {c : ∀ _, _} {R : GalRep ℓ D.E m} {k S} {A : ClosurePlace}
 
 attribute [local simp] Units.smul_def Units.ext_iff cycInv
 

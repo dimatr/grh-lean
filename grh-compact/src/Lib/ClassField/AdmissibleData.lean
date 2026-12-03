@@ -423,23 +423,23 @@ abbrev b := D.logB.exp
 
 /-- The field E = K(ζ), ζ a primitive root of unity of order N₁ = 3^c 2^s N₀, for the exponent s
 of the data. -/
-@[reducible] def data_E := P.E D.s deriving NumberField, CharZero, IsCMField
+@[reducible] def E := P.E D.s deriving NumberField, CharZero, IsCMField
 
 /-- The set of infinite places of the field E of the data; it is a group, identified with
 (ℤ/N₁)^× and with Gal(E/K). -/
-protected abbrev Φ := InfinitePlace D.data_E
+protected abbrev Φ := InfinitePlace D.E
 
 /-- The natural number N₁ = 3^c 2^s N₀ (`Parameters.N₁`) for the exponent s of the data. -/
 abbrev data_N₁ := P.N₁ D.s
 
 /-- The number of infinite places of the field E attached to the data. -/
-abbrev f := numInfPlaces D.data_E
+abbrev f := numInfPlaces D.E
 
 /-- The natural number N₁d; the field E embeds in the cyclotomic field of that order. -/
 protected abbrev cycloConductor := D.data_N₁ * P.d
 
 /-- The root discriminant of the number field E attached to the data. -/
-abbrev rootDisc := rootDiscr D.data_E
+abbrev rootDisc := rootDiscr D.E
 
 /-- The rank k = r − m + 1 formed from the numbers r and m of the data, as a natural number: (r
 + 1) − m with truncated subtraction. -/
@@ -456,7 +456,7 @@ successive weights. -/
 def h₂ := D.r ^ 8
 
 /-- The gap h = 2h₂, twice the half-gap h₂ = r⁸ of the data. -/
-def data_h := 2 * D.h₂
+def h := 2 * D.h₂
 
 /-- The natural number h₂ − ⌊(t+1)/2⌋, with h₂ half the gap and truncated subtraction. -/
 def reducedHalfGap := D.h₂ - (D.t + 1) / 2
@@ -492,7 +492,7 @@ def tops : Finset D.Φ := {τ | P.placeClass (P.N₀.dvd_mul_right _) τ = 1}
 
 /-- The weight w_j(σ) = w_j⁻(σ) + h₂ at the infinite place σ, with h₂ half the gap h and
 w_j⁻(σ) = b₁ + jh if σ is thick, b₂ + jh if not. -/
-def w (σ : D.Φ) := ite (σ ∈ D.thick) D.b₁ D.b₂ + j * D.data_h + D.h₂
+def w (σ : D.Φ) := ite (σ ∈ D.thick) D.b₁ D.b₂ + j * D.h + D.h₂
 
 /-- The real weight w(σ), equal to a/x if the infinite place σ is thick and to a/x₁ otherwise. -/
 def nominalWeight (σ : D.Φ) := D.data_a / ite (σ ∈ D.thick) D.x D.x₁

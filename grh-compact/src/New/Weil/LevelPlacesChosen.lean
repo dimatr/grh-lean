@@ -14,22 +14,22 @@ open Matrix.GeneralLinearGroup Polynomial Units AlgHeckeChar WeilData AutChar.Ha
 variable {P} (D : Data P) (ℓ) [ThePrime ℓ]
 
 /-- An embedding `E → ℚ(μ_cond) ⊆ ℚ̄`, fixed once and for all. -/
-noncomputable instance : UnramCMField D.data_E :=
+noncomputable instance : UnramCMField D.E :=
   {((cycloField _).val.comp P.toCycloField).toAlgebra with}
 
-lemma Data.algebraMap_mem_cycloField x : algebraMap D.data_E Ω x ∈ cycloField D.cycloConductor :=
+lemma Data.algebraMap_mem_cycloField x : algebraMap D.E Ω x ∈ cycloField D.cycloConductor :=
   Subtype.prop _
 
 /-- The absolute Galois group of the field E of the data D: automorphisms of an algebraic
 closure of E fixing E. -/
-abbrev AbsGal := Gal(Ω/D.data_E)
+abbrev AbsGal := Gal(Ω/D.E)
 
 /-- The set of finite places of E above one of the two primes g₀, g₁ of the data. -/
-def placesAboveG := {v : FinPlace D.data_E | ∃ i, ↑(D.g i) ∈ v.1}
+def placesAboveG := {v : FinPlace D.E | ∃ i, ↑(D.g i) ∈ v.1}
 
 /-- The finite set of places of E that divide ℓgN, where g = g₀g₁ and N is the level of the
 data. -/
-noncomputable def badPlaces := (finite_natCast_mem (K := D.data_E) (ℓ * (D.gProd * D.N))).toFinset
+noncomputable def badPlaces := (finite_natCast_mem (K := D.E) (ℓ * (D.gProd * D.N))).toFinset
 
 @[grind .] lemma placesDividing_union_subset_badPlaces w : w ∈ placesDividing _ ℓ ∪ placesAboveG D →
   w ∈ badPlaces D ℓ := by
@@ -45,14 +45,14 @@ lemma norm_natCast_le_norm_sub_of_pow_eq_one {x y : PadicAlgCl ℓ} {N : ℕ} : 
   x ≠ y → ‖(N : PadicAlgCl ℓ)‖ ≤ ‖x - y‖ := by grind [=_ valuation_intQpBar_le_iff,
   eq_of_pow_eq_one_of_val_sub_lt]
 
-@[fun_prop] lemma continuous_cycInv : Continuous (cycInv ℓ D.data_E (PadicAlgCl ℓ)) :=
+@[fun_prop] lemma continuous_cycInv : Continuous (cycInv ℓ D.E (PadicAlgCl ℓ)) :=
   continuous_coe_inv.comp continuous_cycCharIn
 
-lemma cycInv_eq_of_isFrob (x : FrobeniusDatum D.data_E) (h : ↑ℓ ∉ x.w.1) :
+lemma cycInv_eq_of_isFrob (x : FrobeniusDatum D.E) (h : ↑ℓ ∉ x.w.1) :
   cycInv ℓ _ (PadicAlgCl ℓ) x.frob = x.w.q := by
   simp_all [cycInv, ← map_inv, x.isFrob.cycChar_eq ℓ, x.isPlaceOver.valuation_natCast_eq_one_iff]
 
-variable [PadicIso ℓ] {a : AutChar D.data_E} {e ψ} (h : a.HasWeight e ψ) (k j : ℤ)
+variable [PadicIso ℓ] {a : AutChar D.E} {e ψ} (h : a.HasWeight e ψ) (k j : ℤ)
 
 /-- The ℓ-adic avatar, through ι, of the base change to E of ϑ⁻¹: a character of the absolute
 Galois group of E with values in ℚ̄_ℓ. -/

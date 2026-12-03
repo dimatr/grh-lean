@@ -69,7 +69,7 @@ This file: Given an injective lift to forms on a definite group, a Hecke eigensy
 primitive label at a chosen place over g. -/
 
 open Matrix Polynomial Finset minpoly
-variable {P n} (D : Data P) {s : D.RowIndex → ℤˣ} (V : Space D.data_E _ s) [Fintype n]
+variable {P n} (D : Data P) {s : D.RowIndex → ℤˣ} (V : Space D.E _ s) [Fintype n]
 
 lemma Data.isEigenform_of_hasHeckePolyAt {M} {f : Gf _ n → M → ℂ} (h0 : f ≠ 0) {Q} (h : ∀ w
     (h : D.IsSplitOffLevel w), HasHeckePolyAt f w h.1 (Q w)) : IsEigenform f Q :=
@@ -134,7 +134,7 @@ set_option backward.isDefEq.respectTransparency false
 π(k)u = kf for k in GL_n(E_w), F(g) = `AuxPair.chosenGLRep`(g at w)u. Then `HasParahoricType` holds:
 integral k preserving the ι-span mod w, with ι-block x, give kf = ψ_w(det x)⁻¹F(x). -/
 lemma Data.hasParahoricType_chosenGLRep {P} (D : Data P) {n} [Fintype n] {r} [Fintype r] {O :
-  AuxPair D.data_E r n} {S : Submodule ℂ (_ → WeylIndex n O.κ → ℂ)} {π : Representation ℂ _ S} {u i v f}
+  AuxPair D.E r n} {S : Submodule ℂ (_ → WeylIndex n O.κ → ℂ)} {π : Representation ℂ _ S} {u i v f}
   (e : ∀ k, (π (atSplit v k) u.1).1 = rightRegular ℂ _ _ (atSplit v k) f) :
   HasParahoricType f v O.incl (if · ∈ Set.range O.incl then 0 else 1) (O.ψ _)⁻¹ (s := 1) 1 fun g ↦
   (O.chosenGLRep π (Pi.mulSingle i g) u).1.1 := by
@@ -147,7 +147,7 @@ lemma Data.hasParahoricType_chosenGLRep {P} (D : Data P) {n} [Fintype n] {r} [Fi
 
 /-- For every eigensystem p and every chosen place x over g, at most one primitive label occurs
 at x in the p-part of the forms on V (`Data.occurringLabels`). -/
-abbrev Data.HasRigidLabels {P} (D : Data P) {s} (V : Space D.data_E D.RowIndex s) := ∀ p x,
+abbrev Data.HasRigidLabels {P} (D : Data P) {s} (V : Space D.E D.RowIndex s) := ∀ p x,
   (D.occurringLabels V p x).Subsingleton
 
 /-- For 1 ≤ j ≤ m, the space W_j satisfies `Data.HasRigidLabels`: at each chosen place over g, at

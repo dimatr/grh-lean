@@ -178,7 +178,7 @@ lemma pointClass_eq_of_functions_eq {z z'} (e : ∀ g : X ⟶ affineSpace k 1, (
   apply AddMonoidHom.eqOn_closureM _ (kunneth _)
   rintro _ ⟨a, n, h, x, y, rfl⟩
   have ⟨_, r⟩ := @projective_and_eval_bijective _ _ (@sqZeroExt k _ ⋙ 𝟙_ _) hodgeCoeff ⟨_, Empty⟩ ⟨⟩
-    fun _ ↦ ⟨fun ⟨_⟩ ⟨_⟩ _ ↦ congrArg _ (hodgeTest_hom_ext (by ext) nofun), fun _ ↦ ⟨⟨structureMap, 0⟩, rfl⟩⟩
+    fun _ ↦ ⟨fun ⟨_⟩ ⟨_⟩ _ ↦ congrArg _ (hom_ext (by ext) nofun), fun _ ↦ ⟨⟨structureMap, 0⟩, rfl⟩⟩
   repeat erw [← h_map_comp, cup_map _ x y h (freeAb.map (sqZeroExt.whiskerLeft (constMap _))) (𝟙 _)
     (γ' := freeAb.map (λ_ _).inv ≫ freeAb.prod (_ ⋙ 𝟙_ _) (_ ⋙ X)) freeAb.hom_ext]
   congr 2; cases a <;> [rw [← x.mk₀_homEquiv₀_apply]; subsingleton]
@@ -238,7 +238,7 @@ lemma hodgeTateMap_symbolClass : hodgeTateMap 1 symbolClass =
   choose ω hω eω using symbolClass_one k
   simpa [eω] using!
     (comp_assoc_of_eq (Comparison.pull_comp_restrictAlong ..) _).symm.trans ((congrArg _ (by
-    simp [Comparison.comparison_pull, H.map, H.push, Abelian.Ext.toTotalH]
+    simp [Comparison.pull, H.map, H.push, Abelian.Ext.toTotalH]
     erw [comp_assoc_of_eq (Cocycle.cohomClass_naturality ⟨_,
       _⟩ _ _ (𝟙 _) (by intros; erw [Category.comp_id])).symm, comp_id, ← homClass_comp_of]
     refine Cocycle.cohomClass_comp_eq_extClass _ (shortExact_oneSubMu.2.map_of_exact (restrictAlong

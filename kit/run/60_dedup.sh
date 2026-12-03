@@ -28,6 +28,8 @@ say "Apply renames"
 "$PY" "$KIT/tools/dedup_rename.py" "$WORK" --kinds "$KINDS" --allow-unindexed "${ALLOW_UNINDEXED:-}" "${SITES_ARG[@]}" --report "$KIT/dedup/report.json" --apply
 date -u +%FT%TZ > "$KIT/dedup/APPLIED"
 "$PY" "$KIT/tools/verify_static.py" "$WORK"
+say "Layout guard (renames must not shift column-sensitive syntax)"
+"$PY" "$KIT/tools/parse_guard.py" "$WORK" || { echo "parse guard failed"; exit 1; }
 
 if "$KIT/run/20_build.sh"; then
   "$KIT/run/30_check.sh"

@@ -145,7 +145,7 @@ abbrev bigCharExp := j + (D.t + D.data_k - 1) / 2
 
 /-- The character μ♭·υ^{m + j + ⌊(t+k−1)/2⌋ − j𝗁} of [U(1)], with μ♭ = `Data.muFlat` and 𝗁 the
 gap. -/
-def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.data_h : ℤ)
+def carrierChar := D.muFlat * upsilonU1 ^ (↑(D.m + bigCharExp j) - j * D.h : ℤ)
 
 lemma carrierChar_hasWeight : (carrierChar j).HasWeight (↑(D.m + bigCharExp j) - D.w j ·) 1 := by
   convert! D.muFlat_hasWeight.hasWeight_mul (hasWeight_upsilonU1_zpow _) <;> grind [Pi.add_def]
@@ -220,13 +220,13 @@ attribute [local grind .] reducedHalfGap data_auxPair rowParameter
 attribute [local simp↓] card_rowIndex detRows Matrix.mul_apply inclMatrix ite_apply
 
 lemma card_detIndex τ : card (DetIndex j τ) = (range (card (BigIndex j))).sum
-  ((untwistedAuxPair j).colsPlus τ) ∧ card (DetIndex j τ) ≤ D.b₁ + D.b₂ + D.data_h + D.m * D.data_h :=
+  ((untwistedAuxPair j).colsPlus τ) ∧ card (DetIndex j τ) ≤ D.b₁ + D.b₂ + D.h + D.m * D.h :=
   ⟨by simp [← sum_range]; rw [eq_comm, eventually_constant_sum (N := D.posRank j + 1),
-  sum_range_succ] <;> grind, by grind [card_detIndex_add_bigCharExp j τ, mul_le_mul_left j.2.2 D.data_h]⟩
+  sum_range_succ] <;> grind, by grind [card_detIndex_add_bigCharExp j τ, mul_le_mul_left j.2.2 D.h]⟩
 
 open Norms.L2Operator
 
-variable (i : D.LineChoice) (Y : Matrix _ _ D.data_E) (φ : ℂ →+* ℂ)
+variable (i : D.LineChoice) (Y : Matrix _ _ D.E) (φ : ℂ →+* ℂ)
 
 /-- For 1 ≤ j ≤ m, specialising the coordinates `Data.linePolyCoords` by z and φ: ℂ → ℂ gives a
 vector y whose polynomial is the specialised determinant product. If all |φτ(Y_ab)| and |φ(z_x)| are

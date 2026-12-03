@@ -35,8 +35,8 @@ open AutChar DoubleCoset Finset Fintype IsUltrametricDist LValueData Matrix Leve
   QuotientGroup Real Submodule Data.Pair
 
 variable {P} {D : Data P} {l : ℕ} [Fact l.Prime] {E κ n : Type} [Fintype n] {X :
-  LValueData D.data_E n} {m}
-  {q : D.Pair} {ϑ} {F : Gf D.data_E (Fin m) → X.auxPair.FormV} (H : q.IsFlat (Fin m)) {p q₂ q₃ : D.Pair}
+  LValueData D.E n} {m}
+  {q : D.Pair} {ϑ} {F : Gf D.E (Fin m) → X.auxPair.FormV} (H : q.IsFlat (Fin m)) {p q₂ q₃ : D.Pair}
 
 open IsMulCommutative in
 /-- Let K ⊂ U(1)(𝔸_f) contain the principal level at places w_i ∈ S, with trivial stabilisers, and n
@@ -501,7 +501,7 @@ lemma exists_eventually_no_eigenvalue_one {T : AbsGal D → Matrix n n (PadicAlg
   simpa [e, mul_assoc, ← sub_one_mul, NNReal.eq_iff, hy (j - i) (by grind), ← pow_sub_mul_pow
     y a.le] using valuation.map_one_sub_of_lt (H i)
 
-variable [PadicIso ℓ] [Fintype r] [Nonempty n] {O : AuxPair D.data_E r n} {x : Isotypic (stdSpace _
+variable [PadicIso ℓ] [Fintype r] [Nonempty n] {O : AuxPair D.E r n} {x : Isotypic (stdSpace _
   n) (O.κ, O.detExp)} {f} (hf : f ∈ x.1) (h₀ : f ≠ 0) (h : ∀ g,
   (normalisedRep O x.galRep g).1.charpoly.IsRoot 1)
 include hf h₀ h
@@ -762,7 +762,7 @@ This file: A twist-free row gives traces of lifts; every good eigensystem has a 
 
 
 open Matrix Polynomial Fintype Filter Data AutChar Classical LinearMap Space Subtype Finset
-variable {P} {D : Data P} {r n} [Fintype r] [Fintype n] {O : AuxPair D.data_E r n} {ℓ} [ThePrime ℓ]
+variable {P} {D : Data P} {r n} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {ℓ} [ThePrime ℓ]
   (ι : PadicIso ℓ)
 
 /-- Given an auxiliary pair O, with character μ, labels c apt for the trivial twist, and a
@@ -1205,7 +1205,7 @@ A twist with few congruences for each prime. -/
 lemma exists_isFitFamily {P} (D : Data P) : ∃ θ, D.IsFitFamily θ := by
   choose R' F' using fun {ℓ} {_ : ThePrime ℓ} {ι : PadicIso ℓ} (p : {p : D.Pair × D.LiftIndex //
     p.1.IsRankOne p.2}) ↦ exists_row_for_all_twists ι (isApt_rank_one 1 p.2) 1 (fun _ ↦ {0}) 1 (by
-    have := (@isFiniteTypeAt_char ℓ _ _ D.data_E _ _ · 1 Unit _ _ continuous_one (by simp))
+    have := (@isFiniteTypeAt_char ℓ _ _ D.E _ _ · 1 Unit _ _ continuous_one (by simp))
     simp_rw [← C_1]
     use! continuous_one <;> simp_all [IsTraceNondeg, Matrix.trace, ← Matrix.ext_iff, IsLabelledAt,
       ↓aroots_X_sub_C, isGoodAt_iff]) (by simp) (by use ?_, ?_, ⟨p.1.2, ?_⟩ <;> simp [← cons_zero,

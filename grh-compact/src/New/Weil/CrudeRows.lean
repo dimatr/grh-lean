@@ -343,11 +343,11 @@ attribute [local simp] prod_eq_zero_iff prod_pos dsKernel abs_of_pos typeKernel 
 principal level `Data.chosenLevel`, on V vanishes if orthogonal to x ↦ φ((x⊕1)g) for all φ of type
 l′, level K(`Data.gridLevelGen`), on V ⊕ ⟨1⟩. -/
 lemma eq_zero_of_petersson_restrict_eq_zero {P : Parameters} {D : Data P} (n : Type) [Fintype n]
-  [Nonempty n] {s : n → ℤˣ} {V : Space D.data_E n s} (A : ℕ) {L N : ℕ} (β : ℝ) {m : ℝ} {t :
+  [Nonempty n] {s : n → ℤˣ} {V : Space D.E n s} (A : ℕ) {L N : ℕ} (β : ℝ) {m : ℝ} {t :
   n ⊕ Unit → ℤˣ} {l : _ → HCParam s} {l' : _ → HCParam t} {e : s ⊕ᵥ 1 = t} (hg : ∀ w,
   (l w).HasLargeGap (4 * A)) (hg' : ∀ w, (l' w).HasLargeGap (2 * A)) (hl : ∀ w i, |l w i| ≤ L)
   (hA : 8 * (Fintype.card n + 1) ^ 2 < A) (hN : N < A) (hA' : 2 * D.f * (Fintype.card n + 1) + 2 ≤
-  A) (hc : D.gProd * cuspConst D.data_E n D.cycloConductor ^ 2 ≤ β) (hβ : 2000 *
+  A) (hc : D.gProd * cuspConst D.E n D.cycloConductor ^ 2 ≤ β) (hβ : 2000 *
   (Fintype.card n + L + 1) ^ 6 ≤ β) (fβ : D.f ≤ β) (hm : β ^ (20 * A * (D.f + 1)) ≤ m) (hR : ∀ w,
   m ^ (3 * Fintype.card n + 2) ≤ ‖Φ w D.gridLevelGen.val‖) (H : ∀ w, ∃ ω : USign _, ‖ω.1.1‖ ^ 2 ≤ β
   ∧ volume.real {r : USign s | ‖r.1.1 - 1‖ ≤ 1} ≤ β ^ N * ‖∫ r : USign s, (l w).dsCoeff r * conj
@@ -494,7 +494,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
   obtain ⟨⟨t, o⟩, ⟨ι, ν, s⟩, H, κ₀, σ, c₃, g₃, Q⟩ := D.t_odd, gridSpace_subdiag j,
     exists_modKernel_flip_line (gridSpace ..) (-(-1) ^ j), exists_squareLaw_grid false h h
   rw [neg_neg, ← mul_neg_one (_ ^ j), ← pow_succ] at H
-  generalize flipPoly (E := D.data_E) _ _ = τ at H
+  generalize flipPoly (E := D.E) _ _ = τ at H
   choose κ₁ c₁ g₁ H₁ using (descent_past_gridPathMap h · .refl); let N := D.GridIndex false j.succ j
   choose ψ c hc H using fun ϑ ↦
     H (gridModulus ϑ) (gridChar ϑ false j N) (gridChar ϑ true j N) (Modulus.flipScalar _ ^ j)
@@ -509,7 +509,7 @@ lemma Data.hasRoute_succ {j} (h : j < D.m) : D.HasRoute (j := j + 1) h.le h (4 *
     (_, _, _)) (by simp [IsAdmissibleFamily, update, h.ne']; clear * -; bound)
     (by simp [gridPath, legEdges]; clear * - h; grind))
   use Φ₀, by simpa +arith [path, gridPath, Finset.range_add_one] using q₀, fun T X g ↦ ?_
-  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.g_reindex (E := D.data_E) _ ν).symm
+  choose _ _ _ _ _ _ E using @IsTidy.isShortSum _ D; let e := (G.g_reindex (E := D.E) _ ν).symm
   have : Continuous e := G.continuous_reindex _ (by simp [← ν, comp_def])
   have t x := by simpa [e, ← s] using (gridSpace ..).height_reindex _ ν (e x)
   refine (seesaw_periods _ (c := fun x ↦ T x / (c₃ / c) x.1) (T := gridSpace ..) (E <|

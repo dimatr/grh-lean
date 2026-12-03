@@ -172,7 +172,7 @@ lemma roundUp_mem_Icc [D.HasLogLower F l] : ↑(D.roundUp F) ∈ Icc F (F + D.da
 
 instance : HasLogBound D u D.h₂ (40 * D.logX + ite u 25 0) := h₂.eq_1 D ▸ .of_mem_Icc
 
-instance : HasLogBound D u D.data_h (40 * D.logX + ite u 27 0) := data_h.eq_1 D ▸ .of_mem_Icc
+instance : HasLogBound D u D.h (40 * D.logX + ite u 27 0) := h.eq_1 D ▸ .of_mem_Icc
 
 instance : HasLogBound D u D.data_a (D.logB + D.logX + ite u 1 0) := .of_mem_Icc _ _ D.roundUp_mem_Icc
 
@@ -200,7 +200,7 @@ lemma n_mono : Monotone D.data_n := mul_left_mono.const_add _
 
 lemma k_even : Even D.data_k := by grind
 
-attribute [grind] t data_h w
+attribute [grind] t h w
 
 lemma t_odd : Odd D.t := by grind
 

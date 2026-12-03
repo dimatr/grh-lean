@@ -145,7 +145,7 @@ variable {C C'} [Category C] [Category C'] {S T M} [CommRing S] [CommRing T] [Al
 /-- For β: Φ∘φ → Φ' of functors to S-modules and α: N' → N∘φ, the comparison map H^n(N, Φ) →
 H^n(N', Φ') as an S-linear map. -/
 noncomputable def Comparison.pullₗ n : H N (moduleCoeff Φ) n →ₗ[S] H N' (moduleCoeff Φ') n :=
-  {(ofModuleHom _ β).comparison_pull α n
+  {(ofModuleHom _ β).pull α n
   with map_smul' _ := by apply pull_push ⟨φ, _⟩; ext; apply_rules [ULift.ext, LinearMap.map_smul]}
 
 lemma baseChangeMap_pull x : baseChangeMap T M _ _ n ((pullₗ β α n).lTensor M x) = pullₗ

@@ -422,7 +422,7 @@ variable {P} {D : Data P}
 /-- For k < m, a chosen grading of Y_k as X_k plus a string of length m − 1 − k, with the
 indexing `Data.indexEquivY` and the constant c = −(ȷgϖ)⁻¹, ϖ a generator of the different. -/
 def Data.gradingY k (hk : k ≤ 2 * D.data_ϱ + 1 := by omega) := (⟨D.indexEquivY k (by grind), by grind
-  [spaceY], by simp [ne], -(WeilData.j * (D.gProd * P.ϖ D.s) : D.data_E)⁻¹, by
+  [spaceY], by simp [ne], -(WeilData.j * (D.gProd * P.ϖ D.s) : D.E)⁻¹, by
     simp [ne, ne_zero_of_differentIdeal_eq_span P.different_eq_span_varpi,
       ← coe_star_ringOfIntegers, P.star_ϖ]⟩ : Grading (D.spaceY k) D.N _ _)
 

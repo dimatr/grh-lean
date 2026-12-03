@@ -143,7 +143,7 @@ Crude denominators and conjugate bounds for theta jets. -/
 lemma exists_modKernel_integral_bound {P} (D : Data P) d : ∃ c ≠ 0, ∀ {a b ea eb ψ ψ'} 𝔪 q Ψ,
   a.HasWeight ea ψ → b.HasWeight eb ψ' → ↑(q * D.gProd ^ 2) ∈ 𝔪.ideal →
   (∀ x, Ψ x ∈ integralAway q) → ∀ Q g h, (∀ c ≠ (0 : ℂ), Q.aeval (c • X ·) = c ^ d • Q) →
-  let v := c * modKernelI (stdSpace D.data_E L) a b 𝔪 Ψ Q (1, g) h; (∀ p [Fact p.Prime] [PadicPlace p],
+  let v := c * modKernelI (stdSpace D.E L) a b 𝔪 Ψ Q (1, g) h; (∀ p [Fact p.Prime] [PadicPlace p],
   p.Coprime q → g ∈ integralAbove L p → h ∈ integralAbove N p → Q ∈ (MvPolynomial.map
   embValRing.subtype).range → ‖ιₚ v‖ ≤ 1) ∧ (card L ≤ 40 * D.data_k → card N ≤ 40 * D.data_k → d ≤ D.gProd →
   q = 1 → ∀ (σ : ℂ ≃+* ℂ) (M : ℕ) B, (∀ (σ : ℂ ≃+* ℂ) x, ‖σ (Ψ x)‖ ≤ M) → (∀ z, (∀ i, ‖σ (z i)‖ ≤
@@ -192,7 +192,7 @@ lemma inner_pointForm φ v : inner ℂ (pointForm h hY e v) φ =
 
 set_option backward.isDefEq.respectTransparency false in
 lemma theta_pointForm [WeilData E]
-    v g : O.auxPair_θ (pointForm h hY e v) g = conj (modKernel O.W (stdSpace ..) O.a O.auxPair_b
+    v g : O.θ (pointForm h hY e v) g = conj (modKernel O.W (stdSpace ..) O.a O.auxPair_b
   (O.levelModulus 2) (fun T ↦ if ∀ i, T.map (levelResidueAt _) = Y i then ∏ i,
   O.ψ _ ((T.map (levelResidueAt (.inr i))).submatrix e _root_.id).det else 0)
   (O.harmonicPoly (star v)) g h) := (classSum_deltaForm (O.conjKernel g · |>.toAddMonoidHom)

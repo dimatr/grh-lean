@@ -318,10 +318,10 @@ def etaOneClass c := H.map _ (freeAb.map (toUnit (testOfPoint A _ ⋙ reprBy c))
   (.map _ oneLocConst 2 Theory.locallyConstant.cupClass)
 
 lemma pull_etaOneClass {T c} (u : pointFunctor C ⟶ g ⋙ reprBy c) :
-  comp ((Comparison.restrict (Functor.Elements.precomp g _) _).comparison_pull
+  comp ((Comparison.restrict (Functor.Elements.precomp g _) _).pull
   (freeAbMap ((elementsProj _).whiskerLeft u)) 2 (etaOneClass c)).toTotalH T =
   pullbackAlong (oneLocConst (g := elementsProj _ ⋙ g)) (comp T M.cupClass.toTotalH) := by
-  simp [etaOneClass, Comparison.comparison_pull, H.map, H.push]
+  simp [etaOneClass, Comparison.pull, H.map, H.push]
   erw [Abelian.Ext.toTotalH, ← homClass_comp_of, ← map_of, comp_assoc,
     Theory.locallyConstant.onElements.etaAt_naturality]
   exact congr(pullbackAlong $freeAb.hom_ext _)

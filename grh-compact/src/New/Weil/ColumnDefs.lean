@@ -217,12 +217,12 @@ open Matrix Finset Subgroup Ideal Fintype
 namespace Data
 
 variable {P} (D : Data P) (j) {w}
-attribute [local grind] data_κ keptColumns lastEntry data_n reducedHalfGap
+attribute [local grind] κ keptColumns lastEntry data_n reducedHalfGap
 
 @[simp] lemma π_ne_zero : D.data_π ≠ 0 := by grind [data_π, NeZero.natCast_ne]
 
 /-- The finite set of primes w of E dividing π = `Data.π`, where ππ̄ = N (`Data.π_mul_star`). -/
-def piPlaces : Finset (FinPlace D.data_E) :=
+def piPlaces : Finset (FinPlace D.E) :=
   (finite_factors (span_singleton_eq_bot.ne.2 D.π_ne_zero)).toFinset
 
 lemma mem_piPlaces : w ∈ D.piPlaces ↔ D.data_π ∈ w.1 := by simp [piPlaces]
@@ -257,7 +257,7 @@ def lastIndexEquiv : D.Y D.m ≃ D.InitIndex D.m := equivOfCardEq (by simp; grin
 branching properties (GL_{n+1} to GL_n) of `exists_branching_matrix`. -/
 def branching := Classical.indefiniteDescription _ (exists_branching_matrix (fun _ ↦
   D.lastIndexEquiv.sumCongr (.refl _)) D.columnsY D.data_k (D.lastEntry D.m) (D.lastEntry D.m)
-  (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.data_κ))
+  (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.κ))
   (by bound) (by grind) (by simp (disch := grind [dvd_mul_left]) [ite_eq_right, card_congr
   D.lastIndexEquiv, keptColumns, reducedHalfGap, data_n, Nat.sub_right_comm _ 1, Nat.dvd_sub_iff_right]))
 
@@ -268,24 +268,24 @@ lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 
 
 /-- The space of columns: algebraic forms on X_0 of weight (κ, 0) fixed by the level
 `Data.columnLevel` of stage 0. -/
-abbrev Column := levelSpace (algFormRep D.data_κ (D.lastEntry 0)) (D.columnLevel 0)
+abbrev Column := levelSpace (algFormRep D.κ (D.lastEntry 0)) (D.columnLevel 0)
 
 /-- The space of smooth algebraic forms on X_j of weight (κ, e_j), with e_j = `Data.lastEntry` j. -/
-abbrev Stage := AlgForm (D.X j) D.data_κ (D.lastEntry j)
+abbrev Stage := AlgForm (D.X j) D.κ (D.lastEntry j)
 
 /-- The branching exponent n_τ: the sum over heights 1 ≤ h < 𝗇_m of κ_τ(h) − `Data.keptColumns` h,
 plus the determinant exponent `Data.lastEntry` at stage m. -/
 def branchExp τ :=
-  diagramWeight (rankAt (D.X D.m)) (D.data_κ - fun _ ↦ D.keptColumns) (τ, 0) + D.lastEntry D.m τ
+  diagramWeight (rankAt (D.X D.m)) (D.κ - fun _ ↦ D.keptColumns) (τ, 0) + D.lastEntry D.m τ
 
 /-- At every infinite place τ, the exponent n_τ (`Data.branchExp`) is at least κ_τ(1) − 2b, where
 κ_τ(1) is the number of columns of height one at τ. -/
-lemma le_branchExp τ : D.data_κ τ 1 - 2 * D.b ≤ D.branchExp τ := by grw [branchExp,
+lemma le_branchExp τ : D.κ τ 1 - 2 * D.b ≤ D.branchExp τ := by grw [branchExp,
   PolyRep.diagramWeight_eq_succ_add, ← D.w_le_two_mul_b .refl τ]; simp; norm_cast; grind
 
 /-- The homomorphism g ↦ diag(g, 1) from the finite adelic unitary group of Y_m to that of X_m,
 along the bijection `Data.lastIndexEquiv`. -/
-def borderU := (U.block (R := 𝔸f D.data_E) (D.lastIndexEquiv.sumCongr (.refl Unit))).comp (.inl ..)
+def borderU := (U.block (R := 𝔸f D.E) (D.lastIndexEquiv.sumCongr (.refl Unit))).comp (.inl ..)
 
 seal Finset.univ Finset.sum Finset.prod in
 /-- The restriction of algebraic forms from X_m to Y_m: restrict to points diag(h,1), apply the

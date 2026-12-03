@@ -16,11 +16,11 @@ Apt labels, idempotents, normalising character, labelled columns, row-plus-strin
 noncomputable section
 
 variable {ℓ} [ThePrime ℓ] {P} (D : Data P) [PadicIso ℓ] {n} [Fintype n] (t)
-  (J : (D.data_E →+* ℂ) → Multiset ℤ) (ψ : AbsGal D →* PadicAlgCl ℓ) (S) (R : GalRep ℓ D.data_E n)
+  (J : (D.E →+* ℂ) → Multiset ℤ) (ψ : AbsGal D →* PadicAlgCl ℓ) (S) (R : GalRep ℓ D.E n)
 
 /-- R is continuous, has non-degenerate trace form, and is conjugate self-dual on traces: tr
 R(g^c) = cyc(g)^{1−t} tr R(g⁻¹) for all g, with t = 0 read as t = 1. -/
-structure IsConjSelfDual {D : Data P} {n} [Fintype n] t (R : GalRep ℓ D.data_E n) where
+structure IsConjSelfDual {D : Data P} {n} [Fintype n] t (R : GalRep ℓ D.E n) where
   continuous : Continuous R
   nondeg : IsTraceNondeg R
   trace_conj g : (R (conjGal g)).1.trace = cycInv ℓ _ _ g ^ (t - 1) * (R g⁻¹).1.trace
@@ -62,7 +62,7 @@ structure IsRow extends IsColumn D t J ∅ R, IsRowType D (Fintype.card n) t J w
 
 open Polynomial Fintype Set AlgHeckeChar AutChar
 variable {ℓ : _} [ThePrime ℓ] {P : _} {D : Data P} [PadicIso ℓ] {r} {n : _} {m} [Fintype r] [Fintype
-  n] [Fintype m] (O : AuxPair D.data_E r n) (k) (J : _) (c : ∀ i, (ResField (O.chosenPlace i))[X]) (S :
+  n] [Fintype m] (O : AuxPair D.E r n) (k) (J : _) (c : ∀ i, (ResField (O.chosenPlace i))[X]) (S :
   _) (z) (R : _)
 
 /-- The ℓ-adic avatar of the algebraic character bc(υ^{−r₋})·υ^r·|·|^{r/2}, r the rank of W and
@@ -72,7 +72,7 @@ abbrev chiOneInv := (HasWeight.hasWeight_inv (μ := O.a).toAlgebraic (-card r) 0
 /-- Let A lie over w ∤ ℓ and let s⁻¹ act on the residue field of A as the (Nw)^k-th power. Then
 `chiOneInv` sends s to ι(ν_w)^{−k}, ν_w the scalar `AutChar.frobValue` for υ^{r₋} and the
 rank of W. -/
-lemma chiOneInv_spec {O : AuxPair D.data_E r n} {w : FinPlace _} {A : ClosurePlace} (a :
+lemma chiOneInv_spec {O : AuxPair D.E r n} {w : FinPlace _} {A : ClosurePlace} (a :
   IsPlaceOver A w) (l : ↑ℓ ∉ w.1) k {s} (h :
   IsFrob A (w.q ^ k) s⁻¹) : chiOneInv O s = ιℓ (O.a.frobValue r w)⁻¹ ^ k := by
   choose z _ e using a.exists_localArtin_eq h k
@@ -146,7 +146,7 @@ lemma ellVal_le_crudeUnit i {d} (h : d ∈ Set.Icc 1 (D.r * D.t)) : @ellVal ℓ 
   crudeUnit ℓ D := by simpa [pos, crudeUnit, ellVal_natCast,
   ne] using le_add_right (dvd_iff_ellVal_le.1 (g_pow_sub_one_dvd_chosenGroupOrder D h).natCast)
 
-lemma card_le_of_subset_placesAboveG {T : Finset (FinPlace D.data_E)} (s : ↑T ⊆ placesAboveG D) :
+lemma card_le_of_subset_placesAboveG {T : Finset (FinPlace D.E)} (s : ↑T ⊆ placesAboveG D) :
     #T ≤ 4 * D.f := (univ.card_le_card_of_surjOn (D.chosen ⊕ᵥ star ∘ D.chosen) (s.trans fun _ ⟨_,
   a⟩ ↦ by simp [Set.range_comp, range_chosen, D.isChosen_star_iff a, em])).trans
   (by simp +arith [card_chosenPlace])
@@ -177,7 +177,7 @@ lemma IsLatticeIn.eq_one (h : IsLatticeIn R u) {g} (e : R g = 1) : u g = 1 :=
 lemma IsLatticeIn.isLatticeIn_trace_eq (h : IsLatticeIn R u) g : (u g).trace.1 = (R g).1.trace :=
   h.exists_algHom.elim (by grind)
 
-variable {r} {n : Type} [Fintype r] [Fintype n] {O : AuxPair D.data_E r n} {c : (i : O.ChosenIndex) →
+variable {r} {n : Type} [Fintype r] [Fintype n] {O : AuxPair D.E r n} {c : (i : O.ChosenIndex) →
   Polynomial (ResField (O.chosenPlace i))} {ϑ y w} (hw : _ ≠ w) (hS : w ∉ O.places.conjClosure)
 
 namespace IsApt
@@ -197,7 +197,7 @@ lemma range_tupleProj_mem_invtSubmodule X : (tupleProj O c).range ∈ (O.heckePo
   ← (commute_supportedOn_trivialOn h (by grind [liftResidue, mem_trivialOn, mem_supportedOn])).map,
   Module.End.mul_apply]).symm)
 
-lemma _root_.frequently_isSplit_notMem_places (O : AuxPair D.data_E r n) : ∃ᶠ w in .cofinite, w.IsSplit ∧
+lemma _root_.frequently_isSplit_notMem_places (O : AuxPair D.E r n) : ∃ᶠ w in .cofinite, w.IsSplit ∧
   w ∉ O.places.conjClosure := frequently_prime_q.mp
   ((eventually_notMem_star_notMem 1 O.places.toFinset).mono (by grind [isSplit_of_q_prime]))
 end IsApt

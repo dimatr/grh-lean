@@ -105,7 +105,7 @@ attribute [local grind norm] ite_mul card_gridIndex
 lemma card_gridIndex_mod_two z i j : card (D.GridIndex z i j) % 2 = ite z 0 ((i + j + 1) % 2) := by
   induction i <;> induction j <;> grind
 
-lemma w_add_gap_le a b (h : a < b) : D.w a τ + ite (a + 1 < b) 2 1 * D.data_h ≤ D.w b τ := by
+lemma w_add_gap_le a b (h : a < b) : D.w a τ + ite (a + 1 < b) 2 1 * D.h ≤ D.w b τ := by
   induction h <;> grind [w]
 
 local grind_pattern w_add_gap_le => D.w a τ, D.w b τ
@@ -119,7 +119,7 @@ lemma gridSigns_eq_one (h : D.m ≤ j) : D.gridSigns z 0 i j = 1 :=
 /-- If o = 0 or i = 0, then at each infinite place τ the doubled parameter `Data.gridParam` at node
 (i, j) of grid z, offset o, is a Harish-Chandra parameter with gap h (`HCParam.HasGap`). -/
 lemma hasGap_gridParam z i j (o := 0) (H : o = 0 ∨ i = 0 := by simp) : (D.gridParam z o i j
-  τ).HasGap D.data_h := by constructor <;> norm_cast <;> push_cast [typevec,
+  τ).HasGap D.h := by constructor <;> norm_cast <;> push_cast [typevec,
   le_abs, reindex_equiv D.gridBlockEquiv.symm, Sum.forall,
   Int.even_iff] <;> grind -ring (splits := 60) [D.card_gridIndex_mod_two z i j, D.w_add_gap_le τ 0]
 

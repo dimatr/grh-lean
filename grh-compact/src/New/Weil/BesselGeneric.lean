@@ -255,7 +255,7 @@ lemma isAdmissibleEval_pairEvalY i (hi : i ≤ D.data_ϱ) :
     .inl) (add_mem a (mul_mem Weil.normNegOne.1.2 b)); revert j] <;> (try simp [univ_eq_empty, xFin,
     reindex_equiv (D.lastGrading D.m_eq_two_mul_varrho_add_two).indexEquiv,
     (D.m_eq_two_mul_varrho_add_two ▸ D.isStd_spaceY).point_eq_one]) <;> grind
-    [star_normNegOne_mul_self, show D.piIdele⁻¹.1 = (_⁻¹ : D.data_E) by rfl]
+    [star_normNegOne_mul_self, show D.piIdele⁻¹.1 = (_⁻¹ : D.E) by rfl]
 
 /-- There is a constant C such that, for every tame ϑ (q = ∏_Q Nw) and y integral away from q,
 ⊗_{i≤ϱ} `Data.evaluatedDatum` ϑ y i is an admissible combination of the C·`Data.reducedVacuum` t, t
@@ -266,7 +266,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
   (D.cutBound ^ (2 * D.m)) (ϑ.Q = ∅) 1 (TensorChain.pure (evaluatedDatum ϑ y) _) := by
   choose! C hC using D.isAdmissibleEval_pairEvalY
   use (range D.data_ϱ.succ).prod ?Grading.c, fun ϑ y hy ↦ ?_; swap
-  have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.data_E))).carrier
+  have a {k} : IsAdmissibleComb _ (translations _ ϑ.levelNorm (star (D.piGBar : 𝔸f D.E))).carrier
     ϑ.levelNorm _ (ϑ.Q = ∅) 1 (translatedUpsilon ϑ y k).1 :=
     .isAdmissibleComb_smul (.bind (.isAdmissibleComb_map (isAdmissibleComb_name (g := D.piGBar) (B := 1) _ _ (by
     erw [Nat.cast_prod, ← prod_coe_sort]
@@ -290,7 +290,7 @@ lemma exists_isAdmissibleComb_reducedVacuum : ∃ C : ℂ, ∀ ϑ y,
     (.single t h)) (by rw [m_eq_two_mul_varrho_add_two]; ring_nf; rfl)
   exact ⟨_, invMonoidHom.isOfFinOrder (isOfFinOrder_ψf _).pow, fun r ↦
     r.1.elim (fun i ↦ -Weil.normNegOne.1.1 * star (y.1 (r.2, i))) (y.2 ⟨·, r.2⟩), Prod.rec (Sum.rec
-    (fun i l ↦ star_star (_ : 𝔸f D.data_E) ▸ star_mem_weightedTranslations (neg_mem Weil.normNegOne.1.2)
+    (fun i l ↦ star_star (_ : 𝔸f D.E) ▸ star_mem_weightedTranslations (neg_mem Weil.normNegOne.1.2)
     hy.1 id (l, i)) fun _ _ ↦ hy.2 _), by simp [eq_inv_smul_iff₀, ← arrowProduct_vacElem,
     finHeisOp_arrowProduct, mul_left_comm Weil.normNegOne.1.1, ← mul_assoc]; rfl⟩
   simp [↓absNorm_piGBar, ↓card_Ohat_quot_span D.piGBar_ne_zero, Nat.card_fun, ← pow_mul,
@@ -369,7 +369,7 @@ variable {P} (D : Data P) {E 𝔰} [Field E] [CMType E] {S : Filling E 𝔰} {ε
   [Frame 𝔰 ε] (h : S.Fits V l kw Y η)
 
 /-- The filling data of D fit the space Y₀ with its lattice, in the sense of `Filling.Fits`. -/
-lemma Data.filling_fits : D.filling.Fits _ D.paramW D.data_κ (D.gradingY 0) (scalarFin _
+lemma Data.filling_fits : D.filling.Fits _ D.paramW D.κ (D.gradingY 0) (scalarFin _
   (D.latticeScale 0))⁻¹ := ⟨(D.exists_besselSystem · |>.choose_spec), rfl, D.isCuspKernel_paramW.1,
   ((D.exists_spaceY 0).choose_spec.2 D.nat_le_of_hasLogBound).2.imp fun _ ⟨b, e⟩ ↦ ⟨(b ⟨·, ·⟩),
   Unitary.toUnits (D.latticeScale 0),

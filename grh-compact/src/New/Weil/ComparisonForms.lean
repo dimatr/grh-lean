@@ -208,7 +208,7 @@ lemma normSqAt_comparisonForm_le ζ σ : smallHookNumber j * (comparisonForm j 1
   obtain ⟨_, M, g, this⟩ := (by simp [S, exp_pos, Finset.sum_nonneg] : 0 ≤ S),
     NeZero.pos D.chosenGroupOrder, NeZero.pos D.gProd, rank_bounds_card_bigIndex j
   have hm τ i : (untwistedAuxPair j).colsMinus τ i ≤
-    D.data_h := by grind [add_mul, data_auxPair, rowParameter]
+    D.h := by grind [add_mul, data_auxPair, rowParameter]
   have c {n} [Fintype n] {K} (h : principalLevel n (D.piGBar ^ 2) ≤ K) hn :=
     (D.card_stdClasses_le_exp_mul_log (D.gProd ^ 2) hn ((principalLevel_le_of_dvd
     (by simp [← piGBar_mul_star])).trans h)).trans (exp_le_exp.2 (D.le_of_hasLogBound (G := D.b)))

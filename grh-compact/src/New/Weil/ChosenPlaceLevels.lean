@@ -9,8 +9,8 @@ stabilisers, sizes. -/
 
 noncomputable section
 
-variable {P} {D : Data P} (i : Fin 2) {w : FinPlace D.data_E} {n : Type} [Fintype n] {K :
-  Subgroup (Gf D.data_E n)}
+variable {P} {D : Data P} (i : Fin 2) {w : FinPlace D.E} {n : Type} [Fintype n] {K :
+  Subgroup (Gf D.E n)}
 
 namespace Data
 

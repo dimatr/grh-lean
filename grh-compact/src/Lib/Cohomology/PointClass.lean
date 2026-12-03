@@ -164,10 +164,10 @@ lemma kunneth {k} [Field k] [CharZero k] {X d n} [hX : HasAtlas d X] (z : HodgeH
     ε).repr.symm.toAddEquiv.trans (.trans (.symm .ulift) (sectionEquiv (@hodgeCoeff k _) c))
   refine' ((of_isIso (freeAb.map (isoOfAppBijective (pointMap z) fun B ↦ .of_existsUnique _
     fun ⟨⟨f⟩, ⟨g⟩⟩ ↦ (existsUnique_tensor_desc f.1 g.1).elim fun _ ⟨a, b⟩ _ ↦ by
-    refine' ⟨⟨_, semilinearOfBasis _ (Sum.rec _ _)⟩, congr((⟨$(HodgeTest.hodgeTest_hom_ext a _)⟩,
-      ⟨$(HodgeTest.hodgeTest_hom_ext b _)⟩)), _⟩ <;> try exact fun _ ↦
+    refine' ⟨⟨_, semilinearOfBasis _ (Sum.rec _ _)⟩, congr((⟨$(HodgeTest.hom_ext a _)⟩,
+      ⟨$(HodgeTest.hom_ext b _)⟩)), _⟩ <;> try exact fun _ ↦
       (congrArg _ (semilinearOfBasis_single ..)).trans (semilinearOfBasis_single ..)
-    rintro _ ⟨⟩; exact congr(⟨$(HodgeTest.hodgeTest_hom_ext (by tauto)
+    rintro _ ⟨⟩; exact congr(⟨$(HodgeTest.hom_ext (by tauto)
       (by rintro ⟨⟩ <;> exact .symm ((semilinearOfBasis_single ..).trans (congrArg _
       (semilinearOfBasis_single ..)))))⟩)).1 ≫ freeAb.prod ..)).bijective_totalH.of_comp_iff' _).1
     ((bijective_iff_of_comm_sq (curryAddEquiv.surjective.forall.2 (·.induction_linear

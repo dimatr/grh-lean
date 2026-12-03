@@ -226,7 +226,7 @@ def conjKernel g h := IsLinearMap.mk' (R := ℂ) (fun ξ ↦ conj
 
 /-- The linear map from forms Ξ on V to functions on U(W)(𝔸): θΞ(g) is the class sum, at the
 level of O, of h ↦ `AuxPair.conjKernel` g h (Ξ(h)). -/
-def auxPair_θ : O.FormV →ₗ[ℂ] G E O.signs → ℂ := by use ⟨fun Ξ g ↦ stdClassSum O.levelGroup fun h ↦
+def θ : O.FormV →ₗ[ℂ] G E O.signs → ℂ := by use ⟨fun Ξ g ↦ stdClassSum O.levelGroup fun h ↦
   O.conjKernel g h (Ξ h), ?_⟩ <;> simp [apply_eq_evalForm, classSum, Finset.mul_sum, funext_iff]
 
 variable {w : FinPlace E} (hw : _ ≠ w) (hS : w ∉ O.places.conjClosure)

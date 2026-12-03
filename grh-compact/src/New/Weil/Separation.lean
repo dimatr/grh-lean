@@ -632,7 +632,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
       sum_mem, hr]) (fun _ ↦ D.m) eb fun _ ↦ by simp [linePoly, prod_pow_eq_pow_sum, -card_sum,
     linSubst_letterMinor (hr.2.2 _) inl_injective, linSubst_letterMinor hr.2.1 inr_injective]; rfl
   extract_lets v k C at pe
-  let ι y : GInf D.data_E (padSigns j) := (G.g_sum ((y, 1), 1)).1
+  let ι y : GInf D.E (padSigns j) := (G.g_sum ((y, 1), 1)).1
   have ⟨J, H⟩ := integral_mul_holMinorsPi_le (m := nStar D) (B := 5 * D.b) (by grw [h4])
     D.le_of_hasLogBound D.le_of_hasLogBound ho (w := ς) (k := k) (by simp [ς]) (by simp [k])
     (by simp [ς, reducedHalfGap]; lia) (by simp [k, -Nat.cast_sum]; grind [reducedHalfGap])
@@ -648,7 +648,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
     Continuous A := by fun_prop [modKernel]) := H
     _ ((cH x).isHolOfWeight_continuous.fun_mul a) _ N l fun u ↦ by grw [norm_mul, xm, h, mul_comm, mul_right_comm]
   choose _ _ _ l a r using (isUnitaryRep_detTwist (ε :=
-    realSigns D.data_E (homSigns (n := D.CarrierIndex) (1 ⊕ᵥ -1) (padSigns j)))
+    realSigns D.E (homSigns (n := D.CarrierIndex) (1 ⊕ᵥ -1) (padSigns j)))
     (f := .id _) (γ := 0) (one_mul _).ge).exists_innerProductSpace; simp at r
   have k0 y :=
     key (A := (C · y)) 0 bot_le fun _ ↦ by simp [C, realPairWeil, ← a]; grw [norm_inner_le_norm, r]
@@ -659,7 +659,7 @@ lemma Data.exists_fNatural_approx {P} {D : Data P} (j : D.LiftIndex) :
   simp [mul_assoc _ (C .. * _), ← pe, mul_right_comm _ _ (C ..)] at e1
   refine ⟨_, _, _, ?_, (ι · |> k0 |>.2), fun g hl ↦ (norm_modKernel_sub_realInner_le ((D.spaceW
     j).space_sum ((stdSpace ..).neg.space_sum (stdSpace ..))) (hasWeight_upsilonU1_pow _) pb (div_ne_zero
-    (NeZero.ne (D.data_N₁ : D.data_E)) v0) ?_ (.g_sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
+    (NeZero.ne (D.data_N₁ : D.E)) v0) ?_ (.g_sum (g, 1)) (D.b ^ 7 * D.x) (2 * nStar D) (HasLogBound.pos D)
     (fun w ↦ ?_) (by grw [card_prod, card_prod, h4, n]; use D.nat_lt_of_hasLogBound) (linePoly j)
     rfl _ fun _ _ ↦ by simp [-sum_add_distrib, -prod_mul_distrib, linePoly, letterMinor, det_apply',
     ← Complex.coe_smul, -smul_eq_mul, ← smul_sum, ← pow_mul, ← pow_add,
@@ -720,7 +720,7 @@ seal Finset.univ Finset.sum Finset.prod
 open NumberField Multiset Data Int Fintype Real WeilData Data.Pair Additive Function Matrix Sum
 variable {P} {D : Data P}
 
-@[simp] lemma cmSign_star σ : @cmSign D.data_E _ _ (star σ) = -cmSign σ := by
+@[simp] lemma cmSign_star σ : @cmSign D.E _ _ (star σ) = -cmSign σ := by
   grind [cmSign, neg_neg, Φ_eq_or, InfinitePlace.mk_eq_iff]
 
 /-- For 1 ≤ j ≤ m, the multisets of the r integers ⌊t/2⌋ − sgn(σ)(ς_q + w_j), 0 ≤ q < r, at the
@@ -729,7 +729,7 @@ type, else −1. -/
 lemma isRowType_auxPair {j} (hj : j ∈ D.LiftIndex) : IsRowType D D.r D.t fun σ ↦ (Multiset.range
   D.r).map fun q ↦ D.t / 2 - cmSign σ * (D.rowParameter (.mk σ) q + D.w j (.mk σ)) := by
   use ⟨D.nat_le_of_hasLogBound, .refl⟩, .refl, ⟨j, hj.2, by simpa using fun σ p _ ↦ by grind
-    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.data_k + j < D.t) D.data_h).trans
+    [rowParameter, units_natAbs, (mul_le_mul_left (by grind : p + 2 - D.data_k + j < D.t) D.h).trans
     (D.nat_le_of_hasLogBound (B := D.h₂ ^ 2))]⟩, fun σ ↦ (mul_le_mul' (?_ : _ ≤ D.r + 1 - D.data_k)
     D.k_le_r).trans (by grind), fun σ ↦ ?_ <;> induction D.r <;> simp_all [countP_cons] <;> grind
     [rowParameter, units_natAbs, !(D.nat_lt_of_hasLogBound : 2 * D.h₂ ^ 2 + D.h₂ < D.w _ _)]
@@ -807,7 +807,7 @@ lemma Data.cosetKernelSum_eq_fNatural {P} {D : Data P} {a} [Fintype a] j : ∃ C
   have e ϑ : bigChar ϑ j * WeilData.upsilonU1 ^ D.m = twistedChi ϑ j * carrierChar j := ?_
   have' := (explicit_matching _ (.refl _) · 1 (posEquiv j) _ hs _ _ (DetIndex j))
   choose _ _ _ hK using this
-  choose _ _ _ hM using stdClassSum_carrierXi_eq_carrierForm D.data_E D.m_even
+  choose _ _ _ hM using stdClassSum_carrierXi_eq_carrierForm D.E D.m_even
   repeat constructor
   refine fun ϑ ↦ let hν := (isTameFor_twistedChi j ϑ).isTameFor_mul (carrierChar_hasWeight ..); .symm ⟨fun u i
       g w H ↦ .symm (.trans ?_ (explicit_matching_of_sum _ _ hν (hM (isTameFor_twistedChi j _))
@@ -900,7 +900,7 @@ lemma Data.eq_zero_of_integral_fNatural_tableTheta {P} {D : Data P} {j : D.LiftI
       ((LinearMap.self_comp_adjoint_injective_iff _).2 (D.auxLift_injective .tameChar_one)) F.1,
       G.exists_isJointHarmonic
     erw [← e', (exists_theta_to_principalForms ..).choose_spec j.2]
-    simpa [auxPair_θ, AuxPair.conjKernel, classSum, Rat.smul_def] using! (.sum _ fun _ ↦
+    simpa [θ, AuxPair.conjKernel, classSum, Rat.smul_def] using! (.sum _ fun _ ↦
       isAdelicHol_pairTheta (mem_holomorphicData_of_highestVector (_ ∘ₗ _) (J · |>.gap.1)
       (realPairWeil_harmonicPoly _) (congr(polyVector _
       $k).substr (prod_mem_holomorphicData o paramW_lt_of_orderW_lt (J · |>.2) rfl).2)) ·)

@@ -312,7 +312,7 @@ lemma faithfullyFlat_descent [PerfectRing S p] [Algebra S V] (ρ : V →ₐ[S] a
     let η : 𝟭 _ ⟶ E := .mk fun _ ↦ ⟨ofHom TensorProduct.includeRight⟩
     let r (D : PerfectAlg S) := liftBaseChange V (assoc OFlat S S a.1 D.1 _).1
     have y {K F G x γ} β (z : whiskerRight η K = 0) (e : γ = whiskerRight η F ≫ β) : @push _ _ K F G
-      γ n x = 0 := by erw [e, ← pull_id_eq_push, pull_whiskerRight, z]; simp [comparison_pull, H.map]
+      γ n x = 0 := by erw [e, ← pull_id_eq_push, pull_whiskerRight, z]; simp [pull, H.map]
     (F.one_tmul_eq_zero_iff ..).1 (one_tmul_eq_zero_of_tensorPush i x (y (coeffMap (⟨fun D ↦ ↟(r D),
       fun _ _ _ ↦ hom_ext (by ext; rfl : r _ ∘ₗ _ = _ ∘ₗ r _)⟩ : E ⋙ perfectAlmostCoeff N ⋙
       tensorWith V V ⟶ perfectAlmostCoeff N ⋙ tensorWith V a.1)) (relFreeAb.relFreeAb_hom_ext fun _ _ ↦

@@ -28,11 +28,11 @@ lemma Data.isHCParam_Y : IsHCParam D.columnsY (D.lastEntry D.m)
   by refine fun τ ↦ ⟨(hasGap_gridParam ..).1,
     (?_ : _ = Fintype.card (D.Y _)) ▸ ((@gridBlockEquiv _ _ D false 0).forall_congr' fun _ ↦
     exists_congr fun _ ↦ and_congr_right (hcParameter_eq_of_steps τ (fun p ↦ 2 * (D.rowParameter
-    τ (p ⊓ k) - p.sub k) - (D.data_h - D.t.succ) * (2 * ((p - k) / D.t.succ) + (p - k) % D.t.succ ⊓ 1 :))
+    τ (p ⊓ k) - p.sub k) - (D.h - D.t.succ) * (2 * ((p - k) / D.t.succ) + (p - k) % D.t.succ ⊓ 1 :))
     (fun p ↦ dite (p < k) ?_ ?_) (hL (⟨_, D.m_eq_two_mul_varrho_add_two.ge⟩, ⊤)) ?_
     _ · |>.congr_right)).mpr fun | .inl (.inl ⟨y, _⟩) => if _ : y ≤
     k then ⟨y, ?_⟩ else ⟨_, hL (⟨y - k, ?_⟩, 0), ?_⟩ | .inr (a, b) => ⟨_, hL (a,
-    b.succ), ?_⟩⟩ <;> simp_intro .. [*, tsub_eq_zero_of_le, le_of_lt, columnsY, data_κ, keptColumns,
+    b.succ), ?_⟩⟩ <;> simp_intro .. [*, tsub_eq_zero_of_le, le_of_lt, columnsY, κ, keptColumns,
     Nat.succ_div, Nat.succ_sub, rowParameter, reducedHalfGap, w, hcParameter, lastEntry, data_n,
     Nat.add_mul_div_left, paramY, m_eq_two_mul_varrho_add_two, gridParam, Nat.dvd_iff_mod_eq_zero,
     Nat.mod_eq_of_lt, Nat.div_eq_of_lt] <;> grind [sum_eq_zero, diagramWeight_apply]
@@ -201,15 +201,15 @@ lemma LValueData.kernelForm_of_jetDeg_eq_zero g h (k : X.jetDeg = 0) i : X.kerne
   apply C_injective; simpa [nablaBasis_eq_one, schurDetExp, k, smul_eq_C_mul] using
     sum_schur_smul_nablaBasis X.isLiftWeight.1 ..
 
-lemma LValueData.theta_eq_inner_kernelForm y g' : X.auxPair.auxPair_θ y (x, g') =
+lemma LValueData.theta_eq_inner_kernelForm y g' : X.auxPair.θ y (x, g') =
   inner ℂ (X.kernelForm g') y := by simp [inner, LevelPlaces.LevelForm.innerAt_eq_stdClassSum,
-  AuxPair.auxPair_θ, AuxPair.conjKernel, pairTheta, X.theta_pairWeil_fockDatum, conj_gramForm]
+  AuxPair.θ, AuxPair.conjKernel, pairTheta, X.theta_pairWeil_fockDatum, conj_gramForm]
 
 /-- Adjointness: for a form Ξ' and a finite point z of U(I₁), the inner product of
 `LValueData.trivialLift` with Ξ' is the class sum over U(I₁), at principal level at the places of M,
 of u ↦ (θΞ')(1, uz), θ the descent `AuxPair.θ`. -/
 lemma LValueData.inner_trivialLift g y : inner ℂ X.trivialLift y = stdClassSum X.lValueData_chosenLevel
-  (X.auxPair.auxPair_θ y ⟨1, · * g⟩) := by simpa [theta_eq_inner_kernelForm,
+  (X.auxPair.θ y ⟨1, · * g⟩) := by simpa [theta_eq_inner_kernelForm,
   trivialLift_eq_stdClassSum_translate _ g] using map_classSum (innerSLFlip ℂ y) _
 
 omit [WeilData E] in

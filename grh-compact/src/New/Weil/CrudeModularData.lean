@@ -331,24 +331,24 @@ open Finset Fintype Function Ideal
 attribute [local grind] Data.card_X Data.data_n
 
 variable {P} {D : Data P} (ϑ : D.TameChar) {p : ℕ} [Fact p.Prime] [PadicPlace p] (σ : D.Φ)
-  (Λ : Finset (FinPlace D.data_E)) {s} {𝔪 : Modulus (Parameters.E P s)}
+  (Λ : Finset (FinPlace D.E)) {s} {𝔪 : Modulus (Parameters.E P s)}
 
 /-- The weight goes up from X_j to X_{j+1} (`IsLiftWeight`): |X_j| < |X_{j+1}|, κ has no column of
 height strictly between them, and `Data.lastEntry` j at τ is ⌊|X_{j+1}|/2⌋ − w_{j+1}(τ) + κ(τ,
 |X_j|). -/
-lemma Data.isLiftWeight_kappa (j : ℕ) : IsLiftWeight (D.X j) (D.X (j + 1)) D.data_κ ((Fintype.card
+lemma Data.isLiftWeight_kappa (j : ℕ) : IsLiftWeight (D.X j) (D.X (j + 1)) D.κ ((Fintype.card
   (D.X (j + 1)) / 2 : ℕ) - D.w (j + 1) ·) (D.lastEntry j) := ⟨fun _ ↦ ⟨by grind, fun h ↦ by
     have := @Nat.not_dvd_of_lt_of_lt_mul_succ (D.t + 1) j (h - D.data_k)
-    grind [data_κ]⟩, by grind, by cases j <;> simp [funext_iff, ↓card_X, data_n, data_κ, lastEntry] <;> grind⟩
+    grind [κ]⟩, by grind, by cases j <;> simp [funext_iff, ↓card_X, data_n, κ, lastEntry] <;> grind⟩
 
 /-- The hermitian space Hom(X_j, X_{j+1}) of the standard definite spaces on the index sets X_j
 and X_{j+1}. -/
-abbrev Data.homX (j : ℕ) := (stdSpace D.data_E (D.X j)).hom (stdSpace _ (D.X (j + 1)))
+abbrev Data.homX (j : ℕ) := (stdSpace D.E (D.X j)).hom (stdSpace _ (D.X (j + 1)))
 
 /-- The theta kernel of lift j + 1, from forms on X_j to forms on X_{j+1} at the levels
 `Data.columnLevel`, for the character μ_{j+1} twisted by ϑ^{j+1} and scale
 conj(`Data.piG`)·`jetScale`. -/
-@[simps! -isSimp ω] def Data.liftKernel (j : ℕ) : Kernel _ (D.X (j + 1)) D.data_κ (D.lastEntry j)
+@[simps! -isSimp ω] def Data.liftKernel (j : ℕ) : Kernel _ (D.X (j + 1)) D.κ (D.lastEntry j)
   (D.lastEntry (j + 1)) (D.columnLevel j) (D.homX j).finitePart := by
   obtain h : (D.chainChar ϑ j.succ).HasWeight .. := D.hasWeight_liftChar
   apply thetaKernel (D.isLiftWeight_kappa j) (star ↑D.piG * P.jetScale D.s)
@@ -356,7 +356,7 @@ conj(`Data.piG`)·`jetScale`. -/
 
 /-- Tuples (x_j) of finite adelic matrices with rows X_{j+1} and columns X_j, the translations
 that define the data of a chain. -/
-abbrev Data.Translations := ∀ j, D.X (j + 1) × D.X j → 𝔸f D.data_E
+abbrev Data.Translations := ∀ j, D.X (j + 1) × D.X j → 𝔸f D.E
 
 /-- The j-th datum of the tuple x: the normalised vacuum `Parameters.intVacuum` of Hom(X_j, X_{j+1})
 translated by the finite Heisenberg operator of x_j. -/
@@ -410,11 +410,11 @@ def Data.markExponent l := D.data_a * #{τ ∈ D.tops | inducedPlace τ = l}
 
 /-- The number of columns at τ of height below n_{j+1} and different from 1: the sum of κ_τ(h)
 over h < n_{j+1}, h ≠ 1. -/
-def Data.lowColumns j τ := ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) 0 (D.data_κ τ h)
+def Data.lowColumns j τ := ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) 0 (D.κ τ h)
 
 /-- The number of boxes in the columns counted by `Data.lowColumns` j τ: the sum of h·κ_τ(h) over h
 < n_{j+1}, h ≠ 1. -/
-def Data.lowBoxes j τ := ∑ h ∈ range (D.data_n (j + 1)), h * ite (h = 1) 0 (D.data_κ τ h)
+def Data.lowBoxes j τ := ∑ h ∈ range (D.data_n (j + 1)), h * ite (h = 1) 0 (D.κ τ h)
 
 attribute [local simp↓] absNorm_span_natCast NumberField.RingOfIntegers.rank
   finrank_eq_two_mul_card_infinitePlace pow_mul

@@ -110,7 +110,7 @@ abbrev Comparison.id := of (𝟭 C) (𝟙 F)
 
 /-- For a comparison (φ,β) and α: N' → N∘φ, the homomorphism Ext^n(N,F) → Ext^n(N',F') obtained
 by restricting along φ, pushing by β and pulling by α. -/
-def Comparison.comparison_pull {F F'} (c : Comparison F F') {N : AbFunctor C} {N' : AbFunctor C'} (α :
+def Comparison.pull {F F'} (c : Comparison F F') {N : AbFunctor C} {N' : AbFunctor C'} (α :
   N' ⟶ c.φ ⋙ N) n : H N F n →+
   H N' F' n := (H.map _ α n).comp ((H.push _ c.coeffHom n).comp ((restrictAlong _).mapExtAddHom ..))
 

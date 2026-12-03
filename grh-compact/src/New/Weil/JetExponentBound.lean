@@ -35,7 +35,7 @@ lemma Data.placeOfInt_mul_mem_tops_iff (o : Odd e) : ∀ τ ∈ D'.tops,
   D'.placeOfInt (-p ^ e) * τ ∈ D'.tops ↔ D'.o₀ p ∣ e := by
   simp_all [o₀, tops, ← o.neg_pow, ← placeOfInt_pow, orderOf_dvd_iff_pow_eq_one]
 
-variable {p : ℕ} [hq : Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.data_E)} {l : FinPlace D.data_E}
+variable {p : ℕ} [hq : Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E}
 
 lemma Data.p_mem_inducedPlace σ : ↑p ∈ (D'.inducedPlace σ).1 := natCast_mem_placeOfEmb _
 
@@ -56,7 +56,7 @@ lemma Data.inducedPlace_neg_pow_mul_of_odd (h : chiK P.d p = -1) (he : Odd e) σ
 induces a prime in Λ or the conjugate of one. -/
 lemma Data.exists_isMarked (D : Data P) (hp : p < D.x₁) (h : D.IsServed p) : ∃ Λ,
   D.IsFullMark Λ := by
-  cases exists_wellFoundedLT (FinPlace D.data_E)
+  cases exists_wellFoundedLT (FinPlace D.E)
   use {l ∈ D.tops.image inducedPlace | l < star l}, by grind, fun τ a ↦ by grind [h.m_dvd_orderOf, →
     Even.trans_dvd, D.inducedPlace_mul τ 1, orderOf_dvd_of_pow_eq_one,
     inducedPlace_neg_pow_mul_of_odd, (D.placeOfInt_mul_mem_tops_iff h.2.2.1 τ a).2 dvd_rfl]
@@ -93,7 +93,7 @@ lemma Data.IsMarked.sum_inducedPlace_sub_star_eq_zero (h : D.IsMarked Λ) j (G :
 
 lemma Data.IsMarked.p_mem (h : D.IsMarked Λ) (a : l ∈ Λ) : ↑p ∈ l.1 := by grind
 
-lemma Data.IsMarked.valuation_p (h : D.IsMarked Λ) (a : l ∈ Λ) : l.valuation D.data_E p = .exp (-1) := by
+lemma Data.IsMarked.valuation_p (h : D.IsMarked Λ) (a : l ∈ Λ) : l.valuation D.E p = .exp (-1) := by
   erw [l.valuation_of_algebraMap p, intValuation_p] <;> grind
 
 lemma Data.IsMarked.isMarked_star_ne (h : D.IsMarked Λ) (a : l ∈ Λ) : l.IsSplit := by grind
@@ -112,10 +112,10 @@ noncomputable def Data.IsMarked.markOperator (h : D.IsMarked Λ) (l : Λ) :
 
 /-- The number (1/(p−1) − ρ_p)L − ((1 − (p/d))/2)·C − fn³(⌊log_p L⌋ + 1), L the boxes in columns
 of height below n, C a sum of coupling counts `couplingCount`; compare `norm_schurJet_le`. -/
-noncomputable def Data.jetExponent p j ev := let n := D.data_n (j + 1); let N := boxes D.data_κ n
+noncomputable def Data.jetExponent p j ev := let n := D.data_n (j + 1); let N := boxes D.κ n
     (1 / (p - 1) - nonsplitWeight P.d p) * N + (chiK P.d p - 1) / 2 * ∑ e ≤ p.log N with Odd e ∨ p =
       P.d,
-      ∑ σ, couplingCount p D.data_κ n ev σ (D.placeOfInt (-p ^ e) * σ) e - D.f * n ^ 3 * (p.log N + 1)
+      ∑ σ, couplingCount p D.κ n ev σ (D.placeOfInt (-p ^ e) * σ) e - D.f * n ^ 3 * (p.log N + 1)
 
 /-- If (τ, e) is a collision at p outside ev, then p ≠ d, e is odd and o₀ divides e. -/
 lemma Data.IsCollision.ne_and_odd_and_dvd {p ev τ} (h : D.IsCollision p ev τ e) : p ≠ P.d ∧ Odd e ∧
@@ -157,7 +157,7 @@ lemma Data.lowColumns_lowBoxes_bounds (hj : j < D.m) σ : D.data_k * D.nominalWe
   D.lowBoxes j σ ≤ D.data_k * D.nominalWeight σ + D.x ^ 60 := by
   obtain ⟨k : D.data_k ∈ range (D.data_n (j + 1)), _⟩ := by simp [data_n], D.hasLogUpper_of_le (D.n_mono hj)
   use by grw [lowBoxes, ← single_le_sum (by simp) k,
-    nominalWeight_le_w_sub _ 1]; rify; gcongr; norm_cast; grind [data_κ]
+    nominalWeight_le_w_sub _ 1]; rify; gcongr; norm_cast; grind [κ]
   grw [lowColumns, lowBoxes, κ_le, κ_le]; simp [k, mul_add, ← sum_mul, sum_range_id]
   grw [D.w_le_nominalWeight_add D.nat_le_of_hasLogBound, Nat.div_le_self, sub_le]; simpa [add_assoc,
     mul_add] using ⟨D.le_of_hasLogBound, D.le_of_hasLogBound⟩
@@ -170,9 +170,9 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
   D.f * D.logB ^ 2 * (D.data_a / p) / D.m ≤ D.jetExponent p j ev := by
   obtain ⟨o, _, hs⟩ := q.1.two_le, D.hasLogUpper_of_le (D.n_mono hj), lowColumns_lowBoxes_bounds hj
   rw [gain, mul_div_cancel_left₀ _ (mod_cast by lia), jetExponent, mul_div_assoc]; set N :=
-    boxes D.data_κ _
+    boxes D.κ _
   generalize v : (D.data_a / p / _ : ℝ) = u; have z : N = #D.tops * D.data_a + ∑ σ, (D.lowBoxes j σ : ℝ) := by
-    simp [N, lowBoxes, sum_ite, filter_ne', (by grind [data_n] : 1 < D.data_n (j + 1))]; simp [data_κ]
+    simp [N, lowBoxes, sum_ite, filter_ne', (by grind [data_n] : 1 < D.data_n (j + 1))]; simp [κ]
   have ⟨h3, _⟩ : D.x ^ 60 ≤ u ∧ 0 ≤ u := by grw [← v, H.1]; use D.le_of_hasLogBound; bound
   grw [h3.trans' (D.le_of_hasLogBound (F := D.data_n _ ^ 3)), ← show 5 * p.log N + 5 ≤ D.logB ^ 2 by
     grw [N.le_succ, natLog_le_logb, logb, ← o, ← one_sub_inv_le_log_of_pos, cast_succ, z, (hs
@@ -180,17 +180,17 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
       card_le_univ] <;> norm_num; use D.le_of_hasLogBound]
   have := Fintype.sum_mono fun σ ↦ hasSum_le (fun e ↦ ?_) ((((hasSum_sum (s := Iic (p.log N)) fun e
     _ ↦ hasSum_ite_eq e (ite (Odd e ∨ p =
-    P.d) (couplingCount p D.data_κ (D.data_n (j + 1)) ev σ (D.placeOfInt (-p ^ e) * σ)
+    P.d) (couplingCount p D.κ (D.data_n (j + 1)) ev σ (D.placeOfInt (-p ^ e) * σ)
     e) 0 - 4 * u)).add ((D.summable_localAsk H.2 D.data_a σ).hasSum.mul_left (ite (σ ∈ D.tops) 1 0))).add
     ((D.summable_localAsk H.2 (D.nominalWeight σ) σ).hasSum.mul_left ↑D.data_k)).add (hasSum_ite_eq 1
-    (ite (σ ∈ D.tops ∩ ev) (D.data_a / D.x₁) 0))) ((hasSum_live_inv_pow H.2 (D.data_κ σ 1 + D.lowBoxes j
+    (ite (σ ∈ D.tops ∩ ev) (D.data_a / D.x₁) 0))) ((hasSum_live_inv_pow H.2 (D.κ σ 1 + D.lowBoxes j
     σ)).add ((hasSum_live_inv_pow H.2 D.data_a).summable.indicator {e | D.IsCollision p ev σ e}).hasSum)
   have : 0 ≤ 4 * D.f * u * (p.log N + 1) + D.collisionSum p ev := by rw [collisionSum]; positivity
   obtain ⟨_, h⟩ | ⟨_, h | h⟩ := chiK_cases P.d p <;> simp +contextual [sum_filter, ← mul_sum,
-    IsCollision, collisionSum, h, forcedPart, data_κ, z, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
+    IsCollision, collisionSum, h, forcedPart, κ, z, @sum_comm ℕ, localAsk, ← sum_mul, -mem_inter,
     Set.indicator, IsSmallNonsplit] at * <;> linarith
   simp [couplingCount, ↓← lowColumns.eq_1, ↓← lowBoxes.eq_1, add_div, ite_div, ite_and,
-    posPart_eq_ite, data_κ, IsCollision, Set.indicator]; wlog h : Odd e ∨ p = P.d; grind; set σ' :=
+    posPart_eq_ite, κ, IsCollision, Set.indicator]; wlog h : Odd e ∨ p = P.d; grind; set σ' :=
     _ * σ; cases' e with e
   simp at h; have h6 τ := (hs τ).2.1.trans (D.le_of_hasLogBound.trans (h ▸ v.le))
   have (τ) (_ : τ ∉ D.thick) :=

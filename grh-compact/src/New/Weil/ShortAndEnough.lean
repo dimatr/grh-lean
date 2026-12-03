@@ -28,7 +28,7 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     D.hasLogUpper_of_le hx, D.hasLogUpper_of_le (orderOf_le_card_univ
     (x := c)), (by grind [o₀, orderOf_map_dvd, orderOf_pow_of_dvd, Nat.mul_div_cancel'] : orderOf
     (D.placeOfInt (-p)) = d * orderOf c), (Valuation.mem_maximalIdeal_iff ..).2 (by simpa using!
-    norm_p_lt_one), l.valuationSubringAtPrime_eq_valuationSubring (K := D.data_E), hd.pos.trans_le hx
+    norm_p_lt_one), l.valuationSubringAtPrime_eq_valuationSubring (K := D.E), hd.pos.trans_le hx
   let t (s : ZMod (orderOf c)) := c ^ s.val * τ; have ht s : t (s + 1) =
     D.placeOfInt (-p ^ d) * t s := by simp [t, ← hd.neg_pow, ← placeOfInt_pow, c, _root_.pow_succ',
     val_add, val_one_eq_one_mod, mul_assoc]
@@ -39,7 +39,7 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     grind [o₀, tops, =_ orderOf_dvd_iff_pow_eq_one, dvd_def]
   have := CharP.quotient _ p hu; let v s := inducedPlace (t s) == l; have w s :=
     ((hS _).1 ⟨s, rfl⟩).2
-  let g s : l.valuationSubringAtPrime D.data_E →+* embValRing := .restrict (ite (v s) (Φ (t s)) (comp (Φ
+  let g s : l.valuationSubringAtPrime D.E →+* embValRing := .restrict (ite (v s) (Φ (t s)) (comp (Φ
     (t s)) (starRingEnd _))) _ _ fun x h ↦ (isEquiv_placeOfEmb (ιₚ.comp _)).le_one_iff_le_one.2
     <| by cases w s <;> simp_all [v, ← comp_assoc, placeOfEmb_comp_star, inducedPlace]
   let ψ s := comp (Ideal.Quotient.mk (.span {↑p})) (g s)
@@ -47,8 +47,8 @@ theorem IsMarked.isMarked_hasType_markOperator {P p} {D : Data P} [h₀ : Fact p
     ⟨p, d, g, v, ⟨z, by simpa [hz, pow_le_one_iff] using (p : embValRing).2⟩, h₀.1, by
     grind [le_pow], Subtype.ext hz.symm, fun s x ↦ Ideal.mk_span_eq_iff_dvd_sub.1
     (RingHom.congr_fun (ringHom_ext l.1.primeCompl (ext (star_involutive.surjective.forall.2 fun a ↦
-    .trans (congrArg (Quot.mk _) (Subtype.ext (show (_ : D.data_E →+* ℂ) (star a) = (_ : D.data_E →+* ℂ)
-    (galOfPlaceInt _ a) by cases w s <;> simp [v, *, ← phi_mul, @starRingEnd_apply D.data_E, mul_comm (t
+    .trans (congrArg (Quot.mk _) (Subtype.ext (show (_ : D.E →+* ℂ) (star a) = (_ : D.E →+* ℂ)
+    (galOfPlaceInt _ a) by cases w s <;> simp [v, *, ← phi_mul, @starRingEnd_apply D.E, mul_comm (t
     s), inducedPlace_neg_pow_mul_of_odd]))) ((frob_ext (by grind [chiK_eq_one_of_dvd, Fact])
     (comp (ψ s) (algebraMap ..)) d (.inr ⟨rfl, rfl⟩)).2 ⟨rfl, by simp [*]⟩ a))) : ψ _ =
     comp (iterateFrobenius ..) (ψ _)) x), by grind [star_star, inducedPlace_neg_pow_mul_of_odd],
@@ -210,7 +210,7 @@ lemma Data.IsGoodDatum.mem_raises {x} (h : x ∈ Ψ.support) j {g} (hc : ∀ l, 
   clear hf H; gcongr _ ^ (∑ τ, ?_ - _)
   by_cases inducedPlace τ ∈ Λ <;> by_cases star (inducedPlace τ) ∈ Λ <;> simp_all [hΛ.1,
     add_assoc]; norm_cast
-  rw [show ite .. = ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) (D.data_κ τ h) 0 by simp [data_κ, data_n]; grind]
+  rw [show ite .. = ∑ h ∈ range (D.data_n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, data_n]; grind]
   simp_rw [mul_sum, ← card_X, sum_range, ← sum_add_distrib]; gcongr
   split <;> simp [*, card_filter_add_card_filter_not]
   exact (sum_le_sum fun _ _ ↦ card_le_card_of_injOn _ (mem_filter_univ · |>.1)
@@ -290,13 +290,13 @@ lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} 
     mt fun h ↦ by simp [gain, forcedPart, localAsk, h],
     ← tsub_le_iff_left, sum_le_sum fun (j : Fin D.m) _ ↦ have := D.hasLogUpper_of_le j.2.le; by
     grewrite [jetSize_le_add _ (D.diagramWeight_le_by_index j.2 ..),
-      D.diagramWeight_le_by_index j.2, show ite .. + _ ≤ 2 * D.data_a by grind [data_κ,
+      D.diagramWeight_le_by_index j.2, show ite .. + _ ≤ 2 * D.data_a by grind [κ,
       (D.nat_le_of_hasLogBound : D.b₁ + D.b₂ + D.h₂ + D.h₂ ^ 2 ≤ D.data_a)], (?_ : _ - _ ≤ ↑D.m)]
     simp [← mul_sum, ↓apply_ite D.jetSize, jetSize, sum_ite, filter_ne', ← Nat.Ico_zero_eq_range]
     grw [(?_ : _ * _ + _ ≤ D.b), (?_ : D.data_k + _ ≤ √D.b)]
     repeat use D.le_of_hasLogBound]
   simp [heightPerRow, dirCost, jetSize, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.data_a), gain,
-    forcedPart, data_κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
+    forcedPart, κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
     D.primeSum_eq_sum_localAsk .refl, -tsub_le_iff_right]; ring; use D.le_of_hasLogBound)
 
 seal Space.weightRep Space.embFin

@@ -74,11 +74,11 @@ def _root_.couplingCount {Φ} (p : ℕ) (κ : Φ → ℕ → ℕ) n' (ev : Finse
 
 /-- The number of columns of height h at τ: a for h = 1 at tops, w_1(τ) − ⌊(k+t+1)/2⌋ for h = k,
 𝗁 − (t+1) for h > k, h ≡ k mod t+1, else 0. -/
-def data_κ := ite (h = 1) (ite (τ ∈ D.tops) D.data_a 0) (ite (h = D.data_k) (D.w 1 τ - (D.data_k + D.t + 1) / 2)
-    (ite (D.data_k < h ∧ D.t + 1 ∣ h - D.data_k) (D.data_h - (D.t + 1)) 0))
+def κ := ite (h = 1) (ite (τ ∈ D.tops) D.data_a 0) (ite (h = D.data_k) (D.w 1 τ - (D.data_k + D.t + 1) / 2)
+    (ite (D.data_k < h ∧ D.t + 1 ∣ h - D.data_k) (D.h - (D.t + 1)) 0))
 
-lemma κ_le a : ite (h = 1) a (D.data_κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.data_k) (D.w 1 τ) 0 + D.data_h := by
-  grind [data_κ]
+lemma κ_le a : ite (h = 1) a (D.κ τ h) ≤ ite (h = 1) a 0 + ite (h = D.data_k) (D.w 1 τ) 0 + D.h := by
+  grind [κ]
 
 /-- The determinant exponent of the weight at stage j and place τ: 0 for j = 0, else ⌊𝗇_{j−1}/2⌋
 − w_j(τ). -/
@@ -89,7 +89,7 @@ keep their height under branching to Y_m. -/
 def keptColumns := ite (D.data_k ≤ h ∧ D.t + 1 ∣ h - D.data_k) D.reducedHalfGap 0
 
 /-- Columns of height h at τ of the weight on Y_m: c(h) + (κ_τ(h+1) − c(h+1)), c = `keptColumns`. -/
-def columnsY := D.keptColumns h + (D.data_κ τ (h + 1) - D.keptColumns (h + 1))
+def columnsY := D.keptColumns h + (D.κ τ (h + 1) - D.keptColumns (h + 1))
 
 /-- If (p/d) ≠ 1, the sum of p^{−e} over the e ≥ 1 with e odd or p = d is (1/(p − 1) − ρ_p)/ω_p,
 where ω_p = (1 − (p/d))/2 and ρ_p is `nonsplitWeight`. -/

@@ -37,7 +37,7 @@ noncomputable def rowBudget {P} (D : Data P) ℓ := D.h₂ ^ 27 * (crudeUnit ℓ
   (exists_length_shaOdd_le _ D.t _ D.algebraMap_mem_cycloField).choose) + 4 * D.f * determinantBound_loss D ℓ
 
 variable {ℓ} [ThePrime ℓ] {P} {D : Data P} {K Y n r : Type} [Fintype n] [Fintype r]
-  {t ν : ℕ} {w} {τ φ : K → AbsGal D} {u : Y → GalRep ℓ D.data_E n} {O : CoeffRing ℓ}
+  {t ν : ℕ} {w} {τ φ : K → AbsGal D} {u : Y → GalRep ℓ D.E n} {O : CoeffRing ℓ}
 
 lemma obeyingCocycles.mem_selmerModule [Fintype Y] {u : Y → AbsGal D →* Matrix n n O} (hc : ∀ x,
   Continuous (u x)) {S} (hS : ∀ g ∈ inertiaAbove Sᶜ, ∀ x, u x g = 1) {ρ : _ →* Matrix r r O} {b c L}
@@ -69,7 +69,7 @@ lemma isTraceIdeal_withConjInv (hw : IsNewPlaces ν w τ φ) {S 𝒥 e} (hu : �
     by simpa [hw.cycInv_withConjInv, mul_pow, ← pow_mul'] using And.intro H (H τ <| Bool.toNat ·)]
   ac_rfl) (a j))
 
-variable [Fintype Y] [PadicIso ℓ] {V : AuxPair D.data_E r n} {c ϑ} (hc : IsApt V c ϑ)
+variable [Fintype Y] [PadicIso ℓ] {V : AuxPair D.E r n} {c ϑ} (hc : IsApt V c ϑ)
 
 /-- Fix a row of rank r and finitely many `IsLabelledColumn` representations with common jumps,
 level and apt labels times (X − 1)^t. For O large, lattices u_x in them, one being
@@ -81,10 +81,10 @@ lemma sum_blockLoss_le (hc : IsApt V c ϑ) {τ τ' S R} {R' : Y → _} (hT : IsR
     (hC : ∀ x, IsLabelledColumn V t τ' (twistedLabel V c · * (X - 1) ^ t) S (R' x)) (ϵ :
   Sigma (@RowBlockIndex r t) ≃ n) π : ∀ᶠ O : CoeffRing ℓ in atTop, ∀ T {T₀} (u : Y → _ →* Matrix n n
   O) (M : Option (Fin t) → ℕ), (∀ g, u π g = reindex ϵ ϵ (blockDiagonal' (blockRep T · g))) →
-  (∀ x, IsLatticeIn (R' x) (u x)) → IsLatticeIn R T₀ → (∀ v : placesDividing D.data_E ℓ,
+  (∀ x, IsLatticeIn (R' x) (u x)) → IsLatticeIn R T₀ → (∀ v : placesDividing D.E ℓ,
   T.comp (decompGroup _ (placeOver v.1)).subtype = T₀.comp (Subgroup.subtype _)) →
   ∑ i, O.normLength (blockLoss (blockRep T i) u (M i)) ≤ 4 * card r * D.f * determinantBound_loss D ℓ := by
-  have he v := (localChart ℓ D.data_E v).inducesPlace.2
+  have he v := (localChart ℓ D.E v).inducesPlace.2
   filter_upwards [Eventually.all (block_defect_le_at_place hT.2 <| he ·)] with O h T _ u M hπ Z Y H
   simp_rw [blockLoss, obeying_crysRels]
   let L H i := matrixLattice ((blockRep (t := t) T i).comp (Subgroup.subtype H))

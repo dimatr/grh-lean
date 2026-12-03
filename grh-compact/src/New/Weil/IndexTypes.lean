@@ -12,7 +12,7 @@ noncomputable section
 
 open Ideal Nat AutChar Finset Fint MulChar NeZero NumberField Parameters Polynomial
 
-variable {P} (D : Data P) {w : FinPlace D.data_E} (a n j : ℕ) {S T α : Type}
+variable {P} (D : Data P) {w : FinPlace D.E} (a n j : ℕ) {S T α : Type}
 
 namespace Data
 
@@ -34,18 +34,18 @@ instance hasLogBound_rootDisc (u) : D.HasLogBound u D.rootDisc (ite u 12 10 * D.
 
 /-- The complex conjugate of the element piG ∈ 𝓞_K of norm g₀g₁, as an integer of E; the chosen
 places are its prime divisors. -/
-abbrev piGBar := star (algebraMap _ (𝓞 D.data_E) D.piG)
+abbrev piGBar := star (algebraMap _ (𝓞 D.E) D.piG)
 
 /-- The finite place w of E is chosen: it divides the complex conjugate of the element piG ∈ 𝓞_K of
 norm g₀g₁. -/
-def IsChosen (w : FinPlace D.data_E) := D.piGBar ∈ w.1
+def IsChosen (w : FinPlace D.E) := D.piGBar ∈ w.1
 
 /-- The chosen places above the prime g_i: the finite places of E dividing both g_i and the complex
 conjugate of the element piG ∈ 𝓞_K of norm g₀g₁. -/
 protected abbrev ChosenPlace i := {w : FinPlace _ // D.piGBar ∈ w.1 ∧ ↑(D.g i) ∈ w.1}
 
 lemma piGBar_mul_star : D.piGBar * star D.piGBar = D.gProd := by
-  ext; simpa [gProd, map_star_CM, mul_comm] using! congr(algebraMap P.K D.data_E $D.norm_piG)
+  ext; simpa [gProd, map_star_CM, mul_comm] using! congr(algebraMap P.K D.E $D.norm_piG)
 
 @[simp] lemma piG_ne_zero : D.piG ≠ 0 := (by simpa [·, ne] using D.norm_piG)
 
@@ -59,7 +59,7 @@ lemma isChosen_iff : D.IsChosen w ↔ ∃ i, D.IsChosen w ∧ ↑(D.g i) ∈ w.1
 
 /-- If a finite place w of E lies above the prime g_i of the data, then its absolute norm equals
 g_i; that is, w has residue degree one. -/
-lemma q_eq_g {i} {w : FinPlace D.data_E} : ↑(D.g i) ∈ w.1 → w.q = D.g i :=
+lemma q_eq_g {i} {w : FinPlace D.E} : ↑(D.g i) ∈ w.1 → w.q = D.g i :=
   q_eq_of_modEq_one (g_modEq_one ..)
 
 lemma finite_isChosen :
@@ -113,7 +113,7 @@ lemma chi_hasWeight : D.data_χ.HasWeight 0 D.data_ω := by rw [Pi.zero_def]; gr
 /-- A pair: an integer 1 ≤ z ≤ t and a character ν of U(1)(𝔸) of weight −c, z ≤ c(v) ≤ 4b, with
 tame part supported on the chosen places. -/
 structure Pair where
-  ν : AutChar D.data_E
+  ν : AutChar D.E
   c : D.Φ → ℕ
   (ψ z) hasWeight : ν.HasWeight (-c ·) ψ
   ψ_eq_one w : ¬D.IsChosen w → ψ w = 1
@@ -170,7 +170,7 @@ instance : D.HasLogLower D.N (101 * D.logB) :=
   ⟨(Real.le_log_iff_exp_le (HasLogBound.pos D)).1 D.le_of_hasLogBound⟩
 
 /-- There is an integer π of E with ππ̄ = N, the level. -/
-lemma exists_pi_mul_star : ∃ π : 𝓞 D.data_E, π * star π = D.N :=
+lemma exists_pi_mul_star : ∃ π : 𝓞 D.E, π * star π = D.N :=
   (Prime.sq_add_sq ((D.N_modEq_one.of_dvd (by grind [Parameters])).trans_ne nofun)).rec fun a ⟨b,
   h⟩ ↦ StablyUnram.exists_i_c₀.imp' (a + b * ·) (h ▸ by simp; grind)
 
@@ -184,7 +184,7 @@ lemma π_mul_star : D.data_π * star D.data_π = D.N := by grind [data_π]
 /-- A character of U(1)(𝔸) of weight 0 with tame part supported on a finite set Q of places of
 norm prime to gN, Q disjoint from its conjugate. -/
 structure TameChar where
-  toAutChar : AutChar D.data_E
+  toAutChar : AutChar D.E
   Q : Finset _
   (ψ) hasWeight : toAutChar.HasWeight 0 ψ
   ψ_eq_one : ∀ w ∉ Q, ψ w = 1
@@ -207,7 +207,7 @@ abbrev TameChar.tameChar_one {D} : @TameChar P D := Twist.toTameChar 1
 
 /-- The character μ_j⁰ = μ♭(υ^{−h}χ)^j of U(1)(𝔸), with μ♭ = `Data.muFlat`, χ = `Data.χ`, υ
 the restricted splitting character and h the gap. -/
-def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.data_h : ℤ) * D.data_χ) ^ j
+def μ₀ := D.muFlat * (WeilData.upsilonU1 ^ (-D.h : ℤ) * D.data_χ) ^ j
 
 /-- For every natural number j, the character μ_j⁰ of U(1)(𝔸) has weight −w_j and tame part ω^j. -/
 lemma mu₀_hasWeight : (D.μ₀ j).HasWeight (-D.w j ·) (D.data_ω ^ (j : ℤ)) := by

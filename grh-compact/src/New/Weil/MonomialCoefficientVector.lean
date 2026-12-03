@@ -138,7 +138,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   (∀ σ, ∑ i, α (σ, i, ()) = m σ) ∧ p ^ (-D.forcedPart p) ≤ ‖ιₚ (P.vacuumScale D.s ^ 12 / t * (∏ σ,
   (m σ)!) * coeff α (Space.jetSeries _ (conj ↑D.piG * P.jetScale D.s)
   (modDatum (stdSpace _ _) (stdSpace _ (Fin 12)) 𝔪 (Pi.single x₀ 1) vacVector)))‖ := by
-  let V := (stdSpace D.data_E Unit).hom (stdSpace _ (Fin 12))
+  let V := (stdSpace D.E Unit).hom (stdSpace _ (Fin 12))
   obtain ⟨g0, y, t0⟩ := NeZero.ne D.gProd, exists_intVacuum_ne_zero (V := V)
   let Q := D.gProd ^ (2 * (D.f * 12)) * ∏ σ, D.depthLossInt (m σ)
   have Q0 : Q ≠ 0 := by unfold Q depthLossInt; positivity
@@ -408,7 +408,7 @@ K the kernel at h
 with polynomial P_v̄ and datum ∏_Q ψ(det S_e) where GS = ϖ·inc mod ϖ², else 0; G =
 `DividedLattice.reducedInverse`. -/
 lemma DividedSplitting.dividedSplitting_theta_pointForm e v g h :
-  O.auxPair_θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
+  O.θ (pointForm (h * L.γ) (fun _ ↦ inclMatrix_mulVecLin_injective O.incl _) e v) g = conj
   (L.weilScalar * modKernelI O.W O.a O.auxPair_b (O.levelModulus 2) (fun S ↦
   ite (L.reducedInverse * S.map reduceToR₀ = V.genResidue • inclMatrix _ O.incl) (∏ i, O.ψ _
   ((S.map (levelResidueAt (inr i))).submatrix e id).det) 0) (O.harmonicPoly (star v)) g h) := by
@@ -442,7 +442,7 @@ include H hb
 /-- For L glued for s and bb′ = O.b, the theta lift of the form of y·η at (h, h′) is the
 conjugate of β_L·S, with S the sum, over Y ≡ 1 mod ϖ, of the Y-translates of a product of
 kernels on V″ (for y) and V° (for η). -/
-lemma DividedSplitting.theta_productForm h h' y η g : O.auxPair_θ (V.productForm L (h, h') y η) g = conj
+lemma DividedSplitting.theta_productForm h h' y η g : O.θ (V.productForm L (h, h') y η) g = conj
   (L.weilScalar * ∑ Y : V.congruenceGroup, let g := g * (liftMod Y.1).1
   modKernelI O.W O.a b _ (columnDatum (charOfTamePart _ O.ψ) reduceToR₀ (V.stackOverGenScalar s)
     V.fixedEmb) (letterPoly O.signs O.ord 1 _ (star y)) g h *
@@ -471,12 +471,12 @@ lemma DividedSplitting.theta_productForm h h' y η g : O.auxPair_θ (V.productFo
 `DividedSplitting.productForm`(h, h′)(conj(c·y(h)), η), class sum at level `rowFixingLevel`, is
 conj(β_L c)·∑_Y conj(`cosetKernelSum`(y)·θ^{W,V°}[1_{inc z}, η̄](·, h′)) at gỸ, over Y ∈ GL_r(O/M²),
 Y ≡ 1 mod M, Ỹ lifts. -/
-lemma DividedSplitting.theta_stdClassSum_productForm h' c y η g : O.auxPair_θ (stdClassSum (rowFixingLevel _
+lemma DividedSplitting.theta_stdClassSum_productForm h' c y η g : O.θ (stdClassSum (rowFixingLevel _
   (V.stackOverGenScalar s) V.fixedEmb) fun h ↦ V.productForm L (h, h') (star (c • y h)) η) g = conj
   (L.weilScalar * c) * ∑ Y : V.congruenceGroup, let g := g * (liftMod Y.1).1
   conj (cosetKernelSum O b (V.stackOverGenScalar s) V.fixedEmb y g * modKernelI O.W O.a b'
     O.chosenModulusSq (Pi.single (inclMatrix _ z) 1) (letterPoly O.signs O.ord (-1) _ (star η)) g
-    h') := show (.proj g ∘ₗ O.auxPair_θ) _ = _ by simp [cosetKernelSum, map_classSum, ← classSum_sum,
+    h') := show (.proj g ∘ₗ O.θ) _ = _ by simp [cosetKernelSum, map_classSum, ← classSum_sum,
   mul_classSum, ↓V.theta_productForm H hb, ← modKernelBilin_apply, mul_sum, mul_assoc]
 end
 
@@ -488,11 +488,11 @@ Part of: A twist with few congruences for each prime (see New.Selmer.FitTwistsEx
 
 This file: Rank-one denominator bound for test forms by averaging over classes of U(1). -/
 
-variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.data_E n) (z)
+variable {P} {D : Data P} {n} [Fintype n] (Y : LValueData D.E n) (z)
 
 /-- The representation of the finite adelic group U(1) on the forms on V of the auxiliary pair
 `LValueData.auxPair`, with z acting by right translation by the central scalar `scalarFin` z. -/
-noncomputable def LValueData.centralRep : Representation ℂ (Gf D.data_E Unit) Y.auxPair.FormV :=
+noncomputable def LValueData.centralRep : Representation ℂ (Gf D.E Unit) Y.auxPair.FormV :=
   algFormCentralRep.comp (U.u_det (by simp))
 
 /-- The operator on forms on V equal to `LValueData.centralRep` z multiplied by the value of the
@@ -625,7 +625,7 @@ attribute [local simp↓] Finsupp.prod_mapDomain_index_inj Injective.eq_1 coeff_
 polynomial (∏_τ dg_τ!/α!) times that monomial and is fixed, over any characteristic 0 field,
 by all g whose columns e are those of 1. -/
 lemma exists_int_vector_harmonicPoly_eq {P} {D : Data P} {n} [Fintype n] (X :
-  LValueData D.data_E n) {r} (e : Fin r ↪ n) {α : _ →₀ ℕ} (hα : ∀ τ, ∑ i, α (τ, i, ()) = X.jetDeg τ) :
+  LValueData D.E n) {r} (e : Fin r ↪ n) {α : _ →₀ ℕ} (hα : ∀ τ, ∑ i, α (τ, i, ()) = X.jetDeg τ) :
   ∃ v : _ → ℤ, X.auxPair.harmonicPoly (star ((↑) ∘ v)) = ((∏ τ, (X.jetDeg τ)!) / α.prod fun _ k ↦
   (k ! : ℂ)) • renameRowsCols e id (monomial α 1) ∧ ∀ {R} [Field R] [CharZero R]
   {g : _ → GL n R} {w}, w = (↑) ∘ v → (∀ i a b, (g i).1 b (e a) = ite (b = e a) 1 0) →

@@ -52,7 +52,7 @@ instance [HasFlatValues F] : IsExactFunctor (abTensor.flip F) := (((abTensor.fli
   F).exact_tfae.out 2 4 :).1 fun _ e ↦ (exact_of_app (HasFlatValues.flat · |>.rTensor_exact _
   (exact_of_shortComplex_exact (e.map ((evaluation ..) _))))).2).rec fun _ _ ↦ ⟨⟩
 
-attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.comparison_pull H.map H.push
+attribute [local simp] mapExactFunctor_mapExactFunctor Comparison.pull H.map H.push
   Ext.comp_assoc
 
 /-- The sum x+y of two classes x, y in Ext^a(N,F). -/
@@ -225,7 +225,7 @@ variable {N N' : AbFunctor A} {Θ : C ⥤ A} {Θ'} {F' : AbFunctor C'} {c : Comp
 /-- Let y be the pull-back of x along c = (ψ, β) and A, and φ an endofunctor of C'. If σ: ψ → ψφ
 has βφ∘Fσ = s∘β and Aφ∘α = Nσ∘A, then α^*(y restricted along φ) = s_*y in total Ext(N',
 F'φ). -/
-lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h : y = c.comparison_pull A n x) (σ : _ ⟶
+lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h : y = c.pull A n x) (σ : _ ⟶
     φ ⋙ c.φ) α (e : whiskerRight σ F ≫ φ.whiskerLeft c.coeffHom = c.coeffHom ≫ s) (w :
   α ≫ φ.whiskerLeft A = A ≫ whiskerRight σ N) : pullbackAlong α (totalH_map (restrictAlong φ) y.toTotalH) =
   comp y.toTotalH (homClass s) := by
@@ -235,8 +235,8 @@ lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h :
 Ext^a(N',N) on A and x in Ext^b(N∘Θ,F), the pull-back by c, η of the Yoneda composite
 (ξ∘Θ)·x equals (ξ∘Θ')·(pull-back of x). -/
 lemma Comparison.pull_comp_restrictAlong (ξ : H _ N a) x h : TotalH.comp
-  (ξ.mapExactFunctor (restrictAlong Θ')).toTotalH (c.comparison_pull (whiskerRight η N) b x).toTotalH =
-  (c.comparison_pull (whiskerRight η N') n ((ξ.mapExactFunctor (restrictAlong Θ)).comp x h)).toTotalH := by
+  (ξ.mapExactFunctor (restrictAlong Θ')).toTotalH (c.pull (whiskerRight η N) b x).toTotalH =
+  (c.pull (whiskerRight η N') n ((ξ.mapExactFunctor (restrictAlong Θ)).comp x h)).toTotalH := by
   simpa [h] using! congr(toTotalH
     ($(mapExactFunctor_naturality ((whiskeringLeft ..).map η) ξ).comp _ h))
 
@@ -245,8 +245,8 @@ pairing μ on F to μ' on F', its pull-back along η: Θ' → Θ∘φ sends x ×
 the pull-backs (F, F', N flat). -/
 lemma Comparison.pull_cup [HasFlatValues F] [HasFlatValues F'] [HasFlatValues N] {μ μ'} (hμ :
   (abTensor.map c.coeffHom).app _ ≫ (abTensor.obj _).map c.coeffHom ≫ μ' = c.φ.whiskerLeft μ ≫
-  c.coeffHom) (x : H (Θ ⋙ N) F a) (y : H (Θ ⋙ N') F b) h : c.comparison_pull (whiskerRight η ((abTensor.obj
-  N).obj N')) n (cup μ x y h :) = cup μ' (c.comparison_pull (whiskerRight η _) a x) (c.comparison_pull (whiskerRight η _)
+  c.coeffHom) (x : H (Θ ⋙ N) F a) (y : H (Θ ⋙ N') F b) h : c.pull (whiskerRight η ((abTensor.obj
+  N).obj N')) n (cup μ x y h :) = cup μ' (c.pull (whiskerRight η _) a x) (c.pull (whiskerRight η _)
   b y) h := have := (congr($(mapExactFunctor_naturality (abTensor.flip.map c.coeffHom)
     (x.mapExactFunctor (restrictAlong _))).comp (mk₀ (abTensor.map c.coeffHom _ ≫ μ')) rfl))
   .symm (((cup_map (h := rfl) ..).trans (map_id _)).symm.trans (by

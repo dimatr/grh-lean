@@ -37,7 +37,7 @@ to its image in Ext^{n+1}(N,S₁). -/
 
 attribute [simp] mapExactFunctor_comp mapExactFunctor_mk₀ mapExactFunctor_extClass mapExtAddHom
 
-attribute [local simp] H.map H.push Comparison.comparison_pull mk₀_add
+attribute [local simp] H.map H.push Comparison.pull mk₀_add
 set_option backward.isDefEq.respectTransparency false
 
 lemma mapExactFunctor_mapExactFunctor : (x.mapExactFunctor Φ).mapExactFunctor Θ =
@@ -75,9 +75,9 @@ lemma IsCohomEquiv.of_isIso [IsIso α] : IsCohomEquiv F α :=
   (bijective_iff_has_inverse.2 ⟨map F (inv α) ·, by cat_disch⟩)
 
 lemma Comparison.pull_push (β : _ ⋙ G ⟶ G') γ γ' (h : whiskerLeft _ γ ≫ β = c.coeffHom ≫ γ') α x :
-    comparison_pull ⟨_, β⟩ α n (push N γ n x) = push N' γ' n (c.comparison_pull α n x) := by aesop
+    pull ⟨_, β⟩ α n (push N γ n x) = push N' γ' n (c.pull α n x) := by aesop
 
-@[simp] lemma Comparison.id_pull : (id F).comparison_pull α =
+@[simp] lemma Comparison.id_pull : (id F).pull α =
   map F α := by ext n x; simp [mapExactFunctor_restrictAlong_id, x.comp_mk₀_id]
 
 /-- The composite of comparisons (φ,β) from F to F' and (φ',β') from F' to F'': the functor φ∘φ'
@@ -91,15 +91,15 @@ lemma IsCohomEquiv.comp_iff (h' : IsCohomEquiv F α') : IsCohomEquiv F (α' ≫ 
 
 namespace Comparison
 
-lemma pull_id_eq_push : comparison_pull ⟨𝟭 C, β⟩ (𝟙 N) n =
+lemma pull_id_eq_push : pull ⟨𝟭 C, β⟩ (𝟙 N) n =
   push N β n := by ext; simp [mapExactFunctor_restrictAlong_id]
 
 lemma pull_whiskerRight {φ ψ} η (β : _ ⟶ F') (α : N' ⟶ _) :
-  comparison_pull ⟨φ, whiskerRight η F ≫ β⟩ α n = comparison_pull ⟨ψ, β⟩ (α ≫ whiskerRight η N) n := by ext; simpa using!
+  pull ⟨φ, whiskerRight η F ≫ β⟩ α n = pull ⟨ψ, β⟩ (α ≫ whiskerRight η N) n := by ext; simpa using!
   congr((push _ β n $(mapExactFunctor_naturality ((whiskeringLeft ..).map η) _)).map _ α n)
 
 lemma map_pull_eq_pull_map {b} (w : a' ≫ a = b ≫ whiskerLeft _ α := by exact freeAb.hom_ext) n x :
-    map _ a' n (c.comparison_pull a n x) = c.comparison_pull b n (map F α n x) := by aesop
+    map _ a' n (c.pull a n x) = c.pull b n (map F α n x) := by aesop
 
-lemma pull_trans {α' : N'' ⟶ _} x : c'.comparison_pull α' n (c.comparison_pull a n x) =
-    (c.comparison_trans c').comparison_pull (α' ≫ whiskerLeft _ a) n x := by simp [mapExactFunctor_mapExactFunctor]; rfl
+lemma pull_trans {α' : N'' ⟶ _} x : c'.pull α' n (c.pull a n x) =
+    (c.comparison_trans c').pull (α' ≫ whiskerLeft _ a) n x := by simp [mapExactFunctor_mapExactFunctor]; rfl

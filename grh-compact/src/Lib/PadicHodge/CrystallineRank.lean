@@ -144,7 +144,7 @@ thick embeddings have the same sign if ℓ divides `Data.cycloConductor`. -/
 
 
 open Fact Int ZMod IsCyclotomicExtension Parameters IsAlgClosed
-variable {P} {D : Data P} {ℓ} [hp : Fact ℓ.Prime] {e : D.data_E →+* PadicAlgCl ℓ} {g g' g₁ : Gp ℓ}
+variable {P} {D : Data P} {ℓ} [hp : Fact ℓ.Prime] {e : D.E →+* PadicAlgCl ℓ} {g g' g₁ : Gp ℓ}
 
 lemma fixes_emb_of_fixes_rootsOfUnity (H : ∀ ζ, ζ ^ D.cycloConductor = 1 → g ζ = ζ) x : g (e x) =
   e x := have := (@toCycloField P D.s).toAlgebra
@@ -152,7 +152,7 @@ lemma fixes_emb_of_fixes_rootsOfUnity (H : ∀ ζ, ζ ^ D.cycloConductor = 1 →
   zeta_spec D.cycloConductor ℚ (cycloField D.cycloConductor)).powerBasis _).algHom_ext
   (f := .comp (g.restrictScalars ℚ) ψ) (by simp [H, ← map_pow, zeta_pow])) _)
 
-lemma cmSign_spec (σ : D.data_E →+* _) : σ (P.sqrtNegDInE D.s) = cmSign σ * QuadField.sqrtNegD P.d ∧
+lemma cmSign_spec (σ : D.E →+* _) : σ (P.sqrtNegDInE D.s) = cmSign σ * QuadField.sqrtNegD P.d ∧
   Φ (.mk σ) (P.ζ _) = σ (P.ζ _) ^ (cmSign σ).1 := by cases Φ_eq_or σ with exact ‹_› ▸ (by
        simp [cmSign, ← RCLike.star_def, ← map_star_complex])
 

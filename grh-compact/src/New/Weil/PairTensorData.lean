@@ -109,7 +109,7 @@ variable {P} {D : Data P} (ϑ : D.MFoldTwist) {z : Bool} {i j a b} (c :
 /-- The hermitian space at node (i, j) of grid z, offset o: for o = 0, Y_j at (0, j) in V and Y₀
 ⊕ ⟨1⟩ at (0, 0) in Z; for o > 0, at (0, 0) the opposite of that for o − 1; otherwise
 `signedSpace`. -/
-def gridSpace : ∀ o z i j, Space D.data_E _ (D.gridSigns z o i j)
+def gridSpace : ∀ o z i j, Space D.E _ (D.gridSigns z o i j)
   | 0, true, 0, 0 => ((D.spaceY 0).space_sum (signedSpace ..)).reindex (.refl _) D.gridSigns_zero.symm
   | 0, false, 0, j => D.spaceY j | _ + 1, _, 0, 0 => (gridSpace ..).neg | _, _, _, _ =>
     signedSpace ..
@@ -214,7 +214,7 @@ def liftMove (y : Matrix (D.GridIndex z (a + 1) b) (D.GridIndex z a b) (gridModu
 
 /-- For k in K_0, the character `Data.gridChar` at det k is the character modulo 𝔪 with local
 components (ω_wϑ_w)^(l+1) if c, else ω_w^(l+1), at det(k mod 𝔪), whatever the index type n. -/
-lemma gridChar_det {n'} [Fintype n'] s (k : Kf D.data_E n') : (gridChar ϑ c l n).1 (G.det (s := s)
+lemma gridChar_det {n'} [Fintype n'] s (k : Kf D.E n') : (gridChar ϑ c l n).1 (G.det (s := s)
     (1, k.1)) = (gridModulus ϑ).charOfTamePart (gridTamePart ϑ c l) ((gridModulus ϑ).reductionK₀
   k).1.det := (gridChar_hasWeight ..).apply_det_eq_charOfTamePart (by
   cases c <;> simp +contextual [places_modulus_eq_union, liftTamePart, TameChar.pow, ϑ.1.1.5]
@@ -241,7 +241,7 @@ lemma valuation_shift_const_eq_ideleA_norm {k hk} w : Valued.v (((D.gradingY k h
   have := congr($(@id (D.ideleA.1 * _ = _) (divp_mul_cancel ..) ▸ WeilData.self_dual w) *
     $(w.intValuation_eq_exp_neg_multiplicity
     (ne_zero_of_differentIdeal_eq_span Parameters.different_eq_span_varpi)))
-  eq_of_inv_mul_eq_one (by simp [gradingY, ← (congr($D.piGBar_mul_star) : _ = (D.gProd : D.data_E)),
+  eq_of_inv_mul_eq_one (by simp [gradingY, ← (congr($D.piGBar_mul_star) : _ = (D.gProd : D.E)),
     v_chosenIdele, Parameters.different_eq_span_varpi, ← v_algebraMap_eq_intValuation,
     v_algebraMap_eq_valuation, WithZero.exp_neg, -WithZero.inv_exp] at *; grind)
 

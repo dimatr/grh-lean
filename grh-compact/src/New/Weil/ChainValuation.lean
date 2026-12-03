@@ -190,7 +190,7 @@ lemma scalarFin_centralGen_mem n [Fintype n] : scalarFin n (D.centralGen w) ∈ 
 
 /-- The representation of the norm-one finite adeles U(1)(𝔸_f) on columns, by right translation
 by scalar matrices. -/
-noncomputable def data_centralRep : Representation ℂ (unitary (𝔸f D.data_E)) D.Column := algFormCentralRep
+noncomputable def data_centralRep : Representation ℂ (unitary (𝔸f D.E)) D.Column := algFormCentralRep
 
 /-- For a set s of primes dividing π, the operator ∏_{w∈s}(1 − z_w) on columns, z_w the
 translation by the scalar `Data.centralGen` at w. -/
@@ -208,8 +208,8 @@ lemma exists_eq_sub_centralGen {φ} : φ ∈ D.ramifiedColumns → ∃ ψ : D.Co
   ψ.1 - algFormRep _ _ (scalarFin _ (D.centralGen w)) ψ := fun ⟨_, h⟩ ↦
   ⟨_, by simp [← h, ramifyingOp, ↓prod_eq_mul_prod_compl w]; rfl⟩
 
-lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.data_κ τ h ≤ D.data_a := by
-  grind [sum_eq_ite 1, card_X, data_n, data_κ]
+lemma sum_height_mul_kappa_le τ : ∑ h ∈ range (Fintype.card (D.X 0)), h * D.κ τ h ≤ D.data_a := by
+  grind [sum_eq_ite 1, card_X, data_n, κ]
 
 lemma finrank_ker_one_sub_centralGen_le : finrank ℂ (1 - D.data_centralRep (D.centralGen w)).ker ≤
   (D.N - 1 : ℝ)⁻¹ * finrank ℂ D.Column :=

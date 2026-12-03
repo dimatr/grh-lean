@@ -259,7 +259,7 @@ lemma isBijective_relFreeAb_taut U : IsBijective (.restrict (elementsProj X) G) 
 lemma bijective_total_iff_isBijective {α : N' ⟶ c.φ ⋙ N} :
   (Bijective fun x ↦ pullbackAlong α (.mapThenComp (restrictAlong _) (.homClass c.coeffHom) x)) ↔
   c.IsBijective α := congr(Bijective $(show AddMonoidHom.comp .. = _ by
-    ext; simp [mapThenComp, comparison_pull]; erw [map_of, of_comp_homClass, homClass_comp_of])).to_iff.trans
+    ext; simp [mapThenComp, pull]; erw [map_of, of_comp_homClass, homClass_comp_of])).to_iff.trans
   (.trans (.and (DirectSum.map_injective _) (DirectSum.map_surjective _)) forall_and.symm)
 
 alias ⟨_, Comparison.IsBijective.bijective_totalH⟩ := bijective_total_iff_isBijective

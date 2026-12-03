@@ -22,9 +22,9 @@ abbrev PairH N := TotalH (pairAlg ⋙ N) scalarCoeff
 /-- The Hodge–Tate map λ_h: restrict a Hodge class along B_{S,M} → T ⊕ M, apply the h-th power
 of the contraction class, and project ⋀M to degree zero. -/
 noncomputable def hodgeTateMap (h : ℕ) : HodgeH N q →ₗ[k] PairH N :=
-  ⟨⟨((Comparison.restrict toHodgeTest _).comparison_pull (Functor.whiskerRight
+  ⟨⟨((Comparison.restrict toHodgeTest _).pull (Functor.whiskerRight
   toSqZero N) q · |>.toTotalH.comp (contractionPow h)), by simp⟩, by simp [← comp_smul,
-  ← act_comp_contractionPow, comp_assoc_of_eq, of_comp_homClass, Comparison.comparison_pull]⟩
+  ← act_comp_contractionPow, comp_assoc_of_eq, of_comp_homClass, Comparison.pull]⟩
 
 /-- For α: N' → N, the k-linear pull-back from total Ext(N∘B,F) to total Ext(N'∘B,F), where B is
 (S,M) ↦ B_{S,M}. -/
@@ -34,8 +34,8 @@ noncomputable def PairH.pairH_map : PairH N →ₗ[k] PairH N' :=
 /-- The k-linear map from the degree-n cohomology of N(T) on p-adic tests to total Ext(N∘B,F):
 restrict along B_{S,M} → T and include as the degree-n summand. -/
 noncomputable def restrictToPairs : H (genericOver ⋙ N) genericCoeff n →ₗ[k] PairH N :=
-  ⟨⟨Abelian.Ext.toTotalH ∘ (Comparison.restrict toTest _).comparison_pull (Functor.whiskerRight toGeneric N)
-  n, by simp⟩, by simp [smul_eq_comp, of_comp_homClass, Comparison.comparison_pull]; bound⟩
+  ⟨⟨Abelian.Ext.toTotalH ∘ (Comparison.restrict toTest _).pull (Functor.whiskerRight toGeneric N)
+  n, by simp⟩, by simp [smul_eq_comp, of_comp_homClass, Comparison.pull]; bound⟩
 
 lemma restrictToPairs_map x : restrictToPairs (.map _ (genericOver.whiskerLeft α) n x) = .pairH_map α
   (restrictToPairs x) := by simpa using! (Comparison.pull_comp_restrictAlong (.mk₀ α) ..).symm
@@ -54,7 +54,7 @@ lemma hodgeTateMap_scale t (x : HodgeH N q) : hodgeTateMap h (.scale t x) =
   t ^ h • hodgeTateMap h x := by
   erw [← comp_smul, ← scaleModule_comp_contractionPow, ← (x.mapExactFunctor_restrictAlong_id ▸
     mapExactFunctor_naturality ((Functor.whiskeringLeft ..).map _) x :)]
-  simp [hodgeTateMap, comp_assoc_of_eq, of_comp_homClass, Comparison.comparison_pull]; rfl
+  simp [hodgeTateMap, comp_assoc_of_eq, of_comp_homClass, Comparison.pull]; rfl
 
 variable {a b} [HasFlatValues N] {M L : AbFunctor HodgeTatePair} [HasFlatValues M] (x :
   HodgeH N a) (y : HodgeH N' b) (e : b + a = n)

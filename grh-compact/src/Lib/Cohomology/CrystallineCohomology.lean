@@ -110,7 +110,7 @@ theorem hodgeTateMap_galois_twist {N : AbFunctor (CommAlg E)} {q h n} {x : Hodge
   let τ : genericOver ⋙ restrictAlg E k ⟶ PadicTest.twist g ⋙ genericOver ⋙ restrictAlg E k :=
     .mk fun c ↦ CommAlg.homOfRingHom (.id c.GenericRing)
     fun z ↦ by symm; erw [c.structMap_twist, smul_coe_Cp, hg]; rfl
-  restrictToPairs ((Comparison.of _ (twistGenericCoeff g)).comparison_pull (whiskerRight τ N) n ξ : type_of%
+  restrictToPairs ((Comparison.of _ (twistGenericCoeff g)).pull (whiskerRight τ N) n ξ : type_of%
     ξ) = restrictToPairs (t ^ h • ξ) := by
   intro τ
   let φ := (@HodgeTest.baseComparison k _ E _ _).φ
@@ -133,7 +133,7 @@ theorem hodgeTateMap_galois_twist {N : AbFunctor (CommAlg E)} {q h n} {x : Hodge
     congr(comp (.totalH_map _ $hξ) _))).symm.trans
     (comp_assoc_of_sq (pull_twist (Comparison.pull_trans _) σ (whiskerRight T N) (by ext; rfl) (by
     ext : 2; simpa using! (N.map_commSq ⟨by ext; apply hT⟩).w)) _))
-  erw [map_of, of_comp_homClass, homClass_comp_of]; simp [restrictToPairs, Comparison.comparison_pull, H.map,
+  erw [map_of, of_comp_homClass, homClass_comp_of]; simp [restrictToPairs, Comparison.pull, H.map,
     H.push, mapExactFunctor_mapExactFunctor]; congr 3 with : 2
   exact (N.map_commSq ⟨by ext; apply congr($(hT ..).1)⟩).w.symm
 end
@@ -730,7 +730,7 @@ lemma span_range_crysComparison_pull_eq_top (_ : IsIso i) [IsDomain S] [IsDiscre
   (hS : IsCompleteTorsionFree S) (hV : IsCharting V) (hp : Irreducible (p : S)) (F : ∀ n,
   Module.Finite Bcris (H (freeAb.obj (PadicTest.algFunctor ⋙ restrictAlg R _ ⋙ V.toFunctor))
   (moduleCoeff (asModules (crysThickening ⋙ ι _) ⋙ tensorWith Bcris Bcris)) n)) n :
-  span Bcris (.range (crysComparison.comparison_pull (freeAbMap (toCrysPoints V i)) n)) = ⊤ := by
+  span Bcris (.range (crysComparison.pull (freeAbMap (toCrysPoints V i)) n)) = ⊤ := by
   obtain ⟨_, ⟨l⟩⟩ :=
     isTorsionFree_of_dvd_pow h.isSMulRegular_natCast (associated_pow_irreducible · hp |>.imp fun _ ↦
     (·.dvd)), @Amax.nonempty_adicBasis _ _ S _ _ _ rfl hp.prime.isMaximal_span_singleton hS.2
@@ -882,13 +882,13 @@ lemma exists_period_map [Flat S K] (h : IsPeriodRingPair p S K) : ∃ J : ∀ Y,
   (testPoints.map f)) n (J Y x)) ∧ (∀ Y g σ (β : PadicTest.twist (j g) ⋙ moduleCoeff Ψ ⟶ moduleCoeff
   Ψ), (∀ c a (w : WittVector p (TiltRing c)), (∀ i, w.coeff i ^ p = w.coeff i) → β c ⟨θ.1 _
   (a ⊗ₜ .of _ _ (1 ⊗ₜ w))⟩ = ⟨θ.1 c (σ a ⊗ₜ .of _ _ (1 ⊗ₜ w))⟩) → ∀ x, J Y (.map σ (.restrictScalars
-  _ ((ellAdicCohom.galoisAction ..) g)) x) = (of _ β).comparison_pull (freeAbMap (whiskerRight
+  _ ((ellAdicCohom.galoisAction ..) g)) x) = (of _ β).pull (freeAbMap (whiskerRight
   (toTwistAlg he hj g) _)) n (J Y x)) ∧ ∀ Y [IsCharted Y Ω] [IsProper Y.hom], Bijective (J Y) := by
   let E Y := equivOfCompatibleSMul ℚ_[p] ℤ_[p] K K (ellAdicCohom R Ω n ⟨Y⟩) ≪≫ₗ cancelBaseChange ..
   obtain ⟨⟨b, hb, hB⟩, _⟩ := exists_primitive_period_comparison K θ h, Flat.trans ℤ_[p] ℚ_[p] K
   algebraize [(algebraMap _ ℂ_[p]).comp e]
   let J Y (α : freeAb (testPoints Y) ⟶ _) := pullₗ b α n ∘ₗ baseChangeMap .. ∘ₗ (E Y).1
-  have hT Y α a x : J Y α ((E Y).symm (a ⊗ₜ x)) = comparison_pull ⟨_,
+  have hT Y α a x : J Y α ((E Y).symm (a ⊗ₜ x)) = pull ⟨_,
     whiskerLeft _ (tensorWith.tensorWith_mk _ a _) ≫ coeffMap b⟩ α
     n x := by simpa [J] using! (pull_push ⟨_, _⟩ (h := rfl) ..).trans (Abelian.Ext.comp_mk₀_id _)
   refine ⟨(J · _), fun _ _ _ ↦ ?_, fun _ _ _ β hβ ↦ ?_, fun Y ↦
@@ -899,10 +899,10 @@ lemma exists_period_map [Flat S K] (h : IsPeriodRingPair p S K) : ∃ J : ∀ Y,
     (x.map _ _ n)).trans ?_) (by simp_all))
   · simpa [hT] using (map_pull_eq_pull_map ..).symm
   simp [hT, pull_trans, ← map_pull_eq_pull_map (Category.id_comp _)]
-  refine (congrArg (comparison_pull _ · n x) (freeAb.hom_ext fun _ _ ↦ congrArg FreeAbelianGroup.of
+  refine (congrArg (pull _ · n x) (freeAb.hom_ext fun _ _ ↦ congrArg FreeAbelianGroup.of
     (baseChangeOf.baseChangeOf_ext (congrArg ULift.up (Spec.map_comp_assoc (𝟙 _) ..)) fun x ↦ by
     erw [eq_comm, structMap_twist, smul_coe_Cp,
-      hj]; rfl))).trans congr(comparison_pull ⟨_, $(?_)⟩ _ n x); ext d ⟨y⟩
+      hj]; rfl))).trans congr(pull ⟨_, $(?_)⟩ _ n x); ext d ⟨y⟩
   exact .trans congr(⟨$(hb ..)⟩) (congr(β d ⟨$(hb ..)⟩).trans (hβ _ _ _ fun i ↦
     (map_pow ..).symm.trans (congrArg _ (LocallyConstant.ext fun _ ↦ ZMod.pow_card _)))).symm
 
@@ -928,7 +928,7 @@ lemma ellAdicPull_frobEnd : ellAdicPull n (freeAb.map (mapOnTests (ellAdicCohom_
   ext; exact congrArg (_ ⊗ₜ ·) ((hasUnivPoints_elements.isBijective n).1 ((map_pull_eq_pull_map
     (by rfl) ..).symm.trans ((H.map_id _).trans (congr($(pull_whiskerRight (⟨fun A ↦
     ⟨ofHom (frobPow (hX _ A.2) _)⟩, by intros; ext; exact (map_pow ..).symm⟩ : elementsProj
-    (testIncl ⋙ U) ⟶ _) ..) _).symm.trans congr(comparison_pull ⟨_, $(by ext A ⟨⟨⟩⟩; congrm ⟨⟨fun i ↦ ⟨_ ∘
+    (testIncl ⋙ U) ⟶ _) ..) _).symm.trans congr(pull ⟨_, $(by ext A ⟨⟨⟩⟩; congrm ⟨⟨fun i ↦ ⟨_ ∘
     $(by ext q; simp [q.2.pow_mem_iff_mem, NeZero.pos]), _⟩⟩⟩)⟩ _ n _)))))
 
 include hR hℓ hp
@@ -1035,7 +1035,7 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
     Amax) Bcris (.refl _)).hasZariskiDescent (𝟙 _) (by simp) (·.isTest.2)
   have U := A (hV.1.whisker (algFunctor ⋙ restrictAlg R _))
   let E n := LinearEquiv.ofBijective (H.mapₗ .. ∘ₗ J n Y) ((U.isCohomEquiv n).comp (JY ..))
-  let P a hf := crysComparison.comparison_pull (freeAbMap (v a hf)) n
+  let P a hf := crysComparison.pull (freeAbMap (v a hf)) n
   choose C hC using fun z ↦ (E n).surjective (P 0 pow_one z)
   have key {a} γ hf z : E n (tensorAction _ ((a, toGp γ) : FrobGal) (ρ γ) (C z)) = P a hf z :=
     let F := toRingHom FrobGal Amax (a, toGp γ)
@@ -1066,8 +1066,8 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
       (hτ (map_one _) (ext fun i ↦ congr($(pow_iterate ..) _).symm.trans (iterate_fixed (h i) _)))))
       _)) (.trans (map_pull_eq_pull_map
       (b := (Functor.whiskerRight (toTwistAlg hσ hj γ) N :)) ..) (.trans (congrArg _ (hC z)) (.trans
-      (pull_trans ..) ((congrArg (comparison_pull ⟨_, ·⟩ _ n z) (by ext; exact congr(⟨$(by simp) ⊗ₜ _⟩))).trans
-      (congr($(pull_whiskerRight σ crysComparison.coeffHom _) z).trans (congrArg (comparison_pull _ · n z) (by
+      (pull_trans ..) ((congrArg (pull ⟨_, ·⟩ _ n z) (by ext; exact congr(⟨$(by simp) ⊗ₜ _⟩))).trans
+      (congr($(pull_whiskerRight σ crysComparison.coeffHom _) z).trans (congrArg (pull _ · n z) (by
     ext c : 2
     exact ((N.map_comp ..).trans congr($(N.map_comp ..) ≫ _)).symm.trans (congrArg _ (ext_apply
       (untilt_surjective_of_isAIC (R := c.ProdRing).forall.2 fun x ↦

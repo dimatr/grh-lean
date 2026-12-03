@@ -40,7 +40,7 @@ variable {E r n} [Field E] [CMType E] [Fintype n] [Fintype r] [WeilData E] (O : 
 then z is the algebraic form of the lift of y to I_n with datum `AuxPair.fockDatum` at
 `highestVector`. -/
 lemma AuxPair.adjoint_theta_eq_formLift [Nonempty r] {l} (h : O.FitsParams l) {y :
-  O.W.space_Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.auxPair_θ Ξ)) : z.1 =
+  O.W.space_Form _} {z} (a : ∀ Ξ, inner ℂ z Ξ = O.W.petersson y (O.θ Ξ)) : z.1 =
   (stdSpace ..).toAlgForm O.isHCParam_paramV (formLift O.pairThetaKernel (typeKernel l _) _
   (O.fockDatum (highestVector _ O.paramV)) y) := (h.isEdge.isArrow O.a O.auxPair_b O.auxDatum.2).elim fun A
   B ↦ congrArg _ (ext_inner_right ℂ fun Ξ ↦ by erw [a, LevelForm.levelForm_inner_eq_petersson (stdSpace ..)
@@ -109,7 +109,7 @@ lemma Data.exists_isSphericalWith_iota p : ∃ F : _ → _, ∀ y ∈ D.eigenPar
 /-- Adjointness for 1 ≤ j ≤ m: the class sum inner product of θ_j^* y with a form Ξ on V_j
 equals the Petersson product on W_j of y with the theta lift θΞ for the pair (W_j, V_j). -/
 lemma Data.inner_auxLift y Ξ : inner ℂ (D.auxLift ϑ j y) Ξ = (D.spaceW j).petersson y ((D.data_auxPair ϑ
-  j).auxPair_θ Ξ) := (exists_theta_to_principalForms ..).choose_spec j.2 Ξ ▸ LinearMap.adjoint_inner_left ..
+  j).θ Ξ) := (exists_theta_to_principalForms ..).choose_spec j.2 Ξ ▸ LinearMap.adjoint_inner_left ..
 
 /-- For 1 ≤ j ≤ m there is A ≠ 0 such that, for every tame ϑ, θ_j^* is injective on forms of
 principal level g on W_j, and ⟨θ_j^* y', θ_j^* y⟩ = A·δ·∑_γ R_j(y', y, γ) for such forms,
@@ -294,7 +294,7 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   obtain ⟨⟨c₀, _, K₀⟩, ⟨c₁, _, K₁⟩, ⟨c₂, _, K₂⟩, c, _, E⟩ := exists_modKernel_integral_bound
     (Fin D.m) D.CarrierIndex D 0, exists_modKernel_integral_bound (Fin j) (BigIndex j) D 0,
     exists_modKernel_integral_bound (LPlusIndex j) (BigIndex j) D n,
-    exists_modKernel_neg_left (stdSpace D.data_E (Fin j)) (stdSpace _ (BigIndex j))
+    exists_modKernel_neg_left (stdSpace D.E (Fin j)) (stdSpace _ (BigIndex j))
   use D.chosenGroupOrder * D.chosenGroupOrder * c₂ * H * c₀ * conj c₁ *
     c, by simp [ne]; grind [norm_zero]
   intro ⟨u, i⟩ ϑ h Y
@@ -307,7 +307,7 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   specialize K₂ _ _ (lPlusDatum ϑ j u) e.1 e.1 norm_mul_gProd_pow_mem_modulus fun _ ↦
     ite_mem.2 ⟨fun _ ↦ sum_mem fun _ _ _ _ _ ι ↦ ((ι.compAddChar _).norm_apply _).le, by simp⟩
   rw [(?_ : Y = (D.chosenGroupOrder * (D.chosenGroupOrder * 1) : ℂ) • stdClassSum
-    (Kf D.data_E D.CarrierIndex) fun w ↦ stdClassSum (Kf D.data_E (Fin D.m)) fun v ↦ star
+    (Kf D.E D.CarrierIndex) fun w ↦ stdClassSum (Kf D.E (Fin D.m)) fun v ↦ star
     ((_ * conj _ : ℂ) • c₂ • modKernelBilin _ _ _ _ _ (1, _) (1, h) _ ∘ (H • linePolyCoords j i)))]
   use fun p _ _ hp ↦ ?_, fun _ φ ↦ let σ := starRingAut.trans φ; by
     grw (transparency := default) [weylNormSq_comp_smul, (sqrt_le_iff.1 (sqrt_weylNormSq_classSum_le
@@ -335,7 +335,7 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
   iterate 2 apply weylGauge_classSum_le_one _ (card_classAut_dvd_chosenGroupOrder (by simpa using
     D.nat_le_of_hasLogBound) le_rfl); intro
   rename_i w _; let ι := ιₚ.comp conj
-  choose γ hγ _ using fun {n} [Fintype n] ↦ (exists_mul_mem_integralAbove p · 1 (stdSpace D.data_E n))
+  choose γ hγ _ using fun {n} [Fintype n] ↦ (exists_mul_mem_integralAbove p · 1 (stdSpace D.E n))
   erw [one_smul, star_smul, weylGauge_smul]; use mul_le_one₀ (by
     simpa [modKernel_embFin_mul (twistedChi_hasWeight ..) .hasWeight_one, by simpa using
       (modKernel_embFin_mul (L := Fin j) .hasWeight_one e.2 · · 1 1 (γ h)
@@ -350,7 +350,7 @@ lemma Data.lineMultiplier_integral_and_small : ∃ c ≠ (0 : ℂ), ∀ i ϑ h, 
       (hγ i.1.out)).isIntMatrix.isIntMatrix_mul (N :=
       .map _ (adeleExtension σ)) (norm_adeleExtension_le_one _ <| hL · ·) y x))
   apply star_injective ((map_weightRep conj ..).trans _); ext
-  simp [weylRep, mulVec_eq_sum, RingHom.comp, @starRingEnd_apply D.data_E, ← modKernelBilin_apply,
+  simp [weylRep, mulVec_eq_sum, RingHom.comp, @starRingEnd_apply D.E, ← modKernelBilin_apply,
     -zsmul_eq_mul, mul_left_comm _ c₂, ← mul_sum, ← smul_sum, -coe_units_inv]
   simp_rw [← smul_eq_mul (schur ..), ← map_smul, ← map_sum]
   congr 2; apply (modKernel_embFin_mul e.1 e.1 ..).trans

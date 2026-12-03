@@ -29,7 +29,7 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
   choose r R using @coeffEmb_surjective _ _ O; replace T i g a := R g ▸ T i _ a
   simp [T, Option.exists, Fin.exists_iff] at B
   have W g : let σ := complexEmbOf e (r g)
-    let v := (IsInJumpWindow (D.h₂ ^ 2 + 1) · (ite (id (.mk σ ∈ D.thick)) D.b₁ D.b₂ + (i * D.data_h +
+    let v := (IsInJumpWindow (D.h₂ ^ 2 + 1) · (ite (id (.mk σ ∈ D.thick)) D.b₁ D.b₂ + (i * D.h +
       D.h₂ - 2 * D.t)) (4 * D.t)); v (-cmSign σ) (U g) ∧ v (cmSign σ) ((U g).image (-· - 1)) := by
     intro σ; simpa [IsInJumpWindow, ← forall_and] using
       fun u h ↦ by obtain ⟨h, ⟨⟩⟩ := (B g u h).imp_left (m σ u),

@@ -39,7 +39,7 @@ lemma relIndex_latStabilizer : (comap D.filling.inclHFin D.filling.latStabilizer
     h.isIntMatrix (.inr ()) j⟩ - ite (j = D.shape.k₀) 1 0)).trans forall₂_comm
 
 lemma card_classes_filling : card D.filling.Classes =
-  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.data_k - 1) ^ D.f * mass D.data_E D.data_k := by
+  Nat.card (D.filling.reducedImage besselH) * (D.N ^ D.data_k - 1) ^ D.f * mass D.E D.data_k := by
   erw [card_eq_nat_card, card_classes_eq_classSum D.classAut_columnLevel_eq_bot,
     classSum_one_of_le IsLevel.le, columnLevel_zero_eq_comap, ← relIndex_mul_relIndex _ _ _
     (comap_mono (map_subtype_le _)) fun _ ↦ ((inclHFin_mem_latStabilizer _).1 · |>.1),
@@ -49,9 +49,9 @@ lemma card_classes_filling : card D.filling.Classes =
 
 /-- The filling data of D satisfies `Filling.IsAdmissible`. -/
 instance : D.filling.IsAdmissible := by
-  obtain ⟨m, f, p, _⟩ := @mass_pos D.data_E, @nsmul_le_nsmul_right ℝ, sub_pos.2 (one_lt_pow₀
+  obtain ⟨m, f, p, _⟩ := @mass_pos D.E, @nsmul_le_nsmul_right ℝ, sub_pos.2 (one_lt_pow₀
     (D.lt_of_hasLogBound (G := D.N)) D.k_pos.ne'), pos D.gProd, D.filling.besselDegree_pos,
-    rootDiscr_pos D.data_E, D.filling.frameScaleProd_pos, @Nat.card_pos (D.filling.reducedImage besselH)
+    rootDiscr_pos D.E, D.filling.frameScaleProd_pos, @Nat.card_pos (D.filling.reducedImage besselH)
     _ _, @card_pos D.filling.BesselCoord _ _, D.N_prime.two_le, Nat.le_self_pow D.k_pos.ne'
     D.N, D.log_N_mem_Icc, D.k_le_r, D.k_pos, log_natCast_nonneg (card D.filling.BesselCoord),
     congr(D.data_k * D.m * $(mul_div_cancel₀ (∑ v, log (D.nominalWeight v)) (ne ↑D.f)))
@@ -63,7 +63,7 @@ instance : D.filling.IsAdmissible := by
     (D.le_of_hasLogBound : 2 / D.N ≤ D.logB)⟩, D.log_filling_besselDegree_mem_Icc,
     congr(D.f * ∑ i ∈ $(D.data_k.Ico_pred_singleton ‹_›), log i.factorial), (nsmul_right_mono (D.f *
     D.data_k)).mapsTo_Icc D.log_N_mem_window, ((abs_sum_le_sum_abs _ (Ico D.data_k D.r)).trans (sum_le_sum
-    fun i _ ↦ abs_log_mass_ratio_sub_le D.data_E i D.data_ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
+    fun i _ ↦ abs_log_mass_ratio_sub_le D.E i D.data_ϱ D.nat_le_of_hasLogBound (by grind))).trans (by
     grw [le_sub_iff_add_le, ← le_log_one_add_of_nonneg (by positivity)]; simp [*]; use
       D.le_of_hasLogBound : _ ≤ log (1 + D.b⁻¹ ^ 9) - D.f * (2 / D.N)),
     le_sub_iff_add_le.2 (D.le_of_hasLogBound : |D.f * (D.m - 1) * (D.data_ϱ *
@@ -86,7 +86,7 @@ instance : D.filling.IsAdmissible := by
     log_pow, log_sqrt, log_rpow, log_exp, log_inv, log_prod, log_one, sum_add_distrib, sum_const,
     card_range, nsmul_eq_mul, sum_range_id, ← Nat.choose_two_right, card_univ, logLevelTarget,
     abs_le, ↓sum_Ico_eq_sub, Set.mem_Icc, sum_sub_distrib, ← mul_sum, sum_singleton, ← sum_mul, ←
-    Nat.cast_sum _ (·), ↓sum_range_sub (log <| mass D.data_E ·)] at *
+    Nat.cast_sum _ (·), ↓sum_range_sub (log <| mass D.E ·)] at *
   push_cast (disch := apply D.nat_le_of_hasLogBound) [Nat.cast_choose_two, ← add_assoc,
     m_eq_two_mul_varrho_add_two] at *
   and_intros <;> linarith [log_two_gt_d9]
@@ -338,14 +338,14 @@ namespace Data
 
 open MeasureTheory Function UniqueFactorizationMonoid Multiset IsDedekindDomain.HeightOneSpectrum
   Space Grading stdLattice Prod Modulus
-variable {P} {D : Data P} (ϑ : D.TameChar) (φ : D.Column) (ξ : ∀ k, GInf D.data_E (D.signsY k))
-  (y : ∀ k, Gf D.data_E (D.Y k))
+variable {P} {D : Data P} (ϑ : D.TameChar) (φ : D.Column) (ξ : ∀ k, GInf D.E (D.signsY k))
+  (y : ∀ k, Gf D.E (D.Y k))
 
 /-- The function P_k on U(Y_k)(𝔸): P₀ = 𝖶_φ is the Poincaré series of φ over the rational points
 of the Bessel subgroup, and P_{k+1} comes from P_k by the unfolding step
 `Grading.unfoldStep` at the point (ξ_k, y_k). -/
 noncomputable def unfoldStage : ∀ k ≤ 2 * D.data_ϱ + 2, ∀ {X s} [Fintype X], Grading (D.spaceY k) D.N X s
-  → _root_.G D.data_E (D.signsY k) → ℂ | 0, _ => (D.filling_fits.poincare
+  → _root_.G D.E (D.signsY k) → ℂ | 0, _ => (D.filling_fits.poincare
   (D.columnCoords φ) ·.ratBessel) | k + 1, l => ((D.gradingY k).unfoldStep · (rankTwist
   (D.chainChar ϑ (k + 1))) (datumY ϑ k) (unfoldStage k (by lia) (D.gradingY k)) (ξ k, y k))
 

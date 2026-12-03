@@ -1,0 +1,6 @@
+Comparison.pull  # Comparison.comparison_pull ; explicit
+HodgeTest.hom_ext  # HodgeTest.hodgeTest_hom_ext ; explicit
+AuxPair.θ  # AuxPair.auxPair_θ ; explicit
+Data.κ  # Data.data_κ ; explicit
+Data.E  # Data.data_E ; explicit
+Data.h  # Data.data_h ; explicit
